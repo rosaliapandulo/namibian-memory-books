@@ -51,13 +51,11 @@ export function applyDesignTemplate(design: StudioDesign, template: DesignTempla
   const captions = design.pages.map((pg) => pg.text);
   const pages = [];
   let i = 0;
-  while (i < photos.length || pages.length === 0) {
-    const pageLayout = template.layouts[pages.length % template.layouts.length] ?? "full";
-    const page = newStudioPage(pageLayout, photos.slice(i, i + 4));
-    i += page.slots.length || 1;
-    pages.push({ ...page, slots: page.slots.map((s, k) => ({ ...s, imageId: photos[i - page.slots.length + k] ?? null })), text: captions[pages.length] ?? "" });
-    if (!photos.length) break;
-  }
+  do {
+    const page = newStudioPage(template.layouts[pages.length % template.layouts.length] ?? "full", photos.slice(i));
+    i += Math.max(1, page.slots.length);
+    pages.push({ ...page, text: captions[pages.length] ?? "" });
+  } while (i < photos.length);
   const textColour = "template" as const;
   return {
     ...design, templateId: template.id, palette: template.palette, pages,
