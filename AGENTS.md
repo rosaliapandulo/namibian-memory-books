@@ -30,4 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - The initial /create page uses browser-only photo previews without saving files or projects; this keeps the minimal first version independent of existing storage and order workflows.
+- Creation continuation validates a draft and keeps original File objects and preview URLs in the same mounted page; its review step explicitly states that the editor is unavailable, avoiding fake editing or premature persistence.
 - Existing navigation destinations for unfinished book, cart, order, and administration workflows have explicit unavailable-state routes without data access; this preserves typed links without pretending those workflows are implemented.
