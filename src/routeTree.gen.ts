@@ -10,33 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as OccasionsIndexRouteImport } from './routes/occasions.index'
+import { Route as OccasionsSlugRouteImport } from './routes/occasions.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OccasionsIndexRoute = OccasionsIndexRouteImport.update({
+  id: '/occasions/',
+  path: '/occasions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OccasionsSlugRoute = OccasionsSlugRouteImport.update({
+  id: '/occasions/$slug',
+  path: '/occasions/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/pricing': typeof PricingRoute
+  '/occasions/$slug': typeof OccasionsSlugRoute
+  '/occasions/': typeof OccasionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/pricing': typeof PricingRoute
+  '/occasions/$slug': typeof OccasionsSlugRoute
+  '/occasions': typeof OccasionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/pricing': typeof PricingRoute
+  '/occasions/$slug': typeof OccasionsSlugRoute
+  '/occasions/': typeof OccasionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/how-it-works' | '/pricing' | '/occasions/$slug' | '/occasions/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/how-it-works' | '/pricing' | '/occasions/$slug' | '/occasions'
+  id:
+    | '__root__'
+    | '/'
+    | '/how-it-works'
+    | '/pricing'
+    | '/occasions/$slug'
+    | '/occasions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  PricingRoute: typeof PricingRoute
+  OccasionsSlugRoute: typeof OccasionsSlugRoute
+  OccasionsIndexRoute: typeof OccasionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +95,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/occasions/': {
+      id: '/occasions/'
+      path: '/occasions'
+      fullPath: '/occasions/'
+      preLoaderRoute: typeof OccasionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/occasions/$slug': {
+      id: '/occasions/$slug'
+      path: '/occasions/$slug'
+      fullPath: '/occasions/$slug'
+      preLoaderRoute: typeof OccasionsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  PricingRoute: PricingRoute,
+  OccasionsSlugRoute: OccasionsSlugRoute,
+  OccasionsIndexRoute: OccasionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
