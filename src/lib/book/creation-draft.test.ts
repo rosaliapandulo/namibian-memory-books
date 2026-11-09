@@ -19,7 +19,7 @@ describe("Creation continuation", () => {
     if (!result.ok) throw new Error("Expected a valid draft");
     expect(result.draft.title).toBe("Family memories");
     expect(result.draft.photos).toHaveLength(1);
-    expect(result.draft.photos[0].file).toBe(photo.file);
-    expect(result.draft.photos[0].url).toBe("blob:family-photo");
+    expect(result.draft.photos[0]?.file).toBe(photo.file);
+    expect(result.draft.photos[0]?.url).toBe("blob:family-photo");
   });
 });
