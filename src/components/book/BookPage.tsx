@@ -118,10 +118,10 @@ interface PageProps {
   images: Record<string, RenderImage>;
   aspect: number;
   interactive?: boolean;
-  selectedSlot?: number | null;
-  onSlotSelect?: (index: number) => void;
-  onCropChange?: (index: number, crop: Crop) => void;
-  onTextClick?: () => void;
+  selectedSlot?: number | null | undefined;
+  onSlotSelect?: ((index: number) => void) | undefined;
+  onCropChange?: ((index: number, crop: Crop) => void) | undefined;
+  onTextClick?: (() => void) | undefined;
   className?: string;
 }
 
