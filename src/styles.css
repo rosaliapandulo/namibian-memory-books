@@ -227,3 +227,18 @@
 @utility animate-rise {
   animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
+/* Google sign-in button — colours mandated by Google's branding guidelines. */
+@utility google-button {
+  background-color: #ffffff;
+  border: 1px solid #747775;
+  color: #1f1f1f;
+  font-family: "Google Sans", var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  padding-inline: 12px;
+  &:hover {
+    background-color: #f8f8f8;
+  }
+}
