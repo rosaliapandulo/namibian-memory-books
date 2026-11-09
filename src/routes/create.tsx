@@ -100,7 +100,7 @@ function CreateBookPage() {
 
   const useDesign = (t: DesignTemplate) => {
     if (!studio) return;
-    if (studio.templateId !== t.id && hasCustomStyling(studio) && studio.templateId &&
+    if (studio.templateId !== t.id && hasCustomStyling(studio) &&
       !window.confirm(`Apply "${t.name}"? Your cover colours, fonts and page layouts will be replaced. Your title, photos and captions are kept.`)) return;
     setStudio(applyDesignTemplate(studio, t, order));
     setStep("editor");

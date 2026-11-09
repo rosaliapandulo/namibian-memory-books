@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { DESIGN_CATEGORIES, DESIGN_TEMPLATES, applyDesignTemplate, getDesignTemplate } from "./design-templates";
+import { migrateStudio } from "./studio";
+
+const draft = () => ({ ...migrateStudio({ title: "Our trip", order: ["a", "b", "c", "d", "e"], layouts: [1, 2, 2] }) });
+const ids = (d: ReturnType<typeof draft>) => d.pages.flatMap((p) => p.slots.map((s) => s.imageId)).filter(Boolean);
+
+describe("Design gallery templates", () => {
+  it("offers at least 12 distinct designs covering all 8 categories", () => {
+    expect(DESIGN_TEMPLATES.length).toBeGreaterThanOrEqual(12);
+    expect(new Set(DESIGN_TEMPLATES.map((t) => t.palette.cover)).size).toBe(DESIGN_TEMPLATES.length);
+    for (const c of DESIGN_CATEGORIES) expect(DESIGN_TEMPLATES.some((t) => t.category === c)).toBe(true);
+  });
+  it("applying a design saves its id and keeps the title and every photo", () => {
+    const next = applyDesignTemplate(draft(), getDesignTemplate("red-dunes")!, ["a", "b", "c", "d", "e"]);
+    expect(next.templateId).toBe("red-dunes");
+    expect(next.front.title).toBe("Our trip");
+    expect(next.front.colour).toBe("template");
+    expect(ids(next)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+  it("switching designs keeps photos and title", () => {
+    const one = applyDesignTemplate(draft(), getDesignTemplate("golden-vows")!, ["a", "b", "c", "d", "e"]);
+    const two = applyDesignTemplate(one, getDesignTemplate("confetti-pop")!, ["a", "b", "c", "d", "e"]);
+    expect(two.templateId).toBe("confetti-pop");
+    expect(two.front.title).toBe("Our trip");
+    expect(ids(two).sort()).toEqual(["a", "b", "c", "d", "e"]);
+  });
+});
