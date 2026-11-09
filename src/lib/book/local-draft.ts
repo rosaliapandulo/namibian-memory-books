@@ -8,7 +8,7 @@ export type StoredDraft = {
   photos: StoredPhoto[];
   order: string[];
   layouts: PageLayout[];
-  step: "photos" | "editor";
+  step: "photos" | "designs" | "editor";
   savedAt: string;
   studio?: StudioDesign;
 };
