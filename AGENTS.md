@@ -29,6 +29,5 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- The initial /create page uses browser-only photo previews without saving files or projects; this keeps the minimal first version independent of existing storage and order workflows.
-- Creation continuation validates a draft and keeps original File objects and preview URLs in the same mounted page; its review step explicitly states that the editor is unavailable, avoiding fake editing or premature persistence.
+- The /create flow and basic editor persist drafts (title, photo blobs, order, per-page 1/2/3 layouts) in browser IndexedDB via src/lib/book/local-draft.ts; cloud projects need sign-in, which this flow must not require yet.
 - Existing navigation destinations for unfinished book, cart, order, and administration workflows have explicit unavailable-state routes without data access; this preserves typed links without pretending those workflows are implemented.
