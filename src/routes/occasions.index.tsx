@@ -1,0 +1,57 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { OCCASIONS } from "@/lib/occasions";
+
+export const Route = createFileRoute("/occasions/")({
+  head: () => ({
+    meta: [
+      { title: "Photo books for every occasion — Dune & Page" },
+      {
+        name: "description",
+        content:
+          "Wedding albums, birthday books, baby journals, graduation keepsakes, travel and family photo books, printed in Namibia.",
+      },
+      { property: "og:title", content: "Photo books for every occasion — Dune & Page" },
+      { property: "og:description", content: "Find the right template for your wedding, baby, birthday, graduation, trip or family." },
+    ],
+  }),
+  component: OccasionsPage,
+});
+
+function OccasionsPage() {
+  return (
+    <div className="container-page py-12 md:py-20">
+      <p className="eyebrow text-primary">Occasions</p>
+      <h1 className="mt-3 text-5xl md:text-6xl">What are we celebrating?</h1>
+      <p className="mt-4 max-w-xl text-muted-foreground">
+        Every occasion comes with templates designed for it — and you can always switch later.
+      </p>
+      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {OCCASIONS.map((o) => (
+          <Link
+            key={o.id}
+            to="/occasions/$slug"
+            params={{ slug: o.id }}
+            className="group overflow-hidden rounded-lg border border-border bg-card shadow-soft"
+          >
+            <img
+              src={o.image}
+              alt={`${o.name} photo book`}
+              width={1024}
+              height={1280}
+              loading="lazy"
+              className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+            <div className="p-6">
+              <h2 className="text-3xl">{o.name}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{o.description}</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm text-primary">
+                View templates <ArrowRight className="h-4 w-4" />
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
