@@ -157,7 +157,9 @@ export const TEMPLATES: BookTemplate[] = [
 ];
 
 export function getTemplate(id: string): BookTemplate {
-  return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[TEMPLATES.length - 1];
+  const template = TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[TEMPLATES.length - 1];
+  if (!template) throw new Error("No book templates are available.");
+  return template;
 }
 
 export function templatesForOccasion(occasion: string): BookTemplate[] {

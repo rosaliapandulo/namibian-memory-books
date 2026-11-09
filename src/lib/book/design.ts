@@ -25,7 +25,7 @@ export function createDesign(templateId: string, pageCount: number): BookDesign 
       continue;
     }
     const seq = template.layoutSequence;
-    pages.push(makePage(seq[i % seq.length]));
+    pages.push(makePage(seq[i % seq.length] ?? "full"));
   }
   return {
     version: 1,
@@ -56,7 +56,7 @@ export function resizeDesign(design: BookDesign, pageCount: number, templateId: 
   }
   const seq = getTemplate(templateId).layoutSequence;
   const extra: BookPageData[] = [];
-  for (let i = design.pages.length; i < pageCount; i++) extra.push(makePage(seq[i % seq.length]));
+  for (let i = design.pages.length; i < pageCount; i++) extra.push(makePage(seq[i % seq.length] ?? "full"));
   return { ...design, pages: [...design.pages, ...extra] };
 }
 
@@ -68,9 +68,10 @@ export function applyLayout(page: BookPageData, layoutId: LayoutId): BookPageDat
 }
 
 export function movePage(pages: BookPageData[], from: number, to: number): BookPageData[] {
-  if (to < 0 || to >= pages.length || from === to) return pages;
+  if (from < 0 || from >= pages.length || to < 0 || to >= pages.length || from === to) return pages;
   const next = [...pages];
   const [p] = next.splice(from, 1);
+  if (!p) return pages;
   next.splice(to, 0, p);
   return next;
 }
@@ -80,10 +81,10 @@ export function autofill(design: BookDesign, imageIds: string[]): BookDesign {
   const used = new Set(usedImageIds(design));
   const queue = imageIds.filter((id) => !used.has(id));
   const next = structuredClone(design);
-  if (!next.cover.imageId && queue.length) next.cover.imageId = queue.shift()!;
+  if (!next.cover.imageId && queue.length) next.cover.imageId = queue.shift() ?? null;
   for (const page of next.pages) {
     for (const slot of page.slots) {
-      if (!slot.imageId && queue.length) slot.imageId = queue.shift()!;
+      if (!slot.imageId && queue.length) slot.imageId = queue.shift() ?? null;
     }
   }
   return next;
