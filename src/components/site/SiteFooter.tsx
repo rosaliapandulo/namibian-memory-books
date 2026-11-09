@@ -1,0 +1,54 @@
+import { Link } from "@tanstack/react-router";
+import { Logo } from "./Logo";
+import { OCCASIONS } from "@/lib/occasions";
+
+export function SiteFooter() {
+  return (
+    <footer className="bg-ink-grad text-ink-foreground">
+      <div className="container-page grid gap-10 py-14 md:grid-cols-4">
+        <div className="md:col-span-2">
+          <Logo light />
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
+            Personalised photo books, designed by you and printed with care in Namibia. Delivered
+            nationwide from Windhoek.
+          </p>
+        </div>
+        <div>
+          <div className="eyebrow text-ink-muted">Occasions</div>
+          <ul className="mt-4 space-y-2 text-sm">
+            {OCCASIONS.map((o) => (
+              <li key={o.id}>
+                <Link to="/occasions/$slug" params={{ slug: o.id }} className="hover:text-gold">
+                  {o.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <div className="eyebrow text-ink-muted">Help</div>
+          <ul className="mt-4 space-y-2 text-sm">
+            <li>
+              <Link to="/how-it-works" className="hover:text-gold">How it works</Link>
+            </li>
+            <li>
+              <Link to="/pricing" className="hover:text-gold">Sizes & pricing</Link>
+            </li>
+            <li>
+              <Link to="/books" className="hover:text-gold">My books</Link>
+            </li>
+            <li>
+              <Link to="/orders" className="hover:text-gold">Track an order</Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-ink-foreground/10">
+        <div className="container-page flex flex-col gap-2 py-6 text-xs text-ink-muted sm:flex-row sm:justify-between">
+          <span>© {new Date().getFullYear()} Dune &amp; Page · Windhoek, Namibia</span>
+          <span>All prices in Namibian dollars (N$), VAT inclusive.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
