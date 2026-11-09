@@ -1,3 +1,5 @@
+import type { StudioDesign } from "./studio";
+
 // Browser-only draft storage (IndexedDB). Nothing here is uploaded to the cloud.
 export type PageLayout = 1 | 2 | 3;
 export type StoredPhoto = { id: string; name: string; file: Blob };
@@ -8,6 +10,7 @@ export type StoredDraft = {
   layouts: PageLayout[];
   step: "photos" | "editor";
   savedAt: string;
+  studio?: StudioDesign;
 };
 
 /** Splits the ordered photos into pages; page i holds layouts[i] photos (default 1). */
@@ -44,9 +47,11 @@ function open(): Promise<IDBDatabase> {
 async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
   const db = await open();
   return new Promise((resolve, reject) => {
-    const req = fn(db.transaction(STORE, mode).objectStore(STORE));
-    req.onsuccess = () => resolve(req.result as T);
-    req.onerror = () => reject(req.error);
+    const transaction = db.transaction(STORE, mode);
+    const req = fn(transaction.objectStore(STORE));
+    transaction.oncomplete = () => { db.close(); resolve(req.result as T); };
+    transaction.onerror = () => { db.close(); reject(transaction.error); };
+    transaction.onabort = () => { db.close(); reject(transaction.error); };
   });
 }
 
