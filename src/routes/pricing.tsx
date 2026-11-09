@@ -13,6 +13,8 @@ import {
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Photo book sizes & prices in N$ — Dune & Page" },
       {
         name: "description",
