@@ -1,0 +1,166 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { orderTotals, DELIVERY_OPTIONS } from "@/lib/catalog";
+import { isAvailablePaymentMethod } from "@/lib/payments/methods";
+
+const placeOrderInput = z
+  .object({
+    deliveryMethod: z.enum(DELIVERY_OPTIONS.map((d) => d.id) as [string, ...string[]]),
+    paymentMethod: z.string(),
+    recipientName: z.string().trim().min(2).max(120),
+    phone: z.string().trim().min(7).max(30),
+    addressLine1: z.string().trim().max(200).optional().default(""),
+    addressLine2: z.string().trim().max(200).optional().default(""),
+    town: z.string().trim().max(100).optional().default(""),
+    region: z.string().trim().max(60).optional().default(""),
+    postalCode: z.string().trim().max(20).optional().default(""),
+    notes: z.string().trim().max(1000).optional().default(""),
+  })
+  .superRefine((v, ctx) => {
+    if (v.deliveryMethod === "courier") {
+      if (v.addressLine1.length < 3)
+        ctx.addIssue({ code: "custom", path: ["addressLine1"], message: "Street address is required" });
+      if (v.town.length < 2) ctx.addIssue({ code: "custom", path: ["town"], message: "Town is required" });
+      if (v.region.length < 2)
+        ctx.addIssue({ code: "custom", path: ["region"], message: "Region is required" });
+    }
+  });
+
+export const placeOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => placeOrderInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId, claims } = context;
+    if (!isAvailablePaymentMethod(data.paymentMethod)) {
+      throw new Error("That payment method isn't available yet.");
+    }
+
+    // Read the cart as the signed-in user (RLS limits this to their own rows).
+    const { data: cart, error: cartError } = await supabase
+      .from("cart_items")
+      .select("id, quantity, project_id, projects(*)")
+      .eq("user_id", userId);
+    if (cartError) throw new Error(cartError.message);
+    if (!cart || cart.length === 0) throw new Error("Your cart is empty.");
+
+    const projects = cart.map((c) => {
+      const p = c.projects;
+      if (!p || p.user_id !== userId) throw new Error("A book in your cart is no longer available.");
+      if (p.status !== "draft") throw new Error(`"${p.title}" has already been ordered.`);
+      return { cartId: c.id, quantity: c.quantity, project: p };
+    });
+
+    const totals = orderTotals(
+      projects.map(({ project, quantity }) => ({
+        size: project.size,
+        cover: project.cover_type,
+        pages: project.page_count,
+        quantity,
+      })),
+      data.deliveryMethod,
+    );
+
+    const projectIds = projects.map((p) => p.project.id);
+    const { data: images, error: imgError } = await supabase
+      .from("project_images")
+      .select("id, project_id, storage_path, preview_path, file_name, width, height")
+      .in("project_id", projectIds);
+    if (imgError) throw new Error(imgError.message);
+
+    const email = typeof claims.email === "string" ? claims.email : "";
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: order, error: orderError } = await supabaseAdmin
+      .from("orders")
+      .insert({
+        user_id: userId,
+        payment_method: data.paymentMethod,
+        subtotal_cents: totals.subtotalCents,
+        delivery_cents: totals.deliveryCents,
+        total_cents: totals.totalCents,
+        delivery_method: data.deliveryMethod,
+        recipient_name: data.recipientName,
+        email,
+        phone: data.phone,
+        address_line1: data.addressLine1 || null,
+        address_line2: data.addressLine2 || null,
+        town: data.town || null,
+        region: data.region || null,
+        postal_code: data.postalCode || null,
+        customer_notes: data.notes || null,
+      })
+      .select("id, order_number")
+      .single();
+    if (orderError || !order) throw new Error(orderError?.message ?? "Could not create order");
+
+    const items = projects.map(({ project, quantity }, i) => ({
+      order_id: order.id,
+      project_id: project.id,
+      title: project.title,
+      occasion: project.occasion,
+      template_id: project.template_id,
+      size: project.size,
+      cover_type: project.cover_type,
+      page_count: project.page_count,
+      quantity,
+      unit_price_cents: totals.items[i].unitPriceCents,
+      line_total_cents: totals.items[i].lineTotalCents,
+      design_snapshot: project.design,
+      images: (images ?? []).filter((img) => img.project_id === project.id),
+    }));
+    const { error: itemsError } = await supabaseAdmin.from("order_items").insert(items);
+    if (itemsError) {
+      await supabaseAdmin.from("orders").delete().eq("id", order.id);
+      throw new Error(itemsError.message);
+    }
+
+    // Lock the ordered designs so the printed version matches what was paid for.
+    await supabaseAdmin.from("projects").update({ status: "ordered" }).in("id", projectIds);
+    await supabaseAdmin.from("cart_items").delete().eq("user_id", userId);
+
+    // Remember delivery details for next time.
+    await supabase
+      .from("profiles")
+      .update({ full_name: data.recipientName, phone: data.phone })
+      .eq("id", userId);
+
+    return { orderId: order.id, orderNumber: order.order_number };
+  });
+
+export const submitPaymentProof = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        orderId: z.string().uuid(),
+        proofPath: z.string().min(5).max(400),
+        reference: z.string().trim().max(120).optional().default(""),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: order, error } = await supabase
+      .from("orders")
+      .select("id, user_id, status, payment_status")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!order || order.user_id !== userId) throw new Error("Order not found");
+    if (!data.proofPath.startsWith(`${userId}/${order.id}/`)) throw new Error("Invalid file");
+    if (order.payment_status === "verified") throw new Error("This order is already paid.");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: updError } = await supabaseAdmin
+      .from("orders")
+      .update({
+        payment_proof_path: data.proofPath,
+        payment_reference: data.reference || null,
+        payment_status: "submitted",
+        status: order.status === "awaiting_payment" ? "payment_submitted" : order.status,
+      })
+      .eq("id", order.id);
+    if (updError) throw new Error(updError.message);
+    return { ok: true };
+  });

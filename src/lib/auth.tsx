@@ -1,0 +1,80 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
+import type { Session, User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+
+interface AuthState {
+  user: User | null;
+  session: Session | null;
+  ready: boolean;
+}
+
+const AuthContext = createContext<AuthState>({ user: null, session: null, ready: false });
+
+/** Single app-wide auth listener. Mounted once in __root. */
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [state, setState] = useState<AuthState>({ user: null, session: null, ready: false });
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setState({ session: data.session, user: data.session?.user ?? null, ready: true });
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      setState({ session, user: session?.user ?? null, ready: true });
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      router.invalidate();
+      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [router, queryClient]);
+
+  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
+
+export function useIsAdmin() {
+  const { user } = useAuth();
+  const q = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("has_role", {
+        _user_id: user!.id,
+        _role: "admin",
+      });
+      if (error) throw error;
+      return !!data;
+    },
+  });
+  return { isAdmin: !!q.data, loading: q.isLoading };
+}
+
+export function useSignOut() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    router.navigate({ to: "/", replace: true });
+  };
+}
+
+/** Only allow same-origin relative paths as post-login destinations. */
+export function safeRedirect(value: unknown): string {
+  if (typeof value !== "string") return "/books";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/books";
+  return value;
+}
