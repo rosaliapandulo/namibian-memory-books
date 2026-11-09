@@ -14,9 +14,19 @@ export const Route = createFileRoute("/occasions/$slug")({
   },
   head: ({ loaderData }) => {
     const o = loaderData ? getOccasion(loaderData.occasionId) : undefined;
-    if (!o) return { meta: [{ title: "Occasion not found — Dune & Page" }, { name: "robots", content: "noindex" }] };
+    if (!o) return { meta: [
+      { title: "Occasion not found — Dune & Page" },
+      { name: "description", content: "This photo-book occasion is unavailable." },
+      { property: "og:title", content: "Occasion not found — Dune & Page" },
+      { property: "og:description", content: "This photo-book occasion is unavailable." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ] };
     return {
       meta: [
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
         { title: `${o.name} photo books — Dune & Page` },
         { name: "description", content: o.description },
         { property: "og:title", content: `${o.name} photo books — Dune & Page` },

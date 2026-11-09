@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Save, Trash2 } from "lucide-react";
+import { ArrowRight, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BookStudio } from "@/components/book/BookStudio";
+import { migrateStudio, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
 import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-draft";
-import { buildPages, loadLocalDraft, moveItem, saveLocalDraft, type PageLayout } from "@/lib/book/local-draft";
+import { loadLocalDraft, saveLocalDraft, type PageLayout } from "@/lib/book/local-draft";
 
 export const Route = createFileRoute("/create")({
   head: () => ({
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/create")({
   component: CreateBookPage,
 });
 
-const LAYOUT_LABELS: Record<PageLayout, string> = { 1: "One large photo", 2: "Two photos", 3: "Three photos" };
+
 
 function CreateBookPage() {
   const [title, setTitle] = useState("");
@@ -33,6 +35,7 @@ function CreateBookPage() {
   const [validationError, setValidationError] = useState("");
   const [saveStatus, setSaveStatus] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [studio, setStudio] = useState<StudioDesign | null>(null);
   const urls = useRef(new Set<string>());
 
   const makeUrl = (file: Blob) => {
@@ -52,6 +55,7 @@ function CreateBookPage() {
         setOrder(d.order);
         setLayouts(d.layouts);
         setStep(d.step);
+        setStudio(migrateStudio(d));
       })
       .catch(() => setSaveStatus("Your saved draft could not be loaded in this browser."))
       .finally(() => setLoaded(true));
@@ -65,6 +69,7 @@ function CreateBookPage() {
     try {
       await saveLocalDraft({
         title, step, order, layouts,
+        ...(studio ? { studio } : {}),
         photos: photos.map((p) => ({ id: p.id, name: p.name, file: p.file })),
         savedAt: new Date().toISOString(),
       });
@@ -78,80 +83,23 @@ function CreateBookPage() {
   useEffect(() => {
     if (loaded) void persist(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, title, photos, order, layouts, step]);
+  }, [loaded, title, photos, order, layouts, step, studio]);
 
-  const byId = new Map(photos.map((p) => [p.id, p]));
-  const pages = buildPages(order, layouts);
 
   const removePhoto = (photo: CreationPhoto) => {
     URL.revokeObjectURL(photo.url);
     urls.current.delete(photo.url);
     setPhotos((c) => c.filter((p) => p.id !== photo.id));
     setOrder((c) => c.filter((id) => id !== photo.id));
+    setStudio((current) => current ? removeStudioPhoto(current, photo.id) : null);
   };
 
-  if (step === "editor") {
-    return (
-      <section className="container-page py-10 md:py-16">
-        <h1 className="break-words text-4xl sm:text-5xl">{title}</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Your draft is saved in this browser only (not in the cloud). Clearing browser data removes it.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button variant="outline" onClick={() => setStep("photos")}><ArrowLeft /> Back to photos</Button>
-          <Button onClick={() => void persist(true)}><Save /> Save draft</Button>
-        </div>
-        {saveStatus && <p role="status" className="mt-3 text-sm text-muted-foreground">{saveStatus}</p>}
+  if (!loaded) return <section className="container-page py-16"><p role="status">Loading your draft…</p></section>;
 
-        <h2 className="mt-10 text-2xl">Photo order</h2>
-        <ol className="mt-4 space-y-2">
-          {order.map((id, i) => {
-            const p = byId.get(id);
-            if (!p) return null;
-            return (
-              <li key={id} className="flex items-center gap-3 rounded-md border border-border bg-card p-2">
-                <span className="w-6 text-center text-sm text-muted-foreground">{i + 1}</span>
-                <img src={p.url} alt={p.name} className="h-12 w-12 rounded object-cover" />
-                <span className="min-w-0 flex-1 break-all text-sm">{p.name}</span>
-                <Button variant="ghost" size="icon" aria-label={`Move ${p.name} up`} disabled={i === 0} onClick={() => setOrder((c) => moveItem(c, i, i - 1))}><ArrowUp /></Button>
-                <Button variant="ghost" size="icon" aria-label={`Move ${p.name} down`} disabled={i === order.length - 1} onClick={() => setOrder((c) => moveItem(c, i, i + 1))}><ArrowDown /></Button>
-              </li>
-            );
-          })}
-        </ol>
-
-        <h2 className="mt-10 text-2xl">Pages ({pages.length})</h2>
-        <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {pages.map((page, i) => (
-            <li key={i} className="rounded-md border border-border bg-card p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium">Page {i + 1}</span>
-                <select
-                  aria-label={`Layout for page ${i + 1}`}
-                  className="rounded-md border border-input bg-background px-2 py-1 text-sm"
-                  value={page.layout}
-                  onChange={(e) => {
-                    const v = Number(e.target.value) as PageLayout;
-                    setLayouts(() => {
-                      const next = pages.map((pg) => pg.layout);
-                      next[i] = v;
-                      return next;
-                    });
-                  }}
-                >
-                  {([1, 2, 3] as PageLayout[]).map((n) => <option key={n} value={n}>{LAYOUT_LABELS[n]}</option>)}
-                </select>
-              </div>
-              <div className={`mt-3 grid aspect-square gap-1 bg-muted p-1 ${page.layout === 1 ? "grid-cols-1" : page.layout === 2 ? "grid-cols-2" : "grid-cols-2 grid-rows-2"}`}>
-                {page.photoIds.map((id, j) => {
-                  const p = byId.get(id);
-                  return p ? <img key={id} src={p.url} alt={p.name} className={`h-full w-full object-cover ${page.layout === 3 && j === 0 ? "row-span-2" : ""}`} /> : null;
-                })}
-              </div>
-              {page.photoIds.length < page.layout && <p className="mt-2 text-xs text-muted-foreground">Not enough photos left to fill this page.</p>}
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
+  if (step === "editor" && studio) {
+    return <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
+      onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
+      onOrderChange={setOrder} onSave={() => persist(true)} onBack={() => setStep("photos")} />;
   }
 
   return (
@@ -214,6 +162,7 @@ function CreateBookPage() {
             }
             setValidationError("");
             setTitle(result.draft.title);
+            setStudio((current) => current ? { ...current, front: { ...current.front, title: result.draft.title } } : migrateStudio({ title: result.draft.title, order, layouts }));
             setStep("editor");
             window.scrollTo({ top: 0, behavior: "instant" });
           }}>Continue to editor <ArrowRight /></Button>

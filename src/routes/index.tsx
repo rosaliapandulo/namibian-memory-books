@@ -11,6 +11,8 @@ import { TemplateCoverPreview } from "@/components/site/TemplateCoverPreview";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Dune & Page — Personalised photo books, printed in Namibia" },
       {
         name: "description",
