@@ -72,6 +72,9 @@
   --shadow-soft: var(--shadow-soft);
   --shadow-book: var(--shadow-book);
   --shadow-lift: var(--shadow-lift);
+  --color-studio-paper: var(--studio-paper);
+  --color-studio-dark: var(--studio-dark);
+  --color-studio-canvas: var(--studio-canvas);
 }
 
 :root {
@@ -133,6 +136,17 @@
   --shadow-soft: 0 1px 2px oklch(0.3 0.03 50 / 0.06), 0 8px 24px -12px oklch(0.3 0.03 50 / 0.18);
   --shadow-book: 0 2px 4px oklch(0.3 0.03 50 / 0.08), 0 24px 48px -20px oklch(0.3 0.05 45 / 0.35);
   --shadow-lift: 0 18px 40px -18px oklch(0.45 0.11 40 / 0.45);
+  --studio-paper: oklch(0.992 0.007 85);
+  --studio-dark: oklch(0.26 0.022 53);
+  --studio-canvas: oklch(0.936 0.013 78);
+  --studio-ivory: oklch(0.969 0.02 80);
+  --studio-terracotta: oklch(0.60 0.098 39);
+  --studio-sage: oklch(0.71 0.046 140);
+  --studio-ink: oklch(0.32 0.024 52);
+  --studio-rose: oklch(0.82 0.045 21);
+  --studio-book-shadow: 0 3px 5px color-mix(in oklab, var(--studio-dark) 10%, transparent), 0 25px 42px -15px color-mix(in oklab, var(--studio-dark) 28%, transparent);
+  --studio-gutter: linear-gradient(90deg, transparent, color-mix(in oklab, var(--studio-dark) 14%, transparent) 45%, color-mix(in oklab, var(--studio-dark) 22%, transparent) 50%, color-mix(in oklab, var(--studio-dark) 7%, transparent) 65%, transparent);
+  --studio-linen: repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in oklab, var(--studio-dark) 5%, transparent) 2px 3px), repeating-linear-gradient(0deg, transparent 0 2px, color-mix(in oklab, var(--studio-paper) 20%, transparent) 2px 3px);
 }
 
 @layer base {
@@ -241,4 +255,53 @@
   &:hover {
     background-color: #f8f8f8;
   }
+}
+
+/* Local photo-book studio. These styles do not change the storefront. */
+.studio { letter-spacing: 0; }
+.studio h1, .studio h2, .studio h3 { letter-spacing: 0; }
+.studio-workspace { display: grid; grid-template-columns: 186px minmax(0, 1fr) 272px; min-height: 660px; }
+.studio-canvas { background: var(--studio-canvas); min-width: 0; }
+.studio-open-book { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; box-shadow: var(--studio-book-shadow); border-radius: 3px; background: var(--studio-paper); }
+.studio-open-book::after { content: ""; position: absolute; top: 0; bottom: 0; left: 47.5%; width: 5%; background: var(--studio-gutter); pointer-events: none; }
+.studio-cover { background: var(--cover-colour); color: var(--cover-text); box-shadow: var(--studio-book-shadow); border-radius: 2px; }
+.studio-hardcover { border-left: 4px solid color-mix(in oklab, var(--cover-colour) 80%, var(--studio-dark)); }
+.studio-colour-ivory { --cover-colour: var(--studio-ivory); }
+.studio-colour-terracotta { --cover-colour: var(--studio-terracotta); }
+.studio-colour-sage { --cover-colour: var(--studio-sage); }
+.studio-colour-ink { --cover-colour: var(--studio-ink); }
+.studio-colour-rose { --cover-colour: var(--studio-rose); }
+.studio-text-light { --cover-text: var(--studio-paper); }
+.studio-text-dark { --cover-text: var(--studio-dark); }
+.studio-cover-photo { position: absolute; object-fit: cover; width: 80%; height: 58%; top: 8%; left: 10%; }
+.studio-style-photo .studio-cover-photo { inset: 0; width: 100%; height: 100%; }
+.studio-style-photo .studio-cover-type { background: color-mix(in oklab, var(--cover-colour) 90%, transparent); padding: 4cqw; }
+.studio-style-linen { background-image: var(--studio-linen); }
+.studio-style-linen .studio-cover-photo { width: 60%; height: 54%; left: 20%; top: 10%; }
+.studio-cover-type { position: absolute; left: 9%; right: 9%; text-align: center; overflow: hidden; max-height: 90%; }
+.studio-placement-top { top: 5%; }
+.studio-placement-center { top: 50%; transform: translateY(-50%); }
+.studio-placement-bottom { bottom: 7%; }
+.studio-cover-title { font-size: 8cqw; line-height: 1.05; overflow-wrap: anywhere; color: inherit; }
+.studio-cover-subtitle { font-size: 3.4cqw; line-height: 1.3; margin-top: 2cqw; overflow-wrap: anywhere; }
+.studio-cover-date { font-family: var(--font-sans); font-size: 2.8cqw; margin-bottom: 2cqw; }
+.studio-cover-dedication { font-size: 2.7cqw; line-height: 1.35; margin-top: 2cqw; white-space: pre-line; overflow-wrap: anywhere; }
+.studio-cover-rule { position: absolute; top: 8%; left: 45%; width: 10%; border-top: 1px solid var(--cover-text); }
+.studio-swatch { background: var(--cover-colour); border-radius: 50%; }
+.studio-layout-icon { display: grid; gap: 2px; width: 32px; height: 29px; padding: 3px; border: 1px solid var(--border); }
+.studio-layout-icon > span { background: var(--primary); opacity: .55; }
+.studio-thumbnail .book-page { box-shadow: none; }
+.studio-thumbnail .studio-cover { box-shadow: none; }
+.studio-preview-stage { width: min(100%, 920px); margin-inline: auto; }
+@media (max-width: 1100px) {
+  .studio-workspace { grid-template-columns: 150px minmax(0, 1fr) 245px; }
+}
+@media (max-width: 900px) {
+  .studio-workspace { grid-template-columns: minmax(0, 1fr); min-height: auto; }
+  .studio-structure { display: none; }
+  .studio-properties { border-top: 1px solid var(--border); border-left: none; }
+  .studio-properties-inner { max-width: 620px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio *, .studio *::after { transition: none !important; animation: none !important; }
 }
