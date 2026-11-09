@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- The initial /create page uses browser-only photo previews without saving files or projects; this keeps the minimal first version independent of existing storage and order workflows.
+- Existing navigation destinations for unfinished book, cart, order, and administration workflows have explicit unavailable-state routes without data access; this preserves typed links without pretending those workflows are implemented.

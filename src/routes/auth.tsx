@@ -13,10 +13,12 @@ import { safeRedirect, useAuth } from "@/lib/auth";
 const POST_AUTH_KEY = "dp-post-auth-redirect";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { redirect?: string; mode?: "signin" | "signup" } => ({
-    redirect: typeof s.redirect === "string" ? s.redirect : undefined,
-    mode: s.mode === "signup" ? "signup" : s.mode === "signin" ? "signin" : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): { redirect?: string; mode?: "signin" | "signup" } => {
+    const result: { redirect?: string; mode?: "signin" | "signup" } = {};
+    if (typeof s["redirect"] === "string") result.redirect = s["redirect"];
+    if (s["mode"] === "signup" || s["mode"] === "signin") result.mode = s["mode"];
+    return result;
+  },
   head: () => ({
     meta: [
       { title: "Sign in — Dune & Page" },
@@ -94,7 +96,7 @@ function AuthPage() {
       },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     if (!data.session) setCheckEmail(email);
   };
 
@@ -106,7 +108,7 @@ function AuthPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Check your inbox for a reset link.");
     setForgot(false);
   };

@@ -41,22 +41,23 @@ export function BookViewer({ design, template, coverType, aspect, images }: Prop
     return () => window.removeEventListener("keydown", onKey);
   }, [views.length]);
 
-  const view = views[Math.min(index, views.length - 1)];
+  const view: View = views[Math.min(index, views.length - 1)] ?? { kind: "cover" };
   const label =
     view.kind === "cover"
       ? "Cover"
       : view.pages.length === 2
-        ? `Pages ${view.pages[0] + 1}–${view.pages[1] + 1}`
-        : `Page ${view.pages[0] + 1}`;
+        ? `Pages ${(view.pages[0] ?? 0) + 1}–${(view.pages[1] ?? 0) + 1}`
+        : `Page ${(view.pages[0] ?? 0) + 1}`;
 
   return (
     <div className="flex flex-col items-center gap-6">
       <div
         className="flex w-full items-center justify-center"
-        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
         onTouchEnd={(e) => {
-          if (touchX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchX.current;
+          const touch = e.changedTouches[0];
+          if (touchX.current === null || !touch) return;
+          const dx = touch.clientX - touchX.current;
           if (dx < -40) setIndex((i) => Math.min(views.length - 1, i + 1));
           if (dx > 40) setIndex((i) => Math.max(0, i - 1));
           touchX.current = null;
@@ -78,10 +79,13 @@ export function BookViewer({ design, template, coverType, aspect, images }: Prop
             className="flex w-full shadow-book"
             style={{ maxWidth: `min(100%, ${aspect * view.pages.length * 70}vh, ${view.pages.length * 520}px)` }}
           >
-            {view.pages.map((p, i) => (
+            {view.pages.map((p, i) => {
+              const page = design.pages[p];
+              if (!page) return null;
+              return (
               <div key={p} className="relative flex-1">
                 <BookPage
-                  page={design.pages[p]}
+                  page={page}
                   template={template}
                   images={images}
                   aspect={aspect}
@@ -96,7 +100,8 @@ export function BookViewer({ design, template, coverType, aspect, images }: Prop
                   />
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

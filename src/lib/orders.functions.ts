@@ -104,8 +104,8 @@ export const placeOrder = createServerFn({ method: "POST" })
       cover_type: project.cover_type,
       page_count: project.page_count,
       quantity,
-      unit_price_cents: totals.items[i].unitPriceCents,
-      line_total_cents: totals.items[i].lineTotalCents,
+      unit_price_cents: totals.items[i]?.unitPriceCents ?? (() => { throw new Error("Missing book price."); })(),
+      line_total_cents: totals.items[i]?.lineTotalCents ?? (() => { throw new Error("Missing book total."); })(),
       design_snapshot: project.design,
       images: (images ?? []).filter((img) => img.project_id === project.id),
     }));

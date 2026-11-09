@@ -60,5 +60,7 @@ export const LAYOUTS: LayoutDef[] = [
 ];
 
 export function getLayout(id: LayoutId | string): LayoutDef {
-  return LAYOUTS.find((l) => l.id === id) ?? LAYOUTS[0];
+  const layout = LAYOUTS.find((l) => l.id === id) ?? LAYOUTS[0];
+  if (!layout) throw new Error("No book layouts are available.");
+  return layout;
 }

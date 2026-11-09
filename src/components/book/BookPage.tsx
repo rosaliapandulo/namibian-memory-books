@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils";
 // applied as inline styles; all sizes scale with the page via container units.
 
 interface SlotViewProps {
-  image?: RenderImage;
+  image?: RenderImage | undefined;
   crop: Crop;
-  selected?: boolean;
-  interactive?: boolean;
-  onSelect?: () => void;
-  onCropChange?: (crop: Crop) => void;
+  selected?: boolean | undefined;
+  interactive?: boolean | undefined;
+  onSelect?: (() => void) | undefined;
+  onCropChange?: ((crop: Crop) => void) | undefined;
   placeholderColor: string;
   style: CSSProperties;
 }
@@ -205,7 +205,7 @@ interface CoverProps {
   selected?: boolean;
   onSelect?: () => void;
   onCropChange?: (crop: Crop) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function BookCover({
