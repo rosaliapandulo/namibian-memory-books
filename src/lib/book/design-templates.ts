@@ -59,7 +59,7 @@ export function applyDesignTemplate(design: StudioDesign, template: DesignTempla
   const textColour = "template" as const;
   return {
     ...design, templateId: template.id, palette: template.palette, pages,
-    front: { ...design.front, ...template.cover, subtitle: design.front.subtitle || template.cover.subtitle, colour: "template", textColour, imageId: design.front.imageId ?? photos[0] ?? null },
-    back: { ...design.back, style: "minimal", font: template.cover.font, placement: "center", colour: "template", textColour, title: design.back.title || template.backTitle },
+    front: { ...design.front, ...template.cover, subtitle: !design.front.subtitle || design.front.subtitle === getDesignTemplate(design.templateId)?.cover.subtitle ? template.cover.subtitle : design.front.subtitle, colour: "template", textColour, imageId: design.front.imageId ?? photos[0] ?? null },
+    back: { ...design.back, style: "minimal", font: template.cover.font, placement: "center", colour: "template", textColour, title: !design.back.title || design.back.title === getDesignTemplate(design.templateId)?.backTitle ? template.backTitle : design.back.title },
   };
 }
