@@ -4,10 +4,12 @@ import type { BookPageData, Crop, LayoutId } from "./types";
 
 export const STUDIO_COLOURS = ["ivory", "terracotta", "sage", "ink", "rose"] as const;
 export type StudioColour = (typeof STUDIO_COLOURS)[number];
+/** Colours from a chosen design template; covers use them when colour/textColour is "template". */
+export type StudioPalette = { paper: string; ink: string; accent: string; cover: string; coverText: string; italic: boolean };
 export type StudioCover = {
   style: "editorial" | "photo" | "minimal" | "linen";
-  colour: StudioColour;
-  textColour: "light" | "dark";
+  colour: StudioColour | "template";
+  textColour: "light" | "dark" | "template";
   font: "serif" | "sans";
   placement: "top" | "center" | "bottom";
   title: string;
@@ -22,6 +24,8 @@ export type StudioDesign = {
   front: StudioCover;
   back: StudioCover;
   pages: BookPageData[];
+  templateId?: string;
+  palette?: StudioPalette;
 };
 export const studioCrop = (): Crop => ({ x: 50, y: 50, zoom: 1 });
 export const newStudioPage = (layoutId: LayoutId = "full-caption", imageIds: string[] = []): BookPageData => ({

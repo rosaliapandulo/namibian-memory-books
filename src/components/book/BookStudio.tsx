@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 type Props = {
   design: StudioDesign; photos: CreationPhoto[]; order: string[]; saveStatus: string;
   onChange: (design: StudioDesign) => void; onOrderChange: (order: string[]) => void;
-  onSave: () => Promise<void>; onBack: () => void;
+  onSave: () => Promise<void>; onBack: () => void; onDesigns: () => void;
 };
 
 const coverStyles = [{ id: "editorial", name: "Editorial" }, { id: "photo", name: "Photographic" }, { id: "minimal", name: "Minimal" }, { id: "linen", name: "Linen look" }] as const;
@@ -24,7 +24,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <div className="space-y-2"><Label className="text-xs text-muted-foreground">{label}{children}</Label></div>;
 }
 
-export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack }: Props) {
+export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns }: Props) {
   const [section, setSection] = useState<"front" | "pages" | "back">("front");
   const [pageIndex, setPageIndex] = useState(0);
   const [slot, setSlot] = useState<number | null>(null);
@@ -85,14 +85,14 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
 
   const canvas = (readOnly = false) => section !== "pages" ? (
     <div className={cn("mx-auto w-full", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]")}>
-      <StudioCoverView cover={cover} images={images} binding={design.binding} />
+      <StudioCoverView palette={design.palette} cover={cover} images={images} binding={design.binding} />
     </div>
   ) : (
     <div className={cn("studio-open-book mx-auto", zoom || readOnly ? "max-w-[980px]" : "max-w-[740px]")}>
       {[spreadStart, spreadStart + 1].map((index) => {
         const spreadPage = design.pages[index];
         return <div key={index} className={cn("relative min-w-0", !readOnly && index === currentIndex && "ring-1 ring-primary/40")}>
-          {spreadPage ? <StudioPageView page={spreadPage} images={images} interactive={!readOnly}
+          {spreadPage ? <StudioPageView palette={design.palette} font={design.front.font} page={spreadPage} images={images} interactive={!readOnly}
             selectedSlot={index === currentIndex ? slot : null}
             onSlotSelect={(i) => { setPageIndex(index); setSlot(i); setTool("photos"); }}
             onTextClick={() => { setPageIndex(index); setSlot(null); setTool("design"); document.getElementById("studio-caption")?.focus(); }}
@@ -110,7 +110,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     return <Button key={`${kind}-${index}`} variant="ghost" aria-label={`Select ${label.toLowerCase()}`} aria-pressed={active} onClick={() => selectSection(kind, index)}
       className={cn("studio-thumbnail h-auto shrink-0 flex-col gap-2 rounded-md p-2", compact ? "w-[80px]" : "w-full", active && "bg-secondary ring-1 ring-primary")}>
       <div className={cn("w-full", !compact && "max-w-[100px]")}>
-        {kind === "pages" && thumbPage ? <StudioPageView page={thumbPage} images={images} /> : <StudioCoverView cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
+        {kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} font={design.front.font} page={thumbPage} images={images} /> : <StudioCoverView palette={design.palette} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
       </div>
       <span className="text-[11px] font-normal">{label}</span>
     </Button>;
@@ -125,6 +125,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
         <Button variant="ghost" size="icon-sm" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
         <Button variant="ghost" size="icon-sm" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button>
+        <Button variant="ghost" size="sm" onClick={onDesigns}><LayoutGrid /><span className="hidden sm:inline">Designs</span></Button>
         <Button variant="outline" size="sm" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span>{saving ? "Saving…" : "Save draft"}</span></Button>
         <Button size="sm" onClick={() => setPreview(true)}><Eye /><span className="hidden sm:inline">Preview book</span><span className="sm:hidden">Preview</span></Button>
       </div>
@@ -193,9 +194,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <div><p className="text-[10px] uppercase text-primary">Cover design</p><h2 className="mt-1 text-2xl">{section === "back" ? "Back cover" : "Front cover"}</h2></div>
             <Field label="Book cover"><select aria-label="Book cover" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={design.binding} onChange={(e) => commit({ ...design, binding: e.target.value as StudioDesign["binding"] })}><option value="hardcover">Hardcover</option><option value="softcover">Softcover</option></select></Field>
             <div><Label className="text-xs text-muted-foreground">Cover template</Label><div className="mt-2 grid grid-cols-2 gap-2">{coverStyles.map((s) => <Button key={s.id} aria-label={`${s.name} cover template`} aria-pressed={cover.style === s.id} variant={cover.style === s.id ? "secondary" : "outline"} className="h-auto min-w-0 flex-col gap-2 px-2 py-2" onClick={() => updateCover({ style: s.id, placement: s.id === "minimal" ? "center" : "bottom" })}>
-              <div className="w-12"><StudioCoverView cover={{ ...cover, style: s.id, placement: s.id === "minimal" ? "center" : "bottom", title: "Memories" }} images={images} binding={design.binding} small /></div><span className="text-[11px]">{s.name}</span>
+              <div className="w-12"><StudioCoverView palette={design.palette} cover={{ ...cover, style: s.id, placement: s.id === "minimal" ? "center" : "bottom", title: "Memories" }} images={images} binding={design.binding} small /></div><span className="text-[11px]">{s.name}</span>
             </Button>)}</div>{cover.style === "linen" && <p className="mt-2 text-[11px] text-muted-foreground">Simulated printed texture, not physical linen.</p>}</div>
-            <div><Label className="text-xs text-muted-foreground">Cover colour</Label><div className="mt-2 flex gap-2">{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} cover colour`} title={colour} aria-pressed={cover.colour === colour} className={cn("studio-swatch", `studio-colour-${colour}`, cover.colour === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updateCover({ colour, textColour: colour === "ink" ? "light" : "dark" })} />)}</div></div>
+            <div><Label className="text-xs text-muted-foreground">Cover colour</Label><div className="mt-2 flex flex-wrap gap-2">{design.palette && <Button variant="ghost" size="icon-sm" aria-label="Design colour" title="Design colour" aria-pressed={cover.colour === "template"} className={cn("studio-swatch studio-colour-template", cover.colour === "template" && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ "--tpl-cover": design.palette.cover } as React.CSSProperties} onClick={() => updateCover({ colour: "template", textColour: "template" })} />}{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} cover colour`} title={colour} aria-pressed={cover.colour === colour} className={cn("studio-swatch", `studio-colour-${colour}`, cover.colour === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updateCover({ colour, textColour: colour === "ink" ? "light" : "dark" })} />)}</div></div>
             {section === "back" && <Button variant="outline" size="sm" className="w-full" onClick={() => commit({ ...design, back: { ...cover, colour: design.front.colour, font: design.front.font, textColour: design.front.textColour, style: design.front.style } })}>Match front cover</Button>}
             <Field label={section === "front" ? "Book title" : "Back cover title"}><Input aria-label={section === "front" ? "Book title" : "Back cover title"} className="mt-2" value={cover.title} onChange={(e) => updateCover({ title: e.target.value })} /></Field>
             {section === "front" && !cover.title.trim() && <p role="alert" className="text-xs text-destructive">Please enter a book title.</p>}

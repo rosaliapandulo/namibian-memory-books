@@ -271,6 +271,8 @@
 .studio-colour-sage { --cover-colour: var(--studio-sage); }
 .studio-colour-ink { --cover-colour: var(--studio-ink); }
 .studio-colour-rose { --cover-colour: var(--studio-rose); }
+.studio-colour-template { --cover-colour: var(--tpl-cover); }
+.studio-text-template { --cover-text: var(--tpl-cover-text); }
 .studio-text-light { --cover-text: var(--studio-paper); }
 .studio-text-dark { --cover-text: var(--studio-dark); }
 .studio-cover-photo { position: absolute; object-fit: cover; width: 80%; height: 58%; top: 8%; left: 10%; }

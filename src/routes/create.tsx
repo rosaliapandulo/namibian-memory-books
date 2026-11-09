@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BookStudio } from "@/components/book/BookStudio";
+import { DesignGallery } from "@/components/book/DesignGallery";
+import { applyDesignTemplate, hasCustomStyling, type DesignTemplate } from "@/lib/book/design-templates";
 import { migrateStudio, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
 import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-draft";
 import { loadLocalDraft, saveLocalDraft, type PageLayout } from "@/lib/book/local-draft";
@@ -30,7 +32,7 @@ function CreateBookPage() {
   const [photos, setPhotos] = useState<CreationPhoto[]>([]);
   const [order, setOrder] = useState<string[]>([]);
   const [layouts, setLayouts] = useState<PageLayout[]>([]);
-  const [step, setStep] = useState<"photos" | "editor">("photos");
+  const [step, setStep] = useState<"photos" | "designs" | "editor">("photos");
   const [error, setError] = useState("");
   const [validationError, setValidationError] = useState("");
   const [saveStatus, setSaveStatus] = useState("");
@@ -96,10 +98,23 @@ function CreateBookPage() {
 
   if (!loaded) return <section className="container-page py-16"><p role="status">Loading your draft…</p></section>;
 
+  const useDesign = (t: DesignTemplate) => {
+    if (!studio) return;
+    if (studio.templateId !== t.id && hasCustomStyling(studio) &&
+      !window.confirm(`Apply "${t.name}"? Your cover colours, fonts and page layouts will be replaced. Your title, photos and captions are kept.`)) return;
+    setStudio(applyDesignTemplate(studio, t, order));
+    setStep("editor");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  if (step === "designs" && studio) {
+    return <DesignGallery currentId={studio.templateId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} />;
+  }
+
   if (step === "editor" && studio) {
     return <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
-      onOrderChange={setOrder} onSave={() => persist(true)} onBack={() => setStep("photos")} />;
+      onOrderChange={setOrder} onSave={() => persist(true)} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} />;
   }
 
   return (
@@ -163,7 +178,7 @@ function CreateBookPage() {
             setValidationError("");
             setTitle(result.draft.title);
             setStudio((current) => current ? { ...current, front: { ...current.front, title: result.draft.title } } : migrateStudio({ title: result.draft.title, order, layouts }));
-            setStep("editor");
+            setStep(studio?.templateId ? "editor" : "designs");
             window.scrollTo({ top: 0, behavior: "instant" });
           }}>Continue to editor <ArrowRight /></Button>
         </div>

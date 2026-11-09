@@ -1,6 +1,6 @@
 import { BookPage } from "./BookPage";
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
-import type { StudioCover } from "@/lib/book/studio";
+import type { StudioCover, StudioPalette } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 
 const studioTemplate: BookTemplate = {
@@ -8,16 +8,21 @@ const studioTemplate: BookTemplate = {
   theme: { paper: "var(--studio-paper)", ink: "var(--studio-dark)", accent: "var(--primary)", coverBg: "var(--studio-paper)", coverInk: "var(--studio-dark)", headingFont: "serif", italicTitles: false },
 };
 
-export function StudioCoverView({ cover, images, binding, small = false }: {
-  cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; small?: boolean;
+const paletteTemplate = (p: StudioPalette, font: "serif" | "sans"): BookTemplate => ({
+  ...studioTemplate, theme: { paper: p.paper, ink: p.ink, accent: p.accent, coverBg: p.cover, coverInk: p.coverText, headingFont: font, italicTitles: p.italic },
+});
+
+export function StudioCoverView({ cover, images, binding, small = false, palette }: {
+  cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; small?: boolean; palette?: StudioPalette | undefined;
 }) {
+  const vars = palette ? ({ "--tpl-cover": palette.cover, "--tpl-cover-text": palette.coverText } as React.CSSProperties) : undefined;
   const image = cover.imageId ? images[cover.imageId] : undefined;
   return (
-    <div className={cn("studio-cover book-page aspect-square w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover")}>
+    <div className={cn("studio-cover book-page aspect-square w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover")} style={vars}>
       {image && cover.style !== "minimal" && <img src={image.url} alt="Cover photograph" draggable={false} className="studio-cover-photo" />}
       <div className={cn("studio-cover-type", `studio-placement-${cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
         {cover.date && <p className="studio-cover-date">{cover.date}</p>}
-        {cover.title && <h2 className={cn("studio-cover-title", cover.font === "sans" && "font-sans")}>{cover.title}</h2>}
+        {cover.title && <h2 className={cn("studio-cover-title", cover.font === "sans" && "font-sans", palette?.italic && cover.font === "serif" && "italic")}>{cover.title}</h2>}
         {cover.subtitle && <p className="studio-cover-subtitle">{cover.subtitle}</p>}
         {cover.dedication && <p className="studio-cover-dedication">{cover.dedication}</p>}
       </div>
@@ -26,10 +31,11 @@ export function StudioCoverView({ cover, images, binding, small = false }: {
   );
 }
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, interactive = false }: {
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, interactive = false, palette, font = "serif" }: {
+  palette?: StudioPalette | undefined; font?: "serif" | "sans";
   page: BookPageData; images: Record<string, RenderImage>; selectedSlot?: number | null;
   onSlotSelect?: (index: number) => void; onCropChange?: (index: number, crop: { x: number; y: number; zoom: number }) => void;
   onTextClick?: () => void; interactive?: boolean;
 }) {
-  return <BookPage page={page} template={studioTemplate} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} />;
+  return <BookPage page={page} template={palette ? paletteTemplate(palette, font) : studioTemplate} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} />;
 }
