@@ -162,6 +162,7 @@ function CreateBookPage() {
             }
             setValidationError("");
             setTitle(result.draft.title);
+            setStudio((current) => current ? { ...current, front: { ...current.front, title: result.draft.title } } : migrateStudio({ title: result.draft.title, order, layouts }));
             setStep("editor");
             window.scrollTo({ top: 0, behavior: "instant" });
           }}>Continue to editor <ArrowRight /></Button>

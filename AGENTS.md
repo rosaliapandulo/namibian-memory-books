@@ -29,5 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- The /create flow and basic editor persist drafts (title, photo blobs, order, per-page 1/2/3 layouts) in browser IndexedDB via src/lib/book/local-draft.ts; cloud projects need sign-in, which this flow must not require yet.
+- The /create flow uses a local visual studio with independent cover and page design persisted alongside original photo blobs in IndexedDB; migrate legacy 1/2/3-photo drafts without dropping images and never require sign-in for local editing.
+- Keep studio document operations in src/lib/book/studio.ts and rendering/tools in focused book components; reuse the shared page renderer and layout geometry so previews match edits.
 - Existing navigation destinations for unfinished book, cart, order, and administration workflows have explicit unavailable-state routes without data access; this preserves typed links without pretending those workflows are implemented.
