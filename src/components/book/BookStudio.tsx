@@ -52,6 +52,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [notice, setNotice] = useState("");
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const captionRef = useRef<HTMLTextAreaElement>(null);
   const history = useRef<{ past: StudioDesign[]; future: StudioDesign[] }>({ past: [], future: [] });
   const images: Record<string, RenderImage> = Object.fromEntries(photos.map((p) => [p.id, { id: p.id, url: p.url, width: 1024, height: 1024 }]));
   const currentIndex = Math.min(pageIndex, Math.max(0, design.pages.length - 1));
@@ -80,6 +81,18 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const updatePage = (patch: Partial<BookPageData>) => {
     if (!page) return;
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
+  };
+  const insertEmoji = (emoji: string) => {
+    if (!page) return;
+    const el = captionRef.current;
+    const start = el?.selectionStart ?? page.text.length;
+    const end = el?.selectionEnd ?? page.text.length;
+    updatePage({ text: page.text.slice(0, start) + emoji + page.text.slice(end) });
+    requestAnimationFrame(() => {
+      const pos = start + emoji.length;
+      el?.focus();
+      el?.setSelectionRange(pos, pos);
+    });
   };
   const selectSection = (next: typeof section, index = 0) => { setSection(next); setPageIndex(index); setSlot(null); setTool("design"); setConfirmRemove(false); };
   const navigate = (direction: number) => {
@@ -113,7 +126,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           {spreadPage ? <StudioPageView palette={design.palette} font={design.front.font} page={spreadPage} images={images} interactive={!readOnly}
             selectedSlot={index === currentIndex ? slot : null}
             onSlotSelect={(i) => { setPageIndex(index); setSlot(i); setTool("photos"); }}
-            onTextClick={() => { setPageIndex(index); setSlot(null); setTool("design"); document.getElementById("studio-caption")?.focus(); }}
+            onTextClick={() => { setPageIndex(index); setSlot(null); setTool("design"); const el = document.getElementById("studio-caption"); el?.scrollIntoView({ behavior: "smooth", block: "center" }); (el as HTMLTextAreaElement | null)?.focus(); }}
             onCropChange={(i, crop) => { commit({ ...design, pages: design.pages.map((p) => p.id === spreadPage.id ? { ...p, slots: p.slots.map((s, j) => j === i ? { ...s, crop } : s) } : p) }); }}
           /> : <div className="aspect-square bg-studio-paper" aria-label="Blank facing page" />}
         </div>;
@@ -233,11 +246,14 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <div className="grid grid-cols-2 gap-2">{LAYOUTS.map((l) => <Button key={l.id} variant={page.layoutId === l.id ? "secondary" : "outline"} aria-label={`${l.name} layout`} aria-pressed={page.layoutId === l.id} className="h-auto min-w-0 flex-col px-1 py-3" onClick={() => { const next = changeStudioLayout(design, page.id, l.id); commit(next); setSlot(null); if (next.pages.length > design.pages.length) setNotice("Extra photographs were kept on new pages."); }}>
               <div className={cn("studio-layout-icon", l.slots.length > 1 ? "grid-cols-2" : "grid-cols-1")}>{l.slots.length ? l.slots.map((_, i) => <span key={i} />) : <Type className="size-4 text-primary" />}</div><span className="max-w-full whitespace-normal text-center text-[11px] leading-tight">{l.name}</span>
             </Button>)}</div>
-            {getLayout(page.layoutId).text && (() => {
+            {(() => {
               const cap = page.textStyle ?? defaultCaptionStyle();
               const setCap = (patch: Partial<CaptionStyle>) => updatePage({ textStyle: { ...cap, ...patch } });
               return <div className="space-y-4">
-                <Field label="Page title or caption"><Textarea id="studio-caption" aria-label="Page caption" className="mt-2" value={page.text} onChange={(e) => updatePage({ text: e.target.value })} /></Field>
+                {!getLayout(page.layoutId).text && <div className="rounded-md border border-border bg-secondary/50 p-3 text-xs text-muted-foreground">
+                  This layout has no caption area, so your caption will not show on the page yet. <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => { commit(changeStudioLayout(design, page.id, "full-caption")); setSlot(null); }}>Switch to the “Photo + caption” layout</button> to display it.
+                </div>}
+                <Field label="Page title or caption"><Textarea ref={captionRef} id="studio-caption" aria-label="Page caption" className="mt-2" value={page.text} onChange={(e) => updatePage({ text: e.target.value })} /></Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Caption font"><select aria-label="Caption font" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cap.font} onChange={(e) => setCap({ font: e.target.value as CaptionStyle["font"] })}><option value="serif">Elegant serif</option><option value="sans">Clean sans-serif</option><option value="script">Handwritten</option><option value="playful">Playful</option></select></Field>
                   <Field label="Caption size"><select aria-label="Caption size" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cap.size} onChange={(e) => setCap({ size: e.target.value as CaptionStyle["size"] })}><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></Field>
@@ -246,7 +262,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 <div><Label className="text-xs text-muted-foreground">Caption alignment</Label><div className="mt-2 flex gap-2">{([{ id: "left", name: "Left", Icon: AlignLeft }, { id: "center", name: "Centre", Icon: AlignCenter }, { id: "right", name: "Right", Icon: AlignRight }] as const).map(({ id, name, Icon }) => <Button key={id} variant={cap.align === id ? "secondary" : "outline"} size="sm" aria-label={`Align caption ${name.toLowerCase()}`} aria-pressed={cap.align === id} onClick={() => setCap({ align: id })}><Icon />{name}</Button>)}</div></div>
                 <div>
                   <Button variant="outline" size="sm" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(!emojiOpen)}><Smile />Add emoji</Button>
-                  {emojiOpen && <div role="group" aria-label="Choose an emoji" className="mt-2 grid grid-cols-7 gap-1 rounded-md border border-border p-2">{CAPTION_EMOJIS.map(({ emoji, name }) => <Button key={name} variant="ghost" size="icon-sm" className="text-base" aria-label={`Insert ${name} emoji`} title={name} onClick={() => updatePage({ text: page.text + emoji })}>{emoji}</Button>)}</div>}
+                  {emojiOpen && <div role="group" aria-label="Choose an emoji" className="mt-2 grid grid-cols-6 gap-1 rounded-md border border-border p-2 sm:grid-cols-7">{CAPTION_EMOJIS.map(({ emoji, name }) => <Button key={name} variant="ghost" size="icon-sm" className="text-base" aria-label={`Insert ${name} emoji`} title={name} onClick={() => insertEmoji(emoji)}>{emoji}</Button>)}</div>}
                 </div>
               </div>;
             })()}
