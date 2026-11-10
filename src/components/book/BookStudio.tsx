@@ -1,16 +1,35 @@
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { StudioCoverDisplay, StudioCoverView, StudioPageView } from "./StudioBook";
 import { LAYOUTS, getLayout } from "@/lib/book/layouts";
-import { changeStudioLayout, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, type StudioCover, type StudioDesign } from "@/lib/book/studio";
+import { changeStudioLayout, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
-import type { BookPageData, RenderImage } from "@/lib/book/types";
+import type { BookPageData, CaptionStyle, RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
+
+const CAPTION_COLOUR_SWATCHES: { id: CaptionStyle["colour"]; name: string; value: string }[] = [
+  { id: "ink", name: "Ink", value: "var(--studio-dark)" },
+  { id: "terracotta", name: "Terracotta", value: "var(--studio-terracotta)" },
+  { id: "sage", name: "Sage", value: "var(--studio-sage)" },
+  { id: "rose", name: "Rose", value: "var(--studio-rose)" },
+  { id: "gold", name: "Gold", value: "var(--gold)" },
+];
+const CAPTION_EMOJIS: { emoji: string; name: string }[] = [
+  { emoji: "❤️", name: "love heart" }, { emoji: "💕", name: "two hearts" }, { emoji: "🥰", name: "smiling with hearts" },
+  { emoji: "💍", name: "wedding ring" }, { emoji: "👰", name: "bride" }, { emoji: "🤵", name: "groom" },
+  { emoji: "🎂", name: "birthday cake" }, { emoji: "🎉", name: "celebration" }, { emoji: "🎈", name: "balloon" },
+  { emoji: "🎁", name: "gift" }, { emoji: "🥂", name: "champagne toast" }, { emoji: "⭐", name: "star" },
+  { emoji: "👶", name: "baby" }, { emoji: "🍼", name: "baby bottle" }, { emoji: "👣", name: "baby footprints" },
+  { emoji: "👨‍👩‍👧‍👦", name: "family" }, { emoji: "🏠", name: "family home" }, { emoji: "😊", name: "smile" },
+  { emoji: "✈️", name: "aeroplane travel" }, { emoji: "🏖️", name: "beach holiday" }, { emoji: "🌍", name: "globe" },
+  { emoji: "🌅", name: "sunset" }, { emoji: "🐘", name: "elephant" }, { emoji: "🌻", name: "sunflower" },
+  { emoji: "🎓", name: "graduation" }, { emoji: "🏆", name: "trophy" }, { emoji: "📸", name: "camera memories" },
+];
 
 type Props = {
   design: StudioDesign; photos: CreationPhoto[]; order: string[]; saveStatus: string;
