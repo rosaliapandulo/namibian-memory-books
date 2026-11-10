@@ -13,3 +13,7 @@
 ## Focused front-cover templates
 - [x] Add five original selectable styles, retaining the original four and customer cover details.
 - [x] Verify all nine selections, cover controls and phone/tablet/desktop presentation.
+## Caption styling
+- [ ] Caption font (serif/sans/script/playful), size, colour and alignment controls with live preview.
+- [ ] Emoji panel for captions; styling persists with the browser draft and survives layout changes.
+- [ ] Verify in browser on desktop and mobile; report limits.

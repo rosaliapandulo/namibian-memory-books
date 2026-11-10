@@ -39,6 +39,17 @@ describe("Visual studio draft rules", () => {
     page.text = "Family holiday";
     expect(migrateStudio({ title: "Our memories", order: [], layouts: [], studio: JSON.parse(JSON.stringify(design)) })).toEqual(design);
   });
+  it("keeps caption text and styling when the page layout changes", () => {
+    const original = legacy();
+    const page = original.pages[0];
+    if (!page) throw new Error("Missing fixture page");
+    page.text = "Our first holiday ❤️";
+    page.textStyle = { font: "script", size: "large", colour: "terracotta", align: "right" };
+    const next = changeStudioLayout(original, page.id, "two-columns");
+    const moved = next.pages.find((p) => p.id === page.id);
+    expect(moved?.text).toBe("Our first holiday ❤️");
+    expect(moved?.textStyle).toEqual({ font: "script", size: "large", colour: "terracotta", align: "right" });
+  });
   it("removes deleted uploads from both covers and page slots", () => {
     const next = removeStudioPhoto(legacy(), "a");
     expect(next.front.imageId).toBeNull();

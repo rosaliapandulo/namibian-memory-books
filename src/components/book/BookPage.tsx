@@ -183,18 +183,20 @@ export function BookPage({
           className={cn(
             "absolute flex items-center justify-center overflow-hidden px-[2cqw]",
             interactive && "cursor-text",
-            layout.text.align === "center" ? "text-center" : "text-left",
           )}
-          style={rectStyle(layout.text)}
+          style={{ ...rectStyle(layout.text), textAlign: page.textStyle?.align ?? layout.text.align }}
         >
           {page.text ? (
             <p
               className={cn(
-                "whitespace-pre-line leading-snug",
-                t.headingFont === "serif" ? "font-display" : "font-sans",
-                isTextPage ? "text-[6.5cqw]" : "text-[3.6cqw]",
-                isTextPage && t.italicTitles && "italic",
+                "w-full whitespace-pre-line leading-snug",
+                page.textStyle ? CAPTION_FONTS[page.textStyle.font] : t.headingFont === "serif" ? "font-display" : "font-sans",
+                isTextPage && !page.textStyle && t.italicTitles && "italic",
               )}
+              style={{
+                fontSize: `${(isTextPage ? 6.5 : 3.6) * CAPTION_SIZES[page.textStyle?.size ?? "medium"]}cqw`,
+                color: page.textStyle ? CAPTION_COLOURS[page.textStyle.colour] : undefined,
+              }}
             >
               {page.text}
             </p>
