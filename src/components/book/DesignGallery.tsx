@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ArrowLeft, Eye, X } from "lucide-react";
+import { ArrowLeft, Check, Eye, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StudioCoverView, StudioPageView } from "./StudioBook";
+import { StudioCoverDisplay, StudioPageView } from "./StudioBook";
 import { DESIGN_CATEGORIES, DESIGN_TEMPLATES, type DesignCategory, type DesignTemplate } from "@/lib/book/design-templates";
 import { newStudioPage, type StudioCover } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
@@ -48,11 +48,11 @@ export function DesignGallery({ currentId, onUse, onBack }: { currentId?: string
       {(["All", ...DESIGN_CATEGORIES] as const).map((c) => <Button key={c} size="sm" variant={filter === c ? "default" : "outline"} aria-pressed={filter === c} onClick={() => setFilter(c)}>{c}</Button>)}
     </div>
     <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {shown.map((t) => <li key={t.id} className="flex flex-col overflow-hidden rounded-md border border-border bg-card">
-        <div className="studio-canvas p-8"><div className="mx-auto max-w-[220px]"><StudioCoverView cover={sampleCover(t)} images={sampleImages(t)} binding="hardcover" palette={t.palette} /></div></div>
+      {shown.map((t) => <li key={t.id} className={cn("flex flex-col overflow-hidden rounded-md border bg-card", currentId === t.id ? "border-primary shadow-soft ring-2 ring-primary/40" : "border-border")}>
+        <div className="studio-canvas px-8 pb-2 pt-8"><div className="mx-auto max-w-[240px]"><StudioCoverDisplay cover={sampleCover(t)} images={sampleImages(t)} binding="hardcover" palette={t.palette} /></div></div>
         <div className="flex flex-1 flex-col p-4">
           <p className="text-[11px] uppercase text-primary">{t.category}</p>
-          <h2 className="mt-1 text-2xl">{t.name}{currentId === t.id && <span className="ml-2 align-middle font-sans text-xs text-muted-foreground">(current)</span>}</h2>
+          <h2 className="mt-1 text-2xl">{t.name}{currentId === t.id && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 align-middle font-sans text-[11px] text-primary-foreground"><Check className="size-3" />Current design</span>}</h2>
           <p className="mt-1 flex-1 text-sm text-muted-foreground">{t.description}</p>
           <div className="mt-4 flex gap-2">
             <Button variant="outline" size="sm" onClick={() => setPreview(t)} aria-label={`Preview ${t.name}`}><Eye />Preview design</Button>
@@ -68,9 +68,9 @@ export function DesignGallery({ currentId, onUse, onBack }: { currentId?: string
       </div>
       <div className="studio-canvas space-y-10 px-5 py-10">
         <div className="mx-auto grid max-w-[760px] grid-cols-[1fr_28px_1fr] items-start gap-3">
-          <figure><StudioCoverView cover={sampleCover(preview, true)} images={sampleImages(preview)} binding="hardcover" palette={preview.palette} /><figcaption className="mt-2 text-center text-xs">Back cover</figcaption></figure>
+          <figure><StudioCoverDisplay back cover={sampleCover(preview, true)} images={sampleImages(preview)} binding="hardcover" palette={preview.palette} /><figcaption className="mt-2 text-center text-xs">Back cover</figcaption></figure>
           <figure><Spine t={preview} /><figcaption className="mt-2 text-center text-xs">Spine</figcaption></figure>
-          <figure><StudioCoverView cover={sampleCover(preview)} images={sampleImages(preview)} binding="hardcover" palette={preview.palette} /><figcaption className="mt-2 text-center text-xs">Front cover</figcaption></figure>
+          <figure><StudioCoverDisplay cover={sampleCover(preview)} images={sampleImages(preview)} binding="hardcover" palette={preview.palette} /><figcaption className="mt-2 text-center text-xs">Front cover</figcaption></figure>
         </div>
         <figure className="mx-auto max-w-[760px]">
           <div className="studio-open-book">
