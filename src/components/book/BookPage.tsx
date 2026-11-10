@@ -1,8 +1,24 @@
 import { useRef, type CSSProperties, type PointerEvent } from "react";
 import { ImagePlus } from "lucide-react";
 import { getLayout } from "@/lib/book/layouts";
-import type { BookPageData, BookTemplate, CoverData, Crop, RenderImage } from "@/lib/book/types";
+import type { BookPageData, BookTemplate, CaptionColour, CaptionFont, CoverData, Crop, RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
+
+const CAPTION_FONTS: Record<CaptionFont, string> = {
+  serif: "font-display",
+  sans: "font-sans",
+  script: "font-script",
+  playful: "font-playful",
+};
+const CAPTION_COLOURS: Record<CaptionColour, string> = {
+  ink: "var(--studio-dark)",
+  terracotta: "var(--studio-terracotta)",
+  sage: "var(--studio-sage)",
+  rose: "var(--studio-rose)",
+  gold: "var(--gold)",
+};
+/** Caption size as a multiplier of the layout's base caption size. */
+const CAPTION_SIZES = { small: 0.8, medium: 1, large: 1.35 } as const;
 
 // Book renderer. Colours come from the template (printed content), so they are
 // applied as inline styles; all sizes scale with the page via container units.
