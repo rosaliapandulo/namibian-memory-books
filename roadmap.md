@@ -9,4 +9,4 @@
 ## Editor visual polish
 - [x] Faux-3D cover (spine shade, page edge, floor shadow) in editor canvas and gallery.
 - [x] Larger gallery cards with clear "Current design" selected state; stronger selected thumbnails.
-- [ ] Verify in browser: gallery, editor covers, spread, save/refresh; report limits.
+- [x] Verify in browser: gallery, editor covers, spread, save/refresh; report limits.
