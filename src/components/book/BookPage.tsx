@@ -1,8 +1,24 @@
 import { useRef, type CSSProperties, type PointerEvent } from "react";
 import { ImagePlus } from "lucide-react";
 import { getLayout } from "@/lib/book/layouts";
-import type { BookPageData, BookTemplate, CoverData, Crop, RenderImage } from "@/lib/book/types";
+import type { BookPageData, BookTemplate, CaptionColour, CaptionFont, CoverData, Crop, RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
+
+const CAPTION_FONTS: Record<CaptionFont, string> = {
+  serif: "font-display",
+  sans: "font-sans",
+  script: "font-script",
+  playful: "font-playful",
+};
+const CAPTION_COLOURS: Record<CaptionColour, string> = {
+  ink: "var(--studio-dark)",
+  terracotta: "var(--studio-terracotta)",
+  sage: "var(--studio-sage)",
+  rose: "var(--studio-rose)",
+  gold: "var(--gold)",
+};
+/** Caption size as a multiplier of the layout's base caption size. */
+const CAPTION_SIZES = { small: 0.8, medium: 1, large: 1.35 } as const;
 
 // Book renderer. Colours come from the template (printed content), so they are
 // applied as inline styles; all sizes scale with the page via container units.
@@ -167,18 +183,20 @@ export function BookPage({
           className={cn(
             "absolute flex items-center justify-center overflow-hidden px-[2cqw]",
             interactive && "cursor-text",
-            layout.text.align === "center" ? "text-center" : "text-left",
           )}
-          style={rectStyle(layout.text)}
+          style={{ ...rectStyle(layout.text), textAlign: page.textStyle?.align ?? layout.text.align }}
         >
           {page.text ? (
             <p
               className={cn(
-                "whitespace-pre-line leading-snug",
-                t.headingFont === "serif" ? "font-display" : "font-sans",
-                isTextPage ? "text-[6.5cqw]" : "text-[3.6cqw]",
-                isTextPage && t.italicTitles && "italic",
+                "w-full whitespace-pre-line leading-snug",
+                page.textStyle ? CAPTION_FONTS[page.textStyle.font] : t.headingFont === "serif" ? "font-display" : "font-sans",
+                isTextPage && !page.textStyle && t.italicTitles && "italic",
               )}
+              style={{
+                fontSize: `${(isTextPage ? 6.5 : 3.6) * CAPTION_SIZES[page.textStyle?.size ?? "medium"]}cqw`,
+                color: page.textStyle ? CAPTION_COLOURS[page.textStyle.colour] : undefined,
+              }}
             >
               {page.text}
             </p>
