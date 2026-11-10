@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { StudioCoverDisplay, StudioCoverView, StudioPageView } from "./StudioBook";
 import { LAYOUTS, getLayout } from "@/lib/book/layouts";
-import { changeStudioLayout, newStudioPage, placeStudioPhoto, STUDIO_COLOURS, type StudioCover, type StudioDesign } from "@/lib/book/studio";
+import { changeStudioLayout, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import type { BookPageData, RenderImage } from "@/lib/book/types";
@@ -17,8 +17,6 @@ type Props = {
   onChange: (design: StudioDesign) => void; onOrderChange: (order: string[]) => void;
   onSave: () => Promise<void>; onBack: () => void; onDesigns: () => void;
 };
-
-const coverStyles = [{ id: "editorial", name: "Editorial" }, { id: "photo", name: "Photographic" }, { id: "minimal", name: "Minimal" }, { id: "linen", name: "Linen look" }] as const;
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <div className="space-y-2"><Label className="text-xs text-muted-foreground">{label}{children}</Label></div>;
@@ -193,11 +191,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           </div> : section !== "pages" ? <div className="space-y-5">
             <div><p className="text-[10px] uppercase text-primary">Cover design</p><h2 className="mt-1 text-2xl">{section === "back" ? "Back cover" : "Front cover"}</h2></div>
             <Field label="Book cover"><select aria-label="Book cover" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={design.binding} onChange={(e) => commit({ ...design, binding: e.target.value as StudioDesign["binding"] })}><option value="hardcover">Hardcover</option><option value="softcover">Softcover</option></select></Field>
-            <div><Label className="text-xs text-muted-foreground">Cover template</Label><div className="mt-2 grid grid-cols-2 gap-2">{coverStyles.map((s) => <Button key={s.id} aria-label={`${s.name} cover template`} aria-pressed={cover.style === s.id} variant={cover.style === s.id ? "secondary" : "outline"} className="h-auto min-w-0 flex-col gap-2 px-2 py-2" onClick={() => updateCover({ style: s.id, placement: s.id === "minimal" ? "center" : "bottom" })}>
-              <div className="w-12"><StudioCoverView palette={design.palette} cover={{ ...cover, style: s.id, placement: s.id === "minimal" ? "center" : "bottom", title: "Memories" }} images={images} binding={design.binding} small /></div><span className="text-[11px]">{s.name}</span>
+            <div><Label className="text-xs text-muted-foreground">Cover template</Label><div className="mt-2 grid grid-cols-2 gap-2">{(section === "back" ? STUDIO_COVER_STYLES.slice(0, 4) : STUDIO_COVER_STYLES).map((s) => <Button key={s.id} aria-label={`${s.name} cover template`} aria-pressed={cover.style === s.id} variant={cover.style === s.id ? "secondary" : "outline"} className="h-auto min-w-0 flex-col gap-2 px-2 py-2" onClick={() => updateCover(selectStudioCoverStyle(cover, s.id))}>
+              <div className="w-12"><StudioCoverView palette={design.palette} cover={{ ...selectStudioCoverStyle(cover, s.id), title: "Memories" }} images={images} binding={design.binding} small /></div><span className="max-w-full whitespace-normal text-center text-[11px] leading-tight">{s.name}</span>
             </Button>)}</div>{cover.style === "linen" && <p className="mt-2 text-[11px] text-muted-foreground">Simulated printed texture, not physical linen.</p>}</div>
             <div><Label className="text-xs text-muted-foreground">Cover colour</Label><div className="mt-2 flex flex-wrap gap-2">{design.palette && <Button variant="ghost" size="icon-sm" aria-label="Design colour" title="Design colour" aria-pressed={cover.colour === "template"} className={cn("studio-swatch studio-colour-template", cover.colour === "template" && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ "--tpl-cover": design.palette.cover } as React.CSSProperties} onClick={() => updateCover({ colour: "template", textColour: "template" })} />}{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} cover colour`} title={colour} aria-pressed={cover.colour === colour} className={cn("studio-swatch", `studio-colour-${colour}`, cover.colour === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updateCover({ colour, textColour: colour === "ink" ? "light" : "dark" })} />)}</div></div>
-            {section === "back" && <Button variant="outline" size="sm" className="w-full" onClick={() => commit({ ...design, back: { ...cover, colour: design.front.colour, font: design.front.font, textColour: design.front.textColour, style: design.front.style } })}>Match front cover</Button>}
+            {section === "back" && <Button variant="outline" size="sm" className="w-full" onClick={() => commit({ ...design, back: { ...cover, colour: design.front.colour, font: design.front.font, textColour: design.front.textColour, style: STUDIO_COVER_STYLES.slice(0, 4).some((s) => s.id === design.front.style) ? design.front.style : cover.style } })}>Match front cover</Button>}
             <Field label={section === "front" ? "Book title" : "Back cover title"}><Input aria-label={section === "front" ? "Book title" : "Back cover title"} className="mt-2" value={cover.title} onChange={(e) => updateCover({ title: e.target.value })} /></Field>
             {section === "front" && !cover.title.trim() && <p role="alert" className="text-xs text-destructive">Please enter a book title.</p>}
             <Field label="Subtitle"><Input aria-label="Subtitle" className="mt-2" value={cover.subtitle} onChange={(e) => updateCover({ subtitle: e.target.value })} /></Field>

@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { changeStudioLayout, migrateStudio, placeStudioPhoto, removeStudioPhoto } from "./studio";
+import { changeStudioLayout, migrateStudio, placeStudioPhoto, removeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES } from "./studio";
 
 const legacy = () => migrateStudio({ title: "Our memories", order: ["a", "b", "c", "d", "e", "f"], layouts: [1, 2, 3] });
 describe("Visual studio draft rules", () => {
+  it.each(STUDIO_COVER_STYLES)("selecting $name preserves cover content and chosen colour", ({ id }) => {
+    const cover = { ...legacy().front, title: "Our memories", subtitle: "Our family", date: "2026", dedication: "For Mum", colour: "sage" as const, imageId: "a" };
+    const next = selectStudioCoverStyle(cover, id);
+    expect(next.style).toBe(id);
+    expect(next).toEqual({ ...cover, style: id, placement: id === "minimal" ? "center" : "bottom" });
+  });
   it("retains old titles, photo order and 1/2/3 layouts", () => {
     const design = legacy();
     expect(design.front.title).toBe("Our memories");

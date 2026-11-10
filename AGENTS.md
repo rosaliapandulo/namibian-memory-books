@@ -31,4 +31,5 @@ use the editor.
 
 - The /create flow uses a local visual studio with independent cover and page design persisted alongside original photo blobs in IndexedDB; migrate legacy 1/2/3-photo drafts without dropping images and never require sign-in for local editing.
 - Keep studio document operations in src/lib/book/studio.ts and rendering/tools in focused book components; reuse the shared page renderer and layout geometry so previews match edits.
+- Front-cover styles share the studio cover renderer and style registry; selection changes only cover styling, not customer content or interior typography, and the back-cover gallery retains its original four choices.
 - Existing navigation destinations for unfinished book, cart, order, and administration workflows have explicit unavailable-state routes without data access; this preserves typed links without pretending those workflows are implemented.

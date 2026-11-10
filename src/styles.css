@@ -289,6 +289,28 @@
 .studio-cover-date { font-family: var(--font-sans); font-size: 2.8cqw; margin-bottom: 2cqw; }
 .studio-cover-dedication { font-size: 2.7cqw; line-height: 1.35; margin-top: 2cqw; white-space: pre-line; overflow-wrap: anywhere; }
 .studio-cover-rule { position: absolute; top: 8%; left: 45%; width: 10%; border-top: 1px solid var(--cover-text); }
+/* Additional front-cover treatments retain the customer's background and ink choices. */
+.studio-cover-ornament { position: absolute; top: 5%; left: 45%; width: 10%; color: var(--cover-text); }
+.studio-cover-ornament svg { width: 100%; height: auto; }
+.studio-style-travel .studio-cover-photo { top: 19%; left: 8%; width: 84%; height: 44%; }
+.studio-style-travel::after { content: ""; position: absolute; inset: 3%; border: 1px dashed var(--cover-text); opacity: .45; pointer-events: none; }
+.studio-style-travel .studio-cover-title { font-weight: 700; text-align: left; }
+.studio-style-travel .studio-cover-type { text-align: left; }
+.studio-style-family .studio-cover-photo { top: 17%; left: 19%; width: 62%; height: 44%; border-radius: 45% 45% 3% 3%; border: 2cqw solid color-mix(in oklab, var(--studio-paper) 70%, var(--cover-colour)); }
+.studio-style-family .studio-cover-title { font-weight: 600; }
+.studio-style-family .studio-cover-ornament { color: var(--cover-text); }
+.studio-style-wedding::after { content: ""; position: absolute; inset: 4%; border: 1px solid var(--cover-text); outline: 1px solid color-mix(in oklab, var(--gold) 65%, var(--cover-text)); outline-offset: 1cqw; pointer-events: none; }
+.studio-style-wedding .studio-cover-photo { top: 19%; left: 25%; width: 50%; height: 41%; border-radius: 50%; }
+.studio-style-wedding .studio-cover-title { font-style: italic; font-weight: 400; }
+.studio-style-wedding .studio-cover-ornament { top: 7%; }
+.studio-style-namibia .studio-cover-photo { top: 0; left: 30%; width: 70%; height: 62%; }
+.studio-style-namibia .studio-cover-ornament { top: 20%; left: 8%; width: 15%; }
+.studio-style-namibia::after { content: ""; position: absolute; left: 0; right: 0; top: 59%; height: 4%; background: var(--gold); clip-path: polygon(0 100%, 10% 0, 20% 100%, 30% 0, 40% 100%, 50% 0, 60% 100%, 70% 0, 80% 100%, 90% 0, 100% 100%); pointer-events: none; }
+.studio-style-namibia .studio-cover-title { font-weight: 700; text-transform: uppercase; font-size: 7cqw; }
+.studio-style-graduation .studio-cover-photo { top: 19%; left: 25%; width: 50%; height: 40%; border: 1cqw solid var(--gold); }
+.studio-style-graduation .studio-cover-title { font-weight: 600; }
+.studio-style-graduation .studio-cover-type { border-top: 1px solid var(--gold); padding-top: 3cqw; }
+.studio-style-graduation::after { content: ""; position: absolute; top: 0; bottom: 0; left: 5%; width: 2%; background: var(--gold); pointer-events: none; }
 .studio-swatch { background: var(--cover-colour); border-radius: 50%; }
 .studio-layout-icon { display: grid; gap: 2px; width: 32px; height: 29px; padding: 3px; border: 1px solid var(--border); }
 .studio-layout-icon > span { background: var(--primary); opacity: .55; }
