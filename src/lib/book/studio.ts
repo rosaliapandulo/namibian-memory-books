@@ -1,6 +1,9 @@
 import { buildPages, type StoredDraft } from "./local-draft";
 import { getLayout } from "./layouts";
-import type { BookPageData, Crop, LayoutId } from "./types";
+import type { BookPageData, CaptionStyle, Crop, LayoutId } from "./types";
+
+/** Fallback when a page has no caption styling yet (older drafts). */
+export const defaultCaptionStyle = (): CaptionStyle => ({ font: "serif", size: "medium", colour: "ink", align: "center" });
 
 export const STUDIO_COLOURS = ["ivory", "terracotta", "sage", "ink", "rose"] as const;
 export type StudioColour = (typeof STUDIO_COLOURS)[number];

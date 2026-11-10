@@ -25,11 +25,25 @@ export interface Slot {
   crop: Crop;
 }
 
+export type CaptionFont = "serif" | "sans" | "script" | "playful";
+export type CaptionSize = "small" | "medium" | "large";
+export type CaptionColour = "ink" | "terracotta" | "sage" | "rose" | "gold";
+export type CaptionAlign = "left" | "center" | "right";
+
+/** Optional styling for a page caption; absent means the template default. */
+export interface CaptionStyle {
+  font: CaptionFont;
+  size: CaptionSize;
+  colour: CaptionColour;
+  align: CaptionAlign;
+}
+
 export interface BookPageData {
   id: string;
   layoutId: LayoutId;
   slots: Slot[];
   text: string;
+  textStyle?: CaptionStyle | undefined;
 }
 
 export interface CoverData {
