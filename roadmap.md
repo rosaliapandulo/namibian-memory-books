@@ -6,3 +6,7 @@
 ## Design gallery
 - [x] 12 original templates across 8 categories, filters, previews (front, back, spine, spread).
 - [x] Apply/switch designs keeping title, photos and captions; saved with the draft.
+## Editor visual polish
+- [x] Faux-3D cover (spine shade, page edge, floor shadow) in editor canvas and gallery.
+- [x] Larger gallery cards with clear "Current design" selected state; stronger selected thumbnails.
+- [ ] Verify in browser: gallery, editor covers, spread, save/refresh; report limits.
