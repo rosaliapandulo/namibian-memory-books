@@ -51,6 +51,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const history = useRef<{ past: StudioDesign[]; future: StudioDesign[] }>({ past: [], future: [] });
   const images: Record<string, RenderImage> = Object.fromEntries(photos.map((p) => [p.id, { id: p.id, url: p.url, width: 1024, height: 1024 }]));
   const currentIndex = Math.min(pageIndex, Math.max(0, design.pages.length - 1));
@@ -232,7 +233,23 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <div className="grid grid-cols-2 gap-2">{LAYOUTS.map((l) => <Button key={l.id} variant={page.layoutId === l.id ? "secondary" : "outline"} aria-label={`${l.name} layout`} aria-pressed={page.layoutId === l.id} className="h-auto min-w-0 flex-col px-1 py-3" onClick={() => { const next = changeStudioLayout(design, page.id, l.id); commit(next); setSlot(null); if (next.pages.length > design.pages.length) setNotice("Extra photographs were kept on new pages."); }}>
               <div className={cn("studio-layout-icon", l.slots.length > 1 ? "grid-cols-2" : "grid-cols-1")}>{l.slots.length ? l.slots.map((_, i) => <span key={i} />) : <Type className="size-4 text-primary" />}</div><span className="max-w-full whitespace-normal text-center text-[11px] leading-tight">{l.name}</span>
             </Button>)}</div>
-            {getLayout(page.layoutId).text && <Field label="Page title or caption"><Textarea id="studio-caption" aria-label="Page caption" className="mt-2" value={page.text} onChange={(e) => updatePage({ text: e.target.value })} /></Field>}
+            {getLayout(page.layoutId).text && (() => {
+              const cap = page.textStyle ?? defaultCaptionStyle();
+              const setCap = (patch: Partial<CaptionStyle>) => updatePage({ textStyle: { ...cap, ...patch } });
+              return <div className="space-y-4">
+                <Field label="Page title or caption"><Textarea id="studio-caption" aria-label="Page caption" className="mt-2" value={page.text} onChange={(e) => updatePage({ text: e.target.value })} /></Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Caption font"><select aria-label="Caption font" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cap.font} onChange={(e) => setCap({ font: e.target.value as CaptionStyle["font"] })}><option value="serif">Elegant serif</option><option value="sans">Clean sans-serif</option><option value="script">Handwritten</option><option value="playful">Playful</option></select></Field>
+                  <Field label="Caption size"><select aria-label="Caption size" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cap.size} onChange={(e) => setCap({ size: e.target.value as CaptionStyle["size"] })}><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></Field>
+                </div>
+                <div><Label className="text-xs text-muted-foreground">Caption colour</Label><div className="mt-2 flex flex-wrap gap-2">{CAPTION_COLOUR_SWATCHES.map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} caption colour`} title={c.name} aria-pressed={cap.colour === c.id} className={cn("rounded-full border border-border", cap.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => setCap({ colour: c.id })} />)}</div></div>
+                <div><Label className="text-xs text-muted-foreground">Caption alignment</Label><div className="mt-2 flex gap-2">{([{ id: "left", name: "Left", Icon: AlignLeft }, { id: "center", name: "Centre", Icon: AlignCenter }, { id: "right", name: "Right", Icon: AlignRight }] as const).map(({ id, name, Icon }) => <Button key={id} variant={cap.align === id ? "secondary" : "outline"} size="sm" aria-label={`Align caption ${name.toLowerCase()}`} aria-pressed={cap.align === id} onClick={() => setCap({ align: id })}><Icon />{name}</Button>)}</div></div>
+                <div>
+                  <Button variant="outline" size="sm" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(!emojiOpen)}><Smile />Add emoji</Button>
+                  {emojiOpen && <div role="group" aria-label="Choose an emoji" className="mt-2 grid grid-cols-7 gap-1 rounded-md border border-border p-2">{CAPTION_EMOJIS.map(({ emoji, name }) => <Button key={name} variant="ghost" size="icon-sm" className="text-base" aria-label={`Insert ${name} emoji`} title={name} onClick={() => updatePage({ text: page.text + emoji })}>{emoji}</Button>)}</div>}
+                </div>
+              </div>;
+            })()}
             <div className="flex flex-wrap gap-2">{page.slots.map((s, i) => <Button key={i} variant="outline" size="sm" onClick={() => { setSlot(i); setTool("photos"); }} aria-label={`Edit photo ${i + 1}`}><Image />Photo {i + 1}{s.imageId ? "" : " · empty"}</Button>)}</div>
             {selectedCrop && slot !== null && <Field label="Photo zoom"><input aria-label="Photo zoom" type="range" min="1" max="3" step="0.05" value={selectedCrop.zoom} className="mt-2 w-full accent-primary" onChange={(e) => updatePage({ slots: page.slots.map((s, i) => i === slot ? { ...s, crop: { ...s.crop, zoom: Number(e.target.value) } } : s) })} /></Field>}
             <div className="flex items-center justify-between border-t border-border pt-4"><Label className="text-xs text-muted-foreground">Page order</Label><div className="flex"><Button variant="ghost" size="icon-sm" aria-label="Move page earlier" title="Move page earlier" disabled={currentIndex === 0} onClick={() => { commit({ ...design, pages: moveItem(design.pages, currentIndex, currentIndex - 1) }); setPageIndex(currentIndex - 1); }}><ArrowLeft /></Button><Button variant="ghost" size="icon-sm" aria-label="Move page later" title="Move page later" disabled={currentIndex === design.pages.length - 1} onClick={() => { commit({ ...design, pages: moveItem(design.pages, currentIndex, currentIndex + 1) }); setPageIndex(currentIndex + 1); }}><ArrowRight /></Button></div></div>
