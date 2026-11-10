@@ -31,6 +31,19 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
   );
 }
 
+/** Single book shown with faux-3D depth: spine shade, page-block edge and a floor shadow. Visual mockup only. */
+export function StudioCoverDisplay({ cover, images, binding, palette, back = false }: {
+  cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; palette?: StudioPalette | undefined; back?: boolean;
+}) {
+  return (
+    <div className={cn("studio-book-3d", back && "studio-book-3d-back")}>
+      <div className="studio-book-3d-inner">
+        <StudioCoverView cover={cover} images={images} binding={binding} palette={palette} />
+      </div>
+    </div>
+  );
+}
+
 export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, interactive = false, palette, font = "serif" }: {
   palette?: StudioPalette | undefined; font?: "serif" | "sans";
   page: BookPageData; images: Record<string, RenderImage>; selectedSlot?: number | null;

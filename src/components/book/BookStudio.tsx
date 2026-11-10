@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { StudioCoverView, StudioPageView } from "./StudioBook";
+import { StudioCoverDisplay, StudioCoverView, StudioPageView } from "./StudioBook";
 import { LAYOUTS, getLayout } from "@/lib/book/layouts";
 import { changeStudioLayout, newStudioPage, placeStudioPhoto, STUDIO_COLOURS, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
@@ -85,7 +85,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
 
   const canvas = (readOnly = false) => section !== "pages" ? (
     <div className={cn("mx-auto w-full", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]")}>
-      <StudioCoverView palette={design.palette} cover={cover} images={images} binding={design.binding} />
+      <StudioCoverDisplay palette={design.palette} cover={cover} images={images} binding={design.binding} back={section === "back"} />
     </div>
   ) : (
     <div className={cn("studio-open-book mx-auto", zoom || readOnly ? "max-w-[980px]" : "max-w-[740px]")}>
@@ -108,7 +108,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     const thumbPage = design.pages[index];
     const label = kind === "front" ? "Front cover" : kind === "back" ? "Back cover" : `Page ${index + 1}`;
     return <Button key={`${kind}-${index}`} variant="ghost" aria-label={`Select ${label.toLowerCase()}`} aria-pressed={active} onClick={() => selectSection(kind, index)}
-      className={cn("studio-thumbnail h-auto shrink-0 flex-col gap-2 rounded-md p-2", compact ? "w-[80px]" : "w-full", active && "bg-secondary ring-1 ring-primary")}>
+      className={cn("studio-thumbnail h-auto shrink-0 flex-col gap-2 rounded-md p-2", compact ? "w-[80px]" : "w-full", active && "bg-secondary shadow-soft ring-2 ring-primary")}>
       <div className={cn("w-full", !compact && "max-w-[100px]")}>
         {kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} font={design.front.font} page={thumbPage} images={images} /> : <StudioCoverView palette={design.palette} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
       </div>
