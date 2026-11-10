@@ -12,4 +12,4 @@
 - [x] Verify in browser: gallery, editor covers, spread, save/refresh; report limits.
 ## Focused front-cover templates
 - [x] Add five original selectable styles, retaining the original four and customer cover details.
-- [ ] Verify all nine selections, cover controls and phone/tablet/desktop presentation.
+- [x] Verify all nine selections, cover controls and phone/tablet/desktop presentation.
