@@ -6,8 +6,16 @@ export const STUDIO_COLOURS = ["ivory", "terracotta", "sage", "ink", "rose"] as 
 export type StudioColour = (typeof STUDIO_COLOURS)[number];
 /** Colours from a chosen design template; covers use them when colour/textColour is "template". */
 export type StudioPalette = { paper: string; ink: string; accent: string; cover: string; coverText: string; italic: boolean };
+export const STUDIO_COVER_STYLES = [
+  { id: "editorial", name: "Editorial" }, { id: "photo", name: "Photographic" },
+  { id: "minimal", name: "Minimal" }, { id: "linen", name: "Linen look" },
+  { id: "travel", name: "Travel & Adventure" }, { id: "family", name: "Family Memories" },
+  { id: "wedding", name: "Wedding & Anniversary" }, { id: "namibia", name: "Namibia & Africa" },
+  { id: "graduation", name: "Graduation & Milestones" },
+] as const;
+export type StudioCoverStyle = (typeof STUDIO_COVER_STYLES)[number]["id"];
 export type StudioCover = {
-  style: "editorial" | "photo" | "minimal" | "linen";
+  style: StudioCoverStyle;
   colour: StudioColour | "template";
   textColour: "light" | "dark" | "template";
   font: "serif" | "sans";
@@ -18,6 +26,10 @@ export type StudioCover = {
   dedication: string;
   imageId: string | null;
 };
+/** Cover-only selection: never changes customer content, colour, or interior typography. */
+export function selectStudioCoverStyle(cover: StudioCover, style: StudioCoverStyle): StudioCover {
+  return { ...cover, style, placement: style === "minimal" ? "center" : "bottom" };
+}
 export type StudioDesign = {
   version: 1;
   binding: "hardcover" | "softcover";

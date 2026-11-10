@@ -10,3 +10,6 @@
 - [x] Faux-3D cover (spine shade, page edge, floor shadow) in editor canvas and gallery.
 - [x] Larger gallery cards with clear "Current design" selected state; stronger selected thumbnails.
 - [x] Verify in browser: gallery, editor covers, spread, save/refresh; report limits.
+## Focused front-cover templates
+- [x] Add five original selectable styles, retaining the original four and customer cover details.
+- [x] Verify all nine selections, cover controls and phone/tablet/desktop presentation.
