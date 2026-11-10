@@ -17,3 +17,7 @@
 - [x] Caption font (serif/sans/script/playful), size, colour and alignment controls with live preview.
 - [x] Emoji panel for captions; styling persists with the browser draft and survives layout changes.
 - [x] Verify in browser on desktop and mobile; report limits.
+## Caption accessibility fix
+- [x] Show caption controls for every page layout, with a hint + one-click switch on layouts without a caption area.
+- [x] Insert emoji at the cursor position; scroll caption field into view when a caption is tapped.
+- [x] Verify desktop + 405px mobile: controls visible, no overflow, styling survives layout change and refresh.
