@@ -52,6 +52,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [notice, setNotice] = useState("");
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const captionRef = useRef<HTMLTextAreaElement>(null);
   const history = useRef<{ past: StudioDesign[]; future: StudioDesign[] }>({ past: [], future: [] });
   const images: Record<string, RenderImage> = Object.fromEntries(photos.map((p) => [p.id, { id: p.id, url: p.url, width: 1024, height: 1024 }]));
   const currentIndex = Math.min(pageIndex, Math.max(0, design.pages.length - 1));
@@ -80,6 +81,18 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const updatePage = (patch: Partial<BookPageData>) => {
     if (!page) return;
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
+  };
+  const insertEmoji = (emoji: string) => {
+    if (!page) return;
+    const el = captionRef.current;
+    const start = el?.selectionStart ?? page.text.length;
+    const end = el?.selectionEnd ?? page.text.length;
+    updatePage({ text: page.text.slice(0, start) + emoji + page.text.slice(end) });
+    requestAnimationFrame(() => {
+      const pos = start + emoji.length;
+      el?.focus();
+      el?.setSelectionRange(pos, pos);
+    });
   };
   const selectSection = (next: typeof section, index = 0) => { setSection(next); setPageIndex(index); setSlot(null); setTool("design"); setConfirmRemove(false); };
   const navigate = (direction: number) => {
