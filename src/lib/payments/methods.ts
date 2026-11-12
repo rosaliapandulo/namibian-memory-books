@@ -22,8 +22,8 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     id: "eft",
     name: "EFT / bank transfer",
     description:
-      "Pay by bank transfer using your order number as reference. We start printing once our team has confirmed your payment.",
-    available: true,
+      "Bank transfer details are not available yet.",
+    available: false,
   },
   {
     id: "online",
@@ -49,13 +49,14 @@ export interface PaymentGateway {
   }): Promise<{ redirectUrl: string; providerReference: string }>;
 }
 
-// PLACEHOLDER bank details — replace with the business account before going live.
+// Bank details are intentionally empty until the business supplies its real account.
+// Never display or accept EFT payment while configured is false.
 export const EFT_DETAILS = {
   configured: false,
-  accountName: "Dune & Page (account name to be confirmed)",
-  bank: "Bank to be confirmed",
-  accountNumber: "0000 0000 000",
-  branchCode: "000000",
-  accountType: "Cheque / current",
+  accountName: "",
+  bank: "",
+  accountNumber: "",
+  branchCode: "",
+  accountType: "",
   swift: "",
 };

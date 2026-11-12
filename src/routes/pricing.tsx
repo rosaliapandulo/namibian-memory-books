@@ -7,7 +7,8 @@ import {
   MIN_PAGES,
   PAGE_STEP,
   SIZES,
-  formatNAD,
+  priceLabel,
+  PRICES_CONFIRMED,
 } from "@/lib/catalog";
 
 export const Route = createFileRoute("/pricing")({
@@ -15,14 +16,14 @@ export const Route = createFileRoute("/pricing")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Photo book sizes & prices in N$ — Dune & Page" },
+      { title: "Photo book sizes & prices in N$ — Namibian Memory Books" },
       {
         name: "description",
         content:
           "Transparent Namibian dollar pricing for every photo book size, cover and page count, plus nationwide courier delivery.",
       },
-      { property: "og:title", content: "Photo book sizes & prices — Dune & Page" },
-      { property: "og:description", content: "Clear N$ prices for sizes, covers, pages and delivery." },
+      { property: "og:title", content: "Photo book sizes & prices — Namibian Memory Books" },
+      { property: "og:description", content: "Book sizes, cover types, page counts and delivery options." },
     ],
   }),
   component: PricingPage,
@@ -32,10 +33,10 @@ function PricingPage() {
   return (
     <div className="container-page py-12 md:py-20">
       <p className="eyebrow text-primary">Sizes & pricing</p>
-      <h1 className="mt-3 text-5xl md:text-6xl">Honest prices, in N$</h1>
+      <h1 className="mt-3 text-5xl md:text-6xl">Sizes & prices, in N$</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
         Every book starts with {MIN_PAGES} pages. Add pages in blocks of {PAGE_STEP}, up to {MAX_PAGES}.
-        Prices include VAT.
+        {" "}{PRICES_CONFIRMED ? "Prices include VAT." : "Final prices are being confirmed with our printing partner and will be shown here soon."}
       </p>
 
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -51,9 +52,9 @@ function PricingPage() {
             <p className="text-sm text-muted-foreground">{s.dimensions}</p>
             <p className="mt-3 flex-1 text-sm text-muted-foreground">{s.description}</p>
             <div className="mt-5 border-t border-border pt-4">
-              <p className="font-display text-3xl">{formatNAD(s.basePriceCents)}</p>
+              <p className="font-display text-3xl">{priceLabel(s.basePriceCents)}</p>
               <p className="text-xs text-muted-foreground">
-                {MIN_PAGES} pages · + {formatNAD(s.extraPer10PagesCents)} per extra {PAGE_STEP} pages
+                {MIN_PAGES} pages{PRICES_CONFIRMED ? ` · + ${priceLabel(s.extraPer10PagesCents)} per extra ${PAGE_STEP} pages` : ""}
               </p>
             </div>
           </div>
@@ -71,7 +72,7 @@ function PricingPage() {
                   <p className="text-sm text-muted-foreground">{c.description}</p>
                 </div>
                 <span className="shrink-0 font-display text-xl">
-                  {c.surchargeCents ? `+ ${formatNAD(c.surchargeCents)}` : "Included"}
+                  {PRICES_CONFIRMED ? (c.surchargeCents ? `+ ${priceLabel(c.surchargeCents)}` : "Included") : "To be confirmed"}
                 </span>
               </li>
             ))}
@@ -87,13 +88,13 @@ function PricingPage() {
                   <p className="text-sm text-muted-foreground">{d.description}</p>
                 </div>
                 <span className="shrink-0 font-display text-xl">
-                  {d.priceCents ? formatNAD(d.priceCents) : "Free"}
+                  {PRICES_CONFIRMED ? (d.priceCents ? priceLabel(d.priceCents) : "Free") : "To be confirmed"}
                 </span>
               </li>
             ))}
           </ul>
           <p className="mt-4 text-sm text-muted-foreground">
-            Payment is by EFT / bank transfer for now. Printing starts once payment is confirmed.
+            Ordering and payment are not open yet. Payment details will be shared here once confirmed.
           </p>
         </section>
       </div>
@@ -101,7 +102,7 @@ function PricingPage() {
       <div className="mt-16 rounded-lg bg-ink-grad p-8 text-center text-ink-foreground md:p-12">
         <h2 className="text-4xl">Ready when you are</h2>
         <p className="mx-auto mt-3 max-w-md text-ink-muted">
-          Your design saves automatically, so you can start on your phone and finish on your laptop.
+          Your design saves automatically in this browser, so you can come back and keep editing on the same device.
         </p>
         <Button asChild variant="hero" size="lg" className="mt-6">
           <Link to="/create" search={{}}>Start your book</Link>

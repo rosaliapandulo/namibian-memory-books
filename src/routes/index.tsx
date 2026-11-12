@@ -5,7 +5,7 @@ import hero from "@/assets/hero-photobook.jpg";
 import coversStack from "@/assets/covers-stack.jpg";
 import { OCCASIONS, getOccasion } from "@/lib/occasions";
 import { TEMPLATES } from "@/lib/book/templates";
-import { COVERS, formatNAD, startingPriceCents } from "@/lib/catalog";
+import { COVERS, PRICES_CONFIRMED, priceLabel, startingPriceCents } from "@/lib/catalog";
 import { TemplateCoverPreview } from "@/components/site/TemplateCoverPreview";
 
 export const Route = createFileRoute("/")({
@@ -13,13 +13,13 @@ export const Route = createFileRoute("/")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Dune & Page — Personalised photo books, printed in Namibia" },
+      { title: "Namibian Memory Books — Personalised photo books, printed in Namibia" },
       {
         name: "description",
         content:
           "Turn your photos into a beautifully printed photo book. Weddings, birthdays, babies, graduations, travel and family — designed online, delivered across Namibia.",
       },
-      { property: "og:title", content: "Dune & Page — Personalised photo books" },
+      { property: "og:title", content: "Namibian Memory Books — Personalised photo books" },
       {
         property: "og:description",
         content: "Design your photo book online in minutes. Printed in Namibia, priced in N$.",
@@ -66,7 +66,7 @@ function Home() {
             <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-border pt-6 text-sm">
               <div>
                 <dt className="text-muted-foreground">From</dt>
-                <dd className="font-display text-2xl">{formatNAD(startingPriceCents())}</dd>
+                <dd className="font-display text-2xl">{PRICES_CONFIRMED ? priceLabel(startingPriceCents()) : "Soon"}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Pages</dt>
@@ -82,7 +82,7 @@ function Home() {
             <div className="relative">
               <img
                 src={hero}
-                alt="An open Dune & Page photo book showing Namibian dunes and a family portrait"
+                alt="An open Namibian Memory Books photo book showing Namibian dunes and a family portrait"
                 width={1600}
                 height={1200}
                 className="aspect-[4/3] w-full rounded-lg object-cover shadow-book"
@@ -216,7 +216,7 @@ function Home() {
                     <div className="flex items-baseline justify-between gap-3">
                       <h3 className="text-2xl">{c.name}</h3>
                       <span className="text-sm text-ink-muted">
-                        {c.surchargeCents === 0 ? "Included" : `+ ${formatNAD(c.surchargeCents)}`}
+                        {!PRICES_CONFIRMED ? "" : c.surchargeCents === 0 ? "Included" : `+ ${priceLabel(c.surchargeCents)}`}
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-ink-muted">{c.description}</p>

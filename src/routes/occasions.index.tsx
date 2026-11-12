@@ -7,13 +7,13 @@ export const Route = createFileRoute("/occasions/")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Photo books for every occasion — Dune & Page" },
+      { title: "Photo books for every occasion — Namibian Memory Books" },
       {
         name: "description",
         content:
           "Wedding albums, birthday books, baby journals, graduation keepsakes, travel and family photo books, printed in Namibia.",
       },
-      { property: "og:title", content: "Photo books for every occasion — Dune & Page" },
+      { property: "og:title", content: "Photo books for every occasion — Namibian Memory Books" },
       { property: "og:description", content: "Find the right template for your wedding, baby, birthday, graduation, trip or family." },
     ],
   }),

@@ -6,13 +6,13 @@ export const Route = createFileRoute("/how-it-works")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "How it works — Dune & Page photo books" },
+      { title: "How it works — Namibian Memory Books photo books" },
       {
         name: "description",
         content:
           "From upload to doorstep: how to design, pay for and receive your personalised photo book in Namibia.",
       },
-      { property: "og:title", content: "How it works — Dune & Page" },
+      { property: "og:title", content: "How it works — Namibian Memory Books" },
       { property: "og:description", content: "Design online, pay by EFT, and we print and deliver across Namibia." },
     ],
   }),

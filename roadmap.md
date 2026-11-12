@@ -21,3 +21,5 @@
 - [x] Show caption controls for every page layout, with a hint + one-click switch on layouts without a caption area.
 - [x] Insert emoji at the cursor position; scroll caption field into view when a caption is tapped.
 - [x] Verify desktop + 405px mobile: controls visible, no overflow, styling survives layout change and refresh.
+## Stage 1 branding & stability
+- [x] Rename to Namibian Memory Books; remove invented prices and bank details; verify pages, editor, tests, build.

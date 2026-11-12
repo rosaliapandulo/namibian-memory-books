@@ -194,3 +194,10 @@ export function formatNAD(cents: number): string {
     maximumFractionDigits: 2,
   })}`;
 }
+
+/** Prices below are placeholders until the business confirms them; never show them as real. */
+export const PRICES_CONFIRMED = false;
+export const PRICE_PENDING = "Price to be confirmed";
+export function priceLabel(cents: number): string {
+  return PRICES_CONFIRMED ? formatNAD(cents) : PRICE_PENDING;
+}

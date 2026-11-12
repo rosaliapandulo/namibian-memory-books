@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getOccasion } from "@/lib/occasions";
 import { templatesForOccasion } from "@/lib/book/templates";
-import { getSize, formatNAD } from "@/lib/catalog";
+import { getSize, priceLabel, PRICES_CONFIRMED } from "@/lib/catalog";
 import { TemplateCoverPreview } from "@/components/site/TemplateCoverPreview";
 
 export const Route = createFileRoute("/occasions/$slug")({
@@ -15,9 +15,9 @@ export const Route = createFileRoute("/occasions/$slug")({
   head: ({ loaderData }) => {
     const o = loaderData ? getOccasion(loaderData.occasionId) : undefined;
     if (!o) return { meta: [
-      { title: "Occasion not found — Dune & Page" },
+      { title: "Occasion not found — Namibian Memory Books" },
       { name: "description", content: "This photo-book occasion is unavailable." },
-      { property: "og:title", content: "Occasion not found — Dune & Page" },
+      { property: "og:title", content: "Occasion not found — Namibian Memory Books" },
       { property: "og:description", content: "This photo-book occasion is unavailable." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -27,9 +27,9 @@ export const Route = createFileRoute("/occasions/$slug")({
       meta: [
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        { title: `${o.name} photo books — Dune & Page` },
+        { title: `${o.name} photo books — Namibian Memory Books` },
         { name: "description", content: o.description },
-        { property: "og:title", content: `${o.name} photo books — Dune & Page` },
+        { property: "og:title", content: `${o.name} photo books — Namibian Memory Books` },
         { property: "og:description", content: o.tagline },
       ],
     };
@@ -84,7 +84,7 @@ function OccasionPage() {
               </div>
               <p className="mt-4 font-display text-xl">{t.name}</p>
               <p className="text-sm text-muted-foreground">{t.description}</p>
-              <p className="mt-1 text-sm text-primary">From {formatNAD(size.basePriceCents)}</p>
+              {PRICES_CONFIRMED && <p className="mt-1 text-sm text-primary">From {priceLabel(size.basePriceCents)}</p>}
             </Link>
           ))}
         </div>

@@ -45,8 +45,8 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-ink-foreground/10">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-ink-muted sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} Dune &amp; Page · Windhoek, Namibia</span>
-          <span>All prices in Namibian dollars (N$), VAT inclusive.</span>
+          <span>© {new Date().getFullYear()} Namibian Memory Books · Windhoek, Namibia</span>
+          <span>Prices will be shown in Namibian dollars (N$).</span>
         </div>
       </div>
     </footer>
