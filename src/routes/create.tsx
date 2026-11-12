@@ -88,6 +88,13 @@ function CreateBookPage() {
   }, [loaded, title, photos, order, layouts, step, studio]);
 
 
+  const addPhotos = (files: File[]) => {
+    const added = files.filter((f) => f.type.startsWith("image/")).map((file) => ({ id: crypto.randomUUID(), name: file.name, url: makeUrl(file), file }));
+    setPhotos((current) => [...current, ...added]);
+    setOrder((current) => [...current, ...added.map((a) => a.id)]);
+    return added.map((a) => a.id);
+  };
+
   const removePhoto = (photo: CreationPhoto) => {
     URL.revokeObjectURL(photo.url);
     urls.current.delete(photo.url);
@@ -114,7 +121,7 @@ function CreateBookPage() {
   if (step === "editor" && studio) {
     return <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
-      onOrderChange={setOrder} onSave={() => persist(true)} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} />;
+      onOrderChange={setOrder} onSave={() => persist(true)} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} />;
   }
 
   return (

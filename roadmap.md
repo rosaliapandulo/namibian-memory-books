@@ -26,6 +26,7 @@
 
 ## Master development brief (Nov 2026)
 - [x] Phase 2a: 12-theme picker before the cover gallery
+- [x] Phase 3a: edit cover by tapping title/text/photo/background (old cover form removed)
 - [ ] Phase 3: free-form cover/page elements (move, resize, rotate, layers), new layouts, drag-reorder
 - [ ] Phase 4: signed-in cloud saving + private photo storage (tables/buckets exist)
 - [ ] Phase 5: AI grouping/ordering/captions (Lovable AI, no key needed)
