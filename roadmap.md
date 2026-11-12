@@ -23,3 +23,10 @@
 - [x] Verify desktop + 405px mobile: controls visible, no overflow, styling survives layout change and refresh.
 ## Stage 1 branding & stability
 - [x] Rename to Namibian Memory Books; remove invented prices and bank details; verify pages, editor, tests, build.
+
+## Master development brief (Nov 2026)
+- [x] Phase 2a: 12-theme picker before the cover gallery
+- [ ] Phase 3: free-form cover/page elements (move, resize, rotate, layers), new layouts, drag-reorder
+- [ ] Phase 4: signed-in cloud saving + private photo storage (tables/buckets exist)
+- [ ] Phase 5: AI grouping/ordering/captions (Lovable AI, no key needed)
+- [ ] Phase 6: real formats/page limits, print-ready PDF, ordering — blocked on real prices, printer specs, bank details

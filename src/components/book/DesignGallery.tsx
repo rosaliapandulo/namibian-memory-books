@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ArrowLeft, Check, Eye, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StudioCoverDisplay, StudioPageView } from "./StudioBook";
-import { DESIGN_CATEGORIES, DESIGN_TEMPLATES, type DesignCategory, type DesignTemplate } from "@/lib/book/design-templates";
+import type { DesignTemplate } from "@/lib/book/design-templates";
+import { BOOK_THEMES, getThemeTemplates, themeForTemplate, type BookTheme } from "@/lib/book/themes";
 import { newStudioPage, type StudioCover } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
@@ -36,17 +37,29 @@ function Spine({ t }: { t: DesignTemplate }) {
 }
 
 export function DesignGallery({ currentId, onUse, onBack }: { currentId?: string | undefined; onUse: (t: DesignTemplate) => void; onBack: () => void }) {
-  const [filter, setFilter] = useState<DesignCategory | "All">("All");
+  const [theme, setTheme] = useState<BookTheme | null>(() => themeForTemplate(currentId) ?? null);
   const [preview, setPreview] = useState<DesignTemplate | null>(null);
-  const shown = DESIGN_TEMPLATES.filter((t) => filter === "All" || t.category === filter);
 
-  return <section className="container-page py-8 md:py-12">
+  if (!theme) return <section className="container-page py-8 md:py-12">
     <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft />Back</Button>
-    <h1 className="mt-4 text-4xl sm:text-5xl">Choose a design</h1>
-    <p className="mt-3 max-w-xl text-sm text-muted-foreground">Pick a ready-made look. Your title and photos are kept, and you can customise everything afterwards.</p>
-    <div role="group" aria-label="Design categories" className="mt-6 flex flex-wrap gap-2">
-      {(["All", ...DESIGN_CATEGORIES] as const).map((c) => <Button key={c} size="sm" variant={filter === c ? "default" : "outline"} aria-pressed={filter === c} onClick={() => setFilter(c)}>{c}</Button>)}
-    </div>
+    <h1 className="mt-4 text-4xl sm:text-5xl">Choose a theme</h1>
+    <p className="mt-3 max-w-xl text-sm text-muted-foreground">What is your book about? Each theme has its own collection of cover designs.</p>
+    <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {BOOK_THEMES.map((t) => <li key={t.id}>
+        <button type="button" onClick={() => { setTheme(t); window.scrollTo({ top: 0 }); }} className="group flex h-full w-full flex-col overflow-hidden rounded-md border border-border bg-card text-left transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <img src={SAMPLES[t.sample]} alt="" className="aspect-[4/3] w-full object-cover" loading="lazy" />
+          <span className="block p-3"><span className="block text-lg leading-tight">{t.name}</span><span className="mt-1 block text-xs text-muted-foreground">{t.description}</span></span>
+        </button>
+      </li>)}
+    </ul>
+  </section>;
+
+  const shown = getThemeTemplates(theme);
+  return <section className="container-page py-8 md:py-12">
+    <Button variant="ghost" size="sm" onClick={() => setTheme(null)}><ArrowLeft />All themes</Button>
+    <p className="mt-4 text-[11px] uppercase text-primary">{theme.name}</p>
+    <h1 className="mt-1 text-4xl sm:text-5xl">Choose a cover design</h1>
+    <p className="mt-3 max-w-xl text-sm text-muted-foreground">Pick a starting look. Your title and photos are kept, and you can change everything in the editor afterwards.</p>
     <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {shown.map((t) => <li key={t.id} className={cn("flex flex-col overflow-hidden rounded-md border bg-card", currentId === t.id ? "border-primary shadow-soft ring-2 ring-primary/40" : "border-border")}>
         <div className="studio-canvas px-8 pb-2 pt-8"><div className="mx-auto max-w-[240px]"><StudioCoverDisplay cover={sampleCover(t)} images={sampleImages(t)} binding="hardcover" palette={t.palette} /></div></div>
