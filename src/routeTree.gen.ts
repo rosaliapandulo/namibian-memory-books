@@ -14,7 +14,10 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BooksRouteImport } from './routes/books'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CreateRouteImport } from './routes/create'
+import { Route as DeliveryRouteImport } from './routes/delivery'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PricingRouteImport } from './routes/pricing'
@@ -47,9 +50,24 @@ const CartRoute = CartRouteImport.update({
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CreateRoute = CreateRouteImport.update({
   id: '/create',
   path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeliveryRoute = DeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -89,7 +107,10 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/books': typeof BooksRoute
   '/cart': typeof CartRoute
+  '/contact': typeof ContactRoute
   '/create': typeof CreateRoute
+  '/delivery': typeof DeliveryRoute
+  '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -103,7 +124,10 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/books': typeof BooksRoute
   '/cart': typeof CartRoute
+  '/contact': typeof ContactRoute
   '/create': typeof CreateRoute
+  '/delivery': typeof DeliveryRoute
+  '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -118,7 +142,10 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/books': typeof BooksRoute
   '/cart': typeof CartRoute
+  '/contact': typeof ContactRoute
   '/create': typeof CreateRoute
+  '/delivery': typeof DeliveryRoute
+  '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -134,7 +161,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/books'
     | '/cart'
+    | '/contact'
     | '/create'
+    | '/delivery'
+    | '/faq'
     | '/how-it-works'
     | '/orders'
     | '/pricing'
@@ -148,7 +178,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/books'
     | '/cart'
+    | '/contact'
     | '/create'
+    | '/delivery'
+    | '/faq'
     | '/how-it-works'
     | '/orders'
     | '/pricing'
@@ -162,7 +195,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/books'
     | '/cart'
+    | '/contact'
     | '/create'
+    | '/delivery'
+    | '/faq'
     | '/how-it-works'
     | '/orders'
     | '/pricing'
@@ -177,7 +213,10 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BooksRoute: typeof BooksRoute
   CartRoute: typeof CartRoute
+  ContactRoute: typeof ContactRoute
   CreateRoute: typeof CreateRoute
+  DeliveryRoute: typeof DeliveryRoute
+  FaqRoute: typeof FaqRoute
   HowItWorksRoute: typeof HowItWorksRoute
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
@@ -223,11 +262,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/create': {
       id: '/create'
       path: '/create'
       fullPath: '/create'
       preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delivery': {
+      id: '/delivery'
+      path: '/delivery'
+      fullPath: '/delivery'
+      preLoaderRoute: typeof DeliveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -281,7 +341,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BooksRoute: BooksRoute,
   CartRoute: CartRoute,
+  ContactRoute: ContactRoute,
   CreateRoute: CreateRoute,
+  DeliveryRoute: DeliveryRoute,
+  FaqRoute: FaqRoute,
   HowItWorksRoute: HowItWorksRoute,
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,

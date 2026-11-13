@@ -40,16 +40,24 @@ async function makePreview(file: File): Promise<{ blob: Blob; width: number; hei
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Preview failed"))), "image/jpeg", 0.82),
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("Preview failed"))),
+      "image/jpeg",
+      0.82,
+    ),
   );
   return { blob, width, height };
 }
 
 /** Uploads the original (for printing) and a light preview (for the editor). */
-export async function uploadPhoto(file: File, userId: string, projectId: string) {
+export async function uploadPhoto(
+  file: File,
+  userId: string,
+  projectId: string,
+  id: string = crypto.randomUUID(),
+) {
   if (file.size > MAX_UPLOAD_BYTES) throw new Error(`${file.name} is larger than 30 MB.`);
   const { blob, width, height } = await makePreview(file);
-  const id = crypto.randomUUID();
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
   const base = `${userId}/${projectId}/${id}`;
   const storagePath = `${base}.${ext}`;
@@ -83,7 +91,9 @@ export async function uploadPhoto(file: File, userId: string, projectId: string)
   return data as ProjectImage;
 }
 
-export async function deletePhoto(image: Pick<ProjectImage, "id" | "storage_path" | "preview_path">) {
+export async function deletePhoto(
+  image: Pick<ProjectImage, "id" | "storage_path" | "preview_path">,
+) {
   const { error } = await supabase.from("project_images").delete().eq("id", image.id);
   if (error) throw new Error(error.message);
   await supabase.storage.from(PHOTO_BUCKET).remove([image.storage_path, image.preview_path]);
@@ -102,7 +112,8 @@ export function useSignedUrls(bucket: string, paths: string[]) {
         const chunk = sorted.slice(i, i + 100);
         const { data, error } = await supabase.storage.from(bucket).createSignedUrls(chunk, 3600);
         if (error) throw error;
-        for (const item of data ?? []) if (item.path && item.signedUrl) map[item.path] = item.signedUrl;
+        for (const item of data ?? [])
+          if (item.path && item.signedUrl) map[item.path] = item.signedUrl;
       }
       return map;
     },

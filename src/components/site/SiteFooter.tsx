@@ -40,6 +40,15 @@ export function SiteFooter() {
             <li>
               <Link to="/orders" className="hover:text-gold">Track an order</Link>
             </li>
+            <li>
+              <Link to="/delivery" className="hover:text-gold">Delivery & order dates</Link>
+            </li>
+            <li>
+              <Link to="/faq" className="hover:text-gold">Questions & answers</Link>
+            </li>
+            <li>
+              <Link to="/contact" className="hover:text-gold">Contact us</Link>
+            </li>
           </ul>
         </div>
       </div>

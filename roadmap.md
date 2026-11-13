@@ -48,3 +48,10 @@
 - [x] Verified mouse and Chromium emulated touch flows, undo/redo, page switching and browser save/reopen; 156 book tests passed.
 - Unverified: physical iPad/phone touch hardware. Deferred: independent interior text/decorations and cross-element interior layers; existing cover elements remain available.
 - Print-ready export and printer-specific bleed remain blocked on confirmed printer specifications and the export implementation.
+
+## Photobubble parity (Nov 2026)
+- [x] Map reference site routes, flows and data; gap list in docs/photobubble-gap-list.md.
+- [x] Signed-in cart/checkout, My books, My orders and admin orders pages.
+- [x] Editor "Order" step: choose square size, cover and page count, upload photos to the account, add to cart. Verified up to the sign-in prompt; signed-in upload not yet exercised.
+- [x] FAQ, Contact and Delivery & order dates pages (contact details and deadlines stay empty until supplied).
+- [ ] Reopen an account-saved book in the editor on another device; rename/duplicate/delete in My books.

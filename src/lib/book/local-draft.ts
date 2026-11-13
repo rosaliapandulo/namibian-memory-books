@@ -11,6 +11,8 @@ export type StoredDraft = {
   step: "photos" | "designs" | "editor";
   savedAt: string;
   studio?: StudioDesign;
+  /** Account copy created by "Order"; reused while it is still a draft. */
+  cloudProjectId?: string;
 };
 
 /** Splits the ordered photos into pages; page i holds layouts[i] photos (default 1). */

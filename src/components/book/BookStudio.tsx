@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,6 +41,7 @@ type Props = {
   onChange: (design: StudioDesign) => void; onOrderChange: (order: string[]) => void;
   onSave: () => Promise<void>; onBack: () => void; onDesigns: () => void;
   onAddPhotos?: (files: File[]) => string[];
+  onOrder?: () => void;
 };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -51,7 +52,7 @@ function PhotoAdjustments({ onStart }: { onStart: () => void }) {
   return <Button variant="outline" className="w-full" onClick={onStart}>Adjust crop</Button>;
 }
 
-export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos }: Props) {
+export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder }: Props) {
   const [photoMode, setPhotoMode] = useState<PhotoEditMode>("frame");
   const [coverEl, setCoverEl] = useState<CoverElement | null>(null);
   const [section, setSection] = useState<"front" | "pages" | "back">("front");
@@ -231,6 +232,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         <Button variant="ghost" size="sm" onClick={onDesigns}><LayoutGrid /><span className="hidden sm:inline">Designs</span></Button>
         <Button variant="outline" size="sm" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span>{saving ? "Saving…" : "Save draft"}</span></Button>
         <Button size="sm" onClick={() => setPreview(true)}><Eye /><span className="hidden sm:inline">Preview book</span><span className="sm:hidden">Preview</span></Button>
+        {onOrder && <Button size="sm" variant="secondary" onClick={onOrder}><ShoppingBag /><span>Order</span></Button>}
       </div>
     </header>
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-2 text-[11px] text-muted-foreground">

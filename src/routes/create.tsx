@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BookStudio } from "@/components/book/BookStudio";
+import { OrderBookDialog } from "@/components/book/OrderBookDialog";
 import { DesignGallery } from "@/components/book/DesignGallery";
 import { getDesignTemplate, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
 import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
@@ -47,6 +48,8 @@ function CreateBookPage() {
   const [saveStatus, setSaveStatus] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [studio, setStudio] = useState<StudioDesign | null>(null);
+  const [cloudProjectId, setCloudProjectId] = useState<string | undefined>();
+  const [orderOpen, setOrderOpen] = useState(false);
   const urls = useRef(new Set<string>());
 
   const makeUrl = (file: Blob) => {
@@ -67,6 +70,7 @@ function CreateBookPage() {
         setLayouts(d.layouts);
         setStep(d.step);
         setStudio(migrateStudio(d));
+        setCloudProjectId(d.cloudProjectId);
       })
       .catch(() => setSaveStatus("Your saved draft could not be loaded in this browser."))
       .finally(() => setLoaded(true));
@@ -104,6 +108,7 @@ function CreateBookPage() {
       await saveLocalDraft({
         title, step, order, layouts,
         ...(studio ? { studio } : {}),
+        ...(cloudProjectId ? { cloudProjectId } : {}),
         photos: photos.map((p) => ({ id: p.id, name: p.name, file: p.file })),
         savedAt: new Date().toISOString(),
       });
@@ -117,7 +122,7 @@ function CreateBookPage() {
   useEffect(() => {
     if (loaded) void persist(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, title, photos, order, layouts, step, studio]);
+  }, [loaded, title, photos, order, layouts, step, studio, cloudProjectId]);
 
 
   const addPhotos = (files: File[]) => {
@@ -151,9 +156,13 @@ function CreateBookPage() {
   }
 
   if (step === "editor" && studio) {
-    return <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
+    return <>
+      <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
-      onOrderChange={setOrder} onSave={() => persist(true)} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} />;
+      onOrderChange={setOrder} onSave={() => persist(true)} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} onOrder={() => setOrderOpen(true)} />
+      <OrderBookDialog open={orderOpen} onOpenChange={setOrderOpen} title={title} design={studio}
+        photos={photos.map((p) => ({ id: p.id, file: p.file }))} cloudProjectId={cloudProjectId} onSaved={setCloudProjectId} />
+    </>;
   }
 
   return (
