@@ -36,3 +36,4 @@ use the editor.
 - Storefront cover galleries and sample books use the studio template registry and shared cover renderer; this keeps the selected cover identical in the unified editor.
 - New creation links carry validated occasion/template selections into /create after restoring IndexedDB drafts; cover switches require confirmation and preserve existing interior pages to avoid data loss.
 - Page layout thumbnails and book rendering use the same percentage rectangles in the layout registry; categories filter that registry so selections cannot diverge from saved page geometry. Current layouts target individual pages, not cross-binding spread documents.
+- Free-form cover objects live in StudioCover.items (percent geometry, array order = stacking) with operations in studio.ts; this keeps template text/photo intact while adding movable elements.

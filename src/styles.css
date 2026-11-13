@@ -325,7 +325,7 @@
 .studio-book-3d { position: relative; perspective: 1400px; padding-bottom: 26px; }
 .studio-book-3d-inner { position: relative; transform: rotateY(-10deg) rotateX(1.5deg); transform-style: preserve-3d; }
 .studio-book-3d-back .studio-book-3d-inner { transform: rotateY(10deg) rotateX(1.5deg); }
-.studio-book-3d-inner .studio-cover { box-shadow: none; }
+.studio-book-3d-inner .studio-cover { box-shadow: none; transform: translateZ(1px); }
 .studio-book-3d-inner::before { content: ""; position: absolute; top: 1.2%; bottom: 1.2%; right: -9px; width: 9px; background: repeating-linear-gradient(90deg, var(--studio-paper) 0 1.5px, color-mix(in oklab, var(--studio-dark) 12%, var(--studio-paper)) 1.5px 2.5px); transform: skewY(-3deg); border-radius: 0 1.5px 1.5px 0; }
 .studio-book-3d-back .studio-book-3d-inner::before { right: auto; left: -9px; transform: skewY(3deg); border-radius: 1.5px 0 0 1.5px; }
 .studio-book-3d-inner::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 5%; background: linear-gradient(90deg, color-mix(in oklab, var(--studio-dark) 22%, transparent), transparent); border-radius: 2px 0 0 2px; pointer-events: none; }
@@ -356,3 +356,17 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 .studio-inline-trigger:focus-visible { outline: 2px solid var(--ring); }
 .studio-inline-edit { display: block; width: 100%; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; text-transform: inherit; background: color-mix(in oklab, var(--studio-paper) 25%, transparent); border: 0; outline: none; resize: none; padding: 0; }
 .studio-inline-edit::placeholder { color: inherit; opacity: 0.5; }
+
+/* Free-form cover elements */
+.studio-cover[class*="studio-pattern-"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.18; color: var(--cover-text); }
+.studio-pattern-dots::after { background-image: radial-gradient(currentColor 1px, transparent 1.4px); background-size: 6cqw 6cqw; }
+.studio-pattern-stripes::after { background-image: repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 5cqw); }
+.studio-pattern-grid::after { background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 8cqw 8cqw; }
+.studio-pattern-waves::after { background-image: radial-gradient(circle at 50% 100%, transparent 3cqw, currentColor 3cqw, currentColor calc(3cqw + 1px), transparent calc(3cqw + 1px)); background-size: 8cqw 4cqw; }
+.studio-safe-area { position: absolute; inset: 5%; border: 1px dashed color-mix(in oklab, var(--primary) 60%, transparent); pointer-events: none; }
+.studio-item-selected { outline: 2px solid var(--primary); outline-offset: 2px; }
+.studio-item-handle { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 9999px; background: var(--primary); border: 2px solid var(--background); cursor: nwse-resize; touch-action: none; }
+.studio-item-empty { background: color-mix(in oklab, var(--muted) 80%, transparent); color: var(--muted-foreground); border: 1px dashed var(--border); }
+.studio-item-border-thin { border: 1.5cqw solid var(--studio-paper); }
+.studio-item-border-thick { border: 3cqw solid var(--studio-paper); box-shadow: 0 1px 4px oklch(0 0 0 / 0.2); }
+.studio-item-border-rounded { border-radius: 9999px; }

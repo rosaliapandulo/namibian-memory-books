@@ -1,7 +1,8 @@
 import { BookPage } from "./BookPage";
-import { Compass, Flower2, GraduationCap, Heart, Sun } from "lucide-react";
+import { useRef, useState } from "react";
+import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from "lucide-react";
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
-import type { StudioCover, StudioPalette } from "@/lib/book/studio";
+import { clampCoverItem, resizeCoverItem, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 
 const studioTemplate: BookTemplate = {
@@ -15,7 +16,7 @@ const paletteTemplate = (p: StudioPalette, font: "serif" | "sans"): BookTemplate
 
 const coverMotifs = { travel: Compass, family: Heart, wedding: Flower2, namibia: Sun, graduation: GraduationCap };
 
-export type CoverElement = "title" | "subtitle" | "date" | "dedication" | "photo" | "background";
+export type CoverElement = "title" | "subtitle" | "date" | "dedication" | "photo" | "background" | `item:${string}`;
 const TEXT_PLACEHOLDERS = { title: "Add a title", subtitle: "Add a subtitle", date: "Add a date", dedication: "Add a dedication" } as const;
 type CoverText = keyof typeof TEXT_PLACEHOLDERS;
 
@@ -23,7 +24,72 @@ export type CoverEditing = {
   selected: CoverElement | null;
   onSelect: (el: CoverElement | null) => void;
   onText: (field: CoverText, value: string) => void;
+  onItemChange?: (item: CoverItem) => void;
 };
+
+const DECORATION_ICONS = { heart: Heart, star: Star, flower: Flower2, sun: Sun, compass: Compass, leaf: Leaf, circle: Circle } as const;
+const ITEM_FONTS = { serif: "font-display", sans: "font-sans", script: "font-script", playful: "font-playful" } as const;
+export const coverItemColour = (c: CoverItem["colour"]) => c === "ivory" ? "var(--studio-paper)" : c === "gold" ? "var(--gold)" : c === "ink" || !c ? "var(--studio-dark)" : `var(--studio-${c})`;
+
+function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState<CoverItem | null>(null);
+  const drag = useRef<{ mode: "move" | "resize"; px: number; py: number; item: CoverItem; moved: boolean; wasSelected: boolean } | null>(null);
+  const [typing, setTyping] = useState<string | null>(null);
+  const begin = (item: CoverItem, mode: "move" | "resize") => (e: React.PointerEvent) => {
+    if (!editing || typing === item.id) return;
+    e.stopPropagation(); e.preventDefault();
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    drag.current = { mode, px: e.clientX, py: e.clientY, item, moved: false, wasSelected: editing.selected === `item:${item.id}` };
+    if (!drag.current.wasSelected) setTyping(null);
+    editing.onSelect(`item:${item.id}`);
+  };
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current; const r = ref.current?.getBoundingClientRect();
+    if (!d || !r) return;
+    const dx = (e.clientX - d.px) / r.width * 100, dy = (e.clientY - d.py) / r.height * 100;
+    if (Math.abs(dx) + Math.abs(dy) > 0.5) d.moved = true;
+    if (d.moved) setLive(d.mode === "move" ? clampCoverItem({ ...d.item, x: d.item.x + dx, y: d.item.y + dy }) : resizeCoverItem(d.item, dx, dy));
+  };
+  const end = () => {
+    const d = drag.current; drag.current = null;
+    if (d?.moved && live) editing?.onItemChange?.(live);
+    else if (d && d.wasSelected && d.item.kind === "text" && d.mode === "move") setTyping(d.item.id);
+    setLive(null);
+  };
+  const editingAny = editing?.selected?.startsWith("item:");
+  return <div ref={ref} className="pointer-events-none absolute inset-0 z-10">
+    {editingAny && <div className="studio-safe-area" aria-hidden="true" />}
+    {items.map((raw) => {
+      const item = live?.id === raw.id ? live : raw;
+      const selected = editing?.selected === `item:${item.id}`;
+      const style: React.CSSProperties = { left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%`, transform: item.rotation ? `rotate(${item.rotation}deg)` : undefined };
+      const colour = coverItemColour(item.colour);
+      let body: React.ReactNode = null;
+      if (item.kind === "text") body = typing === item.id && selected
+        ? <textarea autoFocus aria-label="Cover text box" className="studio-inline-edit size-full resize-none" style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center" }} value={item.text ?? ""} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onChange={(e) => editing?.onItemChange?.({ ...raw, text: e.target.value })} onBlur={() => setTyping(null)} />
+        : <div className={cn("size-full overflow-hidden whitespace-pre-line leading-tight", ITEM_FONTS[item.font ?? "serif"])} style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center", overflowWrap: "anywhere" }}>{item.text || (editing ? "Your text" : "")}</div>;
+      else if (item.kind === "photo") {
+        const img = item.imageId ? images[item.imageId] : undefined;
+        const crop = item.crop ?? { x: 50, y: 50, zoom: 1 };
+        body = <div className={cn("size-full overflow-hidden", `studio-item-border-${item.border ?? "none"}`)}>{img
+          ? <img src={img.url} alt="Cover photograph" draggable={false} className="size-full object-cover" style={{ objectPosition: `${crop.x}% ${crop.y}%`, transform: `scale(${crop.zoom})`, transformOrigin: `${crop.x}% ${crop.y}%` }} />
+          : editing ? <div className="studio-item-empty grid size-full place-items-center text-[2.6cqw]">Choose a photo</div> : null}</div>;
+      } else {
+        const Icon = item.decoration && item.decoration !== "line" ? DECORATION_ICONS[item.decoration] : undefined;
+        body = Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
+      }
+      return <div key={item.id} role={editing ? "button" : undefined} tabIndex={editing ? 0 : undefined}
+        aria-label={editing ? `Cover ${item.kind}${item.kind === "text" && item.text ? `: ${item.text}` : ""}` : undefined}
+        className={cn("absolute", editing && "pointer-events-auto touch-none cursor-move", selected && "studio-item-selected")} style={style}
+        onPointerDown={begin(raw, "move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
+        onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Enter") editing?.onSelect(`item:${item.id}`); }}>
+        {body}
+        {selected && <span role="presentation" aria-label="Resize" className="studio-item-handle" onPointerDown={begin(raw, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />}
+      </div>;
+    })}
+  </div>;
+}
 
 export function StudioCoverView({ cover, images, binding, small = false, palette, editing }: {
   cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; small?: boolean; palette?: StudioPalette | undefined; editing?: CoverEditing | undefined;
@@ -48,6 +114,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
   };
   return (
     <div className={cn("studio-cover book-page aspect-square w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover",
+      cover.pattern && cover.pattern !== "none" && `studio-pattern-${cover.pattern}`,
       editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={vars}
       onClick={editing ? () => editing.onSelect("background") : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
@@ -62,6 +129,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
         {text("dedication", "p", "studio-cover-dedication")}
       </div>
       {!small && cover.style === "minimal" && <div className="studio-cover-rule" />}
+      {!!cover.items?.length && <CoverItemsLayer items={cover.items} images={images} editing={editing} />}
     </div>
   );
 }

@@ -29,6 +29,9 @@ export type StudioCover = {
   dedication: string;
   imageId: string | null;
   crop?: Crop;
+  /** Free-form objects layered above the template's own text and photo. */
+  items?: CoverItem[] | undefined;
+  pattern?: CoverPattern | undefined;
 };
 /** Cover-only selection: never changes customer content, colour, or interior typography. */
 export function selectStudioCoverStyle(cover: StudioCover, style: StudioCoverStyle): StudioCover {
@@ -98,8 +101,70 @@ export function placeStudioPhoto(design: StudioDesign, photoId: string, pageId: 
 
 export function removeStudioPhoto(design: StudioDesign, photoId: string): StudioDesign {
   return { ...design,
-    front: { ...design.front, imageId: design.front.imageId === photoId ? null : design.front.imageId },
-    back: { ...design.back, imageId: design.back.imageId === photoId ? null : design.back.imageId },
+    front: { ...design.front, imageId: design.front.imageId === photoId ? null : design.front.imageId, items: design.front.items?.map((i) => i.imageId === photoId ? { ...i, imageId: null } : i) },
+    back: { ...design.back, imageId: design.back.imageId === photoId ? null : design.back.imageId, items: design.back.items?.map((i) => i.imageId === photoId ? { ...i, imageId: null } : i) },
     pages: design.pages.map((p) => ({ ...p, slots: p.slots.map((s) => s.imageId === photoId ? { ...s, imageId: null } : s) })),
   };
+}
+/* ---------- Free-form cover elements ---------- */
+export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
+export type CoverDecoration = (typeof COVER_DECORATIONS)[number];
+export const COVER_PATTERNS = ["none", "dots", "stripes", "grid", "waves"] as const;
+export type CoverPattern = (typeof COVER_PATTERNS)[number];
+export type CoverItemColour = CaptionStyle["colour"] | "ivory";
+/** One independently editable cover object. Geometry is percent of the cover; array order is stacking order. */
+export type CoverItem = {
+  id: string; kind: "text" | "photo" | "decoration";
+  x: number; y: number; w: number; h: number; rotation: number;
+  text?: string; font?: CaptionStyle["font"]; size?: number; colour?: CoverItemColour; align?: CaptionStyle["align"];
+  imageId?: string | null; crop?: Crop; border?: "none" | "thin" | "thick" | "rounded" | undefined;
+  decoration?: CoverDecoration;
+};
+/** Print-safe area, in percent of the cover. */
+export const COVER_SAFE = { min: 5, max: 95 } as const;
+const MIN_ITEM = 6;
+
+export function clampCoverItem(item: CoverItem): CoverItem {
+  const w = Math.min(COVER_SAFE.max - COVER_SAFE.min, Math.max(MIN_ITEM, item.w));
+  const h = Math.min(COVER_SAFE.max - COVER_SAFE.min, Math.max(MIN_ITEM, item.h));
+  return { ...item, w, h,
+    x: Math.min(COVER_SAFE.max - w, Math.max(COVER_SAFE.min, item.x)),
+    y: Math.min(COVER_SAFE.max - h, Math.max(COVER_SAFE.min, item.y)) };
+}
+/** Photos and decorations scale proportionally; text boxes resize freely. */
+export function resizeCoverItem(item: CoverItem, dx: number, dy: number): CoverItem {
+  if (item.kind === "text") return clampCoverItem({ ...item, w: item.w + dx, h: item.h + dy });
+  const limit = Math.min(COVER_SAFE.max - item.x, COVER_SAFE.max - item.y);
+  const scale = Math.max(MIN_ITEM / Math.min(item.w, item.h), Math.min((item.w + dx) / item.w, limit / Math.max(item.w, item.h)));
+  return clampCoverItem({ ...item, w: item.w * scale, h: item.h * scale });
+}
+export function newCoverItem(kind: CoverItem["kind"], extra: Partial<CoverItem> = {}): CoverItem {
+  const base: CoverItem = { id: crypto.randomUUID(), kind, x: 30, y: 35, w: 40, h: 30, rotation: 0 };
+  if (kind === "text") Object.assign(base, { x: 15, y: 40, w: 70, h: 14, text: "Your text", font: "serif", size: 6, colour: "ink", align: "center" });
+  if (kind === "photo") Object.assign(base, { imageId: null, crop: studioCrop(), border: "none" });
+  if (kind === "decoration") Object.assign(base, { x: 40, y: 40, w: 20, h: 20, decoration: "heart", colour: "terracotta" });
+  return clampCoverItem({ ...base, ...extra });
+}
+const withItems = (cover: StudioCover, items: CoverItem[]): StudioCover => ({ ...cover, items });
+export const addCoverItem = (cover: StudioCover, item: CoverItem) => withItems(cover, [...(cover.items ?? []), item]);
+export const updateCoverItem = (cover: StudioCover, id: string, patch: Partial<CoverItem>) =>
+  withItems(cover, (cover.items ?? []).map((i) => i.id === id ? clampCoverItem({ ...i, ...patch }) : i));
+export const removeCoverItem = (cover: StudioCover, id: string) => withItems(cover, (cover.items ?? []).filter((i) => i.id !== id));
+export function duplicateCoverItem(cover: StudioCover, id: string): { cover: StudioCover; id: string | null } {
+  const items = cover.items ?? [];
+  const index = items.findIndex((i) => i.id === id);
+  const source = items[index];
+  if (!source) return { cover, id: null };
+  const copy = clampCoverItem({ ...source, id: crypto.randomUUID(), x: source.x + 4, y: source.y + 4 });
+  const next = [...items]; next.splice(index + 1, 0, copy);
+  return { cover: withItems(cover, next), id: copy.id };
+}
+/** direction 1 = bring forward, -1 = send backward. */
+export function moveCoverItemLayer(cover: StudioCover, id: string, direction: 1 | -1): StudioCover {
+  const items = [...(cover.items ?? [])];
+  const index = items.findIndex((i) => i.id === id);
+  const target = index + direction;
+  if (index < 0 || target < 0 || target >= items.length) return cover;
+  [items[index], items[target]] = [items[target]!, items[index]!];
+  return withItems(cover, items);
 }

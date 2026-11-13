@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
-import { AlignCenter, AlignLeft, AlignRight, ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { StudioCoverDisplay, StudioCoverView, StudioPageView, type CoverElement } from "./StudioBook";
 import { LayoutLibrary } from "./LayoutLibrary";
 import { getLayout } from "@/lib/book/layouts";
-import { changeStudioLayout, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, type StudioCover, type StudioDesign } from "@/lib/book/studio";
+import { changeStudioLayout, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, RenderImage } from "@/lib/book/types";
@@ -88,6 +88,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     history.current.past.push(design); onChange(next); setSlot(null);
   };
   const updateCover = (patch: Partial<StudioCover>) => commit({ ...design, [section === "back" ? "back" : "front"]: { ...cover, ...patch } });
+  const coverKey = section === "back" ? "back" : "front";
+  const setCover = (next: StudioCover) => commit({ ...design, [coverKey]: next });
+  const selectedItem = coverEl?.startsWith("item:") ? cover.items?.find((i) => `item:${i.id}` === coverEl) : undefined;
+  const patchItem = (patch: Partial<CoverItem>) => { if (selectedItem) setCover(updateCoverItem(cover, selectedItem.id, patch)); };
+  const addItem = (kind: CoverItem["kind"], extra: Partial<CoverItem> = {}) => { const item = newCoverItem(kind, extra); setCover(addCoverItem(cover, item)); setCoverEl(`item:${item.id}`); setTool("design"); };
   const updatePage = (patch: Partial<BookPageData>) => {
     if (!page) return;
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
@@ -135,7 +140,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const canvas = (readOnly = false) => section !== "pages" ? (
     <div className={cn("mx-auto w-full", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]")}>
       <StudioCoverDisplay palette={design.palette} cover={cover} images={images} binding={design.binding} back={section === "back"}
-        editing={readOnly ? undefined : { selected: coverEl, onSelect: (el) => { setCoverEl(el); setTool("design"); }, onText: (field, value) => updateCover({ [field]: value }) }} />
+        editing={readOnly ? undefined : { selected: coverEl, onSelect: (el) => { setCoverEl(el); setTool("design"); }, onText: (field, value) => updateCover({ [field]: value }), onItemChange: (item) => setCover(updateCoverItem(cover, item.id, item)) }} />
     </div>
   ) : (
     <div className={cn("studio-open-book mx-auto", zoom || readOnly ? "max-w-[980px]" : "max-w-[740px]")}>
@@ -251,6 +256,40 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               const isFront = section === "front";
               const swatches = <div className="mt-2 flex flex-wrap gap-2">{design.palette && <Button variant="ghost" size="icon-sm" aria-label="Design colour" title="Design colour" aria-pressed={cover.colour === "template"} className={cn("studio-swatch studio-colour-template", cover.colour === "template" && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ "--tpl-cover": design.palette.cover } as React.CSSProperties} onClick={() => updateCover({ colour: "template", textColour: "template" })} />}{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} cover colour`} title={colour} aria-pressed={cover.colour === colour} className={cn("studio-swatch", `studio-colour-${colour}`, cover.colour === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updateCover({ colour, textColour: colour === "ink" ? "light" : "dark" })} />)}</div>;
               const heading = (label: string) => <div className="flex items-start justify-between gap-2"><div><p className="text-[10px] uppercase text-primary">{isFront ? "Front cover" : "Back cover"}</p><h2 className="mt-1 text-2xl">{label}</h2></div>{coverEl && <Button variant="ghost" size="sm" onClick={() => setCoverEl(null)}><Check />Done</Button>}</div>;
+              if (selectedItem) { const it = selectedItem; const kindName = it.kind === "text" ? "Text box" : it.kind === "photo" ? "Photo" : "Decoration";
+                const colours = <div className="mt-2 flex flex-wrap gap-2">{[...CAPTION_COLOUR_SWATCHES, { id: "ivory" as const, name: "Ivory", value: "var(--studio-paper)" }].map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} element colour`} aria-pressed={it.colour === c.id} className={cn("studio-swatch border border-border", it.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => patchItem({ colour: c.id })} />)}</div>;
+                return <>
+                {heading(kindName)}
+                <p className="text-xs text-muted-foreground">Drag it on the cover to move it, and drag the round corner handle to resize.{it.kind === "text" ? " Tap it again to type on the cover." : ""}</p>
+                {it.kind === "text" && <>
+                  <Field label="Text"><Textarea aria-label="Text box content" className="mt-2" rows={2} value={it.text ?? ""} onChange={(e) => patchItem({ text: e.target.value })} /></Field>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Font"><select aria-label="Text box font" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={it.font ?? "serif"} onChange={(e) => patchItem({ font: e.target.value as CaptionStyle["font"] })}><option value="serif">Elegant serif</option><option value="sans">Modern sans</option><option value="script">Script</option><option value="playful">Handwritten</option></select></Field>
+                    <Field label={`Size (${(it.size ?? 6).toFixed(1)})`}><input aria-label="Text box size" type="range" min={2} max={16} step={0.5} value={it.size ?? 6} className="mt-2 w-full accent-primary" onChange={(e) => patchItem({ size: Number(e.target.value) })} /></Field>
+                  </div>
+                  <div><Label className="text-xs text-muted-foreground">Alignment</Label><div className="mt-2 flex gap-2">{([["left", AlignLeft], ["center", AlignCenter], ["right", AlignRight]] as const).map(([a, Icon]) => <Button key={a} size="icon-sm" variant={(it.align ?? "center") === a ? "secondary" : "outline"} aria-label={`Align text ${a}`} aria-pressed={(it.align ?? "center") === a} onClick={() => patchItem({ align: a })}><Icon /></Button>)}</div></div>
+                  <div><Label className="text-xs text-muted-foreground">Colour</Label>{colours}</div>
+                </>}
+                {it.kind === "photo" && <>
+                  <div className="grid grid-cols-3 gap-2">{order.map((id) => { const photo = photos.find((p) => p.id === id); if (!photo) return null; const active = it.imageId === id;
+                    return <Button key={id} variant="ghost" className={cn("relative h-auto w-full overflow-hidden rounded p-0", active && "ring-2 ring-primary")} aria-label={`Put ${photo.name} in this frame`} aria-pressed={active} onClick={() => patchItem({ imageId: id, crop: { x: 50, y: 50, zoom: 1 } })}><img src={photo.url} alt={photo.name} className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}</Button>; })}</div>
+                  {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload a photo<input type="file" accept="image/*" className="sr-only" aria-label="Upload a photo into this frame" onChange={(e) => { const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/")); e.target.value = ""; const [id] = onAddPhotos(files); if (id) patchItem({ imageId: id, crop: { x: 50, y: 50, zoom: 1 } }); else setNotice("Please choose an image file."); }} /></Label>}
+                  {it.imageId && <PhotoAdjustments prefix="Frame" crop={it.crop ?? { x: 50, y: 50, zoom: 1 }} onChange={(crop) => patchItem({ crop })} />}
+                  <Field label="Frame"><select aria-label="Photo frame" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={it.border ?? "none"} onChange={(e) => patchItem({ border: e.target.value as CoverItem["border"] })}><option value="none">No border</option><option value="thin">Thin white border</option><option value="thick">Thick white border</option><option value="rounded">Circle</option></select></Field>
+                  {it.imageId && <Button variant="ghost" size="sm" onClick={() => patchItem({ imageId: null })}><X />Clear photo</Button>}
+                </>}
+                {it.kind === "decoration" && <>
+                  <div><Label className="text-xs text-muted-foreground">Shape</Label><div className="mt-2 flex flex-wrap gap-2">{COVER_DECORATIONS.map((d) => <Button key={d} size="sm" variant={it.decoration === d ? "secondary" : "outline"} aria-pressed={it.decoration === d} onClick={() => patchItem({ decoration: d })} className="capitalize">{d}</Button>)}</div></div>
+                  <div><Label className="text-xs text-muted-foreground">Colour</Label>{colours}</div>
+                </>}
+                <Field label={`Rotation (${it.rotation}°)`}><input aria-label="Element rotation" type="range" min={-180} max={180} step={1} value={it.rotation} className="mt-2 w-full accent-primary" onChange={(e) => patchItem({ rotation: Number(e.target.value) })} /></Field>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setCover(moveCoverItemLayer(cover, it.id, 1))}><ArrowUp />Bring forward</Button>
+                  <Button variant="outline" size="sm" onClick={() => setCover(moveCoverItemLayer(cover, it.id, -1))}><ArrowDown />Send backward</Button>
+                  <Button variant="outline" size="sm" onClick={() => { const r = duplicateCoverItem(cover, it.id); setCover(r.cover); if (r.id) setCoverEl(`item:${r.id}`); }}><Copy />Duplicate</Button>
+                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => { setCover(removeCoverItem(cover, it.id)); setCoverEl(null); }}><Trash2 />Delete</Button>
+                </div>
+              </>; }
               if (coverEl === "title" || coverEl === "subtitle" || coverEl === "date" || coverEl === "dedication") return <>
                 {heading(`Editing the ${coverEl}`)}
                 <p className="text-xs text-muted-foreground">Type directly on the cover. These text settings apply to all cover text.</p>
@@ -276,6 +315,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               if (coverEl === "background") return <>
                 {heading("Cover background")}
                 <div><Label className="text-xs text-muted-foreground">Background colour</Label>{swatches}</div>
+                <Field label="Pattern"><select aria-label="Cover pattern" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm capitalize text-foreground" value={cover.pattern ?? "none"} onChange={(e) => updateCover({ pattern: e.target.value as StudioCover["pattern"] })}>{COVER_PATTERNS.map((p) => <option key={p} value={p}>{p === "none" ? "No pattern" : p}</option>)}</select></Field>
+                <p className="text-[11px] text-muted-foreground">For a full photo background, choose the Photographic cover style below and pick your photo.</p>
                 <div><Label className="text-xs text-muted-foreground">Cover style</Label><div className="mt-2 grid grid-cols-2 gap-2">{(isFront ? STUDIO_COVER_STYLES : STUDIO_COVER_STYLES.slice(0, 4)).map((st) => <Button key={st.id} aria-label={`${st.name} cover template`} aria-pressed={cover.style === st.id} variant={cover.style === st.id ? "secondary" : "outline"} className="h-auto min-w-0 flex-col gap-2 px-2 py-2" onClick={() => updateCover(selectStudioCoverStyle(cover, st.id))}>
                   <div className="w-12"><StudioCoverView palette={design.palette} cover={{ ...selectStudioCoverStyle(cover, st.id), title: "Memories" }} images={images} binding={design.binding} small /></div><span className="max-w-full whitespace-normal text-center text-[11px] leading-tight">{st.name}</span>
                 </Button>)}</div>{cover.style === "linen" && <p className="mt-2 text-[11px] text-muted-foreground">Simulated printed texture, not physical linen.</p>}</div>
@@ -288,6 +329,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   {(["title", "subtitle", "date", "dedication"] as const).filter((f) => !cover[f]).map((f) => <Button key={f} variant="outline" size="sm" onClick={() => setCoverEl(f)}><Plus />Add {f}</Button>)}
                   {!cover.imageId && <Button variant="outline" size="sm" onClick={() => setCoverEl("photo")}><Image />Add photo</Button>}
                 </div>
+                <div><Label className="text-xs text-muted-foreground">Add free elements</Label><div className="mt-2 grid grid-cols-3 gap-2">
+                  <Button variant="outline" size="sm" onClick={() => addItem("text")}><Type />Text box</Button>
+                  <Button variant="outline" size="sm" onClick={() => addItem("photo", { imageId: order[0] ?? null })}><Image />Photo</Button>
+                  <Button variant="outline" size="sm" onClick={() => addItem("decoration")}><Shapes />Decoration</Button>
+                </div></div>
                 <Field label="Book cover"><select aria-label="Book cover" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={design.binding} onChange={(e) => commit({ ...design, binding: e.target.value as StudioDesign["binding"] })}><option value="hardcover">Hardcover</option><option value="softcover">Softcover</option></select></Field>
                 <p className="text-[11px] text-muted-foreground">Material availability is subject to print-partner confirmation.</p>
               </>;

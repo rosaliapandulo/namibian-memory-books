@@ -35,3 +35,6 @@
 - [ ] Phase 4: signed-in cloud saving + private photo storage (tables/buckets exist)
 - [ ] Phase 5: AI grouping/ordering/captions (Lovable AI, no key needed)
 - [ ] Phase 6: real formats/page limits, print-ready PDF, ordering — blocked on real prices, printer specs, bank details
+
+- [x] Editable cover canvas: free text boxes, photo frames, decorations (move/resize/rotate/layer/duplicate/delete), background patterns; saved in browser.
+- Deferred: cloud saving of covers, alignment snapping, free elements on interior pages.
