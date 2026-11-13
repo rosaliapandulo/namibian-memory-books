@@ -25,6 +25,8 @@
 - [x] Rename to Namibian Memory Books; remove invented prices and bank details; verify pages, editor, tests, build.
 
 ## Master development brief (Nov 2026)
+- [x] Layout library Stage 1: 42 distinct page layouts in all 12 categories, matching visual thumbnails, safe application, uploads directly into selected slots and saved restoration. Verified desktop, 768px iPad and 405px mobile; 147 focused tests passed.
+- Deferred layout library stages: cross-binding spread documents, multiple independent text boxes, photo borders, page duplication and AI suggestions. These are not implemented by Stage 1; existing cover styles remain unchanged.
 - [x] Connect seven storefront occasions to shared cover galleries and direct unified-editor selection; preserve drafts and verify mobile/tablet/desktop flow (49 tests).
 - [ ] Free-form photograph frames and decoration editing; format-specific page limits require confirmed printer specifications.
 - [x] Phase 2a: 12-theme picker before the cover gallery

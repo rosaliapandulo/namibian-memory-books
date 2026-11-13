@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { StudioCoverDisplay, StudioCoverView, StudioPageView, type CoverElement } from "./StudioBook";
-import { LAYOUTS, getLayout } from "@/lib/book/layouts";
+import { LayoutLibrary } from "./LayoutLibrary";
+import { getLayout } from "@/lib/book/layouts";
 import { changeStudioLayout, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
-import type { BookPageData, CaptionStyle, Crop, RenderImage } from "@/lib/book/types";
+import type { BookPageData, CaptionStyle, Crop, LayoutId, RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
 
 const CAPTION_COLOUR_SWATCHES: { id: CaptionStyle["colour"]; name: string; value: string }[] = [
@@ -54,7 +55,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [section, setSection] = useState<"front" | "pages" | "back">("front");
   const [pageIndex, setPageIndex] = useState(0);
   const [slot, setSlot] = useState<number | null>(null);
-  const [tool, setTool] = useState<"design" | "photos">("design");
+  const [tool, setTool] = useState<"design" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -90,6 +91,14 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const updatePage = (patch: Partial<BookPageData>) => {
     if (!page) return;
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
+  };
+  const applyLayout = (id: LayoutId) => {
+    if (!page || page.layoutId === id) return;
+    if (page.text.trim() && !getLayout(id).text && !window.confirm("This layout has no text area. Your caption will be saved but hidden until you choose a layout with text. Continue?")) return;
+    const next = changeStudioLayout(design, page.id, id);
+    commit(next);
+    setSlot(null);
+    if (next.pages.length > design.pages.length) setNotice("Extra photographs were kept on new pages.");
   };
   const insertEmoji = (emoji: string) => {
     if (!page) return;
@@ -208,8 +217,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <div className="mb-5 flex border-b border-border pb-2">
             <Button variant={tool === "design" ? "secondary" : "ghost"} size="sm" onClick={() => setTool("design")}><LayoutGrid />Design</Button>
             <Button variant={tool === "photos" ? "secondary" : "ghost"} size="sm" onClick={() => setTool("photos")}><Image />Photos</Button>
+            {section === "pages" && <Button variant={tool === "layouts" ? "secondary" : "ghost"} size="sm" onClick={() => setTool("layouts")}><LayoutGrid />Layout</Button>}
           </div>
-          {tool === "photos" ? <div className="space-y-4">
+          {tool === "layouts" && section === "pages" && page ? <LayoutLibrary selectedId={page.layoutId} pageNumber={currentIndex + 1} onApply={applyLayout} /> : tool === "photos" ? <div className="space-y-4">
             <h2 className="text-2xl">Your photographs</h2>
             <p className="text-xs text-muted-foreground">{photos.length} photos · {section === "pages" ? slot !== null ? `Page ${currentIndex + 1}, photo ${slot + 1}` : "No photo slot selected" : section === "front" ? "Front cover photograph" : "Back cover photograph"}</p>
             <div className="grid grid-cols-3 gap-2">
@@ -230,7 +240,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 </div>;
               })}
             </div>
-            {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload photos<input type="file" accept="image/*" multiple className="sr-only" aria-label="Upload photos to book" onChange={(event) => { const files = Array.from(event.target.files ?? []); onAddPhotos(files); event.target.value = ""; }} /></Label>}
+            {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload photos<input type="file" accept="image/*" multiple className="sr-only" aria-label="Upload photos to book" onChange={(event) => { const files = Array.from(event.target.files ?? []).filter(f => f.type.startsWith("image/")); const [id] = onAddPhotos(files); if (id && section === "pages" && page && slot !== null) commit(placeStudioPhoto(design, id, page.id, slot)); event.target.value = ""; }} /></Label>}
             {section === "pages" && page && slot !== null && selectedCrop && <>
               <PhotoAdjustments prefix="Page" crop={selectedCrop} onChange={(crop) => updatePage({ slots: page.slots.map((s, i) => i === slot ? { ...s, crop } : s) })} />
               <Button variant="ghost" size="sm" className="text-destructive" disabled={!page.slots[slot]?.imageId} onClick={() => updatePage({ slots: page.slots.map((s, i) => i === slot ? { ...s, imageId: null } : s) })}><Trash2 />Remove page photo</Button>
@@ -285,9 +295,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           </div> : page ? <div className="space-y-5">
             <div><p className="text-[10px] uppercase text-primary">Page design</p><h2 className="mt-1 text-2xl">Page {currentIndex + 1}</h2></div>
             <div><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
-            <div className="grid grid-cols-2 gap-2">{LAYOUTS.map((l) => <Button key={l.id} variant={page.layoutId === l.id ? "secondary" : "outline"} aria-label={`${l.name} layout`} aria-pressed={page.layoutId === l.id} className="h-auto min-w-0 flex-col px-1 py-3" onClick={() => { const next = changeStudioLayout(design, page.id, l.id); commit(next); setSlot(null); if (next.pages.length > design.pages.length) setNotice("Extra photographs were kept on new pages."); }}>
-              <div className={cn("studio-layout-icon", l.slots.length > 1 ? "grid-cols-2" : "grid-cols-1")}>{l.slots.length ? l.slots.map((_, i) => <span key={i} />) : <Type className="size-4 text-primary" />}</div><span className="max-w-full whitespace-normal text-center text-[11px] leading-tight">{l.name}</span>
-            </Button>)}</div>
+            <Button variant="outline" className="w-full" onClick={() => setTool("layouts")}><LayoutGrid />Choose page layout</Button>
             {(() => {
               const cap = page.textStyle ?? defaultCaptionStyle();
               const setCap = (patch: Partial<CaptionStyle>) => updatePage({ textStyle: { ...cap, ...patch } });

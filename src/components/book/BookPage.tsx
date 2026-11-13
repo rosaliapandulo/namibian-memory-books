@@ -155,7 +155,7 @@ export function BookPage({
 }: PageProps) {
   const layout = getLayout(page.layoutId);
   const t = template.theme;
-  const isTextPage = layout.id === "text";
+  const isTextPage = layout.slots.length === 0;
   return (
     <div
       className={cn("book-page w-full", className)}

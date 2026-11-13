@@ -316,6 +316,9 @@
 .studio-swatch { background: var(--cover-colour); border-radius: 50%; }
 .studio-layout-icon { display: grid; gap: 2px; width: 32px; height: 29px; padding: 3px; border: 1px solid var(--border); }
 .studio-layout-icon > span { background: var(--primary); opacity: .55; }
+.layout-miniature-photo { background: var(--layout-placeholder); }
+.layout-miniature-text > span { height: 2px; background: var(--muted-foreground); }
+.layout-miniature { --layout-placeholder: oklch(0.78 0 0); }
 .studio-thumbnail .book-page { box-shadow: none; }
 .studio-thumbnail .studio-cover { box-shadow: none; }
 /* Faux-3D single-book presentation. Visual mockup only — not a print-accurate spine. */

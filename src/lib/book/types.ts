@@ -10,7 +10,14 @@ export type LayoutId =
   | "two-rows"
   | "feature-left"
   | "grid-4"
-  | "text";
+  | "text"
+  | "one-centered" | "one-whitespace" | "one-story" | "one-title" | "quote-photo"
+  | "two-small" | "two-feature" | "two-mixed" | "two-frames" | "two-caption" | "two-creative"
+  | "three-row" | "three-stack" | "three-asymmetric" | "three-main" | "three-caption"
+  | "four-row" | "four-stack" | "four-feature" | "four-mixed" | "four-caption"
+  | "five-collage" | "six-grid" | "nine-grid" | "mixed-collage" | "magazine"
+  | "timeline" | "travel-collage" | "family-collage" | "yearbook"
+  | "multi-story" | "memory-details" | "title-page" | "full-text";
 
 export interface Crop {
   /** 1 = cover the slot, up to 3 */
@@ -73,6 +80,10 @@ export interface LayoutDef {
   slots: Rect[];
   /** text box, in percent of the page */
   text?: Rect & { align: "left" | "center" };
+  categories?: string[];
+  compatibility?: "page";
+  margin?: number;
+  spacing?: number;
 }
 
 export interface TemplateTheme {

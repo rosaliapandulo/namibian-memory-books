@@ -35,3 +35,4 @@ use the editor.
 - Existing navigation destinations for unfinished book, cart, order, and administration workflows have explicit unavailable-state routes without data access; this preserves typed links without pretending those workflows are implemented.
 - Storefront cover galleries and sample books use the studio template registry and shared cover renderer; this keeps the selected cover identical in the unified editor.
 - New creation links carry validated occasion/template selections into /create after restoring IndexedDB drafts; cover switches require confirmation and preserve existing interior pages to avoid data loss.
+- Page layout thumbnails and book rendering use the same percentage rectangles in the layout registry; categories filter that registry so selections cannot diverge from saved page geometry. Current layouts target individual pages, not cross-binding spread documents.
