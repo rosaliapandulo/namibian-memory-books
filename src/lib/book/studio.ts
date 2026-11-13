@@ -49,6 +49,11 @@ export type StudioDesign = {
   palette?: StudioPalette;
 };
 export const studioCrop = (): Crop => ({ x: 50, y: 50, zoom: 1 });
+/** Keep selection attached to content after reorder; fall back safely after deletion. */
+export function studioPageIndex(pages: BookPageData[], selectedId: string | null, fallbackIndex: number): number {
+  const found = selectedId === null ? -1 : pages.findIndex(p => p.id === selectedId);
+  return found >= 0 ? found : Math.max(0, Math.min(Number.isFinite(fallbackIndex) ? Math.trunc(fallbackIndex) : 0, Math.max(0, pages.length - 1)));
+}
 export const newStudioPage = (layoutId: LayoutId = "full-caption", imageIds: string[] = []): BookPageData => ({
   id: crypto.randomUUID(), layoutId, text: "",
   slots: Array.from({ length: getLayout(layoutId).slots.length }, (_, i) => ({ imageId: imageIds[i] ?? null, crop: studioCrop() })),
@@ -60,7 +65,17 @@ const defaultCover = (title: string, imageId: string | null): StudioCover => ({
 
 /** Old 1/2/3-photo drafts keep their exact photo grouping and title. */
 export function migrateStudio(draft: Pick<StoredDraft, "title" | "order" | "layouts" | "studio">): StudioDesign {
-  if (draft.studio) return draft.studio;
+  if (draft.studio) {
+    const seen = new Set<string>();
+    let repaired = false;
+    const pages = draft.studio.pages.map(page => {
+      if (page.id && !seen.has(page.id)) { seen.add(page.id); return page; }
+      repaired = true;
+      const id = crypto.randomUUID(); seen.add(id);
+      return { ...page, id };
+    });
+    return repaired ? { ...draft.studio, pages } : draft.studio;
+  }
   const legacy: Record<number, LayoutId> = { 1: "full-caption", 2: "two-columns", 3: "feature-left" };
   return {
     version: 1, binding: "hardcover",

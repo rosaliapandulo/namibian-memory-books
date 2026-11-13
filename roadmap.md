@@ -40,6 +40,7 @@
 - Deferred: cloud saving of covers, alignment snapping, free elements on interior pages.
 
 ## Photo transformation upgrade
+- [x] Fix thumbnail artwork intercepting clicks, ID-based selection after page changes and selected-thumbnail scrolling; verified 100↔2, middle/first/last, covers, add/delete/reorder, undo/redo and Chromium tablet/mobile taps/swipes; 29 focused tests passed. Physical iPad testing remains unverified.
 - [x] Simplify crop-only controls across covers and pages; verified drag, zoom, reset, fixed frames, browser restoration and Chromium-emulated pinch; 27 focused tests passed. Physical-device testing remains unverified.
 - [x] Shared move/resize/rotate and separate crop controls for template photos, cover frames and interior slots.
 - [x] Touch pinch/pan, per-photo saved geometry, reset, photo layers and matching previews; preserve old drafts.
