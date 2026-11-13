@@ -38,3 +38,10 @@
 
 - [x] Editable cover canvas: free text boxes, photo frames, decorations (move/resize/rotate/layer/duplicate/delete), background patterns; saved in browser.
 - Deferred: cloud saving of covers, alignment snapping, free elements on interior pages.
+
+## Photo transformation upgrade
+- [x] Shared move/resize/rotate and separate crop controls for template photos, cover frames and interior slots.
+- [x] Touch pinch/pan, per-photo saved geometry, reset, photo layers and matching previews; preserve old drafts.
+- [x] Verified mouse and Chromium emulated touch flows, undo/redo, page switching and browser save/reopen; 156 book tests passed.
+- Unverified: physical iPad/phone touch hardware. Deferred: independent interior text/decorations and cross-element interior layers; existing cover elements remain available.
+- Print-ready export and printer-specific bleed remain blocked on confirmed printer specifications and the export implementation.

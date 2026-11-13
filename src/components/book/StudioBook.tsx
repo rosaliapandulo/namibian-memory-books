@@ -1,8 +1,9 @@
 import { BookPage } from "./BookPage";
+import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
 import { useRef, useState } from "react";
 import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from "lucide-react";
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
-import { clampCoverItem, resizeCoverItem, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
+import { clampCoverItem, resizeCoverItem, coverPhotoFrame, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 
 const studioTemplate: BookTemplate = {
@@ -25,6 +26,8 @@ export type CoverEditing = {
   onSelect: (el: CoverElement | null) => void;
   onText: (field: CoverText, value: string) => void;
   onItemChange?: (item: CoverItem) => void;
+  photoMode?: PhotoEditMode;
+  onPhotoChange?: (value: PhotoTransform) => void;
 };
 
 const DECORATION_ICONS = { heart: Heart, star: Star, flower: Flower2, sun: Sun, compass: Compass, leaf: Leaf, circle: Circle } as const;
@@ -63,6 +66,8 @@ function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]; image
     {items.map((raw) => {
       const item = live?.id === raw.id ? live : raw;
       const selected = editing?.selected === `item:${item.id}`;
+      if (raw.kind === "photo") return <PhotoElement key={raw.id} image={raw.imageId ? images[raw.imageId] : undefined} frame={raw} crop={raw.crop ?? { x: 50, y: 50, zoom: 1 }} selected={selected} interactive={!!editing} mode={editing?.photoMode} label="Cover photo" onSelect={() => editing?.onSelect(`item:${raw.id}`)} onChange={editing ? value => editing.onItemChange?.({ ...raw, ...value.frame, crop: value.crop }) : undefined} placeholderColor="var(--muted)" />;
+
       const style: React.CSSProperties = { left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%`, transform: item.rotation ? `rotate(${item.rotation}deg)` : undefined };
       const colour = coverItemColour(item.colour);
       let body: React.ReactNode = null;
@@ -97,7 +102,6 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
   const vars = palette ? ({ "--tpl-cover": palette.cover, "--tpl-cover-text": palette.coverText } as React.CSSProperties) : undefined;
   const image = cover.imageId ? images[cover.imageId] : undefined;
   const crop = cover.crop ?? { x: 50, y: 50, zoom: 1 };
-  const photoStyle = { objectPosition: `${crop.x}% ${crop.y}%`, transform: `scale(${crop.zoom})`, transformOrigin: `${crop.x}% ${crop.y}%` };
   const Motif = cover.style in coverMotifs ? coverMotifs[cover.style as keyof typeof coverMotifs] : undefined;
   const pick = (el: CoverElement) => (e: React.SyntheticEvent) => { e.stopPropagation(); editing?.onSelect(el); };
   const text = (field: CoverText, Tag: "h2" | "p", className: string) => {
@@ -118,9 +122,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
       editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={vars}
       onClick={editing ? () => editing.onSelect("background") : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
-      {image && cover.style !== "minimal" && (editing
-        ? <button type="button" aria-label="Edit cover photograph" onClick={pick("photo")} className={cn("studio-cover-photo studio-editable p-0", editing.selected === "photo" && "studio-editable-active")}><img src={image.url} alt="Cover photograph" draggable={false} className="size-full object-cover" style={photoStyle} /></button>
-        : <div className="studio-cover-photo overflow-hidden"><img src={image.url} alt="Cover photograph" draggable={false} className="size-full object-cover" style={photoStyle} /></div>)}
+      {image && cover.style !== "minimal" && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} />}
       {Motif && <div className="studio-cover-ornament" aria-hidden="true"><Motif strokeWidth={1.3} /></div>}
       <div className={cn("studio-cover-type", `studio-placement-${cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
         {text("date", "p", "studio-cover-date")}
@@ -147,13 +149,14 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
   );
 }
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, interactive = false, palette, font = "serif" }: {
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif" }: {
   palette?: StudioPalette | undefined; font?: "serif" | "sans";
   page: BookPageData; images: Record<string, RenderImage>; selectedSlot?: number | null;
   onSlotSelect?: (index: number) => void; onCropChange?: (index: number, crop: { x: number; y: number; zoom: number }) => void;
+  photoMode?: PhotoEditMode; onPhotoChange?: (index: number, value: PhotoTransform) => void;
   onTextClick?: () => void; interactive?: boolean;
 }) {
   const template = palette ? paletteTemplate(palette, font) : studioTemplate;
   const themed = page.background ? { ...template, theme: { ...template.theme, paper: `var(--studio-${page.background})` } } : template;
-  return <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} />;
+  return <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
 }

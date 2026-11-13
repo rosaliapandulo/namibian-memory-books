@@ -30,6 +30,14 @@ export interface Crop {
 export interface Slot {
   imageId: string | null;
   crop: Crop;
+  frame?: PhotoFrame | undefined;
+}
+
+/** Optional per-photo override; absent means use the original template geometry. */
+export interface PhotoFrame extends Rect {
+  rotation: number;
+  layer?: number | undefined;
+  border?: "none" | "thin" | "thick" | "rounded" | undefined;
 }
 
 export type CaptionFont = "serif" | "sans" | "script" | "playful";

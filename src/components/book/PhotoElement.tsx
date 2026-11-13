@@ -1,0 +1,92 @@
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { ImagePlus, RotateCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Crop, PhotoFrame, RenderImage } from "@/lib/book/types";
+import { clampPhotoFrame, resizePhotoFrame } from "@/lib/book/studio";
+import { cn } from "@/lib/utils";
+
+export type PhotoEditMode = "frame" | "crop";
+export type PhotoTransform = { frame: PhotoFrame; crop: Crop };
+type Point = { x: number; y: number };
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const midpoint = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const angle = (a: Point, b: Point) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+const boundedCrop = (crop: Crop): Crop => ({ zoom: Math.max(1, Math.min(3, crop.zoom)), x: Math.max(0, Math.min(100, crop.x)), y: Math.max(0, Math.min(100, crop.y)) });
+
+/** One gesture = one saved change/undo step. Originals are never rewritten. */
+export function PhotoElement({ image, frame, crop, selected, interactive, mode = "frame", onSelect, onChange, label, placeholderColor, className, style }: {
+  image?: RenderImage | undefined; frame: PhotoFrame; crop: Crop; selected?: boolean | undefined;
+  interactive?: boolean | undefined; mode?: PhotoEditMode | undefined;
+  onSelect?: (() => void) | undefined; onChange?: ((value: PhotoTransform) => void) | undefined;
+  label: string; placeholderColor?: string | undefined; className?: string | undefined; style?: CSSProperties | undefined;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState<PhotoTransform | null>(null);
+  const liveRef = useRef<PhotoTransform | null>(null);
+  const points = useRef(new Map<number, Point>());
+  const gesture = useRef<{ start: PhotoTransform; first: Point; second?: Point; operation: PhotoEditMode | "resize" | "rotate"; width: number; height: number; center: Point; changed: boolean } | null>(null);
+  const value = live ?? { frame, crop };
+  const show = (next: PhotoTransform) => { liveRef.current = next; setLive(next); };
+  const begin = (e: PointerEvent<HTMLElement>, operation: PhotoEditMode | "resize" | "rotate" = mode) => {
+    if (!interactive) return;
+    e.stopPropagation();
+    onSelect?.();
+    if (!image || !onChange || (!selected && e.pointerType === "touch")) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const parent = ref.current?.parentElement?.getBoundingClientRect();
+    const own = ref.current?.getBoundingClientRect();
+    if (!parent || !own) return;
+    const [first, second] = [...points.current.values()];
+    if (!first) return;
+    gesture.current = { start: liveRef.current ?? { frame, crop }, first, ...(second ? { second } : {}), operation: second ? "crop" : operation, width: parent.width, height: parent.height, center: { x: own.x + own.width / 2, y: own.y + own.height / 2 }, changed: gesture.current?.changed ?? false };
+  };
+  const move = (e: PointerEvent<HTMLElement>) => {
+    const g = gesture.current;
+    if (!g || !points.current.has(e.pointerId)) return;
+    e.stopPropagation(); e.preventDefault();
+    points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const [first, second] = [...points.current.values()];
+    if (!first) return;
+    const dx = (first.x - g.first.x) / g.width * 100, dy = (first.y - g.first.y) / g.height * 100;
+    if (Math.abs(dx) + Math.abs(dy) < 0.1 && !second) return;
+    g.changed = true;
+    let next = g.start;
+    if (second && g.second) {
+      const initial = midpoint(g.first, g.second), current = midpoint(first, second);
+      next = { frame: g.start.frame, crop: boundedCrop({ zoom: g.start.crop.zoom * distance(first, second) / Math.max(1, distance(g.first, g.second)), x: g.start.crop.x - (current.x - initial.x) / g.width * 10000 / g.start.frame.w / g.start.crop.zoom, y: g.start.crop.y - (current.y - initial.y) / g.height * 10000 / g.start.frame.h / g.start.crop.zoom }) };
+    } else if (g.operation === "frame") next = { ...next, frame: clampPhotoFrame({ ...g.start.frame, x: g.start.frame.x + dx, y: g.start.frame.y + dy }) };
+    else if (g.operation === "crop") {
+      const a = -g.start.frame.rotation * Math.PI / 180;
+      const rx = dx * Math.cos(a) - dy * Math.sin(a), ry = dx * Math.sin(a) + dy * Math.cos(a);
+      next = { ...next, crop: boundedCrop({ ...g.start.crop, x: g.start.crop.x - rx * 100 / g.start.frame.w / g.start.crop.zoom, y: g.start.crop.y - ry * 100 / g.start.frame.h / g.start.crop.zoom }) };
+    } else if (g.operation === "resize") next = { ...next, frame: resizePhotoFrame(g.start.frame, distance(first, g.center) / Math.max(1, distance(g.first, g.center))) };
+    else next = { ...next, frame: clampPhotoFrame({ ...g.start.frame, rotation: g.start.frame.rotation + angle(g.center, first) - angle(g.center, g.first) }) };
+    show(next);
+  };
+  const end = (e: PointerEvent<HTMLElement>) => {
+    e.stopPropagation();
+    points.current.delete(e.pointerId);
+    // Complete both pointers together, avoiding an accidental jump after a pinch.
+    if (points.current.size) return;
+    if (gesture.current?.changed && liveRef.current) onChange?.(liveRef.current);
+    gesture.current = null; liveRef.current = null; setLive(null);
+  };
+  const f = value.frame, c = value.crop;
+  return <div ref={ref} role={interactive ? "button" : undefined} tabIndex={interactive ? 0 : undefined}
+    aria-label={interactive ? label : undefined} aria-pressed={interactive ? !!selected : undefined}
+    className={cn("absolute studio-photo-element", className, interactive && "pointer-events-auto cursor-pointer", selected && "studio-photo-selected touch-none")}
+    style={{ ...style, left: `${f.x}%`, top: `${f.y}%`, width: `${f.w}%`, height: `${f.h}%`, transform: `rotate(${f.rotation}deg)`, zIndex: f.layer ?? undefined }}
+    onClick={e => { e.stopPropagation(); onSelect?.(); }} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect?.(); } }}
+    onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
+    <div className={cn("studio-photo-content size-full overflow-hidden", f.border && `studio-item-border-${f.border}`)} style={{ background: image ? undefined : placeholderColor }}>
+      {image ? <img src={image.url} alt="" draggable={false} className="pointer-events-none size-full select-none object-cover" style={{ objectPosition: `${c.x}% ${c.y}%`, transform: `scale(${c.zoom})`, transformOrigin: `${c.x}% ${c.y}%` }} />
+        : interactive && <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground"><ImagePlus className="h-[12cqw] max-h-10 w-[12cqw] max-w-10 opacity-60" /><span className="text-[3.2cqw] opacity-70">Add photo</span></div>}
+    </div>
+    {selected && image && onChange && <>
+      {(["nw", "ne", "sw", "se"] as const).map(corner => <Button key={corner} variant="ghost" size="icon-sm" aria-label={`Resize photo ${corner}`} title="Resize photo" className={`studio-photo-handle studio-photo-${corner}`} onPointerDown={e => begin(e, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClick={e => e.stopPropagation()} />)}
+      <Button variant="ghost" size="icon-sm" aria-label="Rotate photo" title="Rotate photo" className="studio-photo-handle studio-photo-rotate" onPointerDown={e => begin(e, "rotate")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClick={e => e.stopPropagation()}><RotateCw /></Button>
+    </>}
+  </div>;
+}

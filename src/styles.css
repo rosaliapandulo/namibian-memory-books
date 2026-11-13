@@ -370,3 +370,22 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 .studio-item-border-thin { border: 1.5cqw solid var(--studio-paper); }
 .studio-item-border-thick { border: 3cqw solid var(--studio-paper); box-shadow: 0 1px 4px oklch(0 0 0 / 0.2); }
 .studio-item-border-rounded { border-radius: 9999px; }
+
+/* Shared photo handles extend outside the crop window, never clip the image differently in preview. */
+.studio-photo-element { overflow: visible; }
+.studio-photo-selected { outline: 2px solid var(--primary); outline-offset: 2px; }
+.studio-photo-handle { position: absolute; width: 32px; height: 32px; min-width: 32px; border-radius: 50%; border: 2px solid var(--background); background: var(--primary); color: var(--primary-foreground); padding: 0; touch-action: none; }
+.studio-photo-handle:hover { background: var(--primary-deep); color: var(--primary-foreground); }
+.studio-photo-nw { left: -16px; top: -16px; cursor: nwse-resize; }
+.studio-photo-ne { right: -16px; top: -16px; cursor: nesw-resize; }
+.studio-photo-sw { left: -16px; bottom: -16px; cursor: nesw-resize; }
+.studio-photo-se { right: -16px; bottom: -16px; cursor: nwse-resize; }
+.studio-photo-rotate { left: calc(50% - 16px); top: -48px; cursor: grab; }
+.studio-photo-selected .studio-photo-content { touch-action: none; }
+.studio-style-family .studio-cover-photo .studio-photo-content { border-radius: 45% 45% 3% 3%; border: 2cqw solid color-mix(in oklab, var(--studio-paper) 70%, var(--cover-colour)); }
+.studio-style-wedding .studio-cover-photo .studio-photo-content { border-radius: 50%; }
+.studio-style-graduation .studio-cover-photo .studio-photo-content { border: 1cqw solid var(--gold); }
+.studio-cover-photo.studio-photo-element { inset: auto; border: 0; }
+.studio-cover-type { z-index: 2; pointer-events: none; }
+.studio-cover-type .studio-editable { pointer-events: auto; }
+.studio-book-3d-inner:has(.studio-photo-selected) { transform: none; }

@@ -1,5 +1,5 @@
-import { useRef, type CSSProperties, type PointerEvent } from "react";
-import { ImagePlus } from "lucide-react";
+import type { CSSProperties } from "react";
+import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
 import type { BookPageData, BookTemplate, CaptionColour, CaptionFont, CoverData, Crop, RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
@@ -23,107 +23,6 @@ const CAPTION_SIZES = { small: 0.8, medium: 1, large: 1.35 } as const;
 // Book renderer. Colours come from the template (printed content), so they are
 // applied as inline styles; all sizes scale with the page via container units.
 
-interface SlotViewProps {
-  image?: RenderImage | undefined;
-  crop: Crop;
-  selected?: boolean | undefined;
-  interactive?: boolean | undefined;
-  onSelect?: (() => void) | undefined;
-  onCropChange?: ((crop: Crop) => void) | undefined;
-  placeholderColor: string;
-  style: CSSProperties;
-}
-
-function SlotView({
-  image,
-  crop,
-  selected,
-  interactive,
-  onSelect,
-  onCropChange,
-  placeholderColor,
-  style,
-}: SlotViewProps) {
-  const drag = useRef<{ x: number; y: number; crop: Crop; w: number; h: number; moved: boolean } | null>(
-    null,
-  );
-
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (!interactive) return;
-    if (selected && image && onCropChange) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      drag.current = { x: e.clientX, y: e.clientY, crop, w: rect.width, h: rect.height, moved: false };
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
-  };
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d || !onCropChange) return;
-    const dx = ((e.clientX - d.x) / d.w) * 100;
-    const dy = ((e.clientY - d.y) / d.h) * 100;
-    if (Math.abs(dx) + Math.abs(dy) > 1) d.moved = true;
-    const factor = 1 / d.crop.zoom;
-    onCropChange({
-      ...d.crop,
-      x: Math.max(0, Math.min(100, d.crop.x - dx * factor)),
-      y: Math.max(0, Math.min(100, d.crop.y - dy * factor)),
-    });
-  };
-  const onPointerUp = () => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d?.moved) onSelect?.();
-  };
-
-  return (
-    <div
-      role={interactive ? "button" : undefined}
-      aria-label={interactive ? (image ? "Photo slot" : "Empty photo slot") : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      onClick={interactive && !(selected && image && onCropChange) ? onSelect : undefined}
-      onKeyDown={(e) => {
-        if (interactive && (e.key === "Enter" || e.key === " ")) {
-          e.preventDefault();
-          onSelect?.();
-        }
-      }}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={selected && image && onCropChange ? onPointerUp : undefined}
-      className={cn(
-        "absolute overflow-hidden",
-        interactive && "cursor-pointer",
-        selected && image && "cursor-grab touch-none active:cursor-grabbing",
-      )}
-      style={{ ...style, background: image ? undefined : placeholderColor }}
-    >
-      {image ? (
-        <img
-          src={image.url}
-          alt=""
-          draggable={false}
-          className="pointer-events-none h-full w-full select-none object-cover"
-          style={{
-            objectPosition: `${crop.x}% ${crop.y}%`,
-            transform: `scale(${crop.zoom})`,
-            transformOrigin: `${crop.x}% ${crop.y}%`,
-          }}
-        />
-      ) : (
-        interactive && (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">
-            <ImagePlus className="h-[12cqw] max-h-10 w-[12cqw] max-w-10 opacity-60" />
-            <span className="text-[3.2cqw] opacity-70">Add photo</span>
-          </div>
-        )
-      )}
-      {selected && (
-        <div className="pointer-events-none absolute inset-0 ring-[3px] ring-inset ring-primary" />
-      )}
-    </div>
-  );
-}
-
 function rectStyle(r: { x: number; y: number; w: number; h: number }): CSSProperties {
   return { left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` };
 }
@@ -137,6 +36,8 @@ interface PageProps {
   selectedSlot?: number | null | undefined;
   onSlotSelect?: ((index: number) => void) | undefined;
   onCropChange?: ((index: number, crop: Crop) => void) | undefined;
+  photoMode?: PhotoEditMode | undefined;
+  onPhotoChange?: ((index: number, value: PhotoTransform) => void) | undefined;
   onTextClick?: (() => void) | undefined;
   className?: string;
 }
@@ -150,6 +51,8 @@ export function BookPage({
   selectedSlot,
   onSlotSelect,
   onCropChange,
+  photoMode,
+  onPhotoChange,
   onTextClick,
   className,
 }: PageProps) {
@@ -164,16 +67,18 @@ export function BookPage({
       {layout.slots.map((rect, i) => {
         const slot = page.slots[i] ?? { imageId: null, crop: { zoom: 1, x: 50, y: 50 } };
         return (
-          <SlotView
+          <PhotoElement
             key={i}
             image={slot.imageId ? images[slot.imageId] : undefined}
             crop={slot.crop}
+            frame={slot.frame ?? { ...rect, rotation: 0, layer: i }}
+            mode={photoMode}
+            label={slot.imageId ? "Photo slot" : "Empty photo slot"}
             interactive={interactive}
             selected={selectedSlot === i}
             onSelect={() => onSlotSelect?.(i)}
-            onCropChange={onCropChange ? (c) => onCropChange(i, c) : undefined}
+            onChange={onPhotoChange ? (value) => onPhotoChange(i, value) : onCropChange ? (value) => onCropChange(i, value.crop) : undefined}
             placeholderColor={`color-mix(in oklab, ${t.ink} 7%, ${t.paper})`}
-            style={rectStyle(rect)}
           />
         );
       })}
@@ -313,4 +218,10 @@ export function BookCover({
       />
     </div>
   );
+}
+
+/** Legacy cover renderer also uses the shared photo surface. */
+function SlotView({ style, image, crop, interactive, selected, onSelect, onCropChange, placeholderColor }: { style: CSSProperties; image?: RenderImage | undefined; crop: Crop; interactive?: boolean | undefined; selected?: boolean | undefined; onSelect?: (() => void) | undefined; onCropChange?: ((crop: Crop) => void) | undefined; placeholderColor: string }) {
+  const percent = (v: CSSProperties["width"]) => parseFloat(String(v ?? 0));
+  return <PhotoElement frame={{ x: percent(style.left), y: percent(style.top), w: percent(style.width), h: percent(style.height), rotation: 0 }} style={style} image={image} crop={crop} interactive={interactive} selected={selected} mode="crop" onSelect={onSelect} onChange={onCropChange ? value => onCropChange(value.crop) : undefined} label="Photo slot" placeholderColor={placeholderColor} />;
 }

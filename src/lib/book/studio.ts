@@ -1,6 +1,6 @@
 import { buildPages, type StoredDraft } from "./local-draft";
 import { getLayout } from "./layouts";
-import type { BookPageData, CaptionStyle, Crop, LayoutId } from "./types";
+import type { BookPageData, CaptionStyle, Crop, LayoutId, PhotoFrame } from "./types";
 
 /** Fallback when a page has no caption styling yet (older drafts). */
 export const defaultCaptionStyle = (): CaptionStyle => ({ font: "serif", size: "medium", colour: "ink", align: "center" });
@@ -29,6 +29,7 @@ export type StudioCover = {
   dedication: string;
   imageId: string | null;
   crop?: Crop;
+  photoFrame?: PhotoFrame | undefined;
   /** Free-form objects layered above the template's own text and photo. */
   items?: CoverItem[] | undefined;
   pattern?: CoverPattern | undefined;
@@ -76,7 +77,7 @@ export function changeStudioLayout(design: StudioDesign, pageId: string, layoutI
   if (!page) return design;
   const capacity = getLayout(layoutId).slots.length;
   const used = page.slots.filter((s) => s.imageId);
-  const nextPage = { ...page, layoutId, slots: Array.from({ length: capacity }, (_, i) => used[i] ?? { imageId: null, crop: studioCrop() }) };
+  const nextPage = { ...page, layoutId, slots: Array.from({ length: capacity }, (_, i) => { const s = used[i]; return s ? { ...s, frame: undefined } : { imageId: null, crop: studioCrop() }; }) };
   const overflow = used.slice(capacity).map((s) => ({ ...newStudioPage("full-caption"), slots: [s] }));
   const pages = [...design.pages];
   pages.splice(index, 1, nextPage, ...overflow);
@@ -89,11 +90,11 @@ export function placeStudioPhoto(design: StudioDesign, photoId: string, pageId: 
   if (!destination || destination.imageId === photoId) return design;
   let swapped = false;
   return { ...design, pages: design.pages.map((p) => ({ ...p, slots: p.slots.map((s, i) => {
-    if (p.id === pageId && i === slotIndex) return { imageId: photoId, crop: studioCrop() };
+    if (p.id === pageId && i === slotIndex) return { ...s, imageId: photoId, crop: studioCrop() };
     if (s.imageId === photoId) {
       const replacement = swapped ? null : destination.imageId;
       swapped = true;
-      return { imageId: replacement, crop: studioCrop() };
+      return { ...s, imageId: replacement, crop: studioCrop() };
     }
     return s;
   }) })) };
@@ -148,7 +149,7 @@ export function newCoverItem(kind: CoverItem["kind"], extra: Partial<CoverItem> 
 const withItems = (cover: StudioCover, items: CoverItem[]): StudioCover => ({ ...cover, items });
 export const addCoverItem = (cover: StudioCover, item: CoverItem) => withItems(cover, [...(cover.items ?? []), item]);
 export const updateCoverItem = (cover: StudioCover, id: string, patch: Partial<CoverItem>) =>
-  withItems(cover, (cover.items ?? []).map((i) => i.id === id ? clampCoverItem({ ...i, ...patch }) : i));
+  withItems(cover, (cover.items ?? []).map((i) => i.id === id ? i.kind === "photo" ? { ...i, ...patch, ...clampPhotoFrame({ ...i, ...patch }) } : clampCoverItem({ ...i, ...patch }) : i));
 export const removeCoverItem = (cover: StudioCover, id: string) => withItems(cover, (cover.items ?? []).filter((i) => i.id !== id));
 export function duplicateCoverItem(cover: StudioCover, id: string): { cover: StudioCover; id: string | null } {
   const items = cover.items ?? [];
@@ -165,6 +166,53 @@ export function moveCoverItemLayer(cover: StudioCover, id: string, direction: 1 
   const index = items.findIndex((i) => i.id === id);
   const target = index + direction;
   if (index < 0 || target < 0 || target >= items.length) return cover;
-  [items[index], items[target]] = [items[target]!, items[index]!];
+  const source = items[index], destination = items[target];
+  if (!source || !destination) return cover;
+  [items[index], items[target]] = [destination, source];
   return withItems(cover, items);
+}
+
+/** Matches the existing cover styles exactly; old drafts need no migration. */
+export function coverPhotoFrame(style: StudioCoverStyle): PhotoFrame {
+  const frames: Partial<Record<StudioCoverStyle, PhotoFrame>> = {
+    photo: { x: 0, y: 0, w: 100, h: 100, rotation: 0 },
+    linen: { x: 20, y: 10, w: 60, h: 54, rotation: 0 },
+    travel: { x: 8, y: 19, w: 84, h: 44, rotation: 0 },
+    family: { x: 19, y: 17, w: 62, h: 44, rotation: 0 },
+    wedding: { x: 25, y: 19, w: 50, h: 41, rotation: 0 },
+    namibia: { x: 30, y: 0, w: 70, h: 62, rotation: 0 },
+    graduation: { x: 25, y: 19, w: 50, h: 40, rotation: 0 },
+  };
+  return frames[style] ?? { x: 10, y: 8, w: 80, h: 58, rotation: 0 };
+}
+
+/** Rotated corners stay inside the trimmed page. Safe-area warnings are separate. */
+export function clampPhotoFrame(frame: PhotoFrame): PhotoFrame {
+  const rotation = ((frame.rotation + 180) % 360 + 360) % 360 - 180;
+  const angle = rotation * Math.PI / 180;
+  const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+  let w = Math.max(6, Math.min(100, frame.w)), h = Math.max(6, Math.min(100, frame.h));
+  const scale = Math.min(1, 100 / (w * c + h * s), 100 / (w * s + h * c));
+  w *= scale; h *= scale;
+  const bw = w * c + h * s, bh = w * s + h * c;
+  const cx = Math.min(100 - bw / 2, Math.max(bw / 2, frame.x + frame.w / 2));
+  const cy = Math.min(100 - bh / 2, Math.max(bh / 2, frame.y + frame.h / 2));
+  return { ...frame, x: cx - w / 2, y: cy - h / 2, w, h, rotation };
+}
+
+export function resizePhotoFrame(frame: PhotoFrame, scale: number): PhotoFrame {
+  const k = Math.max(6 / Math.min(frame.w, frame.h), scale);
+  return clampPhotoFrame({ ...frame, x: frame.x + frame.w * (1 - k) / 2, y: frame.y + frame.h * (1 - k) / 2, w: frame.w * k, h: frame.h * k });
+}
+
+export function photoOutsideSafeArea(frame: PhotoFrame): boolean {
+  const a = frame.rotation * Math.PI / 180;
+  const w = frame.w * Math.abs(Math.cos(a)) + frame.h * Math.abs(Math.sin(a));
+  const h = frame.w * Math.abs(Math.sin(a)) + frame.h * Math.abs(Math.cos(a));
+  const cx = frame.x + frame.w / 2, cy = frame.y + frame.h / 2;
+  return cx - w / 2 < 5 || cy - h / 2 < 5 || cx + w / 2 > 95 || cy + h / 2 > 95;
+}
+
+export function updateStudioSlot(design: StudioDesign, pageId: string, index: number, patch: Partial<BookPageData["slots"][number]>): StudioDesign {
+  return { ...design, pages: design.pages.map(p => p.id === pageId ? { ...p, slots: p.slots.map((s, i) => i === index ? { ...s, ...patch } : s) } : p) };
 }
