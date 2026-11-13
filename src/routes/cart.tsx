@@ -1,14 +1,345 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { Loader2, Minus, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { AccountGate } from "@/components/site/AccountGate";
+import { useCart } from "@/lib/cart";
+import { useCartActions } from "@/lib/account-data";
+import {
+  DELIVERY_OPTIONS,
+  MAX_QUANTITY,
+  NAMIBIA_REGIONS,
+  getCover,
+  getSize,
+  orderTotals,
+  priceLabel,
+  PRICES_CONFIRMED,
+} from "@/lib/catalog";
+import { PAYMENT_METHODS } from "@/lib/payments/methods";
+import { placeOrder } from "@/lib/orders.functions";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [
-    { title: "Cart — Namibian Memory Books" },
-    { name: "description", content: "Your photo-book shopping cart." },
-    { property: "og:title", content: "Cart — Namibian Memory Books" },
-    { property: "og:description", content: "Your photo-book shopping cart." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-    { name: "robots", content: "noindex" },
-  ] }),
-  component: () => <section className="container-page py-16"><h1 className="text-4xl">Cart</h1><p className="mt-4 text-muted-foreground">Cart and checkout are not available yet.</p></section>,
+  head: () => ({
+    meta: [
+      { title: "Cart — Namibian Memory Books" },
+      { name: "description", content: "Your photo-book shopping cart." },
+      { property: "og:title", content: "Cart — Namibian Memory Books" },
+      { property: "og:description", content: "Your photo-book shopping cart." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: () => (
+    <AccountGate title="Cart">
+      <CartPage />
+    </AccountGate>
+  ),
 });
+
+function CartPage() {
+  const cart = useCart();
+  const actions = useCartActions();
+  const navigate = useNavigate();
+  const [delivery, setDelivery] = useState<string>(DELIVERY_OPTIONS[0]!.id);
+  const availableMethods = PAYMENT_METHODS.filter((m) => m.available);
+  const [payment, setPayment] = useState<string>(availableMethods[0]?.id ?? "");
+  const [busy, setBusy] = useState(false);
+
+  if (cart.isLoading) {
+    return (
+      <div className="container-page flex justify-center py-24">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Loading" />
+      </div>
+    );
+  }
+  const items = (cart.data ?? []).filter((i) => i.projects);
+  if (items.length === 0) {
+    return (
+      <section className="container-page py-16">
+        <h1 className="text-4xl">Your cart is empty</h1>
+        <p className="mt-4 max-w-md text-muted-foreground">
+          Design a book, then add it to your cart from My books.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild>
+            <Link to="/occasions">Start your book</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/books">My books</Link>
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  let totals: ReturnType<typeof orderTotals> | null = null;
+  try {
+    totals = orderTotals(
+      items.map((i) => ({
+        size: i.projects!.size,
+        cover: i.projects!.cover_type,
+        pages: i.projects!.page_count,
+        quantity: i.quantity,
+      })),
+      delivery,
+    );
+  } catch {
+    totals = null;
+  }
+
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const get = (k: string) => String(form.get(k) ?? "");
+    setBusy(true);
+    try {
+      const result = await placeOrder({
+        data: {
+          deliveryMethod: delivery,
+          paymentMethod: payment,
+          recipientName: get("recipientName"),
+          phone: get("phone"),
+          addressLine1: get("addressLine1"),
+          addressLine2: get("addressLine2"),
+          town: get("town"),
+          region: get("region"),
+          postalCode: get("postalCode"),
+          notes: get("notes"),
+        },
+      });
+      toast.success(`Order ${result.orderNumber} placed`);
+      navigate({ to: "/orders" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not place the order");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const run = (p: Promise<unknown>) =>
+    p.catch((err) => toast.error(err instanceof Error ? err.message : "Something went wrong"));
+
+  return (
+    <div className="container-page py-12 md:py-16">
+      <h1 className="text-4xl md:text-5xl">Your cart</h1>
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
+        <div className="space-y-8">
+          <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+            {items.map((item, idx) => {
+              const p = item.projects!;
+              return (
+                <li key={item.id} className="flex flex-wrap items-center gap-4 p-5">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{p.title}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {getSize(p.size)?.name ?? p.size} ·{" "}
+                      {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1" aria-label="Quantity">
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      aria-label="Decrease quantity"
+                      disabled={item.quantity <= 1}
+                      onClick={() => run(actions.setQuantity(item.id, item.quantity - 1))}
+                    >
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                    <span className="w-8 text-center tabular-nums">{item.quantity}</span>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      aria-label="Increase quantity"
+                      disabled={item.quantity >= MAX_QUANTITY}
+                      onClick={() => run(actions.setQuantity(item.id, item.quantity + 1))}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <span className="w-32 text-right font-display text-lg">
+                    {totals ? priceLabel(totals.items[idx]!.lineTotalCents) : "—"}
+                  </span>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Remove ${p.title}`}
+                    onClick={() => run(actions.remove(item.id))}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <form id="checkout" onSubmit={onSubmit} className="space-y-8">
+            <fieldset className="space-y-3">
+              <legend className="text-2xl">Delivery</legend>
+              {DELIVERY_OPTIONS.map((d) => (
+                <label
+                  key={d.id}
+                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 has-[:checked]:border-primary"
+                >
+                  <input
+                    type="radio"
+                    name="delivery"
+                    value={d.id}
+                    checked={delivery === d.id}
+                    onChange={() => setDelivery(d.id)}
+                    className="mt-1"
+                  />
+                  <span className="flex-1">
+                    <span className="block font-medium">{d.name}</span>
+                    <span className="block text-sm text-muted-foreground">{d.description}</span>
+                  </span>
+                  <span className="text-sm">
+                    {PRICES_CONFIRMED ? (d.priceCents ? priceLabel(d.priceCents) : "Free") : ""}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <fieldset className="grid gap-4 sm:grid-cols-2">
+              <legend className="mb-3 text-2xl">Your details</legend>
+              <Field name="recipientName" label="Full name" required autoComplete="name" />
+              <Field name="phone" label="Phone" required type="tel" autoComplete="tel" />
+              {delivery === "courier" && (
+                <>
+                  <Field
+                    name="addressLine1"
+                    label="Street address"
+                    required
+                    autoComplete="address-line1"
+                    className="sm:col-span-2"
+                  />
+                  <Field
+                    name="addressLine2"
+                    label="Apartment, suite (optional)"
+                    autoComplete="address-line2"
+                    className="sm:col-span-2"
+                  />
+                  <Field name="town" label="Town" required autoComplete="address-level2" />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="region">Region</Label>
+                    <select
+                      id="region"
+                      name="region"
+                      required
+                      defaultValue=""
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="" disabled>
+                        Choose a region
+                      </option>
+                      {NAMIBIA_REGIONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <Field
+                    name="postalCode"
+                    label="Postal code (optional)"
+                    autoComplete="postal-code"
+                  />
+                </>
+              )}
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="notes">Notes for us (optional)</Label>
+                <Textarea id="notes" name="notes" maxLength={1000} />
+              </div>
+            </fieldset>
+
+            <fieldset className="space-y-3">
+              <legend className="text-2xl">Payment</legend>
+              {PAYMENT_METHODS.map((m) => (
+                <label
+                  key={m.id}
+                  className={`flex items-start gap-3 rounded-lg border border-border bg-card p-4 ${m.available ? "cursor-pointer has-[:checked]:border-primary" : "opacity-60"}`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    value={m.id}
+                    disabled={!m.available}
+                    checked={payment === m.id}
+                    onChange={() => setPayment(m.id)}
+                    className="mt-1"
+                  />
+                  <span>
+                    <span className="block font-medium">{m.name}</span>
+                    <span className="block text-sm text-muted-foreground">{m.description}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </form>
+        </div>
+
+        <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
+          <h2 className="text-2xl">Order summary</h2>
+          <dl className="mt-4 space-y-2 text-sm">
+            <Row label="Subtotal" value={totals ? priceLabel(totals.subtotalCents) : "—"} />
+            <Row
+              label="Delivery"
+              value={
+                totals ? (totals.deliveryCents ? priceLabel(totals.deliveryCents) : "Free") : "—"
+              }
+            />
+            <div className="border-t border-border pt-2">
+              <Row label="Total" value={totals ? priceLabel(totals.totalCents) : "—"} strong />
+            </div>
+          </dl>
+          <Button
+            type="submit"
+            form="checkout"
+            className="mt-6 w-full"
+            size="lg"
+            disabled={busy || !payment}
+          >
+            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Place order
+          </Button>
+          {!payment && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Ordering opens once payment details are confirmed. Your cart is saved until then.
+            </p>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Field({
+  name,
+  label,
+  className,
+  ...rest
+}: {
+  name: string;
+  label: string;
+  className?: string;
+} & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className={`space-y-1.5 ${className ?? ""}`}>
+      <Label htmlFor={name}>{label}</Label>
+      <Input id={name} name={name} {...rest} />
+    </div>
+  );
+}
+
+function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={`flex justify-between ${strong ? "font-display text-xl" : ""}`}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
