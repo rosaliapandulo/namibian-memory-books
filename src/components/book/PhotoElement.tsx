@@ -84,7 +84,7 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
       {image ? <img src={image.url} alt="" draggable={false} className="pointer-events-none size-full select-none object-cover" style={{ objectPosition: `${c.x}% ${c.y}%`, transform: `scale(${c.zoom})`, transformOrigin: `${c.x}% ${c.y}%` }} />
         : interactive && <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground"><ImagePlus className="h-[12cqw] max-h-10 w-[12cqw] max-w-10 opacity-60" /><span className="text-[3.2cqw] opacity-70">Add photo</span></div>}
     </div>
-    {selected && image && onChange && <>
+    {selected && image && onChange && mode === "frame" && <>
       {(["nw", "ne", "sw", "se"] as const).map(corner => <Button key={corner} variant="ghost" size="icon-sm" aria-label={`Resize photo ${corner}`} title="Resize photo" className={`studio-photo-handle studio-photo-${corner}`} onPointerDown={e => begin(e, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClick={e => e.stopPropagation()} />)}
       <Button variant="ghost" size="icon-sm" aria-label="Rotate photo" title="Rotate photo" className="studio-photo-handle studio-photo-rotate" onPointerDown={e => begin(e, "rotate")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClick={e => e.stopPropagation()}><RotateCw /></Button>
     </>}

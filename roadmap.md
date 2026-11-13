@@ -40,6 +40,7 @@
 - Deferred: cloud saving of covers, alignment snapping, free elements on interior pages.
 
 ## Photo transformation upgrade
+- [x] Simplify crop-only controls across covers and pages; verified drag, zoom, reset, fixed frames, browser restoration and Chromium-emulated pinch; 27 focused tests passed. Physical-device testing remains unverified.
 - [x] Shared move/resize/rotate and separate crop controls for template photos, cover frames and interior slots.
 - [x] Touch pinch/pan, per-photo saved geometry, reset, photo layers and matching previews; preserve old drafts.
 - [x] Verified mouse and Chromium emulated touch flows, undo/redo, page switching and browser save/reopen; 156 book tests passed.

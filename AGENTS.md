@@ -38,3 +38,4 @@ use the editor.
 - Page layout thumbnails and book rendering use the same percentage rectangles in the layout registry; categories filter that registry so selections cannot diverge from saved page geometry. Current layouts target individual pages, not cross-binding spread documents.
 - Free-form cover objects live in StudioCover.items (percent geometry, array order = stacking) with operations in studio.ts; this keeps template text/photo intact while adding movable elements.
 - Template photos and interior slots store optional PhotoFrame overrides and share PhotoElement gesture/rendering code; absent overrides preserve legacy geometry and a completed gesture creates one undo step. Crop gestures change only the image focal point/zoom, never frame dimensions; rotation-aware bounds protect the trimmed page.
+- Crop mode uses one shared contextual panel and crop-only document patches; frame tools and handles remain outside it to prevent accidental geometry changes.
