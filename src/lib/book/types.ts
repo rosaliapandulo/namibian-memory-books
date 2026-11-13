@@ -44,6 +44,7 @@ export interface BookPageData {
   slots: Slot[];
   text: string;
   textStyle?: CaptionStyle | undefined;
+  background?: "ivory" | "terracotta" | "sage" | "ink" | "rose" | undefined;
 }
 
 export interface CoverData {

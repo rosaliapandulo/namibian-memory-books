@@ -66,7 +66,7 @@ export function SiteHeader() {
                   </Link>
                 ))}
                 <Button asChild variant="hero" className="mt-6">
-                  <Link to="/create" search={{}}>Start your book</Link>
+                  <Link to="/occasions">Start your book</Link>
                 </Button>
               </nav>
             </SheetContent>
@@ -89,7 +89,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <Button asChild variant="default" size="sm" className="hidden sm:inline-flex">
-            <Link to="/create" search={{}}>Create a book</Link>
+            <Link to="/occasions">Create a book</Link>
           </Button>
           {user && (
             <Button asChild variant="ghost" size="icon" aria-label={`Cart, ${count} items`} className="relative">

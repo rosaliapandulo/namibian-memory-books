@@ -8,7 +8,7 @@ import { LAYOUTS, getLayout } from "@/lib/book/layouts";
 import { changeStudioLayout, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
-import type { BookPageData, CaptionStyle, RenderImage } from "@/lib/book/types";
+import type { BookPageData, CaptionStyle, Crop, RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
 
 const CAPTION_COLOUR_SWATCHES: { id: CaptionStyle["colour"]; name: string; value: string }[] = [
@@ -39,6 +39,14 @@ type Props = {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <div className="space-y-2"><Label className="text-xs text-muted-foreground">{label}{children}</Label></div>;
+}
+
+function PhotoAdjustments({ crop, onChange, prefix }: { crop: Crop; onChange: (crop: Crop) => void; prefix: string }) {
+  return <div className="space-y-3">{([
+    { key: "zoom", name: "Photo zoom", min: 1, max: 3, step: 0.05 },
+    { key: "x", name: "Horizontal position", min: 0, max: 100, step: 1 },
+    { key: "y", name: "Vertical position", min: 0, max: 100, step: 1 },
+  ] as const).map(({ key, name, min, max, step }) => <Field key={key} label={name}><input aria-label={`${prefix} ${name.toLowerCase()}`} type="range" min={min} max={max} step={step} value={crop[key]} className="mt-2 w-full accent-primary" onChange={(event) => onChange({ ...crop, [key]: Number(event.target.value) })} /></Field>)}</div>;
 }
 
 export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos }: Props) {
@@ -222,7 +230,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 </div>;
               })}
             </div>
-            <Button variant="outline" className="w-full" onClick={onBack}><Plus />Add or remove photos</Button>
+            {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload photos<input type="file" accept="image/*" multiple className="sr-only" aria-label="Upload photos to book" onChange={(event) => { const files = Array.from(event.target.files ?? []); onAddPhotos(files); event.target.value = ""; }} /></Label>}
+            {section === "pages" && page && slot !== null && selectedCrop && <>
+              <PhotoAdjustments prefix="Page" crop={selectedCrop} onChange={(crop) => updatePage({ slots: page.slots.map((s, i) => i === slot ? { ...s, crop } : s) })} />
+              <Button variant="ghost" size="sm" className="text-destructive" disabled={!page.slots[slot]?.imageId} onClick={() => updatePage({ slots: page.slots.map((s, i) => i === slot ? { ...s, imageId: null } : s) })}><Trash2 />Remove page photo</Button>
+            </>}
+            <Button variant="outline" className="w-full" onClick={onBack}><Plus />Manage photo library</Button>
           </div> : section !== "pages" ? <div className="space-y-5">
             {(() => {
               const isFront = section === "front";
@@ -247,6 +260,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload a new photo
                   <input type="file" accept="image/*" className="sr-only" aria-label="Upload a new cover photo" onChange={(e) => { const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/")); e.target.value = ""; const [id] = onAddPhotos(files); if (id) updateCover({ imageId: id, style: cover.style === "minimal" ? "editorial" : cover.style }); else setNotice("Please choose an image file."); }} /></Label>}
                 {cover.style === "minimal" && <p className="text-[11px] text-muted-foreground">Choosing a photo switches the Minimal cover to Editorial so the photo can show.</p>}
+                {cover.imageId && <PhotoAdjustments prefix="Cover" crop={cover.crop ?? { x: 50, y: 50, zoom: 1 }} onChange={(crop) => updateCover({ crop })} />}
                 <Button variant="ghost" size="sm" className="text-destructive" disabled={!cover.imageId} onClick={() => { updateCover({ imageId: null }); setCoverEl(null); }}><Trash2 />Remove cover photo</Button>
               </>;
               if (coverEl === "background") return <>
@@ -270,6 +284,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             })()}
           </div> : page ? <div className="space-y-5">
             <div><p className="text-[10px] uppercase text-primary">Page design</p><h2 className="mt-1 text-2xl">Page {currentIndex + 1}</h2></div>
+            <div><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
             <div className="grid grid-cols-2 gap-2">{LAYOUTS.map((l) => <Button key={l.id} variant={page.layoutId === l.id ? "secondary" : "outline"} aria-label={`${l.name} layout`} aria-pressed={page.layoutId === l.id} className="h-auto min-w-0 flex-col px-1 py-3" onClick={() => { const next = changeStudioLayout(design, page.id, l.id); commit(next); setSlot(null); if (next.pages.length > design.pages.length) setNotice("Extra photographs were kept on new pages."); }}>
               <div className={cn("studio-layout-icon", l.slots.length > 1 ? "grid-cols-2" : "grid-cols-1")}>{l.slots.length ? l.slots.map((_, i) => <span key={i} />) : <Type className="size-4 text-primary" />}</div><span className="max-w-full whitespace-normal text-center text-[11px] leading-tight">{l.name}</span>
             </Button>)}</div>
@@ -308,6 +323,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <div className="flex items-center justify-between border-b border-border px-5 py-4"><div><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={() => setPreview(false)}><X /></Button></div>
       <div className="studio-canvas flex flex-1 items-center px-5 py-12"><div className="studio-preview-stage">{canvas(true)}</div></div>
       <div className="flex items-center justify-center gap-4 p-5"><Button variant="outline" size="icon" aria-label="Previous preview spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button><span className="text-sm">{section === "pages" ? `Pages ${spreadStart + 1}–${Math.min(spreadStart + 2, design.pages.length)}` : section === "front" ? "Front cover" : "Back cover"}</span><Button variant="outline" size="icon" aria-label="Next preview spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button></div>
+      <div className="space-y-2 border-t border-border p-5 text-center"><Button disabled>Proceed to ordering</Button><p className="text-sm text-muted-foreground">Ordering is not available yet. Prices, payment details and print specifications still need confirmation.</p></div>
     </div>}
   </section>;
 }

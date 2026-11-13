@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,12 +6,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BookStudio } from "@/components/book/BookStudio";
 import { DesignGallery } from "@/components/book/DesignGallery";
-import { applyDesignTemplate, hasCustomStyling, type DesignTemplate } from "@/lib/book/design-templates";
+import { getDesignTemplate, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
+import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
 import { migrateStudio, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
 import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-draft";
 import { loadLocalDraft, saveLocalDraft, type PageLayout } from "@/lib/book/local-draft";
 
 export const Route = createFileRoute("/create")({
+  validateSearch: (search: Record<string, unknown>): { occasion?: string; template?: string } => ({
+    ...(typeof search['occasion'] === "string" ? { occasion: search['occasion'] } : {}),
+    ...(typeof search['template'] === "string" ? { template: search['template'] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Start your book — Namibian Memory Books" },
@@ -28,6 +33,10 @@ export const Route = createFileRoute("/create")({
 
 
 function CreateBookPage() {
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  const handledSelection = useRef("");
+  const [themeId, setThemeId] = useState<string | undefined>();
   const [title, setTitle] = useState("");
   const [photos, setPhotos] = useState<CreationPhoto[]>([]);
   const [order, setOrder] = useState<string[]>([]);
@@ -66,6 +75,29 @@ function CreateBookPage() {
       activeUrls.clear();
     };
   }, []);
+
+  // Wait for the browser draft before applying a linked cover: never overwrite customer work silently.
+  useEffect(() => {
+    if (!loaded) return;
+    const theme = getBookTheme(search.occasion);
+    const template = getDesignTemplate(search.template);
+    const key = `${search.occasion ?? ""}:${search.template ?? ""}`;
+    if (handledSelection.current === key) return;
+    handledSelection.current = key;
+    if (!theme || !template || !getThemeTemplates(theme).some((t) => t.id === template.id)) {
+      if (!studio) void navigate({ to: "/occasions" });
+      return;
+    }
+    if (studio?.templateId && studio.templateId !== template.id && !window.confirm(`Use "${template.name}" for your saved book? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
+    const next = selectCoverDesign(studio ?? migrateStudio({ title: title || template.name, order, layouts }), template, theme.id, order);
+    setStudio(next);
+    setTitle(next.front.title);
+    setThemeId(theme.id);
+    setStep("editor");
+    void navigate({ to: "/create", search: {}, replace: true });
+    // Apply the incoming selection once, after draft restoration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, search.occasion, search.template]);
 
   const persist = async (manual: boolean) => {
     try {
@@ -107,15 +139,15 @@ function CreateBookPage() {
 
   const useDesign = (t: DesignTemplate) => {
     if (!studio) return;
-    if (studio.templateId !== t.id && hasCustomStyling(studio) &&
-      !window.confirm(`Apply "${t.name}"? Your cover colours, fonts and page layouts will be replaced. Your title, photos and captions are kept.`)) return;
-    setStudio(applyDesignTemplate(studio, t, order));
+    if (studio.templateId && studio.templateId !== t.id &&
+      !window.confirm(`Apply "${t.name}"? Cover styling will change. Your title, photos, captions and interior pages are kept.`)) return;
+    setStudio(selectCoverDesign(studio, t, themeId ?? studio.occasionId ?? "general", order));
     setStep("editor");
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   if (step === "designs" && studio) {
-    return <DesignGallery currentId={studio.templateId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} />;
+    return <DesignGallery currentId={studio.templateId} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} />;
   }
 
   if (step === "editor" && studio) {

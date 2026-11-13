@@ -7,7 +7,7 @@ export const BOOK_THEMES: BookTheme[] = [
   { id: "baby", name: "Baby & newborn", description: "First smiles, first steps, first everything.", sample: "baby", templateIds: ["little-steps", "quiet-ivory"] },
   { id: "first-birthday", name: "First birthday & milestones", description: "Little milestones worth celebrating.", sample: "baby", templateIds: ["little-steps", "confetti-pop"] },
   { id: "birthday", name: "Birthday celebrations", description: "Parties, cakes and another great year.", sample: "birthday", templateIds: ["confetti-pop", "electric-kalahari"] },
-  { id: "wedding", name: "Weddings & engagements", description: "From the proposal to the last dance.", sample: "wedding", templateIds: ["golden-vows", "quiet-ivory", "charcoal-gallery"] },
+  { id: "wedding", name: "Weddings & engagements", description: "From the proposal to the last dance.", sample: "wedding", templateIds: ["golden-vows", "silver-years", "quiet-ivory", "charcoal-gallery"] },
   { id: "anniversary", name: "Anniversaries & couples", description: "Your story together, year after year.", sample: "wedding", templateIds: ["silver-years", "golden-vows"] },
   { id: "graduation", name: "Graduation", description: "Celebrate the hard work and the big day.", sample: "graduation", templateIds: ["honour-roll", "electric-kalahari"] },
   { id: "family", name: "Family memories", description: "Braais, reunions and stories to pass on.", sample: "family", templateIds: ["sunday-table", "ocean-block"] },
@@ -21,3 +21,4 @@ export const BOOK_THEMES: BookTheme[] = [
 export const getThemeTemplates = (theme: BookTheme): DesignTemplate[] =>
   theme.templateIds.map((id) => DESIGN_TEMPLATES.find((t) => t.id === id)).filter((t): t is DesignTemplate => !!t);
 export const themeForTemplate = (templateId: string | undefined) => BOOK_THEMES.find((t) => templateId && t.templateIds.includes(templateId));
+export const getBookTheme = (id: string | undefined) => BOOK_THEMES.find((theme) => theme.id === id);

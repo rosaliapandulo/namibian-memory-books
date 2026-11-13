@@ -105,7 +105,7 @@ function PricingPage() {
           Your design saves automatically in this browser, so you can come back and keep editing on the same device.
         </p>
         <Button asChild variant="hero" size="lg" className="mt-6">
-          <Link to="/create" search={{}}>Start your book</Link>
+          <Link to="/occasions">Start your book</Link>
         </Button>
       </div>
     </div>

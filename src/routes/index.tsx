@@ -3,10 +3,10 @@ import { ArrowRight, BookHeart, Images, LayoutTemplate, PackageCheck, Truck } fr
 import { Button } from "@/components/ui/button";
 import hero from "@/assets/hero-photobook.jpg";
 import coversStack from "@/assets/covers-stack.jpg";
-import { OCCASIONS, getOccasion } from "@/lib/occasions";
-import { TEMPLATES } from "@/lib/book/templates";
+import { OCCASIONS } from "@/lib/occasions";
+import { DESIGN_TEMPLATES, getDesignTemplate } from "@/lib/book/design-templates";
 import { COVERS, PRICES_CONFIRMED, priceLabel, startingPriceCents } from "@/lib/catalog";
-import { TemplateCoverPreview } from "@/components/site/TemplateCoverPreview";
+import { StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,11 +29,11 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const SAMPLE_COVERS: { templateId: string; occasion: string; coverType: string }[] = [
-  { templateId: "ivory-vows", occasion: "wedding", coverType: "linen" },
-  { templateId: "road-trip", occasion: "travel", coverType: "hardcover" },
-  { templateId: "little-dune", occasion: "baby", coverType: "linen" },
-  { templateId: "confetti", occasion: "birthday", coverType: "hardcover" },
+const SAMPLE_COVERS = [
+  { templateId: "golden-vows", occasion: "wedding" },
+  { templateId: "red-dunes", occasion: "travel" },
+  { templateId: "little-steps", occasion: "baby" },
+  { templateId: "confetti-pop", occasion: "birthday" },
 ];
 
 function Home() {
@@ -55,7 +55,7 @@ function Home() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="hero" size="lg">
-                <Link to="/create" search={{}}>
+                <Link to="/occasions">
                   Start your book <ArrowRight />
                 </Link>
               </Button>
@@ -140,27 +140,22 @@ function Home() {
             <p className="eyebrow text-primary">Sample books</p>
             <h2 className="mt-3 text-4xl md:text-5xl">Start from a beautiful template</h2>
             <p className="mt-4 text-muted-foreground">
-              {TEMPLATES.length} designer templates with ready-made layouts. Drop in your photos — or
-              let us fill the pages for you in one tap.
+              {DESIGN_TEMPLATES.length} cover designs for your favourite memories.
             </p>
           </div>
           <div className="no-scrollbar -mx-5 mt-10 flex snap-x gap-5 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
             {SAMPLE_COVERS.map((s) => {
-              const t = TEMPLATES.find((x) => x.id === s.templateId)!;
+              const t = getDesignTemplate(s.templateId);
+              if (!t) return null;
               return (
                 <Link
                   key={s.templateId}
-                  to="/create"
-                  search={{ occasion: s.occasion, template: t.id, cover: s.coverType }}
+                  to="/occasions/$slug"
+                  params={{ slug: s.occasion }}
                   className="group w-[62vw] shrink-0 snap-start sm:w-[40vw] md:w-auto"
                 >
                   <div className="transition-transform duration-500 group-hover:-translate-y-1">
-                    <TemplateCoverPreview
-                      template={t}
-                      image={getOccasion(s.occasion)!.image}
-                      coverType={s.coverType}
-                      className="rounded-r-md"
-                    />
+                    <StudioTemplatePreview template={t} />
                   </div>
                   <p className="mt-4 font-display text-xl">{t.name}</p>
                   <p className="text-sm text-muted-foreground">{t.description}</p>
@@ -179,7 +174,7 @@ function Home() {
         </div>
         <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: LayoutTemplate, title: "Choose your book", text: "Pick an occasion, template, size, cover and number of pages." },
+            { icon: LayoutTemplate, title: "Choose your cover", text: "Pick an occasion and a cover design for your memories." },
             { icon: Images, title: "Add your photos", text: "Upload straight from your phone or computer. Tap to place, drag to adjust." },
             { icon: BookHeart, title: "Make it yours", text: "Add captions, switch layouts, reorder pages and preview every spread." },
             { icon: Truck, title: "We print & deliver", text: "Pay by EFT. We print locally and courier it anywhere in Namibia." },
@@ -226,7 +221,7 @@ function Home() {
             </ul>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="hero" size="lg">
-                <Link to="/create" search={{}}>Design yours</Link>
+                <Link to="/occasions">Choose a cover</Link>
               </Button>
               <Button asChild variant="outline-ink" size="lg">
                 <Link to="/pricing">See all prices</Link>

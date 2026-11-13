@@ -28,6 +28,7 @@ export type StudioCover = {
   date: string;
   dedication: string;
   imageId: string | null;
+  crop?: Crop;
 };
 /** Cover-only selection: never changes customer content, colour, or interior typography. */
 export function selectStudioCoverStyle(cover: StudioCover, style: StudioCoverStyle): StudioCover {
@@ -40,6 +41,7 @@ export type StudioDesign = {
   back: StudioCover;
   pages: BookPageData[];
   templateId?: string;
+  occasionId?: string;
   palette?: StudioPalette;
 };
 export const studioCrop = (): Crop => ({ x: 50, y: 50, zoom: 1 });

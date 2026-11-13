@@ -61,7 +61,7 @@ function HowItWorks() {
         ))}
       </ol>
       <Button asChild variant="hero" size="lg" className="mt-12">
-        <Link to="/create" search={{}}>Start your book</Link>
+        <Link to="/occasions">Start your book</Link>
       </Button>
     </div>
   );

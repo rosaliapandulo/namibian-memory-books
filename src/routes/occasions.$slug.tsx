@@ -1,10 +1,6 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { getOccasion } from "@/lib/occasions";
-import { templatesForOccasion } from "@/lib/book/templates";
-import { getSize, priceLabel, PRICES_CONFIRMED } from "@/lib/catalog";
-import { TemplateCoverPreview } from "@/components/site/TemplateCoverPreview";
+import { DesignGallery } from "@/components/book/DesignGallery";
 
 export const Route = createFileRoute("/occasions/$slug")({
   loader: ({ params }) => {
@@ -39,9 +35,9 @@ export const Route = createFileRoute("/occasions/$slug")({
 
 function OccasionPage() {
   const { occasionId } = Route.useLoaderData();
-  const o = getOccasion(occasionId)!;
-  const templates = templatesForOccasion(o.id);
-  const size = getSize(o.suggestedSize)!;
+  const navigate = useNavigate();
+  const o = getOccasion(occasionId);
+  if (!o) return null;
 
   return (
     <>
@@ -58,37 +54,12 @@ function OccasionPage() {
           <p className="eyebrow text-gold">{o.tagline}</p>
           <h1 className="mt-3 text-5xl text-ink-foreground md:text-7xl">{o.name}</h1>
           <p className="mt-3 max-w-lg text-ink-foreground/85">{o.description}</p>
-          <Button asChild variant="hero" size="lg" className="mt-6">
-            <Link to="/create" search={{ occasion: o.id, size: o.suggestedSize }}>
-              Start a {o.name.toLowerCase().replace(/s$/, "")} book <ArrowRight />
-            </Link>
-          </Button>
         </div>
       </section>
 
-      <section className="container-page py-14 md:py-20">
-        <h2 className="text-4xl">Templates for {o.name.toLowerCase()}</h2>
-        <p className="mt-2 text-muted-foreground">
-          We recommend the {size.name} ({size.dimensions}) for this occasion — you can choose any size.
-        </p>
-        <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
-          {templates.map((t) => (
-            <Link
-              key={t.id}
-              to="/create"
-              search={{ occasion: o.id, template: t.id, size: o.suggestedSize }}
-              className="group"
-            >
-              <div className="transition-transform duration-500 group-hover:-translate-y-1">
-                <TemplateCoverPreview template={t} image={o.image} className="rounded-r-md" />
-              </div>
-              <p className="mt-4 font-display text-xl">{t.name}</p>
-              <p className="text-sm text-muted-foreground">{t.description}</p>
-              {PRICES_CONFIRMED && <p className="mt-1 text-sm text-primary">From {priceLabel(size.basePriceCents)}</p>}
-            </Link>
-          ))}
-        </div>
-      </section>
+      <DesignGallery key={o.id} initialThemeId={o.id} fixedOccasion
+        onBack={() => void navigate({ to: "/occasions" })}
+        onUse={(template) => void navigate({ to: "/create", search: { occasion: o.id, template: template.id } })} />
     </>
   );
 }

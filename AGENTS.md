@@ -33,3 +33,5 @@ use the editor.
 - Keep studio document operations in src/lib/book/studio.ts and rendering/tools in focused book components; reuse the shared page renderer and layout geometry so previews match edits.
 - Front-cover styles share the studio cover renderer and style registry; selection changes only cover styling, not customer content or interior typography, and the back-cover gallery retains its original four choices.
 - Existing navigation destinations for unfinished book, cart, order, and administration workflows have explicit unavailable-state routes without data access; this preserves typed links without pretending those workflows are implemented.
+- Storefront cover galleries and sample books use the studio template registry and shared cover renderer; this keeps the selected cover identical in the unified editor.
+- New creation links carry validated occasion/template selections into /create after restoring IndexedDB drafts; cover switches require confirmation and preserve existing interior pages to avoid data loss.

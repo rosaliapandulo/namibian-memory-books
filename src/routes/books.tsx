@@ -11,5 +11,5 @@ export const Route = createFileRoute("/books")({
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex" },
   ] }),
-  component: () => <section className="container-page py-16"><h1 className="text-4xl">My books</h1><p className="mt-4 text-muted-foreground">Saved books are not available yet.</p><Button asChild className="mt-6"><Link to="/create">Start your book</Link></Button></section>,
+  component: () => <section className="container-page py-16"><h1 className="text-4xl">My books</h1><p className="mt-4 text-muted-foreground">Saved books are not available yet.</p><Button asChild className="mt-6"><Link to="/occasions">Start your book</Link></Button></section>,
 });

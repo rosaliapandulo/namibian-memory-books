@@ -30,6 +30,8 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
 }) {
   const vars = palette ? ({ "--tpl-cover": palette.cover, "--tpl-cover-text": palette.coverText } as React.CSSProperties) : undefined;
   const image = cover.imageId ? images[cover.imageId] : undefined;
+  const crop = cover.crop ?? { x: 50, y: 50, zoom: 1 };
+  const photoStyle = { objectPosition: `${crop.x}% ${crop.y}%`, transform: `scale(${crop.zoom})`, transformOrigin: `${crop.x}% ${crop.y}%` };
   const Motif = cover.style in coverMotifs ? coverMotifs[cover.style as keyof typeof coverMotifs] : undefined;
   const pick = (el: CoverElement) => (e: React.SyntheticEvent) => { e.stopPropagation(); editing?.onSelect(el); };
   const text = (field: CoverText, Tag: "h2" | "p", className: string) => {
@@ -50,8 +52,8 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
       onClick={editing ? () => editing.onSelect("background") : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
       {image && cover.style !== "minimal" && (editing
-        ? <button type="button" aria-label="Edit cover photograph" onClick={pick("photo")} className={cn("studio-cover-photo studio-editable p-0", editing.selected === "photo" && "studio-editable-active")}><img src={image.url} alt="Cover photograph" draggable={false} className="size-full object-cover" /></button>
-        : <img src={image.url} alt="Cover photograph" draggable={false} className="studio-cover-photo" />)}
+        ? <button type="button" aria-label="Edit cover photograph" onClick={pick("photo")} className={cn("studio-cover-photo studio-editable p-0", editing.selected === "photo" && "studio-editable-active")}><img src={image.url} alt="Cover photograph" draggable={false} className="size-full object-cover" style={photoStyle} /></button>
+        : <div className="studio-cover-photo overflow-hidden"><img src={image.url} alt="Cover photograph" draggable={false} className="size-full object-cover" style={photoStyle} /></div>)}
       {Motif && <div className="studio-cover-ornament" aria-hidden="true"><Motif strokeWidth={1.3} /></div>}
       <div className={cn("studio-cover-type", `studio-placement-${cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
         {text("date", "p", "studio-cover-date")}
@@ -83,5 +85,7 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   onSlotSelect?: (index: number) => void; onCropChange?: (index: number, crop: { x: number; y: number; zoom: number }) => void;
   onTextClick?: () => void; interactive?: boolean;
 }) {
-  return <BookPage page={page} template={palette ? paletteTemplate(palette, font) : studioTemplate} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} />;
+  const template = palette ? paletteTemplate(palette, font) : studioTemplate;
+  const themed = page.background ? { ...template, theme: { ...template.theme, paper: `var(--studio-${page.background})` } } : template;
+  return <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} />;
 }

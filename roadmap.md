@@ -25,6 +25,8 @@
 - [x] Rename to Namibian Memory Books; remove invented prices and bank details; verify pages, editor, tests, build.
 
 ## Master development brief (Nov 2026)
+- [x] Connect seven storefront occasions to shared cover galleries and direct unified-editor selection; preserve drafts and verify mobile/tablet/desktop flow (49 tests).
+- [ ] Free-form photograph frames and decoration editing; format-specific page limits require confirmed printer specifications.
 - [x] Phase 2a: 12-theme picker before the cover gallery
 - [x] Phase 3a: edit cover by tapping title/text/photo/background (old cover form removed)
 - [ ] Phase 3: free-form cover/page elements (move, resize, rotate, layers), new layouts, drag-reorder

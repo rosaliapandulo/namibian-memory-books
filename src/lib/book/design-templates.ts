@@ -37,6 +37,13 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
 
 export const getDesignTemplate = (id: string | undefined) => DESIGN_TEMPLATES.find((t) => t.id === id);
 
+/** New books use template defaults; existing books keep all interior pages and customer content. */
+export function selectCoverDesign(design: StudioDesign, template: DesignTemplate, occasionId: string, order: string[]): StudioDesign {
+  if (design.templateId === template.id) return { ...design, occasionId };
+  const next = applyDesignTemplate(design, template, order);
+  return { ...next, occasionId, ...(design.templateId ? { pages: design.pages } : {}) };
+}
+
 /** True when the customer has changed styling that applying a new template would replace. */
 export function hasCustomStyling(design: StudioDesign): boolean {
   const t = getDesignTemplate(design.templateId);

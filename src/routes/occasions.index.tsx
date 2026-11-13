@@ -24,7 +24,7 @@ function OccasionsPage() {
   return (
     <div className="container-page py-12 md:py-20">
       <p className="eyebrow text-primary">Occasions</p>
-      <h1 className="mt-3 text-5xl md:text-6xl">What are we celebrating?</h1>
+      <h1 className="mt-3 text-5xl md:text-6xl">Choose an occasion</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
         Every occasion comes with templates designed for it — and you can always switch later.
       </p>
@@ -48,7 +48,7 @@ function OccasionsPage() {
               <h2 className="text-3xl">{o.name}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{o.description}</p>
               <span className="mt-4 inline-flex items-center gap-1 text-sm text-primary">
-                View templates <ArrowRight className="h-4 w-4" />
+                Browse cover designs <ArrowRight className="h-4 w-4" />
               </span>
             </div>
           </Link>

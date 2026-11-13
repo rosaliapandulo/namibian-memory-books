@@ -4,8 +4,9 @@ import graduation from "@/assets/occasion-graduation.jpg";
 import baby from "@/assets/occasion-baby.jpg";
 import travel from "@/assets/occasion-travel.jpg";
 import family from "@/assets/occasion-family.jpg";
+import memorial from "@/assets/covers-stack.jpg";
 
-export type OccasionId = "wedding" | "birthday" | "graduation" | "baby" | "travel" | "family";
+export type OccasionId = "wedding" | "birthday" | "graduation" | "baby" | "travel" | "family" | "memorial";
 
 export interface Occasion {
   id: OccasionId;
@@ -19,7 +20,7 @@ export interface Occasion {
 export const OCCASIONS: Occasion[] = [
   {
     id: "wedding",
-    name: "Weddings",
+    name: "Weddings and anniversaries",
     tagline: "Your vows, bound forever",
     description:
       "From the first look to the last dance — an heirloom album for the two of you, and copies for the parents.",
@@ -37,7 +38,7 @@ export const OCCASIONS: Occasion[] = [
   },
   {
     id: "graduation",
-    name: "Graduations",
+    name: "Graduations and school memories",
     tagline: "Celebrate the achievement",
     description:
       "Campus days, capping ceremonies and the people who cheered them on, in one proud keepsake.",
@@ -46,7 +47,7 @@ export const OCCASIONS: Occasion[] = [
   },
   {
     id: "baby",
-    name: "Babies",
+    name: "Babies and first-year memories",
     tagline: "Tiny hands, first moments",
     description:
       "The first year goes by in a blink. Keep the first smile, first steps and first everything.",
@@ -55,7 +56,7 @@ export const OCCASIONS: Occasion[] = [
   },
   {
     id: "travel",
-    name: "Travel",
+    name: "Travel and adventures",
     tagline: "From the Namib to the world",
     description:
       "Sossusvlei sunrises, Etosha waterholes and Swakop weekends — your adventures, page by page.",
@@ -64,12 +65,20 @@ export const OCCASIONS: Occasion[] = [
   },
   {
     id: "family",
-    name: "Family memories",
+    name: "Family memories and heritage",
     tagline: "The stories we pass on",
     description:
       "Braais, reunions and grandparents' stories — a family book to share across generations.",
     image: family,
     suggestedSize: "square-30",
+  },
+  {
+    id: "memorial",
+    name: "Memorial books",
+    tagline: "A life lovingly remembered",
+    description: "Photographs, treasured moments and stories in a gentle tribute to someone dear.",
+    image: memorial,
+    suggestedSize: "square-20",
   },
 ];
 
