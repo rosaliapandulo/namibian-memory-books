@@ -28,6 +28,7 @@ export type CoverEditing = {
   onItemChange?: (item: CoverItem) => void;
   photoMode?: PhotoEditMode;
   onPhotoChange?: (value: PhotoTransform) => void;
+  onEmptyClick?: (point: { x: number; y: number }) => void;
 };
 
 const DECORATION_ICONS = { heart: Heart, star: Star, flower: Flower2, sun: Sun, compass: Compass, leaf: Leaf, circle: Circle } as const;
@@ -120,9 +121,9 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
     <div className={cn("studio-cover book-page aspect-square w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover",
       cover.pattern && cover.pattern !== "none" && `studio-pattern-${cover.pattern}`,
       editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={vars}
-      onClick={editing ? () => editing.onSelect("background") : undefined}>
+      onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); if (editing.onEmptyClick) editing.onEmptyClick({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
-      {image && cover.style !== "minimal" && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} />}
+      {cover.style !== "minimal" && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}
       {Motif && <div className="studio-cover-ornament" aria-hidden="true"><Motif strokeWidth={1.3} /></div>}
       <div className={cn("studio-cover-type", `studio-placement-${cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
         {text("date", "p", "studio-cover-date")}
@@ -149,14 +150,15 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
   );
 }
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif" }: {
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif" }: {
   palette?: StudioPalette | undefined; font?: "serif" | "sans";
   page: BookPageData; images: Record<string, RenderImage>; selectedSlot?: number | null;
   onSlotSelect?: (index: number) => void; onCropChange?: (index: number, crop: { x: number; y: number; zoom: number }) => void;
   photoMode?: PhotoEditMode; onPhotoChange?: (index: number, value: PhotoTransform) => void;
   onTextClick?: () => void; interactive?: boolean;
+  onEmptyClick?: (point: { x: number; y: number }) => void;
 }) {
   const template = palette ? paletteTemplate(palette, font) : studioTemplate;
   const themed = page.background ? { ...template, theme: { ...template.theme, paper: `var(--studio-${page.background})` } } : template;
-  return <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
+  return <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
 }

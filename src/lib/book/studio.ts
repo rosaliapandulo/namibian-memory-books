@@ -91,8 +91,10 @@ export function changeStudioLayout(design: StudioDesign, pageId: string, layoutI
   const page = design.pages[index];
   if (!page) return design;
   const capacity = getLayout(layoutId).slots.length;
-  const used = page.slots.filter((s) => s.imageId);
-  const nextPage = { ...page, layoutId, slots: Array.from({ length: capacity }, (_, i) => { const s = used[i]; return s ? { ...s, frame: undefined } : { imageId: null, crop: studioCrop() }; }) };
+  const free = page.slots.filter(s => s.free);
+  const used = page.slots.filter((s) => !s.free && s.imageId);
+  const nextPage: BookPageData = { ...page, layoutId, slots: Array.from({ length: capacity }, (_, i) => { const s = used[i]; return s ? { ...s, frame: undefined } : { imageId: null, crop: studioCrop() }; }) };
+  nextPage.slots.push(...free);
   const overflow = used.slice(capacity).map((s) => ({ ...newStudioPage("full-caption"), slots: [s] }));
   const pages = [...design.pages];
   pages.splice(index, 1, nextPage, ...overflow);
@@ -230,4 +232,8 @@ export function photoOutsideSafeArea(frame: PhotoFrame): boolean {
 
 export function updateStudioSlot(design: StudioDesign, pageId: string, index: number, patch: Partial<BookPageData["slots"][number]>): StudioDesign {
   return { ...design, pages: design.pages.map(p => p.id === pageId ? { ...p, slots: p.slots.map((s, i) => i === index ? { ...s, ...patch } : s) } : p) };
+}
+
+export function addStudioPhotoAt(design: StudioDesign, pageId: string, imageId: string, point: { x: number; y: number }): StudioDesign {
+  return { ...design, pages: design.pages.map(p => p.id !== pageId ? p : { ...p, slots: [...p.slots, { free: true, imageId, crop: studioCrop(), frame: clampPhotoFrame({ x: point.x - 20, y: point.y - 15, w: 40, h: 30, rotation: 0, layer: p.slots.length }) }] }) };
 }

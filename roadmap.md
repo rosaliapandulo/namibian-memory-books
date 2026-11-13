@@ -40,6 +40,7 @@
 - Deferred: cloud saving of covers, alignment snapping, free elements on interior pages.
 
 ## Photo transformation upgrade
+- [x] Direct in-book photo picker for placeholders and empty spaces; verified cover upload, back-cover free photo, exact interior slots, blank-area insertion, rotation/crop, browser reopen and emulated phone tap; 122 focused tests passed. Physical-device gestures remain unverified.
 - [x] Fix thumbnail artwork intercepting clicks, ID-based selection after page changes and selected-thumbnail scrolling; verified 100↔2, middle/first/last, covers, add/delete/reorder, undo/redo and Chromium tablet/mobile taps/swipes; 29 focused tests passed. Physical iPad testing remains unverified.
 - [x] Simplify crop-only controls across covers and pages; verified drag, zoom, reset, fixed frames, browser restoration and Chromium-emulated pinch; 27 focused tests passed. Physical-device testing remains unverified.
 - [x] Shared move/resize/rotate and separate crop controls for template photos, cover frames and interior slots.

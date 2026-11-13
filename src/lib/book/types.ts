@@ -28,6 +28,8 @@ export interface Crop {
 }
 
 export interface Slot {
+  /** Added independently of the reusable layout. */
+  free?: boolean;
   imageId: string | null;
   crop: Crop;
   frame?: PhotoFrame | undefined;

@@ -30,8 +30,9 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
   const begin = (e: PointerEvent<HTMLElement>, operation: PhotoEditMode | "resize" | "rotate" = mode) => {
     if (!interactive) return;
     e.stopPropagation();
+    if (!image) return;
     onSelect?.();
-    if (!image || !onChange || (!selected && e.pointerType === "touch")) return;
+    if (!onChange || (!selected && e.pointerType === "touch")) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });

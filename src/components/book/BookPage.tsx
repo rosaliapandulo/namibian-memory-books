@@ -39,6 +39,7 @@ interface PageProps {
   photoMode?: PhotoEditMode | undefined;
   onPhotoChange?: ((index: number, value: PhotoTransform) => void) | undefined;
   onTextClick?: (() => void) | undefined;
+  onEmptyClick?: ((point: { x: number; y: number }) => void) | undefined;
   className?: string;
 }
 
@@ -54,6 +55,7 @@ export function BookPage({
   photoMode,
   onPhotoChange,
   onTextClick,
+  onEmptyClick,
   className,
 }: PageProps) {
   const layout = getLayout(page.layoutId);
@@ -63,15 +65,19 @@ export function BookPage({
     <div
       className={cn("book-page w-full", className)}
       style={{ aspectRatio: String(aspect), background: t.paper, color: t.ink }}
+      onClick={interactive && onEmptyClick ? e => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); onEmptyClick({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }); } : undefined}
     >
-      {layout.slots.map((rect, i) => {
+      {Array.from({ length: Math.max(layout.slots.length, page.slots.length) }, (_, i) => {
+        const rect = layout.slots[i];
         const slot = page.slots[i] ?? { imageId: null, crop: { zoom: 1, x: 50, y: 50 } };
+        const frame = slot.frame ?? (rect ? { ...rect, rotation: 0, layer: i } : undefined);
+        if (!frame) return null;
         return (
           <PhotoElement
             key={i}
             image={slot.imageId ? images[slot.imageId] : undefined}
             crop={slot.crop}
-            frame={slot.frame ?? { ...rect, rotation: 0, layer: i }}
+            frame={frame}
             mode={photoMode}
             label={slot.imageId ? "Photo slot" : "Empty photo slot"}
             interactive={interactive}
@@ -84,7 +90,7 @@ export function BookPage({
       })}
       {layout.text && (
         <div
-          onClick={interactive ? onTextClick : undefined}
+          onClick={interactive ? e => { e.stopPropagation(); onTextClick?.(); } : undefined}
           className={cn(
             "absolute flex items-center justify-center overflow-hidden px-[2cqw]",
             interactive && "cursor-text",

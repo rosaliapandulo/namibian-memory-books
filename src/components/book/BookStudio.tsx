@@ -8,6 +8,8 @@ import { LayoutLibrary } from "./LayoutLibrary";
 import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
+import { BookPhotoPicker } from "./BookPhotoPicker";
+import { addStudioPhotoAt } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
@@ -58,6 +60,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const thumbnailStrip = useRef<HTMLElement>(null);
   const thumbnailGesture = useRef<{ x: number; y: number; scroll: number; moved: boolean } | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
+  const [photoTarget, setPhotoTarget] = useState<{ cover?: "front" | "back"; itemId?: string; pageId?: string; slot?: number; point?: { x: number; y: number } } | null>(null);
   const [tool, setTool] = useState<"design" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
   const [zoom, setZoom] = useState(false);
@@ -86,7 +89,21 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const cover = section === "back" ? design.back : design.front;
   const selectedCrop = slot !== null ? page?.slots[slot]?.crop : undefined;
   const layoutRect = slot !== null && page ? getLayout(page.layoutId).slots[slot] : undefined;
-  const selectedFrame = slot !== null && page && layoutRect ? page.slots[slot]?.frame ?? { ...layoutRect, rotation: 0, layer: slot } : undefined;
+  const selectedFrame = slot !== null && page ? page.slots[slot]?.frame ?? (layoutRect ? { ...layoutRect, rotation: 0, layer: slot } : undefined) : undefined;
+  const insertPickedPhoto = (id: string) => {
+    const target = photoTarget; if (!target) return;
+    if (target.pageId) {
+      const p = design.pages.find(p => p.id === target.pageId); if (!p) { setPhotoTarget(null); return; }
+      if (target.point) { commit(addStudioPhotoAt(design, p.id, id, target.point)); setSlot(p.slots.length); }
+      else if (target.slot !== undefined) commit(updateStudioSlot(design, p.id, target.slot, { imageId: id, crop: { x: 50, y: 50, zoom: 1 } }));
+    } else if (target.cover) {
+      const c = design[target.cover];
+      if (target.point) { const item = newCoverItem("photo", { x: target.point.x - 20, y: target.point.y - 15, imageId: id }); commit({ ...design, [target.cover]: addCoverItem(c, item) }); setCoverEl(`item:${item.id}`); }
+      else if (target.itemId) commit({ ...design, [target.cover]: updateCoverItem(c, target.itemId, { imageId: id, crop: { x: 50, y: 50, zoom: 1 } }) });
+      else commit({ ...design, [target.cover]: { ...c, imageId: id, crop: { x: 50, y: 50, zoom: 1 } } });
+    }
+    setPhotoTarget(null); setPhotoMode("frame");
+  };
 
   const commit = (next: StudioDesign) => {
     history.current.past = [...history.current.past.slice(-39), design];
@@ -163,7 +180,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const canvas = (readOnly = false) => section !== "pages" ? (
     <div className={cn("mx-auto w-full", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]")}>
       <StudioCoverDisplay palette={design.palette} cover={cover} images={images} binding={design.binding} back={section === "back"}
-        editing={readOnly ? undefined : { selected: coverEl, onSelect: (el) => { if (el !== coverEl) setPhotoMode("frame"); setCoverEl(el); setTool("design"); }, onText: (field, value) => updateCover({ [field]: value }), onItemChange: (item) => setCover(updateCoverItem(cover, item.id, photoMode === "crop" ? { crop: item.crop ?? { x: 50, y: 50, zoom: 1 } } : item)), photoMode, onPhotoChange: (value) => updateCover(photoMode === "crop" ? { crop: value.crop } : { photoFrame: value.frame, crop: value.crop }) }} />
+        editing={readOnly ? undefined : { selected: coverEl, onSelect: (el) => { if (el !== coverEl) setPhotoMode("frame"); setCoverEl(el); setTool("design"); if (el === "photo" && !cover.imageId) setPhotoTarget({ cover: coverKey }); const item = cover.items?.find(i => `item:${i.id}` === el); if (item?.kind === "photo" && !item.imageId) setPhotoTarget({ cover: coverKey, itemId: item.id }); }, onEmptyClick: point => { setCoverEl("background"); setPhotoTarget({ cover: coverKey, point }); }, onText: (field, value) => updateCover({ [field]: value }), onItemChange: (item) => setCover(updateCoverItem(cover, item.id, photoMode === "crop" ? { crop: item.crop ?? { x: 50, y: 50, zoom: 1 } } : item)), photoMode, onPhotoChange: (value) => updateCover(photoMode === "crop" ? { crop: value.crop } : { photoFrame: value.frame, crop: value.crop }) }} />
     </div>
   ) : (
     <div className={cn("studio-open-book mx-auto", zoom || readOnly ? "max-w-[980px]" : "max-w-[740px]")}>
@@ -172,7 +189,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         return <div key={spreadPage?.id ?? "blank"} aria-label={spreadPage ? `Page ${index + 1}` : undefined} aria-current={index === currentIndex ? "page" : undefined} className={cn("relative min-w-0", !readOnly && index === currentIndex && "ring-2 ring-primary")}>
           {spreadPage ? <StudioPageView palette={design.palette} font={design.front.font} page={spreadPage} images={images} interactive={!readOnly}
             selectedSlot={index === currentIndex ? slot : null}
-            onSlotSelect={(i) => { if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); }}
+            onSlotSelect={(i) => { if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); if (!spreadPage.slots[i]?.imageId) setPhotoTarget({ pageId: spreadPage.id, slot: i }); }}
+            onEmptyClick={point => { setCurrentPage(index); setTool("photos"); setPhotoTarget({ pageId: spreadPage.id, point }); }}
             onTextClick={() => { setCurrentPage(index); setSlot(null); setTool("design"); const el = document.getElementById("studio-caption"); el?.scrollIntoView({ behavior: "smooth", block: "center" }); (el as HTMLTextAreaElement | null)?.focus(); }}
             photoMode={photoMode}
             onPhotoChange={(i, value) => commit(updateStudioSlot(design, spreadPage.id, i, photoMode === "crop" ? { crop: value.crop } : { frame: value.frame, crop: value.crop }))}
@@ -201,6 +219,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   };
 
   return <section className="studio border-t border-border bg-background">
+    <BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} />
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-3 md:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <Button variant="ghost" size="icon" aria-label="Back to photos" title="Back to photos" onClick={onBack}><ArrowLeft /></Button>
@@ -284,7 +303,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload photos<input type="file" accept="image/*" multiple className="sr-only" aria-label="Upload photos to book" onChange={(event) => { const files = Array.from(event.target.files ?? []).filter(f => f.type.startsWith("image/")); const [id] = onAddPhotos(files); if (id && section === "pages" && page && slot !== null) commit(placeStudioPhoto(design, id, page.id, slot)); event.target.value = ""; }} /></Label>}
             {section === "pages" && page && slot !== null && selectedCrop && <>
               {page.slots[slot]?.imageId && <PhotoAdjustments onStart={() => setPhotoMode("crop")} />}
-              {selectedFrame && <PhotoFrameControls frame={selectedFrame} onChange={frame => commit(updateStudioSlot(design, page.id, slot, { frame }))} onReset={() => commit(updateStudioSlot(design, page.id, slot, { frame: undefined, crop: { x: 50, y: 50, zoom: 1 } }))} />}
+              {selectedFrame && <PhotoFrameControls frame={selectedFrame} onChange={frame => commit(updateStudioSlot(design, page.id, slot, { frame }))} onReset={() => commit(updateStudioSlot(design, page.id, slot, { frame: page.slots[slot]?.free ? { ...selectedFrame, rotation: 0 } : undefined, crop: { x: 50, y: 50, zoom: 1 } }))} />}
+              {page.slots[slot]?.imageId && <Button variant="outline" onClick={() => setPhotoTarget({ pageId: page.id, slot })}><Image />Replace photo</Button>}
               <Button variant="ghost" size="sm" className="text-destructive" disabled={!page.slots[slot]?.imageId} onClick={() => updatePage({ slots: page.slots.map((s, i) => i === slot ? { ...s, imageId: null } : s) })}><Trash2 />Remove page photo</Button>
             </>}
             <Button variant="outline" className="w-full" onClick={onBack}><Plus />Manage photo library</Button>
