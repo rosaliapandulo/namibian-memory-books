@@ -73,7 +73,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const thumbnailGesture = useRef<{ x: number; y: number; scroll: number; moved: boolean } | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
   const [photoTarget, setPhotoTarget] = useState<{ cover?: "front" | "back"; itemId?: string; pageId?: string; slot?: number; point?: { x: number; y: number } } | null>(null);
-  const [tool, setTool] = useState<"product" | "design" | "photos" | "layouts">("design");
+  const [tool, setTool] = useState<"product" | "design" | "text" | "background" | "clipart" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -265,9 +265,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         {([
           { id: "product", label: "Product", icon: <BookOpen /> },
           { id: "photos", label: "Photos", icon: <Image /> },
-          { id: "design", label: "Design", icon: <Type /> },
+          { id: "text", label: "Text", icon: <Type /> },
+          { id: "background", label: "Backgr.", icon: <Image /> },
+          { id: "clipart", label: "Clipart", icon: <Smile /> },
           { id: "layouts", label: "Layouts", icon: <LayoutGrid /> },
-        ] as const).map((t) => <button key={t.id} type="button" className="studio-rail-btn" aria-pressed={tool === t.id} onClick={() => { if (t.id === "layouts" && section !== "pages" && design.pages.length) selectSection("pages"); setTool(t.id); }}>{t.icon}<span>{t.label}</span></button>)}
+        ] as const).map((t) => <button key={t.id} type="button" className="studio-rail-btn" aria-pressed={tool === t.id || (t.id === "text" && tool === "design")} onClick={() => { if (t.id === "layouts" && section !== "pages" && design.pages.length) selectSection("pages"); setTool(t.id); const anchor = t.id === "text" ? (section === "pages" ? "studio-caption" : "studio-text") : t.id === "background" ? "studio-bg" : t.id === "clipart" ? "studio-clipart" : null; if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}>{t.icon}<span>{t.label}</span></button>)}
         <button type="button" className="studio-rail-btn" onClick={onDesigns}><Shapes /><span>Themes</span></button>
         <button type="button" className="studio-rail-btn" onClick={() => setPreview(true)}><Eye /><span>Preview</span></button>
       </nav>
@@ -366,7 +368,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   <Field label="Font"><select aria-label="Cover font" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cover.font} onChange={(e) => updateCover({ font: e.target.value as StudioCover["font"] })}><option value="serif">Editorial serif</option><option value="sans">Modern sans</option></select></Field>
                   <Field label="Position"><select aria-label="Text placement" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cover.placement} onChange={(e) => updateCover({ placement: e.target.value as StudioCover["placement"] })}><option value="top">Top</option><option value="center">Centre</option><option value="bottom">Bottom</option></select></Field>
                 </div>
-                <div><Label className="text-xs text-muted-foreground">Text colour</Label><div className="mt-2 flex flex-wrap gap-2">{design.palette && <Button aria-pressed={cover.textColour === "template"} variant={cover.textColour === "template" ? "secondary" : "outline"} size="sm" onClick={() => updateCover({ textColour: "template" })}><Type />Design</Button>}{(["dark", "light"] as const).map((c) => <Button key={c} aria-label={`${c} cover text`} aria-pressed={cover.textColour === c} variant={cover.textColour === c ? "secondary" : "outline"} size="sm" onClick={() => updateCover({ textColour: c })}><Type />{c === "dark" ? "Ink" : "Ivory"}</Button>)}</div></div>
+                <div id="studio-text" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Text colour</Label><div className="mt-2 flex flex-wrap gap-2">{design.palette && <Button aria-pressed={cover.textColour === "template"} variant={cover.textColour === "template" ? "secondary" : "outline"} size="sm" onClick={() => updateCover({ textColour: "template" })}><Type />Design</Button>}{(["dark", "light"] as const).map((c) => <Button key={c} aria-label={`${c} cover text`} aria-pressed={cover.textColour === c} variant={cover.textColour === c ? "secondary" : "outline"} size="sm" onClick={() => updateCover({ textColour: c })}><Type />{c === "dark" ? "Ink" : "Ivory"}</Button>)}</div></div>
                 {coverEl !== "title" && cover[coverEl] && <Button variant="ghost" size="sm" className="text-destructive" onClick={() => { updateCover({ [coverEl]: "" }); setCoverEl(null); }}><Trash2 />Remove {coverEl}</Button>}
               </>;
               if (coverEl === "photo") return <>
@@ -383,7 +385,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               </>;
               if (coverEl === "background") return <>
                 {heading("Cover background")}
-                <div><Label className="text-xs text-muted-foreground">Background colour</Label>{swatches}</div>
+                <div id="studio-bg" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Background colour</Label>{swatches}</div>
                 <Field label="Pattern"><select aria-label="Cover pattern" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm capitalize text-foreground" value={cover.pattern ?? "none"} onChange={(e) => updateCover({ pattern: e.target.value as StudioCover["pattern"] })}>{COVER_PATTERNS.map((p) => <option key={p} value={p}>{p === "none" ? "No pattern" : p}</option>)}</select></Field>
                 <p className="text-[11px] text-muted-foreground">For a full photo background, choose the Photographic cover style below and pick your photo.</p>
                 <div><Label className="text-xs text-muted-foreground">Cover style</Label><div className="mt-2 grid grid-cols-2 gap-2">{(isFront ? STUDIO_COVER_STYLES : STUDIO_COVER_STYLES.slice(0, 4)).map((st) => <Button key={st.id} aria-label={`${st.name} cover template`} aria-pressed={cover.style === st.id} variant={cover.style === st.id ? "secondary" : "outline"} className="h-auto min-w-0 flex-col gap-2 px-2 py-2" onClick={() => updateCover(selectStudioCoverStyle(cover, st.id))}>
@@ -398,7 +400,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   {(["title", "subtitle", "date", "dedication"] as const).filter((f) => !cover[f]).map((f) => <Button key={f} variant="outline" size="sm" onClick={() => setCoverEl(f)}><Plus />Add {f}</Button>)}
                   <Button variant="outline" size="sm" onClick={() => setCoverEl("photo")}><Image />{cover.imageId ? "Select cover photo" : "Add photo"}</Button>
                 </div>
-                <div><Label className="text-xs text-muted-foreground">Add free elements</Label><div className="mt-2 grid grid-cols-3 gap-2">
+                <div id="studio-clipart" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Add free elements</Label><div className="mt-2 grid grid-cols-3 gap-2">
                   <Button variant="outline" size="sm" onClick={() => addItem("text")}><Type />Text box</Button>
                   <Button variant="outline" size="sm" onClick={() => addItem("photo", { imageId: order[0] ?? null })}><Image />Photo</Button>
                   <Button variant="outline" size="sm" onClick={() => addItem("decoration")}><Shapes />Decoration</Button>
@@ -409,9 +411,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             })()}
           </div> : page ? <div className="space-y-5">
             <div><p className="text-[10px] uppercase text-primary">Page design</p><h2 className="mt-1 text-2xl">Page {currentIndex + 1}</h2></div>
-            <div><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
+            <div id="studio-bg" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
             <Button variant="outline" className="w-full" onClick={() => setTool("layouts")}><LayoutGrid />Choose page layout</Button>
-            <div className="space-y-3 rounded-md border border-border p-3">
+            <div id="studio-clipart" className="scroll-mt-4 space-y-3 rounded-md border border-border p-3">
               <div className="flex items-center justify-between gap-2"><Label className="text-xs text-muted-foreground">{pageItem ? "Selected clip art" : "Add clip art to this page"}</Label>{pageItem && <Button variant="ghost" size="sm" onClick={() => setPageEl(null)}><Check />Done</Button>}</div>
               {pageItem ? <>
                 <p className="text-xs text-muted-foreground">Drag it on the page to move it, and drag the round corner handle to resize. Choose another picture below to exchange it.</p>

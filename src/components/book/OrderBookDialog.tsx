@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -58,6 +59,17 @@ export function OrderBookDialog({
   const [cover, setCover] = useState<CoverId>(
     design.binding === "softcover" ? "softcover" : "hardcover",
   );
+  // Pre-select what the customer picked on a product page, when the editor can print it.
+  useEffect(() => {
+    if (!open) return;
+    try {
+      const choice = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; cover?: string } | null;
+      if (choice?.size && (STUDIO_ORDER_SIZES as string[]).includes(choice.size)) setSize(choice.size as SizeId);
+      if (choice?.cover === "softcover" || choice?.cover === "hardcover" || choice?.cover === "linen") setCover(choice.cover);
+    } catch {
+      /* no saved choice */
+    }
+  }, [open]);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [busy, setBusy] = useState(false);
   const pages = printedPageCount(design.pages.length);

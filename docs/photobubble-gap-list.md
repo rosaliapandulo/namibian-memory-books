@@ -132,9 +132,8 @@ Observed in a browser on the public site, no account used.
 - [x] Theme picker as a full-screen step (`/themes`), blank book first, category list,
   in-page "start a new book?" dialog instead of browser pop-ups.
 
-2. Editor: separate Text, Background, Border and Clipart rail tools; Help tips on first run.
-3. Product choices from the product page pre-selected in the editor and order step
-   (saved under `nmb-product-choice`); size and finish switchable inside the editor with price.
+- [x] Editor: separate Text, Background and Clipart rail tools. Still to do: Border tool (photo borders) and first-run Help tips.
+- [x] Product-page size (square only) and cover pre-selected in the order step. Still to do: finish and non-square sizes inside the editor.
 4. Photo panel: Autofill (place all photos in order), used/unused filter.
 5. Reorganize view: drag to reorder spreads.
 6. Non-square page shapes in the editor (landscape and A4 portrait).
