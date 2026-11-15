@@ -15,4 +15,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Lets a tablet open the local dev server through an ngrok tunnel.
+  vite: { server: { allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app"] } },
 });
