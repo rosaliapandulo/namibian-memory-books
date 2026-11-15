@@ -125,8 +125,18 @@ export function removeStudioPhoto(design: StudioDesign, photoId: string): Studio
   };
 }
 /* ---------- Free-form cover elements ---------- */
+/** Namibian clip art, one per destination: Sossusvlei, Deadvlei, Etosha, Fish River, Skeleton Coast, Swakopmund, Spitzkoppe, Kolmanskop, Damaraland, Zambezi. */
+export const NAMIBIA_CLIPART = [
+  { id: "dunes", name: "Sossusvlei dunes" }, { id: "dead-tree", name: "Deadvlei tree" },
+  { id: "elephant", name: "Etosha elephant" }, { id: "canyon", name: "Fish River Canyon" },
+  { id: "shipwreck", name: "Skeleton Coast wreck" }, { id: "lighthouse", name: "Swakopmund lighthouse" },
+  { id: "arch", name: "Spitzkoppe arch" }, { id: "ghost-house", name: "Kolmanskop house" },
+  { id: "welwitschia", name: "Welwitschia" }, { id: "baobab", name: "Zambezi baobab" },
+] as const;
+export type NamibiaClipartId = (typeof NAMIBIA_CLIPART)[number]["id"];
+export const isNamibiaClipart = (d: string | undefined): d is NamibiaClipartId => NAMIBIA_CLIPART.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
-export type CoverDecoration = (typeof COVER_DECORATIONS)[number];
+export type CoverDecoration = (typeof COVER_DECORATIONS)[number] | NamibiaClipartId;
 export const COVER_PATTERNS = ["none", "dots", "stripes", "grid", "waves"] as const;
 export type CoverPattern = (typeof COVER_PATTERNS)[number];
 export type CoverItemColour = CaptionStyle["colour"] | "ivory";
@@ -163,12 +173,14 @@ export function newCoverItem(kind: CoverItem["kind"], extra: Partial<CoverItem> 
   if (kind === "decoration") Object.assign(base, { x: 40, y: 40, w: 20, h: 20, decoration: "heart", colour: "terracotta" });
   return clampCoverItem({ ...base, ...extra });
 }
-const withItems = (cover: StudioCover, items: CoverItem[]): StudioCover => ({ ...cover, items });
-export const addCoverItem = (cover: StudioCover, item: CoverItem) => withItems(cover, [...(cover.items ?? []), item]);
-export const updateCoverItem = (cover: StudioCover, id: string, patch: Partial<CoverItem>) =>
+/** Anything that carries free-form items: a cover or an interior page. */
+type ItemHolder = { items?: CoverItem[] | undefined };
+const withItems = <T extends ItemHolder>(cover: T, items: CoverItem[]): T => ({ ...cover, items });
+export const addCoverItem = <T extends ItemHolder>(cover: T, item: CoverItem): T => withItems(cover, [...(cover.items ?? []), item]);
+export const updateCoverItem = <T extends ItemHolder>(cover: T, id: string, patch: Partial<CoverItem>): T =>
   withItems(cover, (cover.items ?? []).map((i) => i.id === id ? i.kind === "photo" ? { ...i, ...patch, ...clampPhotoFrame({ ...i, ...patch }) } : clampCoverItem({ ...i, ...patch }) : i));
-export const removeCoverItem = (cover: StudioCover, id: string) => withItems(cover, (cover.items ?? []).filter((i) => i.id !== id));
-export function duplicateCoverItem(cover: StudioCover, id: string): { cover: StudioCover; id: string | null } {
+export const removeCoverItem = <T extends ItemHolder>(cover: T, id: string): T => withItems(cover, (cover.items ?? []).filter((i) => i.id !== id));
+export function duplicateCoverItem<T extends ItemHolder>(cover: T, id: string): { cover: T; id: string | null } {
   const items = cover.items ?? [];
   const index = items.findIndex((i) => i.id === id);
   const source = items[index];
@@ -178,7 +190,7 @@ export function duplicateCoverItem(cover: StudioCover, id: string): { cover: Stu
   return { cover: withItems(cover, next), id: copy.id };
 }
 /** direction 1 = bring forward, -1 = send backward. */
-export function moveCoverItemLayer(cover: StudioCover, id: string, direction: 1 | -1): StudioCover {
+export function moveCoverItemLayer<T extends ItemHolder>(cover: T, id: string, direction: 1 | -1): T {
   const items = [...(cover.items ?? [])];
   const index = items.findIndex((i) => i.id === id);
   const target = index + direction;

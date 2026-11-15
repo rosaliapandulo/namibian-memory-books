@@ -62,6 +62,8 @@ export interface BookPageData {
   text: string;
   textStyle?: CaptionStyle | undefined;
   background?: "ivory" | "terracotta" | "sage" | "ink" | "rose" | undefined;
+  /** Free-form clip art placed on the page (percent geometry; array order = stacking). */
+  items?: import("./studio").CoverItem[] | undefined;
 }
 
 export interface CoverData {

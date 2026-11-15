@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { useAuth, useIsAdmin, useSignOut } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { OCCASIONS } from "@/lib/occasions";
@@ -88,6 +89,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <ThemeToggle />
           <Button asChild variant="default" size="sm" className="hidden sm:inline-flex">
             <Link to="/occasions">Create a book</Link>
           </Button>

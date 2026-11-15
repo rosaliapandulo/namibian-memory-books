@@ -3,7 +3,8 @@ import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoEl
 import { useRef, useState } from "react";
 import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from "lucide-react";
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
-import { clampCoverItem, resizeCoverItem, coverPhotoFrame, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
+import { NamibiaClipart } from "./NamibiaClipart";
+import { clampCoverItem, resizeCoverItem, coverPhotoFrame, isNamibiaClipart, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 
 const studioTemplate: BookTemplate = {
@@ -35,7 +36,7 @@ const DECORATION_ICONS = { heart: Heart, star: Star, flower: Flower2, sun: Sun, 
 const ITEM_FONTS = { serif: "font-display", sans: "font-sans", script: "font-script", playful: "font-playful" } as const;
 export const coverItemColour = (c: CoverItem["colour"]) => c === "ivory" ? "var(--studio-paper)" : c === "gold" ? "var(--gold)" : c === "ink" || !c ? "var(--studio-dark)" : `var(--studio-${c})`;
 
-function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined }) {
+export function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined }) {
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<CoverItem | null>(null);
   const drag = useRef<{ mode: "move" | "resize"; px: number; py: number; item: CoverItem; moved: boolean; wasSelected: boolean } | null>(null);
@@ -82,8 +83,8 @@ function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]; image
           ? <img src={img.url} alt="Cover photograph" draggable={false} className="size-full object-cover" style={{ objectPosition: `${crop.x}% ${crop.y}%`, transform: `scale(${crop.zoom})`, transformOrigin: `${crop.x}% ${crop.y}%` }} />
           : editing ? <div className="studio-item-empty grid size-full place-items-center text-[2.6cqw]">Choose a photo</div> : null}</div>;
       } else {
-        const Icon = item.decoration && item.decoration !== "line" ? DECORATION_ICONS[item.decoration] : undefined;
-        body = Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
+        const Icon = item.decoration && item.decoration !== "line" && !isNamibiaClipart(item.decoration) ? DECORATION_ICONS[item.decoration] : undefined;
+        body = isNamibiaClipart(item.decoration) ? <NamibiaClipart id={item.decoration} className="size-full" style={{ color: colour }} /> : Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
       }
       return <div key={item.id} role={editing ? "button" : undefined} tabIndex={editing ? 0 : undefined}
         aria-label={editing ? `Cover ${item.kind}${item.kind === "text" && item.text ? `: ${item.text}` : ""}` : undefined}
@@ -150,8 +151,10 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
   );
 }
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif" }: {
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing }: {
   palette?: StudioPalette | undefined; font?: "serif" | "sans";
+  /** Selection and change handlers for clip art on this page. */
+  itemEditing?: CoverEditing | undefined;
   page: BookPageData; images: Record<string, RenderImage>; selectedSlot?: number | null;
   onSlotSelect?: (index: number) => void; onCropChange?: (index: number, crop: { x: number; y: number; zoom: number }) => void;
   photoMode?: PhotoEditMode; onPhotoChange?: (index: number, value: PhotoTransform) => void;
@@ -160,5 +163,7 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
 }) {
   const template = palette ? paletteTemplate(palette, font) : studioTemplate;
   const themed = page.background ? { ...template, theme: { ...template.theme, paper: `var(--studio-${page.background})` } } : template;
-  return <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
+  const book = <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
+  if (!page.items?.length) return book;
+  return <div className="relative">{book}<CoverItemsLayer items={page.items} images={images} editing={itemEditing} /></div>;
 }

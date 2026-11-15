@@ -51,7 +51,7 @@ function Home() {
             </h1>
             <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
               Upload your photos, choose a template and we'll print a keepsake you can hold —
-              delivered anywhere from Katima Mulilo to Lüderitz.
+              with delivery nationwide.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="hero" size="lg">

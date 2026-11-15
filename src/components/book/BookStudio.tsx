@@ -12,6 +12,8 @@ import { BookPhotoPicker } from "./BookPhotoPicker";
 import { addStudioPhotoAt } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
+import { NamibiaClipart } from "./NamibiaClipart";
+import { NAMIBIA_CLIPART, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, RenderImage } from "@/lib/book/types";
@@ -48,6 +50,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <div className="space-y-2"><Label className="text-xs text-muted-foreground">{label}{children}</Label></div>;
 }
 
+/** Clip-art chooser shared by the cover and interior-page panels. */
+function ClipartPicker({ current, onPick }: { current?: string | undefined; onPick: (d: CoverDecoration) => void }) {
+  return <div className="space-y-2">
+    <div className="grid grid-cols-3 gap-2">{NAMIBIA_CLIPART.map((c) => <Button key={c.id} variant={current === c.id ? "secondary" : "outline"} aria-label={`${c.name} clip art`} aria-pressed={current === c.id} title={c.name} className="h-auto min-w-0 flex-col gap-1 px-1 py-2" onClick={() => onPick(c.id)}><NamibiaClipart id={c.id} className="size-8" /><span className="whitespace-normal text-center text-[10px] leading-tight">{c.name}</span></Button>)}</div>
+    <div className="flex flex-wrap gap-2">{COVER_DECORATIONS.map((d) => <Button key={d} size="sm" variant={current === d ? "secondary" : "outline"} aria-pressed={current === d} onClick={() => onPick(d)} className="capitalize">{d}</Button>)}</div>
+  </div>;
+}
+
 function PhotoAdjustments({ onStart }: { onStart: () => void }) {
   return <Button variant="outline" className="w-full" onClick={onStart}>Adjust crop</Button>;
 }
@@ -55,6 +65,7 @@ function PhotoAdjustments({ onStart }: { onStart: () => void }) {
 export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder }: Props) {
   const [photoMode, setPhotoMode] = useState<PhotoEditMode>("frame");
   const [coverEl, setCoverEl] = useState<CoverElement | null>(null);
+  const [pageEl, setPageEl] = useState<string | null>(null);
   const [section, setSection] = useState<"front" | "pages" | "back">("front");
   const [pageIndex, setPageIndex] = useState(0);
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
@@ -138,6 +149,15 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     if (!page) return;
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
   };
+  /* Interior clip art: same item model and helpers as the cover. */
+  const pageItem = page?.items?.find((i) => i.id === pageEl);
+  const setPageClip = (next: BookPageData) => commit({ ...design, pages: design.pages.map((p) => p.id === next.id ? next : p) });
+  const patchPageItem = (patch: Partial<CoverItem>) => { if (page && pageItem) setPageClip(updateCoverItem(page, pageItem.id, patch)); };
+  const addPageClip = (decoration: CoverDecoration) => {
+    if (!page) return;
+    const item = newCoverItem("decoration", { decoration, colour: "terracotta", x: 38, y: 38, w: 24, h: 24 });
+    setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool("design");
+  };
   const applyLayout = (id: LayoutId) => {
     if (!page || page.layoutId === id) return;
     if (page.text.trim() && !getLayout(id).text && !window.confirm("This layout has no text area. Your caption will be saved but hidden until you choose a layout with text. Continue?")) return;
@@ -158,7 +178,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       el?.setSelectionRange(pos, pos);
     });
   };
-  const selectSection = (next: typeof section, index = 0) => { setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); };
+  const selectSection = (next: typeof section, index = 0) => { setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); setPageEl(null); };
   const navigate = (direction: number) => {
     if (direction > 0) {
       if (section === "front") selectSection(design.pages.length ? "pages" : "back");
@@ -190,7 +210,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         return <div key={spreadPage?.id ?? "blank"} aria-label={spreadPage ? `Page ${index + 1}` : undefined} aria-current={index === currentIndex ? "page" : undefined} className={cn("relative min-w-0", !readOnly && index === currentIndex && "ring-2 ring-primary")}>
           {spreadPage ? <StudioPageView palette={design.palette} font={design.front.font} page={spreadPage} images={images} interactive={!readOnly}
             selectedSlot={index === currentIndex ? slot : null}
-            onSlotSelect={(i) => { if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); if (!spreadPage.slots[i]?.imageId) setPhotoTarget({ pageId: spreadPage.id, slot: i }); }}
+            itemEditing={readOnly ? undefined : { selected: index === currentIndex && pageEl ? `item:${pageEl}` : null, onSelect: (el) => { setCurrentPage(index); setSlot(null); setPageEl(el?.startsWith("item:") ? el.slice(5) : null); setTool("design"); }, onText: () => undefined, onItemChange: (item) => setPageClip(updateCoverItem(spreadPage, item.id, item)) }}
+            onSlotSelect={(i) => { setPageEl(null); if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); if (!spreadPage.slots[i]?.imageId) setPhotoTarget({ pageId: spreadPage.id, slot: i }); }}
             onEmptyClick={point => { setCurrentPage(index); setTool("photos"); setPhotoTarget({ pageId: spreadPage.id, point }); }}
             onTextClick={() => { setCurrentPage(index); setSlot(null); setTool("design"); const el = document.getElementById("studio-caption"); el?.scrollIntoView({ behavior: "smooth", block: "center" }); (el as HTMLTextAreaElement | null)?.focus(); }}
             photoMode={photoMode}
@@ -339,7 +360,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   {it.imageId && <Button variant="ghost" size="sm" onClick={() => patchItem({ imageId: null })}><X />Clear photo</Button>}
                 </>}
                 {it.kind === "decoration" && <>
-                  <div><Label className="text-xs text-muted-foreground">Shape</Label><div className="mt-2 flex flex-wrap gap-2">{COVER_DECORATIONS.map((d) => <Button key={d} size="sm" variant={it.decoration === d ? "secondary" : "outline"} aria-pressed={it.decoration === d} onClick={() => patchItem({ decoration: d })} className="capitalize">{d}</Button>)}</div></div>
+                  <div><Label className="text-xs text-muted-foreground">Shape or Namibian clip art</Label><div className="mt-2"><ClipartPicker current={it.decoration} onPick={(d) => patchItem({ decoration: d })} /></div></div>
                   <div><Label className="text-xs text-muted-foreground">Colour</Label>{colours}</div>
                 </>}
                 <Field label={`Rotation (${it.rotation}°)`}><input aria-label="Element rotation" type="range" min={-180} max={180} step={1} value={it.rotation} className="mt-2 w-full accent-primary" onChange={(e) => patchItem({ rotation: Number(e.target.value) })} /></Field>
@@ -403,6 +424,25 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <div><p className="text-[10px] uppercase text-primary">Page design</p><h2 className="mt-1 text-2xl">Page {currentIndex + 1}</h2></div>
             <div><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
             <Button variant="outline" className="w-full" onClick={() => setTool("layouts")}><LayoutGrid />Choose page layout</Button>
+            <div className="space-y-3 rounded-md border border-border p-3">
+              <div className="flex items-center justify-between gap-2"><Label className="text-xs text-muted-foreground">{pageItem ? "Selected clip art" : "Add clip art to this page"}</Label>{pageItem && <Button variant="ghost" size="sm" onClick={() => setPageEl(null)}><Check />Done</Button>}</div>
+              {pageItem ? <>
+                <p className="text-xs text-muted-foreground">Drag it on the page to move it, and drag the round corner handle to resize. Choose another picture below to exchange it.</p>
+                <ClipartPicker current={pageItem.decoration} onPick={(d) => patchPageItem({ decoration: d })} />
+                <div><Label className="text-xs text-muted-foreground">Colour</Label><div className="mt-2 flex flex-wrap gap-2">{CAPTION_COLOUR_SWATCHES.map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} clip art colour`} aria-pressed={pageItem.colour === c.id} className={cn("studio-swatch border border-border", pageItem.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => patchPageItem({ colour: c.id })} />)}</div></div>
+                <Field label={`Size (${Math.round(pageItem.w)}%)`}><input aria-label="Clip art size" type="range" min={6} max={90} step={1} value={pageItem.w} className="mt-2 w-full accent-primary" onChange={(e) => patchPageItem({ w: Number(e.target.value), h: Number(e.target.value) })} /></Field>
+                <Field label={`Rotation (${pageItem.rotation}°)`}><input aria-label="Clip art rotation" type="range" min={-180} max={180} step={1} value={pageItem.rotation} className="mt-2 w-full accent-primary" onChange={(e) => patchPageItem({ rotation: Number(e.target.value) })} /></Field>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="sm" onClick={() => page && setPageClip(moveCoverItemLayer(page, pageItem.id, 1))}><ArrowUp />Bring forward</Button>
+                  <Button variant="outline" size="sm" onClick={() => page && setPageClip(moveCoverItemLayer(page, pageItem.id, -1))}><ArrowDown />Send backward</Button>
+                  <Button variant="outline" size="sm" onClick={() => { if (!page) return; const r = duplicateCoverItem(page, pageItem.id); setPageClip(r.cover); if (r.id) setPageEl(r.id); }}><Copy />Duplicate</Button>
+                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => { if (page) setPageClip(removeCoverItem(page, pageItem.id)); setPageEl(null); }}><Trash2 />Remove</Button>
+                </div>
+              </> : <>
+                <ClipartPicker onPick={addPageClip} />
+                {!!page.items?.length && <p className="text-[11px] text-muted-foreground">Tap any clip art on the page to move, resize, exchange or remove it.</p>}
+              </>}
+            </div>
             {(() => {
               const cap = page.textStyle ?? defaultCaptionStyle();
               const setCap = (patch: Partial<CaptionStyle>) => updatePage({ textStyle: { ...cap, ...patch } });
