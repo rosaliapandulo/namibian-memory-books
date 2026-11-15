@@ -147,17 +147,114 @@ add-to-cart, rename/copy/delete, and status updates from the print queue.
 project thumbnail; "Edit design" returns to the editor with the quantity; disable quantity
 edits when price depends on pages; re-price on return from the editor.
 
-## 7. What we could not see
+## 7. Editor internals, as far as the public scripts show them (REA pass)
 
-- The designer's internal page/layout JSON, template files and theme package format are
-  inside Mediaclip's iframe app. The site blocks automated browsers from loading it (the
-  designer page is served without scripts to headless Chrome) and we did not work around
-  that. A manual look in a normal browser with DevTools would show the iframe's own
-  requests if we need that detail; Mediaclip also publishes Hub developer docs.
+Second pass, 15 November 2026: REA 6.9.0 (`analyze-javascript-application`, static
+only; nothing was executed) over four publicly served files, plus reading their string
+tables. The files: `static.mediacliphub.com/scripts/hub.min.js` (830 KB, launcher build
+`baab8690…`) and the Mediaclip WP plugin 1.20.2 scripts `mc-script.js` and
+`mc-project-thumbnail.js`, plus Photobubble's own `pb-collection-picker` 1.28.3
+`picker.js`. The designer app inside the iframe was **not** fetched (see 8).
+
+### 7.1 How the iframe is actually started
+
+`/designer/` never points at a fixed designer URL. The loader:
+
+1. Pre-connects to four services: Hub API, designer CDN, "ECB" and the Photos service.
+   Their hosts are built from `region` + environment (`api`, `ecb`, `photos`, `render`
+   prefixes), so a store only passes `region: "eastus"`.
+2. `POST {hub}/launchsettings?runId=…` with a body of
+   `{ projectId | (storeOrderId + storeOrderLineNumber), storeId, runId, libraryBranches,
+   flags, culture, runContext, cartQuantity, device, skipUserAgentCheck,
+   automaticallyPlaceSessionPhotos, region }`.
+3. The response carries a `launchUrl`. The loader creates `iframe#designerFrame` at that
+   URL and starts a second kill-switch timer ("designer failed to start").
+   A developer override exists: `sessionStorage.__mc_designer_url` and
+   `__mc_library_branches` swap the designer build and the template library branch.
+
+Two launch modes exist: **edit a project** (`projectId`) and **open an ordered line**
+(`storeOrderId` + `storeOrderLineNumber`, for viewing or reprinting what was ordered).
+`DeletedProject` / `MissingProject` come back as typed errors.
+
+### 7.2 Full Hub API client in the loader
+
+| Service | Call | What it tells us |
+|---|---|---|
+| Hub | `POST /auth/jwt`, `POST /auth/jwt/renew` | visitor token mint and renew |
+| Hub | `POST /projects`, `GET /projects/{id}?includeContent=` | **the project has a separate "content" payload** (the page document), loaded only on request |
+| Hub | `GET /projects/{id}[/versions/{v}]/thumb/url?expirationInHours=` | **projects are versioned**; thumbnails per version via expiring signed URLs |
+| Hub | `POST /projects/{id}/clones`, `PUT /projects/{id}/title`, `DELETE /projects/{id}` | duplicate, rename, delete |
+| Hub | `POST /projects/{id}/shares` `{sharingMode, expirationInSeconds, properties}` | share links with a mode and expiry; some projects reject sharing (`ProjectUnsharable`) |
+| Hub | `GET /me/projects?page=`, `GET /stores/{store}/users/{user}/projects?page=` | paged "my projects" list |
+| Hub | `GET /projects/{store}/expiring-projects/…` | unsaved/guest projects expire |
+| Hub | `POST/GET /stores/{store}/orders[/{order}/lines[/{n}]]` | order and order-line records sit in Mediaclip too (for print) |
+| Hub | `POST /stores/{store}/beautyshots` | mock-up renders |
+| Hub | `POST/GET /external-upload-sessions` (`code`, `runId`) | phone-to-desktop upload: a session plus a short code |
+| ECB | `GET api/tools/available-packages`, `available-products?data-libraryPackage=`, `available-themes?productId=` | **templates live in "library packages"; a package holds products; each product has themes** |
+| ECB | `GET /lib/packages/{owner}/{package}/products/{id}/beautyshots` | per-product preview images from the package |
+| ECB | `POST /addtocart?module=&data-projectId=&data-storeId=` | finish → cart (ECB then calls the store's `mc/v1/add-to-cart`) |
+| ECB | `POST /change-project?data-projectId=&module=` | switch an open project to another product/size (the size switcher) |
+| Photos | `POST /me/sources/uploads/photos?originalFilename=&async=` then `GET /photos/{id}/pendingStatus?attempt=` | uploads are **asynchronous**: upload, then poll until processed |
+| Photos | `POST /me/sources/url-uploads/photos`, `POST /sources/google-photos-picker/sessions` | import from URL and from Google Photos picker |
+| Photos | `GET …/sources/uploads/photos/albums/recent-uploads?projectId=` | "recent uploads" album per project |
+
+`module` is the product family the designer opens in (photobook vs. prints etc.).
+
+### 7.3 Messages between designer and host (complete list)
+
+`ready`, `loadComplete`, `renewToken`, `reload`, `reinitialize`, `redirect`,
+`onSaveComplete`, `onAddToCartComplete`, `onNavigationBack`, `onError`,
+`browserNotSupported`, `sessionPhotoPickerRequested`,
+`externalPhotoPickerSelectionCompleted`. New compared with section 4: `reload` /
+`reinitialize` (the designer can ask the host to restart it, for example after a product
+change), `onNavigationBack` (the in-editor back button hands control to the store) and the
+two photo-picker messages (the host can supply photos from its own picker).
+
+### 7.4 Store plugin scripts
+
+- **My projects** (`mc-script.js`): delete, copy and rename call `mc/v1/project/{id}`,
+  `/copy` and `/title` with `X-WP-Nonce`. Sharing goes through AddToAny: a click calls
+  `mc/v1/project/{id}/share` with a share mode, and the public link is
+  `<projectPage>?projectId=<shareId>&share=<mode>`. So the shared link uses a separate share
+  id, not the owner's project id. (Small bug: the delete button removes the row before
+  the confirm dialog, so cancelling still hides it until reload.)
+- **Variation gate:** "Start Creating" stays disabled until a full variation is chosen,
+  except for prints (`isMediaclipPrint`), which can start without one. A
+  minimum-print-count alert modal exists.
+- **Cart** (`mc-project-thumbnail.js`): works for both the classic and the block cart (and
+  mini cart). It watches the cart with a MutationObserver, reads
+  `extensions.mediaclip.projectId` from the `wc/store/cart` data store, swaps in the
+  project thumbnail, adds "Edit Project" with the current quantity, and locks quantity
+  when `variableData` is set (as in 6).
+- **Design picker** (`picker.js`, Photobubble's own): a scrollable, searchable grid of
+  designs (themes) on the product page and in quick view. Switching design carries the
+  chosen `attribute_*` options over in the query string, so size and finish persist. It
+  also adds a cover preview inside quick view and "What's the difference?" help links per
+  attribute.
+
+### 7.5 What this means for our build
+
+- Store the **page document separately** from project metadata (Supabase: `projects` row +
+  `project_versions` with the document JSON). Load the document only in the editor, and
+  keep versions so an ordered version can be reopened read-only.
+- Model templates as **package → product → theme**, matching our catalogue/variation
+  split, and support **change product** inside the editor without losing pages.
+- Make photo upload **async with a processing status**, and add a "recent uploads" album
+  per project. A phone upload by short code is a cheap later add.
+- Share links: issue a separate share id with a mode (view / edit-copy) and an expiry.
+- Expire anonymous projects after a set time unless saved to an account.
+
+## 8. What we still could not see
+
+- The designer app itself (from the `launchUrl`), and with it the exact page/layout JSON
+  schema and the theme package file format. Getting it needs a live `launchsettings` call
+  with a visitor token, i.e. driving the real designer, which the site blocks for
+  automated browsers. We did not work around that. Mediaclip's Hub developer docs are the
+  legitimate next source for the document format.
 - Price recalculation by page count, upload limits and image-quality warnings happen in
   the designer and were not observed.
 
-## 8. Method and tools
+## 9. Method and tools
 
 - Plain HTTPS fetches of public pages and scripts, read offline.
 - Chrome DevTools Protocol against a separate, throwaway Chrome profile to record the
@@ -167,3 +264,6 @@ edits when price depends on pages; re-price on return from the editor.
   Elephant/Goldfish and Goldfish plugins, unpacked on the client PC Desktop; checksums of
   the plugin archives match the toolkit's `SHA256SUMS`.
 - Visitor tokens seen in pages were redacted from all notes and are not stored here.
+- Section 7: REA 6.9.0 from npm (integrity hash checked), run with a portable Node
+  24.22.3 (nodejs.org zip, SHA256 checked) so the PC's own Node was left alone. Static
+  analysis only; the four scripts were fetched once over HTTPS and kept outside the repo.
