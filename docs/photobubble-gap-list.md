@@ -84,3 +84,49 @@ Legend: ✅ have · 🟡 partial · ❌ missing · ⛔ blocked on a business dec
 | Other products (prints, calendars, mugs, notebooks) | ❌ | Out of scope until books ship |
 | Blog, newsletter, search | ❌ | Marketing; low priority |
 | Order emails (confirmation, shipped) | ❌ | Needs an email sender |
+
+## Walkthrough update (15 November 2026)
+
+Observed in a browser on the public site, no account used.
+
+- **Home:** thin announcement strip, dark full-width promo hero with a live countdown and two
+  pill buttons, four category tiles, "order in time" delivery strip, best-sellers product row.
+- **Product page:** breadcrumb, gallery with thumbnails, size swatches drawn to scale
+  (8 sizes: square, landscape, A4 portrait), lamination (gloss/matte), price updates once a
+  size is chosen, quantity stepper, "Start creating" disabled until options are picked,
+  "The details" and "Specifications" accordions, related products, quick-view on cards.
+- **Theme picker:** after "Start creating", a full-screen grid of themes (blank theme first),
+  filtered by category, each showing the cover plus two sample spreads.
+- **Editor:** top bar (Save, Help, Preview, Add to cart with live price); left icon rail
+  (Product, Photo, Text, Layout, Background, Border, Clipart, colours); side panel per tool;
+  Product panel holds title, size and lamination with prices and theme; Photo panel has
+  upload, QR phone import, filter and Autofill; spread canvas with undo/redo/cut/copy/paste,
+  photo-box tools, page add/remove, Reorganize, zoom; filmstrip of all pages at the bottom;
+  first-run tips prompt.
+
+## Built on branch `photobubble-visual`
+
+- Promo strip in the header and a Shop link.
+- Home page reworked into the same structure: dark hero with countdown (to Christmas, a
+  public date, not a sale), category tiles (calendars and prints marked "Soon"), delivery
+  strip, best sellers.
+- `/shop` grid with filters and `/product/<slug>` pages with scale-drawn size swatches,
+  gloss/matte finish, quantity, Start creating, details/specs accordions, related products.
+  Products live in `src/lib/shop.ts` and map onto the existing sizes and covers.
+- Editor reshaped into a left icon rail (Product, Photos, Design, Layouts, Themes, Preview)
+  with the tool panel beside it; new Product panel (title, hardcover/softcover, summary,
+  Add to cart); "Order" is now "Add to cart" in the top bar.
+- All images, text and code are our own. No Photobubble assets or scripts were copied.
+
+## Roadmap (next, in order)
+
+1. Theme picker as a full-screen step after Start creating (blank book first, category filter).
+2. Editor: separate Text, Background, Border and Clipart rail tools; Help tips on first run.
+3. Product choices from the product page pre-selected in the editor and order step
+   (saved under `nmb-product-choice`); size and finish switchable inside the editor with price.
+4. Photo panel: Autofill (place all photos in order), used/unused filter.
+5. Reorganize view: drag to reorder spreads.
+6. Non-square page shapes in the editor (landscape and A4 portrait).
+7. Reopen account-saved books; rename, duplicate, delete in My books.
+8. Coupons, gift cards, phone-to-desktop QR upload (need schema and business decisions).
+9. Real prices, payment details and printer specs (blocked on the business).
