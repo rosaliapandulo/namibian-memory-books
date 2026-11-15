@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { AUTH_BYPASS, PREVIEW_USER } from "@/lib/dev-auth";
 
 interface AuthState {
   user: User | null;
@@ -19,6 +20,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ user: null, session: null, ready: false });
 
   useEffect(() => {
+    // TEMPORARY dev-only bypass (see src/lib/dev-auth.ts): pretend a preview visitor is signed in.
+    if (AUTH_BYPASS) {
+      setState({ user: PREVIEW_USER, session: null, ready: true });
+      return;
+    }
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
@@ -47,7 +53,7 @@ export function useIsAdmin() {
   const { user } = useAuth();
   const q = useQuery({
     queryKey: ["is-admin", user?.id],
-    enabled: !!user,
+    enabled: !!user && !AUTH_BYPASS,
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("has_role", {

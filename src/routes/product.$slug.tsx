@@ -49,7 +49,7 @@ function ProductPage() {
     } catch {
       /* storage unavailable: the order step just starts without a pre-selection */
     }
-    navigate({ to: "/create", search: product.occasion ? { occasion: product.occasion } : {} });
+    navigate({ to: "/themes", search: product.occasion ? { occasion: product.occasion } : {} });
   }
 
   return (

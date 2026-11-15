@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { SIZES, getCover, PRICES_CONFIRMED, bookPriceCents, priceLabel, MIN_PAGES } from "@/lib/catalog";
 import type { ShopProduct } from "@/lib/shop";
 import { cn } from "@/lib/utils";
+import { AUTH_BYPASS } from "@/lib/dev-auth";
 
 /** Days / hours / minutes / seconds until a date. Renders zeros on the server. */
 export function Countdown({ to, className }: { to: string; className?: string }) {
@@ -75,6 +76,7 @@ export function PromoBar() {
   return (
     <div className="bg-ink py-1.5 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-ink-foreground">
       Design online for free · Printed in Namibia · Delivered nationwide
+      {AUTH_BYPASS && <span className="ml-2 rounded bg-gold px-2 py-0.5 text-ink">Preview mode: sign-in off</span>}
     </div>
   );
 }

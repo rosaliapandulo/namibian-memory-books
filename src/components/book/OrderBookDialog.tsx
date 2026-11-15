@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
+import { AUTH_BYPASS, addPreviewCartItem } from "@/lib/dev-auth";
 import { useAddToCart } from "@/lib/cart";
 import {
   COVERS,
@@ -63,6 +64,14 @@ export function OrderBookDialog({
 
   const submit = async () => {
     if (!user || pages === null) return;
+    if (AUTH_BYPASS) {
+      // Preview mode: keep the cart in this browser, upload nothing.
+      addPreviewCartItem({ title, size, cover, pages, templateId: design.templateId ?? null, occasion: design.occasionId ?? null });
+      toast.success("Added to your preview cart (saved in this browser only)");
+      onOpenChange(false);
+      void navigate({ to: "/cart" });
+      return;
+    }
     setBusy(true);
     try {
       const projectId = await saveDesignToAccount({

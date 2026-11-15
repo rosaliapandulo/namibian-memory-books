@@ -23,6 +23,7 @@ import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as OccasionsIndexRouteImport } from './routes/occasions.index'
 import { Route as OccasionsSlugRouteImport } from './routes/occasions.$slug'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
@@ -97,6 +98,11 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ThemesRoute = ThemesRouteImport.update({
+  id: '/themes',
+  path: '/themes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OccasionsIndexRoute = OccasionsIndexRouteImport.update({
   id: '/occasions/',
   path: '/occasions/',
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
+  '/themes': typeof ThemesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/occasions/': typeof OccasionsIndexRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
+  '/themes': typeof ThemesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/occasions': typeof OccasionsIndexRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
+  '/themes': typeof ThemesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/occasions/': typeof OccasionsIndexRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/reset-password'
     | '/shop'
+    | '/themes'
     | '/occasions/$slug'
     | '/product/$slug'
     | '/occasions/'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/reset-password'
     | '/shop'
+    | '/themes'
     | '/occasions/$slug'
     | '/product/$slug'
     | '/occasions'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/reset-password'
     | '/shop'
+    | '/themes'
     | '/occasions/$slug'
     | '/product/$slug'
     | '/occasions/'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ShopRoute: typeof ShopRoute
+  ThemesRoute: typeof ThemesRoute
   OccasionsSlugRoute: typeof OccasionsSlugRoute
   ProductSlugRoute: typeof ProductSlugRoute
   OccasionsIndexRoute: typeof OccasionsIndexRoute
@@ -351,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/themes': {
+      id: '/themes'
+      path: '/themes'
+      fullPath: '/themes'
+      preLoaderRoute: typeof ThemesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/occasions/': {
       id: '/occasions/'
       path: '/occasions'
@@ -390,6 +410,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ShopRoute: ShopRoute,
+  ThemesRoute: ThemesRoute,
   OccasionsSlugRoute: OccasionsSlugRoute,
   ProductSlugRoute: ProductSlugRoute,
   OccasionsIndexRoute: OccasionsIndexRoute,

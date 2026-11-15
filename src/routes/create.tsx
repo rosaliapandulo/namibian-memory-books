@@ -14,7 +14,9 @@ import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-dr
 import { loadLocalDraft, saveLocalDraft, type PageLayout } from "@/lib/book/local-draft";
 
 export const Route = createFileRoute("/create")({
-  validateSearch: (search: Record<string, unknown>): { occasion?: string; template?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { occasion?: string; template?: string; blank?: boolean; fresh?: boolean } => ({
+    ...(search['fresh'] === true || search['fresh'] === "true" ? { fresh: true } : {}),
+    ...(search['blank'] === true || search['blank'] === "true" || search['blank'] === 1 ? { blank: true } : {}),
     ...(typeof search['occasion'] === "string" ? { occasion: search['occasion'] } : {}),
     ...(typeof search['template'] === "string" ? { template: search['template'] } : {}),
   }),
@@ -85,15 +87,24 @@ function CreateBookPage() {
     if (!loaded) return;
     const theme = getBookTheme(search.occasion);
     const template = getDesignTemplate(search.template);
-    const key = `${search.occasion ?? ""}:${search.template ?? ""}`;
+    const key = `${search.occasion ?? ""}:${search.template ?? ""}:${search.blank ? "blank" : ""}`;
     if (handledSelection.current === key) return;
     handledSelection.current = key;
     if (!theme || !template || !getThemeTemplates(theme).some((t) => t.id === template.id)) {
-      if (!studio) void navigate({ to: "/occasions" });
+      if (search.blank) {
+        // The theme picker already asked before replacing a draft in progress.
+        setStudio(migrateStudio({ title: "", order: [], layouts: [] }));
+        setTitle("");
+        setStep("editor");
+        void navigate({ to: "/create", search: {}, replace: true });
+        return;
+      }
+      if (!studio) void navigate({ to: "/themes" });
       return;
     }
-    if (studio?.templateId && studio.templateId !== template.id && !window.confirm(`Use "${template.name}" for your saved book? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
-    const next = selectCoverDesign(studio ?? migrateStudio({ title: title || template.name, order, layouts }), template, theme.id, order);
+    if (!search.fresh && studio?.templateId && studio.templateId !== template.id && !window.confirm(`Use "${template.name}" for your saved book? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
+    const base = search.fresh || !studio ? migrateStudio({ title: search.fresh ? template.name : title || template.name, order: search.fresh ? [] : order, layouts: search.fresh ? [] : layouts }) : studio;
+    const next = selectCoverDesign(base, template, theme.id, order);
     setStudio(next);
     setTitle(next.front.title);
     setThemeId(theme.id);
@@ -101,7 +112,7 @@ function CreateBookPage() {
     void navigate({ to: "/create", search: {}, replace: true });
     // Apply the incoming selection once, after draft restoration.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, search.occasion, search.template]);
+  }, [loaded, search.occasion, search.template, search.blank]);
 
   const persist = async (manual: boolean) => {
     try {

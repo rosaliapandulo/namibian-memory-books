@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { AUTH_BYPASS, readPreviewCart } from "@/lib/dev-auth";
 
 export function useCart() {
   const { user } = useAuth();
@@ -8,6 +9,7 @@ export function useCart() {
     queryKey: ["cart", user?.id],
     enabled: !!user,
     queryFn: async () => {
+      if (AUTH_BYPASS) return readPreviewCart() as never[];
       const { data, error } = await supabase
         .from("cart_items")
         .select(

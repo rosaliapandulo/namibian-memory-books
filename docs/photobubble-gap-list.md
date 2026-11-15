@@ -118,9 +118,20 @@ Observed in a browser on the public site, no account used.
   Add to cart); "Order" is now "Add to cart" in the top bar.
 - All images, text and code are our own. No Photobubble assets or scripts were copied.
 
+## Before launch: TODO
+
+- [ ] **Re-enable sign-in.** A temporary dev-only bypass lives in `src/lib/dev-auth.ts`
+  (used by `src/lib/auth.tsx`, `src/lib/cart.ts`, `src/lib/account-data.ts`,
+  `OrderBookDialog.tsx`, `ShopBits.tsx`). It is only active in `vite dev` with
+  `VITE_DISABLE_AUTH=true` in the git-ignored `.env.local`, and is always off in production
+  builds. To remove: delete `.env.local`'s line, delete `dev-auth.ts` and its `AUTH_BYPASS`
+  branches. Preview mode keeps the cart in localStorage and uploads nothing.
+
 ## Roadmap (next, in order)
 
-1. Theme picker as a full-screen step after Start creating (blank book first, category filter).
+- [x] Theme picker as a full-screen step (`/themes`), blank book first, category list,
+  in-page "start a new book?" dialog instead of browser pop-ups.
+
 2. Editor: separate Text, Background, Border and Clipart rail tools; Help tips on first run.
 3. Product choices from the product page pre-selected in the editor and order step
    (saved under `nmb-product-choice`); size and finish switchable inside the editor with price.

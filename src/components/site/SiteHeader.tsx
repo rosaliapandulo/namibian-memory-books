@@ -94,7 +94,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
           <Button asChild variant="default" size="sm" className="hidden sm:inline-flex">
-            <Link to="/occasions">Create a book</Link>
+            <Link to="/themes" search={{}}>Create a book</Link>
           </Button>
           {user && (
             <Button asChild variant="ghost" size="icon" aria-label={`Cart, ${count} items`} className="relative">

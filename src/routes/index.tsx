@@ -62,7 +62,7 @@ function Home() {
                 <Link to="/shop">Shop photo books</Link>
               </Button>
               <Button asChild size="lg" variant="outline-ink" className="rounded-full border-dashed px-7 uppercase tracking-wider">
-                <Link to="/create" search={{}}>Start a blank book</Link>
+                <Link to="/create" search={{ blank: true }}>Start a blank book</Link>
               </Button>
             </div>
             <div>

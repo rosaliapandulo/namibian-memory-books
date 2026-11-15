@@ -1,3 +1,4 @@
+import { AUTH_BYPASS, removePreviewItem, setPreviewQuantity } from "@/lib/dev-auth";
 // Signed-in customer and administrator data hooks. Row-level security limits
 // customers to their own rows; administrators read every order through the
 // same policies (has_role('admin')).
@@ -77,11 +78,13 @@ export function useCartActions() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["cart"] });
   return {
     async setQuantity(id: string, quantity: number) {
+      if (AUTH_BYPASS) { setPreviewQuantity(id, quantity); await refresh(); return; }
       const { error } = await supabase.from("cart_items").update({ quantity }).eq("id", id);
       if (error) throw error;
       await refresh();
     },
     async remove(id: string) {
+      if (AUTH_BYPASS) { removePreviewItem(id); await refresh(); return; }
       const { error } = await supabase.from("cart_items").delete().eq("id", id);
       if (error) throw error;
       await refresh();
