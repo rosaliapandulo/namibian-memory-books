@@ -5,7 +5,8 @@
 import type { Json } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { MAX_PAGES, MIN_PAGES, PAGE_STEP, type CoverId, type SizeId } from "@/lib/catalog";
-import { uploadPhoto } from "@/lib/photos";
+import { PHOTO_BUCKET, uploadPhoto } from "@/lib/photos";
+import { saveLocalDraft, type StoredPhoto } from "./local-draft";
 import type { StudioDesign } from "./studio";
 
 /** The editor lays out square pages, so only square sizes can be ordered from it. */
@@ -84,4 +85,60 @@ export async function saveDesignToAccount(args: {
     args.onProgress?.({ done: i + 1, total: pending.length });
   }
   return projectId;
+}
+
+/**
+ * Loads an account copy back into this browser's draft so it can be edited on any device:
+ * the design JSON plus every original photo from the private `photos` bucket.
+ */
+export async function loadAccountProjectIntoDraft(projectId: string, onProgress?: (p: SaveProgress) => void) {
+  const { data: project, error } = await supabase
+    .from("projects")
+    .select("id, title, design, status")
+    .eq("id", projectId)
+    .single();
+  if (error || !project) throw new Error(error?.message ?? "Book not found");
+  if (!project.design) throw new Error("This book has no saved design yet.");
+  const { data: rows, error: imgError } = await supabase
+    .from("project_images")
+    .select("id, file_name, storage_path")
+    .eq("project_id", projectId)
+    .order("created_at");
+  if (imgError) throw new Error(imgError.message);
+  const photos: StoredPhoto[] = [];
+  onProgress?.({ done: 0, total: rows?.length ?? 0 });
+  for (const [i, row] of (rows ?? []).entries()) {
+    const { data: blob, error: dlError } = await supabase.storage.from(PHOTO_BUCKET).download(row.storage_path);
+    if (dlError || !blob) throw new Error(`Could not download ${row.file_name}`);
+    photos.push({ id: row.id, name: row.file_name, file: blob });
+    onProgress?.({ done: i + 1, total: rows?.length ?? 0 });
+  }
+  await saveLocalDraft({
+    title: project.title,
+    photos,
+    order: photos.map((p) => p.id),
+    layouts: [],
+    step: "editor",
+    savedAt: new Date().toISOString(),
+    studio: project.design as unknown as StudioDesign,
+    // Only a draft can keep being updated; an ordered book reopens as a new copy.
+    ...(project.status === "draft" ? { cloudProjectId: project.id } : {}),
+  });
+}
+
+export async function renameAccountProject(projectId: string, title: string) {
+  const clean = title.trim().slice(0, 120);
+  if (!clean) throw new Error("Please enter a title.");
+  const { error } = await supabase.from("projects").update({ title: clean }).eq("id", projectId);
+  if (error) throw new Error(error.message);
+}
+
+/** Deletes a draft book, its photo rows and its private files. Ordered books are kept. */
+export async function deleteAccountProject(projectId: string) {
+  const { data: rows } = await supabase.from("project_images").select("storage_path, preview_path").eq("project_id", projectId);
+  const paths = (rows ?? []).flatMap((r) => [r.storage_path, r.preview_path]);
+  if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths);
+  await supabase.from("project_images").delete().eq("project_id", projectId);
+  const { error } = await supabase.from("projects").delete().eq("id", projectId).eq("status", "draft");
+  if (error) throw new Error(error.message);
 }

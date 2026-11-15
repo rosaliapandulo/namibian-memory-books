@@ -11,6 +11,9 @@ import { getDesignTemplate, selectCoverDesign, type DesignTemplate } from "@/lib
 import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
 import { migrateStudio, newStudioPage, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
 import { MIN_PAGES } from "@/lib/catalog";
+import { useAuth } from "@/lib/auth";
+import { AUTH_BYPASS } from "@/lib/dev-auth";
+import { STUDIO_ORDER_SIZES, printedPageCount, saveDesignToAccount } from "@/lib/book/cloud-save";
 import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-draft";
 import { loadLocalDraft, saveLocalDraft, type PageLayout } from "@/lib/book/local-draft";
 
@@ -54,6 +57,7 @@ function CreateBookPage() {
   const [cloudProjectId, setCloudProjectId] = useState<string | undefined>();
   const [orderOpen, setOrderOpen] = useState(false);
   const urls = useRef(new Set<string>());
+  const { user } = useAuth();
 
   const makeUrl = (file: Blob) => {
     const url = URL.createObjectURL(file);
@@ -132,6 +136,27 @@ function CreateBookPage() {
     }
   };
 
+  /** Manual save: always to this browser, and to the account too when the visitor is signed in. */
+  const saveEverywhere = async () => {
+    await persist(true);
+    if (!user || AUTH_BYPASS || !studio) return;
+    const pages = printedPageCount(studio.pages.length);
+    if (pages === null) { setSaveStatus("Saved in this browser. Books over 100 pages can't be saved to your account yet."); return; }
+    try {
+      setSaveStatus("Saving to your account…");
+      const id = await saveDesignToAccount({
+        userId: user.id, existingId: cloudProjectId, title, design: studio,
+        photos: photos.map((p) => ({ id: p.id, file: p.file })),
+        options: { size: STUDIO_ORDER_SIZES[0]!, cover: studio.binding, pages },
+        onProgress: ({ done, total }) => total && setSaveStatus(`Uploading photos to your account: ${done} of ${total}`),
+      });
+      setCloudProjectId(id);
+      setSaveStatus(`Saved to your account at ${new Date().toLocaleTimeString()}. Open it from My books on any device.`);
+    } catch (err) {
+      setSaveStatus(`Saved in this browser only. Account save failed: ${err instanceof Error ? err.message : "unknown error"}`);
+    }
+  };
+
   // Autosave so refreshing keeps the work.
   useEffect(() => {
     if (loaded) void persist(false);
@@ -173,7 +198,7 @@ function CreateBookPage() {
     return <>
       <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
-      onOrderChange={setOrder} onSave={() => persist(true)} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} onOrder={() => setOrderOpen(true)} />
+      onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} onOrder={() => setOrderOpen(true)} />
       <OrderBookDialog open={orderOpen} onOpenChange={setOrderOpen} title={title} design={studio}
         photos={photos.map((p) => ({ id: p.id, file: p.file }))} cloudProjectId={cloudProjectId} onSaved={setCloudProjectId} />
     </>;

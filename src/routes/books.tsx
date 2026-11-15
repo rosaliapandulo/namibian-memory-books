@@ -1,5 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, Pencil, Trash2 } from "lucide-react";
+import { deleteAccountProject, loadAccountProjectIntoDraft, renameAccountProject } from "@/lib/book/cloud-save";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AccountGate, StatusPill } from "@/components/site/AccountGate";
@@ -29,6 +32,24 @@ export const Route = createFileRoute("/books")({
 function BooksPage() {
   const projects = useMyProjects();
   const addToCart = useAddToCart();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const run = async (id: string, label: string, fn: () => Promise<unknown>) => {
+    setBusy(`${id}:${label}`);
+    try { await fn(); } catch (err) { toast.error(err instanceof Error ? err.message : "Something went wrong"); } finally { setBusy(null); }
+  };
+  const open = (id: string) => run(id, "open", async () => {
+    await loadAccountProjectIntoDraft(id);
+    void navigate({ to: "/create", search: {} });
+  });
+  const rename = (id: string, current: string) => {
+    const title = window.prompt("Rename this book", current);
+    if (title === null || title.trim() === current) return;
+    void run(id, "rename", async () => { await renameAccountProject(id, title); await qc.invalidateQueries({ queryKey: ["projects"] }); toast.success("Renamed"); });
+  };
+  const remove = (id: string) => run(id, "delete", async () => { await deleteAccountProject(id); setConfirmDelete(null); await qc.invalidateQueries({ queryKey: ["projects"] }); toast.success("Book deleted"); });
   return (
     <section className="container-page py-12 md:py-16">
       <h1 className="text-4xl md:text-5xl">My books</h1>
@@ -36,7 +57,8 @@ function BooksPage() {
       <div className="mt-8 rounded-lg border border-dashed border-border bg-card p-6">
         <p className="font-medium">Book in progress on this device</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          The editor saves your design in this browser as you work.
+          The editor saves your design in this browser as you work. Use "Open in editor" below to
+          continue a book saved to your account on this or any other device.
         </p>
         <Button asChild variant="outline" className="mt-4">
           <Link to="/create">Continue editing</Link>
@@ -64,9 +86,18 @@ function BooksPage() {
                 {getSize(p.size)?.name ?? p.size} · {getCover(p.cover_type)?.name ?? p.cover_type} ·{" "}
                 {p.page_count} pages
               </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => open(p.id)}>
+                  {busy === `${p.id}:open` ? <Loader2 className="animate-spin" /> : null}Open in editor
+                </Button>
+                <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => rename(p.id, p.title)}><Pencil />Rename</Button>
+                {p.status === "draft" && (confirmDelete === p.id
+                  ? <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => remove(p.id)}>Delete for good?</Button>
+                  : <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => setConfirmDelete(p.id)}><Trash2 />Delete</Button>)}
+              </div>
               {p.status === "draft" && (
                 <Button
-                  className="mt-5"
+                  className="mt-3"
                   onClick={() =>
                     addToCart(p.id).then(
                       () => toast.success("Added to your cart"),
