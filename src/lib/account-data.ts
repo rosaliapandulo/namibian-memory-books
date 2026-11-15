@@ -1,4 +1,4 @@
-import { AUTH_BYPASS, removePreviewItem, setPreviewQuantity } from "@/lib/dev-auth";
+import { AUTH_BYPASS, readPreviewOrders, removePreviewItem, setPreviewQuantity } from "@/lib/dev-auth";
 // Signed-in customer and administrator data hooks. Row-level security limits
 // customers to their own rows; administrators read every order through the
 // same policies (has_role('admin')).
@@ -32,6 +32,7 @@ export function useMyOrders() {
     queryKey: ["orders", user?.id],
     enabled: !!user,
     queryFn: async () => {
+      if (AUTH_BYPASS) return readPreviewOrders() as never[];
       const { data, error } = await supabase
         .from("orders")
         .select(ORDER_COLUMNS)

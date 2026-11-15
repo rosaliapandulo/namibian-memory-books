@@ -68,3 +68,35 @@ export function setPreviewQuantity(id: string, quantity: number) {
 export function removePreviewItem(id: string) {
   writePreviewCart(readPreviewCart().filter((i) => i.id !== id));
 }
+
+// ---- Preview-mode orders (same shape as the orders query), kept in this browser only ----
+const ORDERS_KEY = "nmb-preview-orders";
+
+export function readPreviewOrders(): unknown[] {
+  try {
+    return JSON.parse(localStorage.getItem(ORDERS_KEY) ?? "[]") as unknown[];
+  } catch {
+    return [];
+  }
+}
+
+export function placePreviewOrder(o: {
+  deliveryMethod: string; recipientName: string; phone: string; subtotalCents: number; deliveryCents: number; totalCents: number;
+  lines: { title: string; size: string; cover: string; pages: number; quantity: number; lineTotalCents: number }[];
+}) {
+  const id = crypto.randomUUID();
+  const orderNumber = `PREVIEW-${String(Date.now()).slice(-6)}`;
+  const order = {
+    id, order_number: orderNumber, status: "awaiting_payment", payment_status: "pending", payment_method: "eft",
+    total_cents: o.totalCents, subtotal_cents: o.subtotalCents, delivery_cents: o.deliveryCents, delivery_method: o.deliveryMethod,
+    recipient_name: o.recipientName, email: PREVIEW_USER.email ?? "", phone: o.phone, created_at: new Date().toISOString(),
+    order_items: o.lines.map((l) => ({ id: crypto.randomUUID(), title: l.title, size: l.size, cover_type: l.cover, page_count: l.pages, quantity: l.quantity, line_total_cents: l.lineTotalCents })),
+  };
+  try {
+    localStorage.setItem(ORDERS_KEY, JSON.stringify([order, ...readPreviewOrders()]));
+    localStorage.removeItem(CART_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  return { orderId: id, orderNumber };
+}

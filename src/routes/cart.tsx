@@ -21,6 +21,8 @@ import {
 } from "@/lib/catalog";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import { placeOrder } from "@/lib/orders.functions";
+import { AUTH_BYPASS, placePreviewOrder } from "@/lib/dev-auth";
+import { loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -47,7 +49,8 @@ function CartPage() {
   const navigate = useNavigate();
   const [delivery, setDelivery] = useState<string>(DELIVERY_OPTIONS[0]!.id);
   const availableMethods = PAYMENT_METHODS.filter((m) => m.available);
-  const [payment, setPayment] = useState<string>(availableMethods[0]?.id ?? "");
+  // Preview mode shows the whole flow with nothing charged; real payment methods stay off until configured.
+  const [payment, setPayment] = useState<string>(availableMethods[0]?.id ?? (AUTH_BYPASS ? "preview" : ""));
   const [busy, setBusy] = useState(false);
 
   if (cart.isLoading) {
@@ -98,6 +101,18 @@ function CartPage() {
     const get = (k: string) => String(form.get(k) ?? "");
     setBusy(true);
     try {
+      if (AUTH_BYPASS) {
+        if (!totals) throw new Error("Prices are not available.");
+        const preview = placePreviewOrder({
+          deliveryMethod: delivery, recipientName: get("recipientName"), phone: get("phone"),
+          subtotalCents: totals.subtotalCents, deliveryCents: totals.deliveryCents, totalCents: totals.totalCents,
+          lines: items.map((i, n) => ({ title: i.projects!.title, size: i.projects!.size, cover: i.projects!.cover_type, pages: i.projects!.page_count, quantity: i.quantity, lineTotalCents: totals!.items[n]?.lineTotalCents ?? 0 })),
+        });
+        toast.success(`Preview order ${preview.orderNumber} placed. Nothing was charged.`);
+        await cart.refetch();
+        navigate({ to: "/orders" });
+        return;
+      }
       const result = await placeOrder({
         data: {
           deliveryMethod: delivery,
@@ -140,6 +155,11 @@ function CartPage() {
                       {getSize(p.size)?.name ?? p.size} ·{" "}
                       {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
                     </p>
+                    <button type="button" className="mt-1 text-sm text-primary hover:underline" onClick={() => run((async () => {
+                      // Preview carts point at the browser draft; real ones reload the account copy first.
+                      if (!AUTH_BYPASS) await loadAccountProjectIntoDraft(p.id);
+                      navigate({ to: "/create", search: {} });
+                    })())}>Edit design</button>
                   </div>
                   <div className="flex items-center gap-1" aria-label="Quantity">
                     <Button
@@ -304,8 +324,13 @@ function CartPage() {
             size="lg"
             disabled={busy || !payment}
           >
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Place order
+            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{AUTH_BYPASS ? "Place preview order" : "Place order"}
           </Button>
+          {AUTH_BYPASS && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Preview mode: the order is saved in this browser only. Nothing is charged or sent to the printer.
+            </p>
+          )}
           {!payment && (
             <p className="mt-3 text-sm text-muted-foreground">
               Ordering opens once payment details are confirmed. Your cart is saved until then.
