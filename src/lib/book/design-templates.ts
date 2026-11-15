@@ -79,7 +79,7 @@ export function applyDesignTemplate(design: StudioDesign, template: DesignTempla
   const placed = design.pages.flatMap((pg) => pg.slots.map((s) => s.imageId)).filter((id): id is string => !!id);
   const photos = [...new Set([...placed, ...order])];
   const captions = design.pages.map((pg) => pg.text);
-  const pages = [];
+  const pages: StudioDesign["pages"] = [];
   let i = 0;
   do {
     const page = newStudioPage(template.layouts[pages.length % template.layouts.length] ?? "full", photos.slice(i));

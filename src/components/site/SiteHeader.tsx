@@ -13,11 +13,13 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { PromoBar } from "./ShopBits";
 import { useAuth, useIsAdmin, useSignOut } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { OCCASIONS } from "@/lib/occasions";
 
 const NAV = [
+  { to: "/shop", label: "Shop" },
   { to: "/occasions", label: "Occasions" },
   { to: "/pricing", label: "Sizes & pricing" },
   { to: "/how-it-works", label: "How it works" },
@@ -33,6 +35,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <PromoBar />
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <Sheet open={open} onOpenChange={setOpen}>

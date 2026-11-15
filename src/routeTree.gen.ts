@@ -22,8 +22,10 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as OccasionsIndexRouteImport } from './routes/occasions.index'
 import { Route as OccasionsSlugRouteImport } from './routes/occasions.$slug'
+import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -90,6 +92,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OccasionsIndexRoute = OccasionsIndexRouteImport.update({
   id: '/occasions/',
   path: '/occasions/',
@@ -98,6 +105,11 @@ const OccasionsIndexRoute = OccasionsIndexRouteImport.update({
 const OccasionsSlugRoute = OccasionsSlugRouteImport.update({
   id: '/occasions/$slug',
   path: '/occasions/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductSlugRoute = ProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -115,7 +127,9 @@ export interface FileRoutesByFullPath {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/shop': typeof ShopRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
+  '/product/$slug': typeof ProductSlugRoute
   '/occasions/': typeof OccasionsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -132,7 +146,9 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/shop': typeof ShopRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
+  '/product/$slug': typeof ProductSlugRoute
   '/occasions': typeof OccasionsIndexRoute
 }
 export interface FileRoutesById {
@@ -150,7 +166,9 @@ export interface FileRoutesById {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/shop': typeof ShopRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
+  '/product/$slug': typeof ProductSlugRoute
   '/occasions/': typeof OccasionsIndexRoute
 }
 export interface FileRouteTypes {
@@ -169,7 +187,9 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pricing'
     | '/reset-password'
+    | '/shop'
     | '/occasions/$slug'
+    | '/product/$slug'
     | '/occasions/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -186,7 +206,9 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pricing'
     | '/reset-password'
+    | '/shop'
     | '/occasions/$slug'
+    | '/product/$slug'
     | '/occasions'
   id:
     | '__root__'
@@ -203,7 +225,9 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pricing'
     | '/reset-password'
+    | '/shop'
     | '/occasions/$slug'
+    | '/product/$slug'
     | '/occasions/'
   fileRoutesById: FileRoutesById
 }
@@ -221,7 +245,9 @@ export interface RootRouteChildren {
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ShopRoute: typeof ShopRoute
   OccasionsSlugRoute: typeof OccasionsSlugRoute
+  ProductSlugRoute: typeof ProductSlugRoute
   OccasionsIndexRoute: typeof OccasionsIndexRoute
 }
 
@@ -318,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/occasions/': {
       id: '/occasions/'
       path: '/occasions'
@@ -330,6 +363,13 @@ declare module '@tanstack/react-router' {
       path: '/occasions/$slug'
       fullPath: '/occasions/$slug'
       preLoaderRoute: typeof OccasionsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/$slug': {
+      id: '/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/product/$slug'
+      preLoaderRoute: typeof ProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -349,7 +389,9 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ShopRoute: ShopRoute,
   OccasionsSlugRoute: OccasionsSlugRoute,
+  ProductSlugRoute: ProductSlugRoute,
   OccasionsIndexRoute: OccasionsIndexRoute,
 }
 export const routeTree = rootRouteImport

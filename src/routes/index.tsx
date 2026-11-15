@@ -7,6 +7,8 @@ import { OCCASIONS } from "@/lib/occasions";
 import { DESIGN_TEMPLATES, getDesignTemplate } from "@/lib/book/design-templates";
 import { COVERS, PRICES_CONFIRMED, priceLabel, startingPriceCents } from "@/lib/catalog";
 import { StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
+import { Countdown, ProductCard } from "@/components/site/ShopBits";
+import { BEST_SELLERS, COUNTDOWN, SHOP_CATEGORIES } from "@/lib/shop";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,60 +41,79 @@ const SAMPLE_COVERS = [
 function Home() {
   return (
     <>
-      {/* Hero */}
-      <section className="bg-paper-grad">
-        <div className="container-page grid items-center gap-10 py-10 md:grid-cols-[1.05fr_1fr] md:py-20">
-          <div className="animate-rise order-2 md:order-1">
-            <p className="eyebrow text-primary">Personalised photo books · Made in Namibia</p>
-            <h1 className="mt-4 text-5xl leading-[1.02] text-foreground sm:text-6xl lg:text-7xl">
+      {/* Hero: dark banner with a seasonal countdown */}
+      <section className="relative overflow-hidden bg-ink text-ink-foreground">
+        <img src={hero} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <div className="relative container-page grid items-center gap-8 py-12 md:grid-cols-[1.2fr_1fr] md:py-20">
+          <div className="animate-rise">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">Made in Namibia · Designed by you</p>
+            <h1 className="mt-4 font-sans text-5xl font-extrabold uppercase leading-[0.95] sm:text-7xl lg:text-8xl">
               Your story,
               <br />
-              <em className="text-primary">beautifully</em> bound.
+              <span className="text-primary">bound.</span>
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Upload your photos, choose a template and we'll print a keepsake you can hold —
-              with delivery nationwide.
+          </div>
+          <div className="flex flex-col items-start gap-5 md:items-end md:text-right">
+            <p className="max-w-sm text-base text-ink-foreground/85">
+              Photo books for every occasion. Personalised online, printed locally and delivered across Namibia.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild variant="hero" size="lg">
-                <Link to="/occasions">
-                  Start your book <ArrowRight />
-                </Link>
+            <div className="flex flex-wrap gap-3 md:justify-end">
+              <Button asChild size="lg" className="rounded-full px-7 uppercase tracking-wider">
+                <Link to="/shop">Shop photo books</Link>
               </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link to="/occasions">Browse occasions</Link>
+              <Button asChild size="lg" variant="outline-ink" className="rounded-full border-dashed px-7 uppercase tracking-wider">
+                <Link to="/create" search={{}}>Start a blank book</Link>
               </Button>
             </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-border pt-6 text-sm">
-              <div>
-                <dt className="text-muted-foreground">From</dt>
-                <dd className="font-display text-2xl">{PRICES_CONFIRMED ? priceLabel(startingPriceCents()) : "Soon"}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Pages</dt>
-                <dd className="font-display text-2xl">20–100</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Delivery</dt>
-                <dd className="font-display text-2xl">Nationwide</dd>
-              </div>
-            </dl>
-          </div>
-          <div className="order-1 md:order-2">
-            <div className="relative">
-              <img
-                src={hero}
-                alt="An open Namibian Memory Books photo book showing Namibian dunes and a family portrait"
-                width={1600}
-                height={1200}
-                className="aspect-[4/3] w-full rounded-lg object-cover shadow-book"
-              />
-              <div className="absolute -bottom-5 left-4 hidden rounded-md bg-card px-4 py-3 shadow-soft sm:block">
-                <p className="eyebrow text-muted-foreground">Printed locally</p>
-                <p className="font-display text-lg">Windhoek print partner</p>
-              </div>
+            <div>
+              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] opacity-60 md:text-right">Countdown to {COUNTDOWN.label}</p>
+              <Countdown to={COUNTDOWN.date} />
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Category tiles */}
+      <section className="container-page grid grid-cols-2 gap-3 py-6 sm:gap-4 md:grid-cols-4">
+        {SHOP_CATEGORIES.map((c) => {
+          const inner = (
+            <>
+              <img src={c.image} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
+                <h2 className="font-sans text-lg font-bold uppercase tracking-wide text-ink-foreground sm:text-xl">{c.name}</h2>
+                {c.soon && <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-semibold uppercase text-ink">Soon</span>}
+              </div>
+            </>
+          );
+          return c.to ? (
+            <Link key={c.id} to={c.to as "/shop"} className="group relative overflow-hidden rounded-md bg-muted">{inner}</Link>
+          ) : (
+            <div key={c.id} className="group relative overflow-hidden rounded-md bg-muted" aria-label={`${c.name}, coming soon`}>{inner}</div>
+          );
+        })}
+      </section>
+
+      {/* Delivery dates strip */}
+      <section className="container-page">
+        <div className="flex flex-col items-center justify-between gap-3 rounded-md bg-secondary px-6 py-5 text-center sm:flex-row sm:text-left">
+          <p className="font-sans text-sm font-semibold uppercase tracking-wider">Order in time so your book arrives before the big day</p>
+          <Button asChild variant="outline" className="rounded-full uppercase tracking-wider">
+            <Link to="/delivery">View delivery dates</Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Best sellers */}
+      <section className="container-page py-14">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <h2 className="font-sans text-2xl font-bold uppercase tracking-wide md:text-3xl">Best sellers</h2>
+          <Link to="/shop" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            Shop all <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          {BEST_SELLERS.map((p) => <ProductCard key={p.slug} product={p} />)}
         </div>
       </section>
 
