@@ -16,5 +16,8 @@ export default defineConfig({
     server: { entry: "server" },
   },
   // Lets a tablet open the local dev server through an ngrok tunnel.
-  vite: { server: { allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app"] } },
+  vite: {
+    server: { allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app"] },
+    preview: { allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app"] },
+  },
 });

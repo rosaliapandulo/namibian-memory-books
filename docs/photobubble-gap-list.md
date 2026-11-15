@@ -126,6 +126,9 @@ Observed in a browser on the public site, no account used.
   `VITE_DISABLE_AUTH=true` in the git-ignored `.env.local`, and is always off in production
   builds. To remove: delete `.env.local`'s line, delete `dev-auth.ts` and its `AUTH_BYPASS`
   branches. Preview mode keeps the cart in localStorage and uploads nothing.
+  A local client demo build also uses it: `.env.demo.local` (git-ignored) with the same line, then
+  `NITRO_PRESET=node-server npx vite build --mode demo` and `PORT=4173 node .output/server/index.mjs`.
+  Point ngrok at `http://127.0.0.1:4173` (not `localhost`, which adds ~0.2 s per request on Windows).
 
 ## Roadmap (next, in order)
 
