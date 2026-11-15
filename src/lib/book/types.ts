@@ -62,6 +62,8 @@ export interface BookPageData {
   text: string;
   textStyle?: CaptionStyle | undefined;
   background?: "ivory" | "terracotta" | "sage" | "ink" | "rose" | undefined;
+  /** Border for every photo on the page; a photo's own frame border wins when set. */
+  photoBorder?: PhotoFrame["border"];
   /** Free-form clip art placed on the page (percent geometry; array order = stacking). */
   items?: import("./studio").CoverItem[] | undefined;
 }

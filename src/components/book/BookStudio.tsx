@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { StudioCoverDisplay, StudioCoverView, StudioPageView, type CoverElement } from "./StudioBook";
 import { LayoutLibrary } from "./LayoutLibrary";
+import { ReorganizePages } from "./ReorganizePages";
 import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
@@ -73,8 +74,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const thumbnailGesture = useRef<{ x: number; y: number; scroll: number; moved: boolean } | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
   const [photoTarget, setPhotoTarget] = useState<{ cover?: "front" | "back"; itemId?: string; pageId?: string; slot?: number; point?: { x: number; y: number } } | null>(null);
-  const [tool, setTool] = useState<"product" | "design" | "text" | "background" | "clipart" | "photos" | "layouts">("design");
+  const [tool, setTool] = useState<"product" | "design" | "text" | "background" | "border" | "clipart" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
+  const [reorganize, setReorganize] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -241,6 +243,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   };
 
   return <section className="studio border-t border-border bg-background">
+    {reorganize && <ReorganizePages design={design} images={images} onChange={(pages) => commit({ ...design, pages })} onOpenPage={(i) => { setReorganize(false); selectSection("pages", i); }} onClose={() => setReorganize(false)} />}
     <BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} />
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-3 md:px-6">
       <div className="flex min-w-0 items-center gap-3">
@@ -267,6 +270,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           { id: "photos", label: "Photos", icon: <Image /> },
           { id: "text", label: "Text", icon: <Type /> },
           { id: "background", label: "Backgr.", icon: <Image /> },
+          { id: "border", label: "Borders", icon: <Square /> },
           { id: "clipart", label: "Clipart", icon: <Smile /> },
           { id: "layouts", label: "Layouts", icon: <LayoutGrid /> },
         ] as const).map((t) => <button key={t.id} type="button" className="studio-rail-btn" aria-pressed={tool === t.id || (t.id === "text" && tool === "design")} onClick={() => { if (t.id === "layouts" && section !== "pages" && design.pages.length) selectSection("pages"); setTool(t.id); const anchor = t.id === "text" ? (section === "pages" ? "studio-caption" : "studio-text") : t.id === "background" ? "studio-bg" : t.id === "clipart" ? "studio-clipart" : null; if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}>{t.icon}<span>{t.label}</span></button>)}
@@ -280,7 +284,18 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <Field label="Zoom"><input aria-label="Zoom" type="range" min={1} max={3} step={0.05} value={cropTarget.zoom} className="mt-2 w-full accent-primary" onChange={e => changeCrop({ ...cropTarget, zoom: Number(e.target.value) })} /></Field>
             <div className="flex gap-2"><Button variant="outline" onClick={() => changeCrop({ x: 50, y: 50, zoom: 1 })}>Reset crop</Button><Button onClick={() => setPhotoMode("frame")}><Check />Done</Button></div>
           </div> : <>
-          {tool === "product" ? <div className="space-y-5" aria-label="Product">
+          {tool === "border" ? <div className="space-y-5" aria-label="Photo borders">
+            <div><p className="text-[10px] uppercase text-primary">Borders</p><h2 className="mt-1 text-2xl">Photo borders</h2></div>
+            {section !== "pages" || !page ? <div className="space-y-3"><p className="text-sm text-muted-foreground">Borders go on the photos inside your book. Open a page to add one.</p>{design.pages.length > 0 && <Button variant="outline" className="w-full" onClick={() => selectSection("pages")}>Go to pages</Button>}</div> : <>
+              <p className="text-xs text-muted-foreground">Page {currentIndex + 1}: every photo on this page</p>
+              <div className="grid grid-cols-2 gap-2">{([["none", "No border"], ["thin", "Thin white"], ["thick", "Thick white"], ["rounded", "Rounded"]] as const).map(([id, name]) => {
+                const current = (page.photoBorder ?? "none") === id;
+                return <button key={id} type="button" aria-pressed={current} onClick={() => commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, photoBorder: id === "none" ? undefined : id } : p) })} className={cn("flex flex-col items-center gap-2 rounded-md border p-3 text-xs", current ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}>
+                  <span className={cn("block size-12 bg-muted-foreground/40", id === "thin" && "shadow-[inset_0_0_0_3px_var(--studio-paper)] outline outline-1 outline-border", id === "thick" && "shadow-[inset_0_0_0_7px_var(--studio-paper)] outline outline-1 outline-border", id === "rounded" && "rounded-lg")} />{name}</button>;
+              })}</div>
+              <Button variant="outline" className="w-full" onClick={() => commit({ ...design, pages: design.pages.map((p) => ({ ...p, photoBorder: page.photoBorder })) })}>Use this border on every page</Button>
+            </>}
+          </div> : tool === "product" ? <div className="space-y-5" aria-label="Product">
             <div><p className="text-[10px] uppercase text-primary">Product</p><h2 className="mt-1 text-2xl">Your book</h2></div>
             <Field label="Project title"><input className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={design.front.title} placeholder="Add title" onChange={(e) => commit({ ...design, front: { ...design.front, title: e.target.value } })} /></Field>
             <div><Label className="text-xs text-muted-foreground">Cover</Label><div className="mt-2 grid grid-cols-2 gap-2">{(["hardcover", "softcover"] as const).map((b) => <button key={b} type="button" aria-pressed={design.binding === b} onClick={() => commit({ ...design, binding: b })} className={cn("rounded-md border p-3 text-left text-xs capitalize", design.binding === b ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}><BookOpen className="mb-1 size-4" />{b}</button>)}</div></div>
@@ -473,6 +488,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <Button variant="ghost" size="icon" aria-label="Previous spread" title="Previous spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button>
           <span className="min-w-[120px] text-center text-xs text-muted-foreground">{section === "front" ? "Front cover" : section === "back" ? "Back cover" : `Pages ${spreadStart + 1}${spreadStart + 1 < design.pages.length ? `–${spreadStart + 2}` : ""} of ${design.pages.length}`}</span>
           <Button variant="ghost" size="icon" aria-label="Next spread" title="Next spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button>
+          <Button variant="outline" size="sm" disabled={!design.pages.length} onClick={() => setReorganize(true)}><LayoutGrid />Reorganize</Button>
         </div>
         <nav ref={thumbnailStrip} aria-label="Book page thumbnails" className="flex touch-pan-x gap-2 overflow-x-auto border-t border-border bg-background/60 p-3"
           onPointerDown={e => { thumbnailGesture.current = { x: e.clientX, y: e.clientY, scroll: e.currentTarget.scrollLeft, moved: false }; }}

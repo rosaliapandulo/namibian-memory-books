@@ -70,8 +70,9 @@ export function BookPage({
       {Array.from({ length: Math.max(layout.slots.length, page.slots.length) }, (_, i) => {
         const rect = layout.slots[i];
         const slot = page.slots[i] ?? { imageId: null, crop: { zoom: 1, x: 50, y: 50 } };
-        const frame = slot.frame ?? (rect ? { ...rect, rotation: 0, layer: i } : undefined);
-        if (!frame) return null;
+        const baseFrame = slot.frame ?? (rect ? { ...rect, rotation: 0, layer: i } : undefined);
+        if (!baseFrame) return null;
+        const frame = page.photoBorder && !baseFrame.border ? { ...baseFrame, border: page.photoBorder } : baseFrame;
         return (
           <PhotoElement
             key={i}

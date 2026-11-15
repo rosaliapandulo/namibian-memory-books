@@ -422,3 +422,8 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 .studio-cover-type { z-index: 2; pointer-events: none; }
 .studio-cover-type .studio-editable { pointer-events: auto; }
 .studio-book-3d-inner:has(.studio-photo-selected) { transform: none; }
+
+/* Photo borders (Border tool). Width scales with the page via container units. */
+.studio-item-border-thin { box-shadow: inset 0 0 0 1.2cqw var(--studio-paper); }
+.studio-item-border-thick { box-shadow: inset 0 0 0 3cqw var(--studio-paper); }
+.studio-item-border-rounded { border-radius: 8%; }
