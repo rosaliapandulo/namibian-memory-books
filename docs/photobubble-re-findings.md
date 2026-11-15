@@ -232,7 +232,23 @@ two photo-picker messages (the host can supply photos from its own picker).
   also adds a cover preview inside quick view and "What's the difference?" help links per
   attribute.
 
-### 7.5 What this means for our build
+### 7.5 Live-page check (REA through Claude)
+
+The same afternoon, REA ran as a tool inside Claude (`analyze_web_bundle`) against the
+public Softcover Photobook product page. The page was open in a throwaway Chrome profile,
+with no clicks, no consent given and no login. Results:
+
+- The page loads **113 scripts** (two webpack runtimes among them). REA parsed 111; two
+  large bundles ran past its 30-second per-script limit and stay unknown.
+- The `hub.min.js` the live page runs has the same SHA-256 (`bcfe993b…`) as the copy
+  analyzed above, so sections 7.1 to 7.3 describe the build in production today.
+- The cart scripts use WooCommerce Store API headers `Nonce`, `Nonce-Timestamp` and
+  `Cart-Hash`, plus the `woocommerce_cart_hash` / `woocommerce_items_in_cart` cookies.
+  That's the standard Woo Blocks cart handshake, with no custom layer on top.
+- REA's automatic endpoint detection found no new endpoints beyond those in 7.2. Its 22
+  "endpoint candidates" were all header, cookie and localisation keys.
+
+### 7.6 What this means for our build
 
 - Store the **page document separately** from project metadata (Supabase: `projects` row +
   `project_versions` with the document JSON). Load the document only in the editor, and
@@ -253,6 +269,9 @@ two photo-picker messages (the host can supply photos from its own picker).
   legitimate next source for the document format.
 - Price recalculation by page count, upload limits and image-quality warnings happen in
   the designer and were not observed.
+- The two scripts REA could not finish on the live page (7.5). The Ghidra and jadx
+  engines were not installed: they target native programs and Android apps, and add
+  nothing for a JavaScript-only front end.
 
 ## 9. Method and tools
 
