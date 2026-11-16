@@ -25,7 +25,7 @@ describe("clip art search", () => {
   });
 
   it("limits to a category", () => {
-    expect(searchClipart("", "wildlife").namibia.map((c) => c.id)).toEqual(["elephant", "oryx", "flamingo", "ostrich", "meerkat", "cheetah", "giraffe", "zebra", "fish-eagle", "kudu", "lion", "rhino"]);
+    expect(searchClipart("", "wildlife").namibia.map((c) => c.id)).toEqual(["elephant", "oryx", "flamingo", "ostrich", "meerkat", "cheetah", "giraffe", "zebra", "fish-eagle", "kudu", "lion", "rhino", "line-oryx"]);
     expect(searchClipart("national animal").namibia.map((c) => c.id)).toEqual(["oryx"]);
     expect(searchClipart("", "wildlife").shapes).toHaveLength(0);
     expect(searchClipart("", "shapes").namibia).toHaveLength(0);

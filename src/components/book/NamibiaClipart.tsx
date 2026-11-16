@@ -1,5 +1,7 @@
 import type { ClipartId, NamibiaClipartId } from "@/lib/book/studio";
+import { artClipart, WatercolourDefs } from "./ArtClipart";
 import { moreArt } from "./MoreClipart";
+import { stickerArt } from "./WildlifeStickers";
 import { themeArt } from "./ThemeClipart";
 
 /**
@@ -44,8 +46,9 @@ const art: Record<NamibiaClipartId, React.ReactNode> = {
 };
 
 /** Every piece: Namibian places and wildlife (this file) plus the book-theme pack (ThemeClipart.tsx). */
-const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...moreArt };
+// The colour wildlife stickers come last so they replace the one-colour animals of the same ids above.
+const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...moreArt, ...artClipart, ...stickerArt };
 
 export function NamibiaClipart({ id, className, style }: { id: ClipartId; className?: string; style?: React.CSSProperties }) {
-  return <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="currentColor" role="img" aria-hidden="true" className={className} style={style}>{allArt[id]}</svg>;
+  return <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="currentColor" role="img" aria-hidden="true" className={className} style={style}>{id.startsWith("wc-") && <WatercolourDefs />}{allArt[id]}</svg>;
 }

@@ -233,9 +233,30 @@ export const MORE_CLIPART = [
   { id: "sunglasses", name: "Sunglasses", category: "seasonal", tags: "sunglasses summer holiday sun cool shades" },
 ] as const;
 export type MoreClipartId = (typeof MORE_CLIPART)[number]["id"];
+/** Full-colour watercolour landscapes (one per destination, fixed colours) and line art (drawn in the item colour). Original art. */
+export const ART_CLIPART = [
+  { id: "wc-sossusvlei", name: "Sossusvlei watercolour", category: "places", tags: "sossusvlei deadvlei red orange dunes oryx quiver watercolour watercolor landscape painting namib" },
+  { id: "wc-deadvlei", name: "Deadvlei watercolour", category: "places", tags: "deadvlei camelthorn clay pan dunes watercolour watercolor landscape painting namib" },
+  { id: "wc-etosha", name: "Etosha watercolour", category: "places", tags: "etosha waterhole safari pan game park watercolour watercolor landscape painting" },
+  { id: "wc-fish-river", name: "Fish River Canyon watercolour", category: "places", tags: "fish river canyon gorge south ai-ais watercolour watercolor landscape painting" },
+  { id: "wc-skeleton-coast", name: "Skeleton Coast watercolour", category: "places", tags: "skeleton coast shipwreck fog atlantic sea watercolour watercolor landscape painting" },
+  { id: "wc-swakopmund", name: "Swakopmund watercolour", category: "places", tags: "swakopmund lighthouse coast sea beach watercolour watercolor landscape painting" },
+  { id: "wc-spitzkoppe", name: "Spitzkoppe watercolour", category: "places", tags: "spitzkoppe granite rock arch mountain sunset watercolour watercolor landscape painting" },
+  { id: "wc-kolmanskop", name: "Kolmanskop watercolour", category: "places", tags: "kolmanskop ghost town house diamond sand watercolour watercolor landscape painting" },
+  { id: "wc-damaraland", name: "Damaraland watercolour", category: "places", tags: "damaraland twyfelfontein table mountain welwitschia watercolour watercolor landscape painting" },
+  { id: "wc-zambezi", name: "Zambezi watercolour", category: "places", tags: "zambezi caprivi river baobab sunset watercolour watercolor landscape painting" },
+  { id: "line-oryx", name: "Oryx line art", category: "wildlife", tags: "gemsbok antelope horns head line art outline drawing" },
+  { id: "line-quiver-tree", name: "Quiver tree line art", category: "plants", tags: "quiver aloe south line art outline drawing" },
+  { id: "line-acacia", name: "Camelthorn line art", category: "plants", tags: "acacia camelthorn thorn umbrella savanna line art outline drawing" },
+  { id: "line-dunes", name: "Dunes line art", category: "places", tags: "dunes sand sun namib line art outline drawing" },
+  { id: "line-sunburst", name: "Sunburst line art", category: "culture", tags: "sun rays sunburst decoration line art outline drawing" },
+  { id: "line-flourish", name: "Dune flourish", category: "culture", tags: "flourish divider wave ornament decoration line art outline" },
+  { id: "line-corner", name: "Corner ornament", category: "culture", tags: "corner frame border ornament decoration line art outline" },
+] as const;
+export type ArtClipartId = (typeof ART_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...MORE_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | MoreClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...MORE_CLIPART, ...ART_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | MoreClipartId | ArtClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
