@@ -50,3 +50,21 @@ describe("Cover placeholders", () => {
     expect(container.textContent).not.toContain("Add a");
   });
 });
+
+describe("Editor first-run tips", () => {
+  it("walks through four tips once and remembers they were seen", async () => {
+    const { CoachMarks, COACH_KEY } = await import("./CoachMarks");
+    localStorage.removeItem(COACH_KEY);
+    const { unmount } = render(<CoachMarks />);
+    for (const n of [1, 2, 3]) {
+      expect(screen.getByText(`Tip ${n} of 4`)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(localStorage.getItem(COACH_KEY)).toBe("1");
+    unmount();
+    render(<CoachMarks />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});

@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { StudioCoverDisplay, StudioCoverView, StudioPageView, type CoverElement } from "./StudioBook";
 import { LayoutLibrary } from "./LayoutLibrary";
 import { ReorganizePages } from "./ReorganizePages";
+import { CoachMarks } from "./CoachMarks";
 import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
@@ -272,6 +273,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   };
 
   return <section className="studio border-t border-border bg-background">
+    <CoachMarks />
     {reorganize && <ReorganizePages design={design} images={images} onChange={(pages) => commit({ ...design, pages })} onOpenPage={(i) => { setReorganize(false); selectSection("pages", i); }} onClose={() => setReorganize(false)} />}
     <BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} />
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-3 md:px-6">
