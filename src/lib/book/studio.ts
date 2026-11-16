@@ -141,6 +141,13 @@ export const NAMIBIA_CLIPART = [
   { id: "ghost-house", name: "Kolmanskop house", category: "places", tags: "kolmanskop luderitz ghost town house diamond sand" },
   { id: "welwitschia", name: "Welwitschia", category: "plants", tags: "welwitschia desert plant damaraland oldest" },
   { id: "baobab", name: "Zambezi baobab", category: "plants", tags: "baobab tree zambezi caprivi kavango north" },
+  { id: "oryx", name: "Oryx", category: "wildlife", tags: "oryx gemsbok antelope horns national animal desert" },
+  { id: "flamingo", name: "Flamingo", category: "wildlife", tags: "flamingo bird pink walvis bay lagoon water" },
+  { id: "ostrich", name: "Ostrich", category: "wildlife", tags: "ostrich bird desert farm big" },
+  { id: "meerkat", name: "Meerkat", category: "wildlife", tags: "meerkat suricate kalahari cute small animal" },
+  { id: "cheetah", name: "Cheetah", category: "wildlife", tags: "cheetah cat fast spots otjiwarongo safari" },
+  { id: "giraffe", name: "Giraffe", category: "wildlife", tags: "giraffe tall safari etosha animal spots" },
+  { id: "zebra", name: "Zebra", category: "wildlife", tags: "zebra stripes safari etosha hartmann mountain" },
 ] as const;
 export type NamibiaClipartId = (typeof NAMIBIA_CLIPART)[number]["id"];
 export const isNamibiaClipart = (d: string | undefined): d is NamibiaClipartId => NAMIBIA_CLIPART.some((c) => c.id === d);
