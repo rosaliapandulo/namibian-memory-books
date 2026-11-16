@@ -442,3 +442,23 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 .studio-properties[data-panel="text"] [data-only]:not([data-only~="text"]),
 .studio-properties[data-panel="background"] [data-only]:not([data-only~="background"]),
 .studio-properties[data-panel="clipart"] [data-only]:not([data-only~="clipart"]) { display: none; }
+
+/* Print file (/print): every sheet at its real size, one per printed page. */
+.print-sheet { position: relative; overflow: hidden; background: #fff; break-after: page; page-break-after: always; }
+.print-sheet > .book-page { width: 100%; height: 100%; box-shadow: none; }
+.print-trim-guide { position: absolute; border: 0.3mm dashed #d11; pointer-events: none; z-index: 50; }
+@media screen {
+  .print-sheets { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .print-sheet { zoom: 0.4; box-shadow: 0 1px 8px oklch(0 0 0 / 0.25); }
+}
+@media print {
+  html, body { background: #fff !important; }
+  .print-toolbar, .print-trim-guide { display: none !important; }
+  .print-root { background: #fff !important; min-height: 0 !important; }
+  .print-root > div { padding: 0 !important; }
+  .print-sheets { display: block; }
+  .print-sheet { zoom: 1; box-shadow: none; }
+  .print-sheet:last-child { break-after: auto; page-break-after: auto; }
+}
+/* Empty photo spaces print as plain paper, never as grey boxes. */
+.print-sheet .studio-photo-content:not(:has(img)) { background: transparent !important; }

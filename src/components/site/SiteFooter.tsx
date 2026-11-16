@@ -49,6 +49,15 @@ export function SiteFooter() {
             <li>
               <Link to="/contact" className="hover:text-gold">Contact us</Link>
             </li>
+            <li>
+              <Link to="/terms" className="hover:text-gold">Terms of service</Link>
+            </li>
+            <li>
+              <Link to="/privacy" className="hover:text-gold">Privacy policy</Link>
+            </li>
+            <li>
+              <Link to="/returns" className="hover:text-gold">Returns & refunds</Link>
+            </li>
           </ul>
         </div>
       </div>

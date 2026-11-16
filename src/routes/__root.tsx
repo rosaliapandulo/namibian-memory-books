@@ -129,7 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const fullscreen = pathname.startsWith("/editor/");
+  const fullscreen = pathname.startsWith("/editor/") || pathname.startsWith("/print");
 
   return (
     <QueryClientProvider client={queryClient}>

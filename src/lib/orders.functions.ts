@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { orderTotals, DELIVERY_OPTIONS, NAMIBIA_REGIONS, printedPagesFor } from "@/lib/catalog";
 import { isAvailablePaymentMethod } from "@/lib/payments/methods";
+import type { OrderEmailKind } from "@/lib/notifications/templates";
 
 const placeOrderInput = z
   .object({
@@ -139,6 +140,9 @@ export const placeOrder = createServerFn({ method: "POST" })
       .update({ full_name: data.recipientName, phone: data.phone })
       .eq("id", userId);
 
+    // Confirmation email; never blocks or fails the order.
+    await emailOrder("order_placed", order.id);
+
     return { orderId: order.id, orderNumber: order.order_number };
   });
 
@@ -176,5 +180,50 @@ export const submitPaymentProof = createServerFn({ method: "POST" })
       })
       .eq("id", order.id);
     if (updError) throw new Error(updError.message);
+    await emailOrder("payment_proof_received", order.id);
     return { ok: true };
   });
+
+/** Administrators only: emails the customer about a new order status (when email is set up). */
+export const notifyOrderStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid(), status: z.string().max(40) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (error || !isAdmin) throw new Error("Only administrators can do this.");
+    const { STATUS_EMAIL } = await import("@/lib/notifications/templates");
+    const kind = STATUS_EMAIL[data.status];
+    if (!kind) return { sent: false as const, reason: "This status has no email." };
+    return emailOrder(kind, data.orderId);
+  });
+
+/** Emails the customer about an order. Always resolves: a missing or failing email service never breaks the order flow. */
+async function emailOrder(kind: OrderEmailKind, orderId: string): Promise<{ sent: true } | { sent: false; reason: string }> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order } = await supabaseAdmin
+      .from("orders")
+      .select("order_number, email, recipient_name, total_cents, delivery_method, order_items(title, size, cover_type, page_count, quantity)")
+      .eq("id", orderId)
+      .maybeSingle();
+    if (!order) return { sent: false, reason: "Order not found." };
+    const [{ renderOrderEmail }, { sendEmail }, { CONTACT }] = await Promise.all([
+      import("@/lib/notifications/templates"),
+      import("@/lib/notifications/mailer.server"),
+      import("@/lib/business"),
+    ]);
+    const site = process.env["SITE_URL"]?.replace(/\/$/, "");
+    const email = renderOrderEmail(kind, {
+      orderNumber: order.order_number,
+      recipientName: order.recipient_name,
+      totalCents: order.total_cents,
+      deliveryMethod: order.delivery_method,
+      items: order.order_items.map((i) => ({ title: i.title, size: i.size, cover: i.cover_type, pages: i.page_count, quantity: i.quantity })),
+      ordersUrl: site ? `${site}/orders` : undefined,
+      contactLine: CONTACT.configured ? ["Contact us:", CONTACT.email, CONTACT.phone, CONTACT.whatsapp && `WhatsApp ${CONTACT.whatsapp}`].filter(Boolean).join(" ") : undefined,
+    });
+    return await sendEmail(order.email, email);
+  } catch {
+    return { sent: false, reason: "The email could not be prepared." };
+  }
+}

@@ -381,6 +381,10 @@ function CartPage() {
           >
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{AUTH_BYPASS ? "Place preview order" : "Place order"}
           </Button>
+          <p className="mt-3 text-xs text-muted-foreground">
+            By placing your order you agree to our <Link to="/terms" className="underline">Terms of service</Link> and{" "}
+            <Link to="/privacy" className="underline">Privacy policy</Link>. See <Link to="/returns" className="underline">Returns & refunds</Link>.
+          </p>
           {AUTH_BYPASS && (
             <p className="mt-3 text-sm text-muted-foreground">
               Preview mode: the order is saved in this browser only. Nothing is charged or sent to the printer.

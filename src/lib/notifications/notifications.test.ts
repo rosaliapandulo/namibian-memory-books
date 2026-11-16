@@ -1,0 +1,112 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { escapeHtml, renderOrderEmail, STATUS_EMAIL, type OrderEmailData, type OrderEmailKind } from "./templates";
+import { emailConfigured, sendEmail } from "./mailer.server";
+import { ORDER_STATUSES } from "@/lib/order-status";
+
+const data: OrderEmailData = {
+  orderNumber: "NMB-1042",
+  recipientName: "<script>alert(1)</script> Shikongo",
+  totalCents: 63000,
+  deliveryMethod: "courier",
+  items: [{ title: "Etosha \"2026\" & friends", size: "square-20", cover: "hardcover", pages: 20, quantity: 2 }],
+};
+const KINDS: OrderEmailKind[] = ["order_placed", "payment_proof_received", "paid", "in_production", "shipped", "delivered", "cancelled"];
+
+describe("order emails", () => {
+  it("writes a subject, text and html for every kind, always naming the order", () => {
+    for (const kind of KINDS) {
+      const e = renderOrderEmail(kind, data);
+      expect(e.subject, kind).toContain("NMB-1042");
+      expect(e.text, kind).toContain("NMB-1042");
+      expect(e.html, kind).toContain("NMB-1042");
+      expect(e.text.endsWith("Namibian Memory Books"), kind).toBe(true);
+    }
+  });
+
+  it("escapes anything a customer typed before putting it in the html", () => {
+    const e = renderOrderEmail("order_placed", data);
+    expect(e.html).not.toContain("<script>");
+    expect(e.html).toContain("Hello &lt;script&gt;alert(1)&lt;/script&gt;,");
+    expect(e.html).toContain("Etosha &quot;2026&quot; &amp; friends");
+    expect(escapeHtml("<a href='x'>&</a>")).toBe("&lt;a href=&#39;x&#39;&gt;&amp;&lt;/a&gt;");
+  });
+
+  it("lists the books and the total on the confirmation only", () => {
+    const placed = renderOrderEmail("order_placed", data);
+    expect(placed.text).toContain("2 × Etosha");
+    expect(placed.text).toContain("Classic Square");
+    expect(placed.text).toMatch(/Total: /);
+    expect(renderOrderEmail("shipped", data).text).not.toContain("Total:");
+  });
+
+  it("does not invent bank details: until they are set it says they will be sent", () => {
+    const placed = renderOrderEmail("order_placed", data);
+    expect(placed.text).toMatch(/bank details separately/i);
+    expect(placed.text).not.toMatch(/account number/i);
+  });
+
+  it("uses the first name and falls back politely", () => {
+    expect(renderOrderEmail("paid", { ...data, recipientName: "Maria Shikongo" }).text.startsWith("Hello Maria,")).toBe(true);
+    expect(renderOrderEmail("paid", { ...data, recipientName: "  " }).text.startsWith("Hello there,")).toBe(true);
+  });
+
+  it("explains collection for collect orders and delivery otherwise", () => {
+    expect(renderOrderEmail("shipped", { ...data, deliveryMethod: "collect" }).text).toMatch(/collect it in Windhoek/);
+    expect(renderOrderEmail("shipped", data).text).toMatch(/deliver it to the address/);
+  });
+
+  it("adds the orders link and contact line only when given", () => {
+    expect(renderOrderEmail("paid", data).text).not.toContain("See your order");
+    const e = renderOrderEmail("paid", { ...data, ordersUrl: "https://example.test/orders", contactLine: "Contact us: shop@example.test" });
+    expect(e.text).toContain("See your order: https://example.test/orders");
+    expect(e.html).toContain('href="https://example.test/orders"');
+    expect(e.text).toContain("Contact us: shop@example.test");
+  });
+
+  it("only maps real order statuses, and never emails for 'awaiting payment'", () => {
+    for (const k of Object.keys(STATUS_EMAIL)) expect(ORDER_STATUSES as readonly string[], k).toContain(k);
+    expect(STATUS_EMAIL["awaiting_payment"]).toBeUndefined();
+    expect(STATUS_EMAIL["shipped"]).toBe("shipped");
+  });
+});
+
+describe("sending email", () => {
+  const email = renderOrderEmail("paid", data);
+  const env = { EMAIL_PROVIDER: "resend", RESEND_API_KEY: "key_test", EMAIL_FROM: "Shop <orders@example.test>" };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("does nothing, without error, until email is set up", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(emailConfigured({})).toBe(false);
+    expect(await sendEmail("a@b.co", email, {})).toEqual({ sent: false, reason: "Email is not set up yet." });
+    expect(await sendEmail("a@b.co", email, { EMAIL_PROVIDER: "resend", RESEND_API_KEY: "k" })).toMatchObject({ sent: false });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("refuses an address that is not an email", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(await sendEmail("not an email", email, env)).toMatchObject({ sent: false });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("posts the message to the provider with the key kept in the header only", async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal("fetch", fetchSpy);
+    expect(await sendEmail("maria@example.test", email, { ...env, EMAIL_REPLY_TO: "help@example.test" })).toEqual({ sent: true });
+    const [url, init] = fetchSpy.mock.calls[0]!;
+    expect(url).toBe("https://api.resend.com/emails");
+    expect(init.headers.Authorization).toBe("Bearer key_test");
+    const sent = JSON.parse(init.body);
+    expect(sent).toMatchObject({ from: "Shop <orders@example.test>", to: ["maria@example.test"], subject: email.subject, reply_to: "help@example.test" });
+    expect(init.body).not.toContain("key_test");
+  });
+
+  it("reports a refusal or an unreachable service instead of throwing", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 403 }));
+    expect(await sendEmail("a@b.co", email, env)).toEqual({ sent: false, reason: "The email service answered 403." });
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    expect(await sendEmail("a@b.co", email, env)).toMatchObject({ sent: false, reason: "The email service could not be reached." });
+  });
+});

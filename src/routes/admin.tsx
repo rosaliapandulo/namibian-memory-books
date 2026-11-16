@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AccountGate, StatusPill } from "@/components/site/AccountGate";
 import { useAllOrders, useUpdateOrder, type OrderRow } from "@/lib/account-data";
 import { useIsAdmin } from "@/lib/auth";
+import { notifyOrderStatus } from "@/lib/orders.functions";
 import { formatNAD } from "@/lib/catalog";
 import {
   ORDER_STATUSES,
@@ -81,7 +82,7 @@ function AdminPage() {
         ))}
       </ul>
       <p className="mt-10 text-sm text-muted-foreground">
-        Photo downloads and print-ready PDF export are not built yet.
+        Print file opens the book at its printed size; choose Save as PDF. Page sizes and bleed follow an assumed specification until the print partner confirms its own.
       </p>
     </section>
   );
@@ -95,6 +96,12 @@ function AdminOrder({ order: o }: { order: OrderRow }) {
     try {
       await update(o.id, patch);
       toast.success(`${o.order_number} updated`);
+      if (patch.status) {
+        // Tell the customer, when email is set up; the admin sees what happened either way.
+        const result = await notifyOrderStatus({ data: { orderId: o.id, status: patch.status } }).catch(() => ({ sent: false as const, reason: "The email could not be sent." }));
+        if (result.sent) toast.success(`Email sent to ${o.email}`);
+        else if (result.reason !== "This status has no email.") toast.info(`No email sent: ${result.reason}`);
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Update failed");
     } finally {
@@ -124,7 +131,8 @@ function AdminOrder({ order: o }: { order: OrderRow }) {
       <ul className="mt-2 text-sm text-muted-foreground">
         {o.order_items.map((it) => (
           <li key={it.id}>
-            {it.quantity} × {it.title} ({it.size}, {it.cover_type}, {it.page_count} pages)
+            {it.quantity} × {it.title} ({it.size}, {it.cover_type}, {it.page_count} pages){" "}
+            <a href={`/print?order=${it.id}`} target="_blank" rel="noreferrer" className="underline hover:text-primary">Print file</a>
           </li>
         ))}
       </ul>

@@ -69,5 +69,8 @@
 - [x] Save for later in the cart: set a book aside, see it under "Saved for later" (also when the cart is empty), move it back or remove it. The book stays in My books; the list is kept in this browser per visitor.
 - [x] Frames clip art: 15 hollow decorative frames and a bunting banner (simple, rounded, stitched, arch, circle, oval, heart, corners, album corners, dotted, scalloped, ornate, leaf wreath, sunburst), two-tone, in a Frames category. 124 pieces in all.
 - [x] The nine Namibian place pieces (dunes, Deadvlei tree, canyon, shipwreck, lighthouse, arch, ghost house, welwitschia, baobab) redrawn as layered two-colour scenes. The elephant is a colour sticker.
+- [x] Terms, Privacy and Returns pages (drafts, flagged until the business reviews them), linked from the footer and the cart.
+- [x] Order emails (placed, proof received, paid, printing, shipped, delivered, cancelled): written and wired in, sent once an email account is added (docs/emails-and-print-files.md).
+- [x] Print file page (/print): every sheet at printed size as a PDF via the browser, with an assumed 3 mm bleed; linked from the Admin page. Final sizes, bleed and spine wait for the printer's specification.
 - [ ] Still open in the editor upgrade: non-square pages (blocked on printer specs), print-ready export (blocked on printer specs), Himba/Herero heritage motifs (needs review by a Namibian designer).
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.

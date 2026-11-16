@@ -21,8 +21,12 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrintRouteImport } from './routes/print'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReturnsRouteImport } from './routes/returns'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as OccasionsIndexRouteImport } from './routes/occasions.index'
 import { Route as OccasionsSlugRouteImport } from './routes/occasions.$slug'
@@ -88,14 +92,34 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrintRoute = PrintRouteImport.update({
+  id: '/print',
+  path: '/print',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReturnsRoute = ReturnsRouteImport.update({
+  id: '/returns',
+  path: '/returns',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ThemesRoute = ThemesRouteImport.update({
@@ -132,8 +156,12 @@ export interface FileRoutesByFullPath {
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
+  '/print': typeof PrintRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/returns': typeof ReturnsRoute
   '/shop': typeof ShopRoute
+  '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -152,8 +180,12 @@ export interface FileRoutesByTo {
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
+  '/print': typeof PrintRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/returns': typeof ReturnsRoute
   '/shop': typeof ShopRoute
+  '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -173,8 +205,12 @@ export interface FileRoutesById {
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
+  '/print': typeof PrintRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/returns': typeof ReturnsRoute
   '/shop': typeof ShopRoute
+  '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -195,8 +231,12 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/orders'
     | '/pricing'
+    | '/print'
+    | '/privacy'
     | '/reset-password'
+    | '/returns'
     | '/shop'
+    | '/terms'
     | '/themes'
     | '/occasions/$slug'
     | '/product/$slug'
@@ -215,8 +255,12 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/orders'
     | '/pricing'
+    | '/print'
+    | '/privacy'
     | '/reset-password'
+    | '/returns'
     | '/shop'
+    | '/terms'
     | '/themes'
     | '/occasions/$slug'
     | '/product/$slug'
@@ -235,8 +279,12 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/orders'
     | '/pricing'
+    | '/print'
+    | '/privacy'
     | '/reset-password'
+    | '/returns'
     | '/shop'
+    | '/terms'
     | '/themes'
     | '/occasions/$slug'
     | '/product/$slug'
@@ -256,8 +304,12 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
+  PrintRoute: typeof PrintRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ReturnsRoute: typeof ReturnsRoute
   ShopRoute: typeof ShopRoute
+  TermsRoute: typeof TermsRoute
   ThemesRoute: typeof ThemesRoute
   OccasionsSlugRoute: typeof OccasionsSlugRoute
   ProductSlugRoute: typeof ProductSlugRoute
@@ -350,6 +402,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/print': {
+      id: '/print'
+      path: '/print'
+      fullPath: '/print'
+      preLoaderRoute: typeof PrintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -357,11 +423,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/returns': {
+      id: '/returns'
+      path: '/returns'
+      fullPath: '/returns'
+      preLoaderRoute: typeof ReturnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop': {
       id: '/shop'
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/themes': {
@@ -408,8 +488,12 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,
+  PrintRoute: PrintRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ReturnsRoute: ReturnsRoute,
   ShopRoute: ShopRoute,
+  TermsRoute: TermsRoute,
   ThemesRoute: ThemesRoute,
   OccasionsSlugRoute: OccasionsSlugRoute,
   ProductSlugRoute: ProductSlugRoute,

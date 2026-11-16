@@ -11,3 +11,9 @@ export const CONTACT = {
 
 /** Seasonal last order dates (e.g. December holidays). orderBy is an ISO date. */
 export const ORDER_DEADLINES: { label: string; service: string; orderBy: string }[] = [];
+
+/**
+ * The Terms, Privacy and Returns pages are drafts written from how the shop works. Until the business has
+ * read them (and a lawyer, if wanted) and sets this to true, each page shows a notice saying so.
+ */
+export const LEGAL_REVIEWED = false;
