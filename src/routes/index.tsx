@@ -43,7 +43,7 @@ function Home() {
     <>
       {/* Hero: dark banner with a seasonal countdown */}
       <section className="relative overflow-hidden bg-ink text-ink-foreground">
-        <img src={hero} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <img src={hero} alt="" aria-hidden width={1600} height={1200} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-25" />
         <div className="relative container-page grid items-center gap-8 py-12 md:grid-cols-[1.2fr_1fr] md:py-20">
           <div className="animate-rise">
             <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">Made in Namibia · Designed by you</p>

@@ -232,9 +232,9 @@ two photo-picker messages (the host can supply photos from its own picker).
   also adds a cover preview inside quick view and "What's the difference?" help links per
   attribute.
 
-### 7.5 Live-page check (REA through Claude)
+### 7.5 Live-page check (REA run live)
 
-The same afternoon, REA ran as a tool inside Claude (`analyze_web_bundle`) against the
+The same afternoon, REA ran as an analysis tool (`analyze_web_bundle`) against the
 public Softcover Photobook product page. The page was open in a throwaway Chrome profile,
 with no clicks, no consent given and no login. Results:
 
