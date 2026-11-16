@@ -55,7 +55,7 @@ function Home() {
           </div>
           <div className="flex flex-col items-start gap-5 md:items-end md:text-right">
             <p className="max-w-sm text-base text-ink-foreground/85">
-              Photo books for every occasion. Personalised online, printed locally and delivered across Namibia.
+              Upload your photos, choose a template and we'll print a keepsake you can hold — with delivery nationwide.
             </p>
             <div className="flex flex-wrap gap-3 md:justify-end">
               <Button asChild size="lg" className="rounded-full px-7 uppercase tracking-wider">
