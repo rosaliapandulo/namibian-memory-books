@@ -41,6 +41,8 @@ export function selectStudioCoverStyle(cover: StudioCover, style: StudioCoverSty
 export type StudioDesign = {
   version: 1;
   binding: "hardcover" | "softcover";
+  /** Cover lamination picked on the product page or at ordering. */
+  finish?: "gloss" | "matte" | undefined;
   front: StudioCover;
   back: StudioCover;
   pages: BookPageData[];

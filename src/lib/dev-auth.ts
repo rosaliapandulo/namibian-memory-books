@@ -49,14 +49,14 @@ function writePreviewCart(items: PreviewCartItem[]) {
   }
 }
 
-export function addPreviewCartItem(p: { title: string; size: string; cover: string; pages: number; templateId?: string | null; occasion?: string | null }) {
+export function addPreviewCartItem(p: { title: string; size: string; cover: string; pages: number; quantity?: number; finish?: string; templateId?: string | null; occasion?: string | null }) {
   const id = crypto.randomUUID();
   writePreviewCart([
     ...readPreviewCart(),
     {
-      id, quantity: 1, project_id: id,
+      id, quantity: p.quantity ?? 1, project_id: id,
       // The design itself stays in the browser draft; photos are never uploaded in preview mode.
-      projects: { id, title: p.title || "Untitled book", occasion: p.occasion ?? null, template_id: p.templateId ?? null, size: p.size, cover_type: p.cover, page_count: p.pages, status: "draft", design: null, updated_at: new Date().toISOString() },
+      projects: { id, title: p.title || "Untitled book", occasion: p.occasion ?? null, template_id: p.templateId ?? null, size: p.size, cover_type: p.cover, page_count: p.pages, status: "draft", design: p.finish ? { finish: p.finish } : null, updated_at: new Date().toISOString() },
     },
   ]);
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
+import { FINISHES, PRODUCT_CHOICE_KEY, type FinishId } from "@/lib/shop";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -22,8 +22,7 @@ import {
   getSize,
   priceLabel,
   type CoverId,
-  type SizeId,
-} from "@/lib/catalog";
+  type SizeId, MAX_QUANTITY } from "@/lib/catalog";
 import {
   STUDIO_ORDER_SIZES,
   printedPageCount,
@@ -63,13 +62,17 @@ export function OrderBookDialog({
   useEffect(() => {
     if (!open) return;
     try {
-      const choice = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; cover?: string } | null;
+      const choice = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; cover?: string; finish?: string; quantity?: number } | null;
+      if (choice?.finish === "gloss" || choice?.finish === "matte") setFinish(choice.finish);
+      if (typeof choice?.quantity === "number" && choice.quantity >= 1) setQuantity(Math.min(MAX_QUANTITY, Math.floor(choice.quantity)));
       if (choice?.size && (STUDIO_ORDER_SIZES as string[]).includes(choice.size)) setSize(choice.size as SizeId);
       if (choice?.cover === "softcover" || choice?.cover === "hardcover" || choice?.cover === "linen") setCover(choice.cover);
     } catch {
       /* no saved choice */
     }
   }, [open]);
+  const [finish, setFinish] = useState<FinishId>(design.finish ?? "gloss");
+  const [quantity, setQuantity] = useState(1);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [busy, setBusy] = useState(false);
   const pages = printedPageCount(design.pages.length);
@@ -78,7 +81,7 @@ export function OrderBookDialog({
     if (!user || pages === null) return;
     if (AUTH_BYPASS) {
       // Preview mode: keep the cart in this browser, upload nothing.
-      addPreviewCartItem({ title, size, cover, pages, templateId: design.templateId ?? null, occasion: design.occasionId ?? null });
+      addPreviewCartItem({ title, size, cover, pages, quantity, finish, templateId: design.templateId ?? null, occasion: design.occasionId ?? null });
       toast.success("Added to your preview cart (saved in this browser only)");
       onOpenChange(false);
       void navigate({ to: "/cart" });
@@ -90,13 +93,13 @@ export function OrderBookDialog({
         userId: user.id,
         existingId: cloudProjectId,
         title,
-        design,
+        design: { ...design, finish },
         photos,
         options: { size, cover, pages },
         onProgress: setProgress,
       });
       onSaved(projectId);
-      await addToCart(projectId);
+      await addToCart(projectId, quantity);
       toast.success("Your book is saved to your account and in your cart");
       onOpenChange(false);
       void navigate({ to: "/cart" });
@@ -156,6 +159,20 @@ export function OrderBookDialog({
                 />
               ))}
             </fieldset>
+            <fieldset className="space-y-2">
+              <legend className="mb-1 text-sm font-medium">Finish</legend>
+              {FINISHES.map((f) => (
+                <Choice key={f.id} name="finish" checked={finish === f.id} onChange={() => setFinish(f.id)} title={f.name} detail={f.description} />
+              ))}
+            </fieldset>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-medium">Copies</span>
+              <div className="flex items-center gap-1">
+                <Button type="button" size="icon-sm" variant="outline" aria-label="Fewer copies" disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)}>−</Button>
+                <span className="w-8 text-center tabular-nums" aria-live="polite">{quantity}</span>
+                <Button type="button" size="icon-sm" variant="outline" aria-label="More copies" disabled={quantity >= MAX_QUANTITY} onClick={() => setQuantity(quantity + 1)}>+</Button>
+              </div>
+            </div>
             <p className="text-sm text-muted-foreground">
               Printed with {pages} interior pages
               {pages > design.pages.length

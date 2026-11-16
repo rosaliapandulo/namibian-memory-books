@@ -154,6 +154,7 @@ function CartPage() {
                     <p className="text-sm text-muted-foreground">
                       {getSize(p.size)?.name ?? p.size} ·{" "}
                       {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
+                      {(p.design as { finish?: string } | null)?.finish ? ` · ${(p.design as { finish: string }).finish === "matte" ? "Matte" : "Gloss"} finish` : ""}
                     </p>
                     <button type="button" className="mt-1 text-sm text-primary hover:underline" onClick={() => run((async () => {
                       // Preview carts point at the browser draft; real ones reload the account copy first.

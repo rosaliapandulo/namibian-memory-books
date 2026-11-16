@@ -25,13 +25,13 @@ export function useCart() {
 export function useAddToCart() {
   const qc = useQueryClient();
   const { user } = useAuth();
-  return async (projectId: string) => {
+  return async (projectId: string, quantity = 1) => {
     if (!user) throw new Error("Please sign in first");
     const { error } = await supabase
       .from("cart_items")
       .upsert(
-        { user_id: user.id, project_id: projectId, quantity: 1 },
-        { onConflict: "user_id,project_id", ignoreDuplicates: true },
+        { user_id: user.id, project_id: projectId, quantity },
+        { onConflict: "user_id,project_id" },
       );
     if (error) throw error;
     await qc.invalidateQueries({ queryKey: ["cart"] });
