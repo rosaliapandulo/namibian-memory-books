@@ -17,7 +17,9 @@ import {
   getSize,
   orderTotals,
   priceLabel,
-  PRICES_CONFIRMED,
+  PRICES_SHOWN,
+  IS_TEST_PRICING,
+  TEST_PRICE_NOTE,
 } from "@/lib/catalog";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import { placeOrder } from "@/lib/orders.functions";
@@ -108,7 +110,7 @@ function CartPage() {
           subtotalCents: totals.subtotalCents, deliveryCents: totals.deliveryCents, totalCents: totals.totalCents,
           lines: items.map((i, n) => ({ title: i.projects!.title, size: i.projects!.size, cover: i.projects!.cover_type, pages: i.projects!.page_count, quantity: i.quantity, lineTotalCents: totals!.items[n]?.lineTotalCents ?? 0 })),
         });
-        toast.success(`Preview order ${preview.orderNumber} placed. Nothing was charged.`);
+        toast.success(`Preview order ${preview.orderNumber} placed. Nothing was charged. A real order would now wait for payment by transfer.`);
         await cart.refetch();
         navigate({ to: "/orders" });
         return;
@@ -127,7 +129,7 @@ function CartPage() {
           notes: get("notes"),
         },
       });
-      toast.success(`Order ${result.orderNumber} placed`);
+      toast.success(`Order ${result.orderNumber} placed. We will send you our bank details to pay by transfer.`);
       navigate({ to: "/orders" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not place the order");
@@ -221,7 +223,7 @@ function CartPage() {
                     <span className="block text-sm text-muted-foreground">{d.description}</span>
                   </span>
                   <span className="text-sm">
-                    {PRICES_CONFIRMED ? (d.priceCents ? priceLabel(d.priceCents) : "Free") : ""}
+                    {PRICES_SHOWN ? (d.priceCents ? priceLabel(d.priceCents) : "Free") : ""}
                   </span>
                 </label>
               ))}
@@ -319,6 +321,11 @@ function CartPage() {
               <Row label="Total" value={totals ? priceLabel(totals.totalCents) : "—"} strong />
             </div>
           </dl>
+          {IS_TEST_PRICING && (
+            <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+              {TEST_PRICE_NOTE}. These amounts are placeholders while final prices are confirmed.
+            </p>
+          )}
           <Button
             type="submit"
             form="checkout"

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { DELIVERY_OPTIONS, PRICES_CONFIRMED, priceLabel } from "@/lib/catalog";
+import { DELIVERY_OPTIONS, PRICES_SHOWN, priceLabel } from "@/lib/catalog";
 import { ORDER_DEADLINES } from "@/lib/business";
 
 export const Route = createFileRoute("/delivery")({
@@ -44,7 +44,7 @@ function DeliveryPage() {
               <span className="block text-sm text-muted-foreground">{d.description}</span>
             </span>
             <span className="shrink-0 text-sm">
-              {PRICES_CONFIRMED
+              {PRICES_SHOWN
                 ? d.priceCents
                   ? priceLabel(d.priceCents)
                   : "Free"

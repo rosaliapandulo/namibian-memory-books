@@ -8,7 +8,8 @@ import {
   PAGE_STEP,
   SIZES,
   priceLabel,
-  PRICES_CONFIRMED,
+  PRICES_SHOWN,
+  IS_TEST_PRICING,
 } from "@/lib/catalog";
 
 export const Route = createFileRoute("/pricing")({
@@ -36,7 +37,7 @@ function PricingPage() {
       <h1 className="mt-3 text-5xl md:text-6xl">Sizes & prices, in N$</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
         Every book starts with {MIN_PAGES} pages. Add pages in blocks of {PAGE_STEP}, up to {MAX_PAGES}.
-        {" "}{PRICES_CONFIRMED ? "Prices include VAT." : "Final prices are being confirmed with our printing partner and will be shown here soon."}
+        {" "}{IS_TEST_PRICING ? "These are test prices while final prices are confirmed with our printing partner. They are not final." : PRICES_SHOWN ? "Prices include VAT." : "Final prices are being confirmed with our printing partner and will be shown here soon."}
       </p>
 
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -54,7 +55,7 @@ function PricingPage() {
             <div className="mt-5 border-t border-border pt-4">
               <p className="font-display text-3xl">{priceLabel(s.basePriceCents)}</p>
               <p className="text-xs text-muted-foreground">
-                {MIN_PAGES} pages{PRICES_CONFIRMED ? ` · + ${priceLabel(s.extraPer10PagesCents)} per extra ${PAGE_STEP} pages` : ""}
+                {MIN_PAGES} pages{PRICES_SHOWN ? ` · + ${priceLabel(s.extraPer10PagesCents)} per extra ${PAGE_STEP} pages` : ""}
               </p>
             </div>
           </div>
@@ -72,7 +73,7 @@ function PricingPage() {
                   <p className="text-sm text-muted-foreground">{c.description}</p>
                 </div>
                 <span className="shrink-0 font-display text-xl">
-                  {PRICES_CONFIRMED ? (c.surchargeCents ? `+ ${priceLabel(c.surchargeCents)}` : "Included") : "To be confirmed"}
+                  {PRICES_SHOWN ? (c.surchargeCents ? `+ ${priceLabel(c.surchargeCents)}` : "Included") : "To be confirmed"}
                 </span>
               </li>
             ))}
@@ -88,13 +89,13 @@ function PricingPage() {
                   <p className="text-sm text-muted-foreground">{d.description}</p>
                 </div>
                 <span className="shrink-0 font-display text-xl">
-                  {PRICES_CONFIRMED ? (d.priceCents ? priceLabel(d.priceCents) : "Free") : "To be confirmed"}
+                  {PRICES_SHOWN ? (d.priceCents ? priceLabel(d.priceCents) : "Free") : "To be confirmed"}
                 </span>
               </li>
             ))}
           </ul>
           <p className="mt-4 text-sm text-muted-foreground">
-            Ordering and payment are not open yet. Payment details will be shared here once confirmed.
+            You pay by bank transfer. After you place your order we send you our bank details, and your book goes to print once your payment is confirmed.
           </p>
         </section>
       </div>

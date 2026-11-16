@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { SIZES, getCover, PRICES_CONFIRMED, bookPriceCents, priceLabel, MIN_PAGES } from "@/lib/catalog";
+import { SIZES, getCover, PRICES_SHOWN, IS_TEST_PRICING, TEST_PRICE_NOTE, bookPriceCents, priceLabel, MIN_PAGES } from "@/lib/catalog";
 import type { ShopProduct } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
@@ -38,7 +38,7 @@ export function Countdown({ to, className }: { to: string; className?: string })
 }
 
 export function fromPriceLabel(product: ShopProduct): string {
-  if (!PRICES_CONFIRMED) return "Price to be confirmed";
+  if (!PRICES_SHOWN) return "Price to be confirmed";
   const cheapest = Math.min(...SIZES.map((s) => bookPriceCents({ size: s.id, cover: product.cover, pages: MIN_PAGES })));
   return `From ${priceLabel(cheapest)}`;
 }
@@ -76,6 +76,7 @@ export function PromoBar() {
   return (
     <div className="bg-ink py-1.5 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-ink-foreground">
       Design online for free · Printed in Namibia · Delivered nationwide
+      {IS_TEST_PRICING && <span className="ml-2 rounded bg-gold px-2 py-0.5 text-ink">{TEST_PRICE_NOTE}</span>}
       {AUTH_BYPASS && <span className="ml-2 rounded bg-gold px-2 py-0.5 text-ink">Preview mode: sign-in off</span>}
     </div>
   );

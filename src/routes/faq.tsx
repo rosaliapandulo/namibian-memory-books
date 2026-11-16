@@ -6,7 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { MAX_PAGES, MIN_PAGES, PRICES_CONFIRMED } from "@/lib/catalog";
+import { IS_TEST_PRICING, MAX_PAGES, MIN_PAGES, PRICES_SHOWN } from "@/lib/catalog";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 
 export const Route = createFileRoute("/faq")({
@@ -77,13 +77,14 @@ function sections(): { title: string; items: Qa[] }[] {
         },
         {
           q: "How much does a book cost?",
-          a: PRICES_CONFIRMED ? (
+          a: PRICES_SHOWN ? (
             <>
               See{" "}
               <Link to="/pricing" className="underline">
                 sizes and pricing
               </Link>
               . Prices are in Namibian dollars.
+              {IS_TEST_PRICING ? " The prices shown at the moment are test prices and are not final." : ""}
             </>
           ) : (
             "Prices are being finalised and will be shown in Namibian dollars (N$) before ordering opens."
@@ -93,7 +94,7 @@ function sections(): { title: string; items: Qa[] }[] {
           q: "How can I pay?",
           a:
             payments.length > 0
-              ? `We accept ${payments.map((m) => m.name).join(" and ")}.`
+              ? `We accept ${payments.map((m) => m.name).join(" and ")}. After you place your order we send you our bank details; your book goes to print once your payment is confirmed.`
               : "Payment options are being set up. Your cart stays saved until ordering opens.",
         },
         {

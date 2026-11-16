@@ -22,8 +22,8 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     id: "eft",
     name: "EFT / bank transfer",
     description:
-      "Bank transfer details are not available yet.",
-    available: false,
+      "Place your order and we will send you our bank details to pay by transfer. Your book goes to print once your payment is confirmed.",
+    available: true,
   },
   {
     id: "online",
@@ -50,7 +50,8 @@ export interface PaymentGateway {
 }
 
 // Bank details are intentionally empty until the business supplies its real account.
-// Never display or accept EFT payment while configured is false.
+// EFT orders are accepted as "awaiting payment" and the business sends the bank details itself;
+// never display account details while configured is false, and never invent any.
 export const EFT_DETAILS = {
   configured: false,
   accountName: "",

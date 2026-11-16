@@ -5,7 +5,7 @@ import hero from "@/assets/hero-photobook.jpg";
 import coversStack from "@/assets/covers-stack.jpg";
 import { OCCASIONS } from "@/lib/occasions";
 import { DESIGN_TEMPLATES, getDesignTemplate } from "@/lib/book/design-templates";
-import { COVERS, PRICES_CONFIRMED, priceLabel, startingPriceCents } from "@/lib/catalog";
+import { COVERS, PRICES_SHOWN, priceLabel, startingPriceCents } from "@/lib/catalog";
 import { StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import { Countdown, ProductCard } from "@/components/site/ShopBits";
 import { BEST_SELLERS, COUNTDOWN, SHOP_CATEGORIES } from "@/lib/shop";
@@ -232,7 +232,7 @@ function Home() {
                     <div className="flex items-baseline justify-between gap-3">
                       <h3 className="text-2xl">{c.name}</h3>
                       <span className="text-sm text-ink-muted">
-                        {!PRICES_CONFIRMED ? "" : c.surchargeCents === 0 ? "Included" : `+ ${priceLabel(c.surchargeCents)}`}
+                        {!PRICES_SHOWN ? "" : c.surchargeCents === 0 ? "Included" : `+ ${priceLabel(c.surchargeCents)}`}
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-ink-muted">{c.description}</p>

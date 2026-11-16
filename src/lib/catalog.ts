@@ -207,7 +207,13 @@ export function formatNAD(cents: number): string {
 
 /** Prices below are placeholders until the business confirms them; never show them as real. */
 export const PRICES_CONFIRMED = false;
+/** While real prices are unconfirmed, the placeholders can be shown as clearly labelled test prices so the whole order flow can be tried. */
+export const SHOW_TEST_PRICES = true;
+/** True when any price (real or test) is shown. Test prices are flagged on every page by TEST_PRICE_NOTE. */
+export const PRICES_SHOWN = PRICES_CONFIRMED || SHOW_TEST_PRICES;
+export const IS_TEST_PRICING = PRICES_SHOWN && !PRICES_CONFIRMED;
+export const TEST_PRICE_NOTE = "Test prices, not final";
 export const PRICE_PENDING = "Price to be confirmed";
 export function priceLabel(cents: number): string {
-  return PRICES_CONFIRMED ? formatNAD(cents) : PRICE_PENDING;
+  return PRICES_SHOWN ? formatNAD(cents) : PRICE_PENDING;
 }
