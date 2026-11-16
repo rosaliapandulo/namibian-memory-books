@@ -67,5 +67,6 @@
 - [x] Photo shapes and borders: circle, arch, diamond, hexagon, heart, rounded corners and polaroid beside the thin and thick white borders, for page photos and cover photos (one list in src/lib/book/photo-borders.ts).
 - [x] Several books in one browser: "My books" in the editor lists every book kept here, with open, rename, delete and start-new; starting a new book or opening one from the account puts the current book away instead of replacing it. Photos are stored once and shared. Old single drafts open unchanged.
 - [x] Save for later in the cart: set a book aside, see it under "Saved for later" (also when the cart is empty), move it back or remove it. The book stays in My books; the list is kept in this browser per visitor.
-- [ ] Next in the editor upgrade: decorative sticker frames, redraw the first 10 Namibia pieces as 2-3 colour art, several named drafts, save for later in the cart.
+- [x] Frames clip art: 15 hollow decorative frames and a bunting banner (simple, rounded, stitched, arch, circle, oval, heart, corners, album corners, dotted, scalloped, ornate, leaf wreath, sunburst), two-tone, in a Frames category. 124 pieces in all.
+- [ ] Next in the editor upgrade: redraw the first 10 Namibia pieces as 2-3 colour art, several named drafts, save for later in the cart.
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.

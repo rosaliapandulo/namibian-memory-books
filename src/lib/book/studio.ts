@@ -255,9 +255,28 @@ export const ART_CLIPART = [
   { id: "line-corner", name: "Corner ornament", category: "culture", tags: "corner frame border ornament decoration line art outline" },
 ] as const;
 export type ArtClipartId = (typeof ART_CLIPART)[number]["id"];
+/** Hollow decorative frames: place one over a photo and the photo shows through the middle. Two-tone (second colour on the inner line). */
+export const FRAME_CLIPART = [
+  { id: "frame-simple", name: "Simple double frame", category: "frames", tags: "frame border square double line photo classic" },
+  { id: "frame-rounded", name: "Rounded frame", category: "frames", tags: "frame border rounded corners soft photo" },
+  { id: "frame-stitched", name: "Stitched frame", category: "frames", tags: "frame border stitched dashed sewn craft scrapbook" },
+  { id: "frame-arch", name: "Arch frame", category: "frames", tags: "frame arch window doorway wedding baby photo" },
+  { id: "frame-circle", name: "Circle frame", category: "frames", tags: "frame circle round ring portrait photo" },
+  { id: "frame-oval", name: "Oval frame", category: "frames", tags: "frame oval portrait vintage cameo photo" },
+  { id: "frame-heart", name: "Heart frame", category: "frames", tags: "frame heart love wedding valentine anniversary photo" },
+  { id: "frame-corners", name: "Corner brackets", category: "frames", tags: "frame corners brackets border modern minimal photo" },
+  { id: "frame-photo-corners", name: "Album photo corners", category: "frames", tags: "frame photo corners album mount scrapbook retro" },
+  { id: "frame-dots", name: "Dotted frame", category: "frames", tags: "frame dots dotted border playful photo" },
+  { id: "frame-scallop", name: "Scalloped frame", category: "frames", tags: "frame scallop scalloped lace edge baby birthday photo" },
+  { id: "frame-ornate", name: "Ornate frame", category: "frames", tags: "frame ornate corners diamonds vintage elegant wedding photo" },
+  { id: "frame-wreath", name: "Leaf wreath", category: "frames", tags: "frame wreath leaves round nature christmas wedding photo" },
+  { id: "frame-sunburst", name: "Sunburst frame", category: "frames", tags: "frame sunburst sun rays namib africa warm photo" },
+  { id: "frame-bunting", name: "Bunting banner", category: "frames", tags: "bunting banner flags party birthday celebration decoration" },
+] as const;
+export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...MORE_CLIPART, ...ART_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | MoreClipartId | ArtClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
@@ -270,7 +289,7 @@ export const CLIPART_CATEGORIES = [
   { id: "culture", name: "Namibia life" }, { id: "seasonal", name: "Seasons" },
   { id: "baby", name: "Baby" }, { id: "birthday", name: "Birthday" }, { id: "wedding", name: "Wedding" }, { id: "graduation", name: "Graduation" },
   { id: "family", name: "Family" }, { id: "travel", name: "Travel" }, { id: "friends", name: "Friends" }, { id: "memorial", name: "Memorial" },
-  { id: "memories", name: "Memories" }, { id: "shapes", name: "Shapes" },
+  { id: "memories", name: "Memories" }, { id: "frames", name: "Frames" }, { id: "shapes", name: "Shapes" },
 ] as const;
 export type ClipartCategory = (typeof CLIPART_CATEGORIES)[number]["id"];
 /** Which clip art category a book theme opens on in the picker (the customer can still pick All). */
