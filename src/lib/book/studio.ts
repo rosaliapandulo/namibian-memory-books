@@ -129,15 +129,39 @@ export function removeStudioPhoto(design: StudioDesign, photoId: string): Studio
 /* ---------- Free-form cover elements ---------- */
 /** Namibian clip art, one per destination: Sossusvlei, Deadvlei, Etosha, Fish River, Skeleton Coast, Swakopmund, Spitzkoppe, Kolmanskop, Damaraland, Zambezi. */
 export const NAMIBIA_CLIPART = [
-  { id: "dunes", name: "Sossusvlei dunes" }, { id: "dead-tree", name: "Deadvlei tree" },
-  { id: "elephant", name: "Etosha elephant" }, { id: "canyon", name: "Fish River Canyon" },
-  { id: "shipwreck", name: "Skeleton Coast wreck" }, { id: "lighthouse", name: "Swakopmund lighthouse" },
-  { id: "arch", name: "Spitzkoppe arch" }, { id: "ghost-house", name: "Kolmanskop house" },
-  { id: "welwitschia", name: "Welwitschia" }, { id: "baobab", name: "Zambezi baobab" },
+  { id: "dunes", name: "Sossusvlei dunes", category: "places", tags: "sossusvlei sand dune desert namib red sunrise sun" },
+  { id: "dead-tree", name: "Deadvlei tree", category: "plants", tags: "deadvlei camelthorn tree clay pan desert dead" },
+  { id: "elephant", name: "Etosha elephant", category: "wildlife", tags: "etosha elephant safari animal game park waterhole" },
+  { id: "canyon", name: "Fish River Canyon", category: "places", tags: "fish river canyon gorge hike south hobas" },
+  { id: "shipwreck", name: "Skeleton Coast wreck", category: "places", tags: "skeleton coast shipwreck ship boat atlantic fog sea" },
+  { id: "lighthouse", name: "Swakopmund lighthouse", category: "places", tags: "swakopmund lighthouse coast sea walvis bay beach" },
+  { id: "arch", name: "Spitzkoppe arch", category: "places", tags: "spitzkoppe granite rock arch mountain damaraland" },
+  { id: "ghost-house", name: "Kolmanskop house", category: "places", tags: "kolmanskop luderitz ghost town house diamond sand" },
+  { id: "welwitschia", name: "Welwitschia", category: "plants", tags: "welwitschia desert plant damaraland oldest" },
+  { id: "baobab", name: "Zambezi baobab", category: "plants", tags: "baobab tree zambezi caprivi kavango north" },
 ] as const;
 export type NamibiaClipartId = (typeof NAMIBIA_CLIPART)[number]["id"];
 export const isNamibiaClipart = (d: string | undefined): d is NamibiaClipartId => NAMIBIA_CLIPART.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
+const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
+  heart: "love romance wedding valentine", star: "favourite night sparkle celebrate", flower: "bloom garden spring floral",
+  sun: "sunshine day summer warm", compass: "travel direction adventure map explore", leaf: "nature green plant tree",
+  circle: "round dot frame", line: "divider rule stroke separator",
+};
+export const CLIPART_CATEGORIES = [
+  { id: "all", name: "All" }, { id: "places", name: "Places" }, { id: "wildlife", name: "Wildlife" },
+  { id: "plants", name: "Plants" }, { id: "shapes", name: "Shapes" },
+] as const;
+export type ClipartCategory = (typeof CLIPART_CATEGORIES)[number]["id"];
+/** Filters the clip art library by category and a search phrase (every word must match a name or tag). */
+export function searchClipart(query: string, category: ClipartCategory = "all") {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+  return {
+    namibia: NAMIBIA_CLIPART.filter((c) => (category === "all" || category === c.category) && hit(`${c.name} ${c.tags}`)),
+    shapes: COVER_DECORATIONS.filter((d) => (category === "all" || category === "shapes") && hit(`${d} ${SHAPE_TAGS[d]}`)),
+  };
+}
 export type CoverDecoration = (typeof COVER_DECORATIONS)[number] | NamibiaClipartId;
 export const COVER_PATTERNS = ["none", "dots", "stripes", "grid", "waves"] as const;
 export type CoverPattern = (typeof COVER_PATTERNS)[number];
@@ -149,6 +173,10 @@ export type CoverItem = {
   text?: string; font?: CaptionStyle["font"]; size?: number; colour?: CoverItemColour; align?: CaptionStyle["align"];
   imageId?: string | null; crop?: Crop; border?: "none" | "thin" | "thick" | "rounded" | undefined;
   decoration?: CoverDecoration;
+  /** Mirror left-to-right (photos and clip art). Missing = not flipped. */
+  flipX?: boolean;
+  /** 0.1 to 1; missing = fully opaque. */
+  opacity?: number;
 };
 /** Print-safe area, in percent of the cover. */
 export const COVER_SAFE = { min: 5, max: 95 } as const;

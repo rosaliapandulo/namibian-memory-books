@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { FlipHorizontal2, Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,7 +14,7 @@ import { addStudioPhotoAt, autofillStudio, studioUsedImageIds } from "@/lib/book
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { NamibiaClipart } from "./NamibiaClipart";
-import { NAMIBIA_CLIPART, type CoverDecoration } from "@/lib/book/studio";
+import { CLIPART_CATEGORIES, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, RenderImage } from "@/lib/book/types";
@@ -53,9 +53,29 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 /** Clip-art chooser shared by the cover and interior-page panels. */
 function ClipartPicker({ current, onPick }: { current?: string | undefined; onPick: (d: CoverDecoration) => void }) {
-  return <div className="space-y-2">
-    <div className="grid grid-cols-3 gap-2">{NAMIBIA_CLIPART.map((c) => <Button key={c.id} variant={current === c.id ? "secondary" : "outline"} aria-label={`${c.name} clip art`} aria-pressed={current === c.id} title={c.name} className="h-auto min-w-0 flex-col gap-1 px-1 py-2" onClick={() => onPick(c.id)}><NamibiaClipart id={c.id} className="size-8" /><span className="whitespace-normal text-center text-[10px] leading-tight">{c.name}</span></Button>)}</div>
-    <div className="flex flex-wrap gap-2">{COVER_DECORATIONS.map((d) => <Button key={d} size="sm" variant={current === d ? "secondary" : "outline"} aria-pressed={current === d} onClick={() => onPick(d)} className="capitalize">{d}</Button>)}</div>
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<ClipartCategory>("all");
+  const found = searchClipart(query, category);
+  const empty = !found.namibia.length && !found.shapes.length;
+  return <div className="space-y-3">
+    <input type="search" aria-label="Search clip art" placeholder="Search: elephant, dunes, heart…" value={query} onChange={(e) => setQuery(e.target.value)}
+      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground" />
+    <div role="group" aria-label="Clip art categories" className="flex flex-wrap gap-1.5">
+      {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => setCategory(c.id)}
+        className={cn("rounded-full border px-3 py-1 text-xs", category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
+    </div>
+    {!!found.namibia.length && <div className="grid grid-cols-3 gap-2">{found.namibia.map((c) => <Button key={c.id} variant={current === c.id ? "secondary" : "outline"} aria-label={`${c.name} clip art`} aria-pressed={current === c.id} title={c.name} className="h-auto min-w-0 flex-col gap-1 px-1 py-2" onClick={() => onPick(c.id)}><NamibiaClipart id={c.id} className="size-8" /><span className="whitespace-normal text-center text-[10px] leading-tight">{c.name}</span></Button>)}</div>}
+    {!!found.shapes.length && <div className="flex flex-wrap gap-2">{found.shapes.map((d) => <Button key={d} size="sm" variant={current === d ? "secondary" : "outline"} aria-pressed={current === d} onClick={() => onPick(d)} className="capitalize">{d}</Button>)}</div>}
+    {empty && <p role="status" className="text-sm text-muted-foreground">Nothing matches “{query}”. Try a place such as Etosha, or a word like tree or heart.</p>}
+  </div>;
+}
+
+/** Flip and opacity for a selected clip art item (shared by the cover and interior panels). */
+function ClipartLook({ item, patch }: { item: CoverItem; patch: (p: Partial<CoverItem>) => void }) {
+  const opacity = Math.round((item.opacity ?? 1) * 100);
+  return <div className="space-y-3">
+    <Button variant="outline" size="sm" aria-pressed={!!item.flipX} onClick={() => patch({ flipX: !item.flipX })}><FlipHorizontal2 />Flip horizontally</Button>
+    <Field label={`Opacity (${opacity}%)`}><input aria-label="Clip art opacity" type="range" min={10} max={100} step={5} value={opacity} className="mt-2 w-full accent-primary" onChange={(e) => patch({ opacity: Number(e.target.value) / 100 })} /></Field>
   </div>;
 }
 
@@ -76,6 +96,13 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [photoTarget, setPhotoTarget] = useState<{ cover?: "front" | "back"; itemId?: string; pageId?: string; slot?: number; point?: { x: number; y: number } } | null>(null);
   const [tool, setTool] = useState<"product" | "design" | "text" | "background" | "border" | "clipart" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
+  // Full-screen preview must close with Escape, like any modal dialog.
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPreview(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [preview]);
   const [reorganize, setReorganize] = useState(false);
   const [photoFilter, setPhotoFilter] = useState<"all" | "unused" | "used">("all");
   const usedIds = studioUsedImageIds(design);
@@ -375,6 +402,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 {it.kind === "decoration" && <>
                   <div><Label className="text-xs text-muted-foreground">Shape or Namibian clip art</Label><div className="mt-2"><ClipartPicker current={it.decoration} onPick={(d) => patchItem({ decoration: d })} /></div></div>
                   <div><Label className="text-xs text-muted-foreground">Colour</Label>{colours}</div>
+                  <ClipartLook item={it} patch={patchItem} />
                 </>}
                 <Field label={`Rotation (${it.rotation}°)`}><input aria-label="Element rotation" type="range" min={-180} max={180} step={1} value={it.rotation} className="mt-2 w-full accent-primary" onChange={(e) => patchItem({ rotation: Number(e.target.value) })} /></Field>
                 <div className="grid grid-cols-2 gap-2">
@@ -443,6 +471,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 <p className="text-xs text-muted-foreground">Drag it on the page to move it, and drag the round corner handle to resize. Choose another picture below to exchange it.</p>
                 <ClipartPicker current={pageItem.decoration} onPick={(d) => patchPageItem({ decoration: d })} />
                 <div><Label className="text-xs text-muted-foreground">Colour</Label><div className="mt-2 flex flex-wrap gap-2">{CAPTION_COLOUR_SWATCHES.map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} clip art colour`} aria-pressed={pageItem.colour === c.id} className={cn("studio-swatch border border-border", pageItem.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => patchPageItem({ colour: c.id })} />)}</div></div>
+                <ClipartLook item={pageItem} patch={patchPageItem} />
                 <Field label={`Size (${Math.round(pageItem.w)}%)`}><input aria-label="Clip art size" type="range" min={6} max={90} step={1} value={pageItem.w} className="mt-2 w-full accent-primary" onChange={(e) => patchPageItem({ w: Number(e.target.value), h: Number(e.target.value) })} /></Field>
                 <Field label={`Rotation (${pageItem.rotation}°)`}><input aria-label="Clip art rotation" type="range" min={-180} max={180} step={1} value={pageItem.rotation} className="mt-2 w-full accent-primary" onChange={(e) => patchPageItem({ rotation: Number(e.target.value) })} /></Field>
                 <div className="grid grid-cols-2 gap-2">
@@ -512,7 +541,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <div className="flex items-center justify-between border-b border-border px-5 py-4"><div><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={() => setPreview(false)}><X /></Button></div>
       <div className="studio-canvas flex flex-1 items-center px-5 py-12"><div className="studio-preview-stage">{canvas(true)}</div></div>
       <div className="flex items-center justify-center gap-4 p-5"><Button variant="outline" size="icon" aria-label="Previous preview spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button><span className="text-sm">{section === "pages" ? `Pages ${spreadStart + 1}–${Math.min(spreadStart + 2, design.pages.length)}` : section === "front" ? "Front cover" : "Back cover"}</span><Button variant="outline" size="icon" aria-label="Next preview spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button></div>
-      <div className="space-y-2 border-t border-border p-5 text-center"><Button disabled>Proceed to ordering</Button><p className="text-sm text-muted-foreground">Ordering is not available yet. Prices, payment details and print specifications still need confirmation.</p></div>
+      <div className="space-y-2 border-t border-border p-5 text-center">{onOrder ? <Button onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button> : <Button disabled>Add to cart</Button>}<p className="text-sm text-muted-foreground">You choose size and finish on the next step. Prices and payment details are confirmed at checkout.</p></div>
     </div>}
   </section>;
 }

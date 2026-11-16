@@ -70,7 +70,7 @@ export function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]
       const selected = editing?.selected === `item:${item.id}`;
       if (raw.kind === "photo") return <PhotoElement key={raw.id} image={raw.imageId ? images[raw.imageId] : undefined} frame={raw} crop={raw.crop ?? { x: 50, y: 50, zoom: 1 }} selected={selected} interactive={!!editing} mode={editing?.photoMode} label="Cover photo" onSelect={() => editing?.onSelect(`item:${raw.id}`)} onChange={editing ? value => editing.onItemChange?.({ ...raw, ...value.frame, crop: value.crop }) : undefined} placeholderColor="var(--muted)" />;
 
-      const style: React.CSSProperties = { left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%`, transform: item.rotation ? `rotate(${item.rotation}deg)` : undefined };
+      const style: React.CSSProperties = { left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%`, transform: [item.rotation ? `rotate(${item.rotation}deg)` : "", item.flipX ? "scaleX(-1)" : ""].filter(Boolean).join(" ") || undefined, opacity: item.opacity !== undefined && item.opacity < 1 ? Math.max(0.1, item.opacity) : undefined };
       const colour = coverItemColour(item.colour);
       let body: React.ReactNode = null;
       if (item.kind === "text") body = typing === item.id && selected
