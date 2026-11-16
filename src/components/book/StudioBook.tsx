@@ -110,6 +110,8 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
     const value = cover[field];
     if (!editing) return value ? <Tag className={className}>{value}</Tag> : null;
     const active = editing.selected === field;
+    // Empty optional lines stay off the cover (add them from the panel), so it never looks unfinished.
+    if (!value && !active && field !== "title") return null;
     const label = `Cover ${field}`;
     return <Tag className={cn(className, "studio-editable", active && "studio-editable-active", !value && !active && "studio-editable-empty")} onClick={pick(field)}>
       {active ? (field === "dedication"

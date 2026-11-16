@@ -36,3 +36,17 @@ describe("Photo borders", () => {
     expect(container.querySelectorAll(".studio-item-border-thick")).toHaveLength(2);
   });
 });
+
+describe("Cover placeholders", () => {
+  it("shows only the title prompt while editing, and none in previews", async () => {
+    const { StudioCoverDisplay } = await import("./StudioBook");
+    const cover = { ...migrateStudio({ title: "", order: [], layouts: [] }).front, title: "", subtitle: "", date: "", dedication: "" };
+    const editing = { selected: null, onSelect: () => {}, onText: () => {} };
+    const { container, rerender } = render(<StudioCoverDisplay cover={cover} images={{}} binding="hardcover" editing={editing} />);
+    expect(container.textContent).toContain("Add a title");
+    expect(container.textContent).not.toContain("Add a date");
+    expect(container.textContent).not.toContain("Add a dedication");
+    rerender(<StudioCoverDisplay cover={cover} images={{}} binding="hardcover" />);
+    expect(container.textContent).not.toContain("Add a");
+  });
+});

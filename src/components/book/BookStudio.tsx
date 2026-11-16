@@ -492,7 +492,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               const setCap = (patch: Partial<CaptionStyle>) => updatePage({ textStyle: { ...cap, ...patch } });
               return <div data-only="text" className="space-y-4">
                 {!getLayout(page.layoutId).text && <div className="rounded-md border border-border bg-secondary/50 p-3 text-xs text-muted-foreground">
-                  This layout has no caption area, so your caption will not show on the page yet. <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => { commit(changeStudioLayout(design, page.id, "full-caption")); setSlot(null); }}>Switch to the “Photo + caption” layout</button> to display it.
+                  This page's layout has no space for a caption. <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => { commit(changeStudioLayout(design, page.id, "full-caption")); setSlot(null); }}>Use the Photo + caption layout</button> and your photos and caption stay on the page.
                 </div>}
                 <Field label="Page title or caption"><Textarea ref={captionRef} id="studio-caption" aria-label="Page caption" className="mt-2" value={page.text} onChange={(e) => updatePage({ text: e.target.value })} /></Field>
                 <div className="grid grid-cols-2 gap-3">
