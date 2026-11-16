@@ -35,27 +35,85 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-const DB = "memory-books", STORE = "drafts", KEY = "current";
+const DB = "memory-books", STORE = "drafts", PHOTOS = "photos", KEY = "current";
+
+// Draft store v2: the draft record holds only small JSON (design, title, photo ids and names).
+// Each original photo Blob is written once into the `photos` store and deleted when removed,
+// so autosaving after a keystroke no longer rewrites hundreds of MB of images.
+export type StoredDraftRecord = Omit<StoredDraft, "photos"> & { photos: { id: string; name: string; file?: Blob }[] };
+
+/** Splits a draft into the small record and the photo blobs to store separately. */
+export function splitDraft(d: StoredDraft): { record: StoredDraftRecord; blobs: Map<string, Blob> } {
+  return {
+    record: { ...d, photos: d.photos.map((p) => ({ id: p.id, name: p.name })) },
+    blobs: new Map(d.photos.map((p) => [p.id, p.file])),
+  };
+}
+
+/** Joins a stored record with its blobs; photos whose blob is missing are dropped. */
+export function joinDraft(record: StoredDraftRecord, blobs: Map<string, Blob>): StoredDraft {
+  const photos: StoredPhoto[] = [];
+  for (const p of record.photos) {
+    const file = p.file ?? blobs.get(p.id);
+    if (file) photos.push({ id: p.id, name: p.name, file });
+  }
+  return { ...record, photos, order: record.order.filter((id) => photos.some((p) => p.id === id)) };
+}
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    const req = indexedDB.open(DB, 2);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+      if (!db.objectStoreNames.contains(PHOTOS)) db.createObjectStore(PHOTOS);
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
-async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
-  const db = await open();
+function done(tx: IDBTransaction, db: IDBDatabase): Promise<void> {
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE, mode);
-    const req = fn(transaction.objectStore(STORE));
-    transaction.oncomplete = () => { db.close(); resolve(req.result as T); };
-    transaction.onerror = () => { db.close(); reject(transaction.error); };
-    transaction.onabort = () => { db.close(); reject(transaction.error); };
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+    tx.onabort = () => { db.close(); reject(tx.error); };
   });
 }
 
-export const saveLocalDraft = (d: StoredDraft) => run<void>("readwrite", (s) => s.put(d, KEY));
-export const loadLocalDraft = () => run<StoredDraft | undefined>("readonly", (s) => s.get(KEY));
+const req = <T>(r: IDBRequest<T>) => new Promise<T>((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+
+/** Photo ids already in the photos store this session, so unchanged blobs are never rewritten. */
+let storedPhotoIds: Set<string> | null = null;
+
+export async function saveLocalDraft(d: StoredDraft): Promise<void> {
+  const db = await open();
+  const tx = db.transaction([STORE, PHOTOS], "readwrite");
+  const photoStore = tx.objectStore(PHOTOS);
+  const finished = done(tx, db);
+  const known = storedPhotoIds ?? new Set((await req(photoStore.getAllKeys())).map(String));
+  const { record, blobs } = splitDraft(d);
+  for (const [id, blob] of blobs) if (!known.has(id)) { photoStore.put(blob, id); known.add(id); }
+  for (const id of [...known]) if (!blobs.has(id)) { photoStore.delete(id); known.delete(id); }
+  tx.objectStore(STORE).put(record, KEY);
+  storedPhotoIds = known;
+  await finished;
+}
+
+export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
+  const db = await open();
+  const tx = db.transaction([STORE, PHOTOS], "readonly");
+  const finished = done(tx, db);
+  const record = (await req(tx.objectStore(STORE).get(KEY))) as StoredDraftRecord | undefined;
+  const photoStore = tx.objectStore(PHOTOS);
+  const keys = (await req(photoStore.getAllKeys())).map(String);
+  const values = (await req(photoStore.getAll())) as Blob[];
+  await finished;
+  if (!record) return undefined;
+  const blobs = new Map(keys.map((k, i) => [k, values[i]!]));
+  const draft = joinDraft(record, blobs);
+  storedPhotoIds = new Set(keys);
+  // Migration from v1: blobs were inside the record. Re-save once in the split format.
+  if (record.photos.some((p) => p.file)) await saveLocalDraft(draft);
+  return draft;
+}

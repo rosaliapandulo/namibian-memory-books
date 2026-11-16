@@ -157,11 +157,29 @@ function CreateBookPage() {
     }
   };
 
-  // Autosave so refreshing keeps the work.
+  // Autosave so refreshing keeps the work: debounced (400 ms) so typing or dragging writes once,
+  // and flushed straight away when the tab is hidden or closed.
+  const persistRef = useRef(persist);
+  persistRef.current = persist;
+  const pendingSave = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (loaded) void persist(false);
+    if (!loaded) return;
+    if (pendingSave.current) clearTimeout(pendingSave.current);
+    pendingSave.current = setTimeout(() => { pendingSave.current = null; void persistRef.current(false); }, 400);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, title, photos, order, layouts, step, studio, cloudProjectId]);
+  useEffect(() => {
+    const flush = () => {
+      if (!pendingSave.current) return;
+      clearTimeout(pendingSave.current);
+      pendingSave.current = null;
+      void persistRef.current(false);
+    };
+    const onVisibility = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", onVisibility); flush(); };
+  }, []);
 
 
   const addPhotos = (files: File[]) => {
