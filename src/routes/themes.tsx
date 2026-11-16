@@ -9,6 +9,7 @@ import { DESIGN_TEMPLATES, type DesignTemplate } from "@/lib/book/design-templat
 import { BOOK_THEMES, getBookTheme, getThemeTemplates, themeForTemplate } from "@/lib/book/themes";
 import { sampleImages, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import { StudioPageView } from "@/components/book/StudioBook";
+import { LazyMount } from "@/components/site/LazyMount";
 import { newStudioPage } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 
@@ -113,13 +114,15 @@ function ThemePicker() {
             </article>
             {templates.map((t) => (
               <article key={t.id} className="flex flex-col rounded-md bg-card p-4 shadow-soft">
-                <div className="grid flex-1 grid-cols-[1fr_1.1fr] items-center gap-4">
-                  <div className="pointer-events-none"><StudioTemplatePreview template={t} /></div>
-                  <div className="space-y-3">
-                    <SampleSpread template={t} />
-                    <SampleSpread template={t} flip />
+                <LazyMount className="flex-1" minHeight={260}>
+                  <div className="grid grid-cols-[1fr_1.1fr] items-center gap-4">
+                    <div className="pointer-events-none"><StudioTemplatePreview template={t} /></div>
+                    <div className="space-y-3">
+                      <SampleSpread template={t} />
+                      <SampleSpread template={t} flip />
+                    </div>
                   </div>
-                </div>
+                </LazyMount>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <div className="min-w-0"><h2 className="truncate font-sans text-sm font-medium">{t.name}</h2><p className="truncate text-xs text-muted-foreground">{t.description}</p></div>
                   <Button variant="secondary" onClick={() => choose(t)}>Select</Button>
