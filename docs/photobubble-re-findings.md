@@ -286,3 +286,53 @@ with no clicks, no consent given and no login. Results:
 - Section 7: REA 6.9.0 from npm (integrity hash checked), run with a portable Node
   24.22.3 (nodejs.org zip, SHA256 checked) so the PC's own Node was left alone. Static
   analysis only; the four scripts were fetched once over HTTPS and kept outside the repo.
+
+## 10. Re-run of the two timed-out bundles (16 November 2026)
+
+Same rules as before: a throwaway browser profile, the public Softcover Photobook page, no clicks, no
+consent, no login. The per-script limit was raised from 30 s to 150 s (600 s in total).
+
+- 112 scripts captured, 111 parsed. The one that timed out before and finished this time is the standard
+  WordPress UI component library (`components.min.js`, 837 KB) that the cart and checkout blocks use. It holds no
+  site-specific features.
+- The one that still times out is plain React 18.3.1 as shipped with WordPress (`react-dom.min.js`, 132 KB). It is a
+  vendor library, so this unknown is closed as "not worth analysing".
+- Routes seen on the page are all stock WooCommerce Store API ones: cart (add, remove, update, coupons, shipping rate,
+  customer, extensions), checkout, batch, and a "saved for later" list for the cart. No new custom endpoints.
+- Conclusion: the product-page front end is fully mapped. Everything specific to the site lives in the hosted designer.
+- Idea for us: a "save for later" shelf in the cart is a small, cheap feature.
+
+## 11. Public information about the designer vendor (ideas only)
+
+The vendor's developer documentation is not public, so the document and theme format is still unknown and we will not
+pull it from the live designer. What the public pages say, in short:
+
+- Themes and layouts are meant to re-flow to any product size or orientation. For us: keep layout geometry in
+  percentages and treat page shape as an aspect ratio, not as separate layouts.
+- Themes are authored by designers, kept in a media library and assigned to products by a CMS. For us: keep themes as
+  data (the template registry), and add a small admin screen later.
+- Two-page spread layouts exist, especially for lay-flat books. For us: a future layout type that crosses the spine.
+- Store plugins link a project to a cart line item. This matches our projects, cart items and order items.
+
+## 12. Patterns in comparable photo-book editors (public help pages and reviews)
+
+These are general practice, not observed with the analysis tool.
+
+- Clip art and stickers: a categorised library (occasion, season, shapes, frames) with search; vector art that can be
+  recoloured (one or two colour slots), resized, rotated and layered; some pieces act as frames or masks for photos.
+  We now have categories, search, flip and opacity. Next: a colour slot per layer, frame and mask stickers, seasonal packs.
+- Autofill and suggested layouts: one editor asks whether to add to new pages (keeping existing work) or to re-create
+  the whole book; another lets you choose the page count and preferred layouts and filters used and unused photos.
+  Removing a photo from a page returns it to the tray, not out of the project. Ideas: two autofill modes ("fill empty
+  spots and add pages", which we have, and "rebuild the whole book"); a layout-style choice before running (big photos,
+  collage, mixed); never re-use photos unless asked.
+- Page counts: books have a minimum and a maximum, and pages are added in spreads (two at a time). A book under the
+  minimum either cannot be ordered or is printed with blank pages and a warning. Ideas: keep the 20-page minimum and
+  blank-page warning, add and remove pages in pairs so spreads stay intact, and show the page count and price change in
+  the order step.
+
+## 13. Still open
+
+- How the hosted designer prices by page count, its upload limits and its image-quality warnings. This needs a person
+  to click through it once in a normal browser with the network tab open, then share what they saw.
+- No tools needed or installed for any of the above. Desktop and Android decompilers do not apply to a JavaScript front end.
