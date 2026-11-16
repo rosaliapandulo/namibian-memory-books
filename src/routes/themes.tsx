@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Menu, Plus } from "lucide-react";
+import { ArrowLeft, BookOpen, Menu, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { loadLocalDraft, startNewDraft } from "@/lib/book/local-draft";
@@ -10,6 +10,7 @@ import { BOOK_THEMES, getBookTheme, getThemeTemplates, themeForTemplate } from "
 import { sampleImages, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import { StudioPageView } from "@/components/book/StudioBook";
 import { LazyMount } from "@/components/site/LazyMount";
+import { TemplateFlipDialog } from "@/components/site/TemplateFlipDialog";
 import { newStudioPage } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +48,7 @@ function ThemePicker() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [draft, setDraft] = useState<{ title: string } | null>(null);
   const [pending, setPending] = useState<{ label: string; go: () => void } | null>(null);
+  const [flipTemplate, setFlipTemplate] = useState<DesignTemplate | null>(null);
   useEffect(() => {
     loadLocalDraft()
       .then((d) => { if (d?.studio) setDraft({ title: d.studio.front.title || d.title || "Untitled book" }); })
@@ -125,13 +127,17 @@ function ThemePicker() {
                 </LazyMount>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <div className="min-w-0"><h2 className="truncate font-sans text-sm font-medium">{t.name}</h2><p className="truncate text-xs text-muted-foreground">{t.description}</p></div>
-                  <Button variant="secondary" onClick={() => choose(t)}>Select</Button>
+                  <div className="flex shrink-0 gap-2">
+                    <Button variant="outline" aria-label={`Flip through ${t.name}`} onClick={() => setFlipTemplate(t)}><BookOpen />Flip through</Button>
+                    <Button variant="secondary" onClick={() => choose(t)}>Select</Button>
+                  </div>
                 </div>
               </article>
             ))}
           </div>
         </main>
       </div>
+      <TemplateFlipDialog template={flipTemplate} onClose={() => setFlipTemplate(null)} onSelect={(t) => { setFlipTemplate(null); choose(t); }} />
       <AlertDialog open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

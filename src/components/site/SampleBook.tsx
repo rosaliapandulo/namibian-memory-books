@@ -2,29 +2,15 @@ import { lazy, Suspense, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { LazyMount } from "./LazyMount";
-import { sampleCover, sampleImages } from "./StudioTemplatePreview";
+import { buildSampleDesign } from "./sample-design";
 import { DESIGN_TEMPLATES, getDesignTemplate } from "@/lib/book/design-templates";
-import { newStudioPage, type StudioDesign } from "@/lib/book/studio";
 
 // The flip book (and the page-turn engine) is downloaded only when this section nears the screen.
 const FlipBook = lazy(() => import("@/components/book/FlipBook").then((m) => ({ default: m.FlipBook })));
 
-const CAPTIONS = ["First light on Dune 45", "", "The tree that holds the evening", "", "Stars so thick the sky looked stitched", "", "Where the desert meets the sea", ""];
-
-/** A finished sample book drawn with the real renderer and neutral placeholder pictures (no customer photos). */
-function useSampleBook() {
-  return useMemo(() => {
-    const template = getDesignTemplate("cover-sossusvlei") ?? DESIGN_TEMPLATES[0]!;
-    const layouts = template.layouts.length ? template.layouts : (["full", "two-rows"] as const);
-    const pages = CAPTIONS.map((text, i) => ({ ...newStudioPage(layouts[i % layouts.length]!, ["s1", "s2", "s3", "s4"].slice(i % 4, (i % 4) + 3)), text }));
-    const design: StudioDesign = { version: 1, binding: "hardcover", front: sampleCover(template), back: sampleCover(template, true), pages, palette: template.palette };
-    return { design, images: sampleImages(template) };
-  }, []);
-}
-
 /** Home page section: a real book to turn, so visitors see what they are buying before they start. */
 export function SampleBook() {
-  const sample = useSampleBook();
+  const sample = useMemo(() => buildSampleDesign(getDesignTemplate("cover-sossusvlei") ?? DESIGN_TEMPLATES[0]!), []);
   return (
     <section aria-labelledby="sample-book-title" className="bg-secondary/40 py-14 md:py-20">
       <div className="container-page grid items-center gap-10 md:grid-cols-[5fr_7fr]">

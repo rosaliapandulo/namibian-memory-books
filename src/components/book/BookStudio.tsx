@@ -112,6 +112,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [photoTarget, setPhotoTarget] = useState<{ cover?: "front" | "back"; itemId?: string; pageId?: string; slot?: number; point?: { x: number; y: number } } | null>(null);
   const [tool, setTool] = useState<"product" | "design" | "text" | "background" | "border" | "clipart" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
+  // Book view: the same book as a page-turning flip book. Editing is paused there so dragging can never turn a page.
+  const [bookView, setBookView] = useState(false);
+  const [jump, setJump] = useState({ to: 0, id: 0 });
   const [autofillStyle, setAutofillStyle] = useState<AutofillStyle>("mixed");
   // Full-screen preview must close with Escape, like any modal dialog.
   useEffect(() => {
@@ -226,7 +229,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       el?.setSelectionRange(pos, pos);
     });
   };
-  const selectSection = (next: typeof section, index = 0) => { setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); setPageEl(null); };
+  const selectSection = (next: typeof section, index = 0, fromBook = false) => { if (bookView && !fromBook) setJump((j) => ({ to: next === "front" ? 0 : next === "back" ? -1 : index + 1, id: j.id + 1 })); setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); setPageEl(null); };
   const navigate = (direction: number) => {
     if (direction > 0) {
       if (section === "front") selectSection(design.pages.length ? "pages" : "back");
@@ -562,10 +565,17 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <div className="flex gap-1">
             {(["front", "pages", "back"] as const).map((s) => <Button key={s} size="sm" variant={section === s ? "secondary" : "ghost"} disabled={s === "pages" && !design.pages.length} onClick={() => selectSection(s)}>{s === "front" ? "Front cover" : s === "back" ? "Back cover" : "Pages"}</Button>)}
           </div>
-          <Button variant="ghost" size="icon-sm" aria-label={zoom ? "Zoom out" : "Zoom in"} title={zoom ? "Zoom out" : "Zoom in"} onClick={() => setZoom(!zoom)}>{zoom ? <ZoomOut /> : <ZoomIn />}</Button>
+          <div className="flex items-center gap-1"><Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} onClick={() => setBookView((v) => !v)}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button><Button variant="ghost" size="icon-sm" disabled={bookView} aria-label={zoom ? "Zoom out" : "Zoom in"} title={zoom ? "Zoom out" : "Zoom in"} onClick={() => setZoom(!zoom)}>{zoom ? <ZoomOut /> : <ZoomIn />}</Button></div>
         </div>
-        <div className="flex min-h-[290px] flex-1 items-center px-5 py-8 sm:min-h-[430px] sm:px-8">{canvas()}</div>
-        <div className="flex items-center justify-center gap-4 pb-5">
+        <div className="flex min-h-[290px] flex-1 items-center px-5 py-8 sm:min-h-[430px] sm:px-8">{bookView ? <div className="mx-auto w-full max-w-5xl">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-4 py-3 text-sm"><span>Book view: pages turn like a real book. Editing is paused here, so dragging never turns a page.</span><Button size="sm" onClick={() => setBookView(false)}>Edit this page</Button></div>
+          <Suspense fallback={<p role="status" className="py-24 text-center text-sm text-muted-foreground">Opening the book…</p>}>
+            <FlipBook design={design} images={images} label="Book view" initialPosition={section === "front" ? 0 : section === "back" ? 9999 : spreadStart + 1} jump={jump}
+              onPositionChange={(position, total) => { if (position <= 0) selectSection("front", 0, true); else if (position >= total - 1) selectSection("back", 0, true); else selectSection("pages", position - 1, true); }}
+              fallback={<>{canvas()}</>} />
+          </Suspense>
+        </div> : canvas()}</div>
+        <div className={cn("flex items-center justify-center gap-4 pb-5", bookView && "hidden")}>
           <Button variant="ghost" size="icon" aria-label="Previous spread" title="Previous spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button>
           <span className="min-w-[120px] text-center text-xs text-muted-foreground">{section === "front" ? "Front cover" : section === "back" ? "Back cover" : `Pages ${spreadStart + 1}${spreadStart + 1 < design.pages.length ? `–${spreadStart + 2}` : ""} of ${design.pages.length}`}</span>
           <Button variant="ghost" size="icon" aria-label="Next spread" title="Next spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button>

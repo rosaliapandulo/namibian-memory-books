@@ -51,6 +51,12 @@ type Props = {
   autoplay?: boolean;
   label?: string;
   className?: string;
+  /** Sheet the book opens on (0 is the front cover). */
+  initialPosition?: number;
+  /** Told whenever the visitor turns to a new place: the first visible sheet and the sheet count. */
+  onPositionChange?: (position: number, total: number) => void;
+  /** Ask the book to turn to a sheet (negative means the back cover). Each request needs a new id. */
+  jump?: { to: number; id: number };
 };
 
 /**
@@ -58,7 +64,7 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, fallback, autoplay = false, label = "Book preview", className }: Props) {
+export function FlipBook({ design, images, fallback, autoplay = false, label = "Book preview", className, initialPosition = 0, onPositionChange, jump }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const pf = useRef<PageFlipApi | null>(null);
   const audio = useRef<AudioContext | null>(null);
@@ -74,6 +80,13 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
   const [tourOn, setTourOn] = useState(false);
   const sheets = flipSheets(design);
   const total = sheets.length;
+  // Callers often rebuild the images map on every render; the book is rebuilt only when a picture really changes.
+  const imagesRef = useRef(images);
+  imagesRef.current = images;
+  const imagesKey = Object.values(images).map((i) => `${i.id}:${i.url}`).join("|");
+  const startRef = useRef(initialPosition);
+  const changedRef = useRef(onPositionChange);
+  changedRef.current = onPositionChange;
 
   useEffect(() => {
     try { const on = localStorage.getItem(SOUND_KEY) === "1"; setSound(on); soundRef.current = on; } catch { /* storage blocked */ }
@@ -110,7 +123,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
         if (sheet.kind === "front" || sheet.kind === "back") el.setAttribute("data-density", "hard");
         const root = createRoot(el);
         roots.push(root);
-        root.render(<SheetView sheet={sheet} design={design} images={images} />);
+        root.render(<SheetView sheet={sheet} design={design} images={imagesRef.current} />);
         wrap.appendChild(el);
         return el;
       });
@@ -123,10 +136,11 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
         startZIndex: 0, autoSize: true, mobileScrollSupport: false, swipeDistance: 24, clickEventForward: true, showPageCorners: true,
       });
       api.loadFromHTML(elements);
-      api.on("flip", (e) => { setPosition(Number(e.data)); setOrientation(api.getOrientation()); });
+      api.on("flip", (e) => { setPosition(Number(e.data)); setOrientation(api.getOrientation()); changedRef.current?.(Number(e.data), elements.length); });
       api.on("changeOrientation", () => setOrientation(api.getOrientation()));
       api.on("changeState", (e) => { if (e.data === "flipping" && soundRef.current) whoosh(false, audio); });
       pf.current = api;
+      if (startRef.current > 0) { try { api.turnToPage(Math.min(startRef.current, elements.length - 1)); } catch { /* stay on the cover */ } }
       setPosition(api.getCurrentPageIndex());
       setOrientation(api.getOrientation());
       setState("ready");
@@ -138,7 +152,21 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
       queueMicrotask(() => roots.forEach((r) => r.unmount()));
       host.replaceChildren();
     };
-  }, [design, images]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [design, imagesKey]);
+
+  /* Turn to a sheet when the parent asks (for example a thumbnail was chosen next to the book). */
+  const lastJump = useRef(jump?.id ?? 0);
+  useEffect(() => {
+    if (!jump || jump.id === lastJump.current || state !== "ready") return;
+    lastJump.current = jump.id;
+    const api = pf.current;
+    if (!api) return;
+    const target = jump.to < 0 ? total - 1 : Math.min(jump.to, total - 1);
+    if (visibleSheetIndexes(api.getCurrentPageIndex(), total, api.getOrientation()).includes(target)) return;
+    stopTour();
+    api.flip(target);
+  }, [jump, state, total, stopTour]);
 
   /* The optional tour: a few pages turn by themselves while the book is on screen, then it waits. */
   useEffect(() => {

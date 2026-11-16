@@ -8,7 +8,8 @@ renderer as the editor, so what the visitor flips through is what is printed.
 - **Home page**: a sample book (`src/components/site/SampleBook.tsx`) that turns a few pages by itself while it is
   on screen and stops at the first touch.
 
-Planned next (agreed in the proposal, not built yet): theme picker samples and the editor's spread view.
+- **Theme picker**: each design card has Flip through, which opens a sample book in that design (`src/components/site/TemplateFlipDialog.tsx`) with Select this design inside.
+- **Editor, Book view**: a toggle in the canvas header shows the whole book as a flip book. The book opens where you were, turning pages moves the selected spread and the thumbnails turn the book. Editing is paused there, so dragging a photo can never turn a page; Edit this page returns to the same spread.
 
 ## Pieces
 | File | Job |
@@ -27,4 +28,4 @@ flip book never download it. `package.json` is managed by Lovable, which is why 
 - Sound and vibration are off until the visitor turns them on (remembered in this browser).
 - List view shows every page as plain text for screen readers and slow connections.
 - If the engine cannot load, the preview falls back to the earlier flat view.
-- In the real editor, dragging a selected photo must never turn the page; the flip book is only used for previewing there.
+- Sample books come from `src/components/site/sample-design.ts` (the template's own cover, layouts and colours with placeholder pictures).
