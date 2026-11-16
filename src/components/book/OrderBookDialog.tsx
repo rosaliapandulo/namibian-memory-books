@@ -208,7 +208,7 @@ export function OrderBookDialog({
             >
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {busy && progress && progress.total > 0
-                ? `Uploading photos ${progress.done} of ${progress.total}…`
+                ? `Uploading photo ${Math.min(progress.done + 1, progress.total)} of ${progress.total}${progress.current ? ` (${progress.current.slice(0, 24)})` : ""}${progress.attempt ? `, try ${progress.attempt}` : ""}…`
                 : busy
                   ? "Saving…"
                   : "Save and add to cart"}

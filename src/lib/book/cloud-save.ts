@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { printedPagesFor, type CoverId, type SizeId } from "@/lib/catalog";
 import { PHOTO_BUCKET, uploadPhoto } from "@/lib/photos";
 import { saveLocalDraft, type StoredPhoto } from "./local-draft";
-import type { StudioDesign } from "./studio";
+import { studioUsedImageIds, type StudioDesign } from "./studio";
 
 /** The editor lays out square pages, so only square sizes can be ordered from it. */
 export const STUDIO_ORDER_SIZES: SizeId[] = ["square-20", "square-30"];
@@ -30,7 +30,21 @@ export function blankPagesNote(interiorPages: number): { printed: number; blank:
 
 export type OrderOptions = { size: SizeId; cover: CoverId; pages: number };
 
-export type SaveProgress = { done: number; total: number };
+export type SaveProgress = { done: number; total: number; current?: string; attempt?: number };
+
+/** Retries a flaky step (slow or dropped connections) with a growing pause. */
+export async function withRetry<T>(fn: () => Promise<T>, attempts = 3, onRetry?: (attempt: number) => void, pauseMs = 1500): Promise<T> {
+  let last: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      last = err;
+      if (attempt < attempts) { onRetry?.(attempt + 1); await new Promise((r) => setTimeout(r, pauseMs * attempt)); }
+    }
+  }
+  throw last instanceof Error ? last : new Error("Upload failed");
+}
 
 /**
  * Creates or updates the account copy of the draft and returns its project id.
@@ -80,14 +94,34 @@ export async function saveDesignToAccount(args: {
 
   const { data: existing, error: listError } = await supabase
     .from("project_images")
-    .select("id")
+    .select("id, storage_path, preview_path")
     .eq("project_id", projectId);
   if (listError) throw new Error(listError.message);
+  // Only photos the design actually uses are kept with the book (and later sent to print).
+  const used = studioUsedImageIds(design);
+  const stale = (existing ?? []).filter((i) => !used.has(i.id));
+  if (stale.length) {
+    await supabase.storage.from(PHOTO_BUCKET).remove(stale.flatMap((i) => [i.storage_path, i.preview_path]));
+    const { error: delError } = await supabase.from("project_images").delete().in("id", stale.map((i) => i.id));
+    if (delError) throw new Error(delError.message);
+  }
   const uploaded = new Set((existing ?? []).map((i) => i.id));
-  const pending = photos.filter((p) => !uploaded.has(p.id));
+  const pending = photos.filter((p) => used.has(p.id) && !uploaded.has(p.id));
   args.onProgress?.({ done: 0, total: pending.length });
   for (const [i, photo] of pending.entries()) {
-    await uploadPhoto(photo.file, userId, projectId, photo.id);
+    args.onProgress?.({ done: i, total: pending.length, current: photo.file.name });
+    // A half-finished earlier attempt may have stored the file; uploadPhoto refuses to overwrite,
+    // so a retry removes leftovers for this photo first.
+    await withRetry(
+      async () => uploadPhoto(photo.file, userId, projectId!, photo.id),
+      3,
+      async (attempt) => {
+        args.onProgress?.({ done: i, total: pending.length, current: photo.file.name, attempt });
+        const base = `${userId}/${projectId}/${photo.id}`;
+        const ext = (photo.file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+        await supabase.storage.from(PHOTO_BUCKET).remove([`${base}.${ext}`, `${base}.preview.jpg`]);
+      },
+    );
     args.onProgress?.({ done: i + 1, total: pending.length });
   }
   return projectId;

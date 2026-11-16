@@ -108,3 +108,14 @@ describe("Printed page count (shared by editor, cart and order pricing)", () => 
     expect(printedPagesFor(101)).toBeNull();
   });
 });
+
+describe("Upload retry", () => {
+  it("retries a failing step and succeeds, or gives up after the last attempt", async () => {
+    const { withRetry } = await import("./cloud-save");
+    let calls = 0;
+    const retries: number[] = [];
+    await expect(withRetry(async () => { calls++; if (calls < 3) throw new Error("drop"); return "ok"; }, 3, (a) => retries.push(a), 0)).resolves.toBe("ok");
+    expect(retries).toEqual([2, 3]);
+    await expect(withRetry(async () => { throw new Error("down"); }, 2, undefined, 0)).rejects.toThrow("down");
+  });
+});
