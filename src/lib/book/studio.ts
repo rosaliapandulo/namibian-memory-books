@@ -196,9 +196,46 @@ export const THEME_CLIPART = [
   { id: "ribbon-banner", name: "Ribbon banner", category: "memories", tags: "ribbon banner title label text name" },
 ] as const;
 export type ThemeClipartId = (typeof THEME_CLIPART)[number]["id"];
-/** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId;
+/** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
+export const MORE_CLIPART = [
+  { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
+  { id: "braai", name: "Braai", category: "culture", tags: "braai barbecue bbq grill fire sausage meat cooking family weekend" },
+  { id: "potjie", name: "Potjie pot", category: "culture", tags: "potjie pot cast iron stew fire cooking three legged" },
+  { id: "biltong", name: "Biltong", category: "culture", tags: "biltong dried meat snack hanging food" },
+  { id: "namibian-sun", name: "Namibian sun", category: "culture", tags: "sun rays namibia flag national sunshine twelve" },
+  { id: "basket", name: "Woven basket", category: "culture", tags: "basket woven craft weaving market handmade palm" },
+  { id: "drum", name: "Drum", category: "culture", tags: "drum music rhythm dance celebration traditional" },
+  { id: "christuskirche", name: "Christuskirche", category: "culture", tags: "christuskirche church windhoek landmark tower lutheran building" },
+  { id: "hot-air-balloon", name: "Hot-air balloon", category: "culture", tags: "hot air balloon sossusvlei dunes flight sunrise adventure" },
+  { id: "fish-eagle", name: "Fish eagle", category: "wildlife", tags: "fish eagle african bird of prey coat of arms caprivi okavango river" },
+  { id: "kudu", name: "Kudu horns", category: "wildlife", tags: "kudu antelope horns spiral bush game" },
+  { id: "lion", name: "Lion", category: "wildlife", tags: "lion mane big five king safari cat etosha" },
+  { id: "rhino", name: "Rhino", category: "wildlife", tags: "rhino rhinoceros horn big five black rhino etosha damaraland" },
+  { id: "quiver-tree", name: "Quiver tree", category: "plants", tags: "quiver tree kokerboom keetmanshoop south desert aloe" },
+  { id: "makalani-palm", name: "Makalani palm", category: "plants", tags: "makalani palm tree north oshana ivory nut" },
+  { id: "christmas-tree", name: "Christmas tree", category: "seasonal", tags: "christmas tree xmas december festive holiday" },
+  { id: "bauble", name: "Bauble", category: "seasonal", tags: "bauble christmas ornament decoration xmas ball" },
+  { id: "christmas-star", name: "Christmas star", category: "seasonal", tags: "star christmas bethlehem nativity festive night" },
+  { id: "bell", name: "Bell", category: "seasonal", tags: "bell christmas ring jingle wedding festive" },
+  { id: "candy-cane", name: "Candy cane", category: "seasonal", tags: "candy cane christmas sweet stripes festive" },
+  { id: "stocking", name: "Stocking", category: "seasonal", tags: "stocking christmas gifts santa festive sock" },
+  { id: "wreath", name: "Wreath", category: "seasonal", tags: "wreath christmas door holly festive circle" },
+  { id: "santa-hat", name: "Santa hat", category: "seasonal", tags: "santa hat christmas father xmas festive red" },
+  { id: "snowflake", name: "Snowflake", category: "seasonal", tags: "snowflake winter christmas ice cold crystal" },
+  { id: "easter-egg", name: "Easter egg", category: "seasonal", tags: "easter egg spring april decorated" },
+  { id: "bunny", name: "Bunny", category: "seasonal", tags: "bunny rabbit easter spring cute" },
+  { id: "chick", name: "Chick", category: "seasonal", tags: "chick easter spring baby bird yellow" },
+  { id: "cross", name: "Cross", category: "seasonal", tags: "cross easter church faith christian memorial good friday" },
+  { id: "fireworks", name: "Fireworks", category: "seasonal", tags: "fireworks new year celebrate night party sparkle independence" },
+  { id: "heart-arrow", name: "Heart and arrow", category: "seasonal", tags: "heart arrow valentine love cupid romance" },
+  { id: "ice-cream", name: "Ice cream", category: "seasonal", tags: "ice cream summer holiday treat cone sweet" },
+  { id: "beach-ball", name: "Beach ball", category: "seasonal", tags: "beach ball summer holiday swakopmund coast play" },
+  { id: "sunglasses", name: "Sunglasses", category: "seasonal", tags: "sunglasses summer holiday sun cool shades" },
+] as const;
+export type MoreClipartId = (typeof MORE_CLIPART)[number]["id"];
+/** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...MORE_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | MoreClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
@@ -208,6 +245,7 @@ const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
 };
 export const CLIPART_CATEGORIES = [
   { id: "all", name: "All" }, { id: "places", name: "Places" }, { id: "wildlife", name: "Wildlife" }, { id: "plants", name: "Plants" },
+  { id: "culture", name: "Namibia life" }, { id: "seasonal", name: "Seasons" },
   { id: "baby", name: "Baby" }, { id: "birthday", name: "Birthday" }, { id: "wedding", name: "Wedding" }, { id: "graduation", name: "Graduation" },
   { id: "family", name: "Family" }, { id: "travel", name: "Travel" }, { id: "friends", name: "Friends" }, { id: "memorial", name: "Memorial" },
   { id: "memories", name: "Memories" }, { id: "shapes", name: "Shapes" },

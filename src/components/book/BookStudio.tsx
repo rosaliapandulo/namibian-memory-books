@@ -57,17 +57,20 @@ function ClipartPicker({ current, onPick, themeId }: { current?: string | undefi
   const [query, setQuery] = useState("");
   // Opens on the category that matches the book's theme (baby, wedding, travel...); "All" is one tap away.
   const [category, setCategory] = useState<ClipartCategory>(clipartCategoryForTheme(themeId));
-  const found = searchClipart(query, category);
+  // Typing a search looks in every category, so a chip left selected never hides what the customer asked for.
+  const searching = query.trim().length > 0;
+  const found = searchClipart(query, searching ? "all" : category);
   const empty = !found.namibia.length && !found.shapes.length;
   return <div className="space-y-3">
     <input type="search" aria-label="Search clip art" placeholder="Search: elephant, dunes, heart…" value={query} onChange={(e) => setQuery(e.target.value)}
       className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground" />
     <div role="group" aria-label="Clip art categories" className="flex flex-wrap gap-1.5">
-      {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => setCategory(c.id)}
+      {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={!searching && category === c.id} onClick={() => { setQuery(""); setCategory(c.id); }}
         className={cn("rounded-full border px-3 py-1 text-xs", category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
     </div>
     {!!found.namibia.length && <div className="grid grid-cols-3 gap-2">{found.namibia.map((c) => <Button key={c.id} variant={current === c.id ? "secondary" : "outline"} aria-label={`${c.name} clip art`} aria-pressed={current === c.id} title={c.name} className="h-auto min-w-0 flex-col gap-1 px-1 py-2" onClick={() => onPick(c.id)}><NamibiaClipart id={c.id} className="size-8" /><span className="whitespace-normal text-center text-[10px] leading-tight">{c.name}</span></Button>)}</div>}
     {!!found.shapes.length && <div className="flex flex-wrap gap-2">{found.shapes.map((d) => <Button key={d} size="sm" variant={current === d ? "secondary" : "outline"} aria-pressed={current === d} onClick={() => onPick(d)} className="capitalize">{d}</Button>)}</div>}
+    {searching && !empty && <p role="status" className="text-xs text-muted-foreground">Showing matches from every category. Tap a category to browse it.</p>}
     {empty && <p role="status" className="text-sm text-muted-foreground">Nothing matches “{query}”. Try a place such as Etosha, or a word like tree or heart.</p>}
   </div>;
 }

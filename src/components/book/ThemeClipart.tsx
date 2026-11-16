@@ -6,9 +6,9 @@ import type { ThemeClipartId } from "@/lib/book/studio";
  * Main shapes use the item colour (currentColor). Lighter or secondary shapes use the second colour
  * (--clip-accent) and fall back to the main colour when none is chosen. Cut-outs use the page paper colour.
  */
-const ACC = "var(--clip-accent, currentColor)";
-const PAPER = "var(--studio-paper)";
-const HEART = "M50 86 C14 60 14 28 34 24 C42 22 48 26 50 32 C52 26 58 22 66 24 C86 28 86 60 50 86Z";
+export const ACC = "var(--clip-accent, currentColor)";
+export const PAPER = "var(--studio-paper)";
+export const HEART ="M50 86 C14 60 14 28 34 24 C42 22 48 26 50 32 C52 26 58 22 66 24 C86 28 86 60 50 86Z";
 const GLASS = "M12 14 H44 L40 44 Q34 52 28 52 Q22 52 16 44Z";
 const FOOT = (
   <>

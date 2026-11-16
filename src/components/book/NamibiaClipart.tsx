@@ -1,4 +1,5 @@
 import type { ClipartId, NamibiaClipartId } from "@/lib/book/studio";
+import { moreArt } from "./MoreClipart";
 import { themeArt } from "./ThemeClipart";
 
 /**
@@ -43,7 +44,7 @@ const art: Record<NamibiaClipartId, React.ReactNode> = {
 };
 
 /** Every piece: Namibian places and wildlife (this file) plus the book-theme pack (ThemeClipart.tsx). */
-const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt };
+const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...moreArt };
 
 export function NamibiaClipart({ id, className, style }: { id: ClipartId; className?: string; style?: React.CSSProperties }) {
   return <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="currentColor" role="img" aria-hidden="true" className={className} style={style}>{allArt[id]}</svg>;
