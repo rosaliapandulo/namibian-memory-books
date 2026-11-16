@@ -251,3 +251,25 @@ export function updateStudioSlot(design: StudioDesign, pageId: string, index: nu
 export function addStudioPhotoAt(design: StudioDesign, pageId: string, imageId: string, point: { x: number; y: number }): StudioDesign {
   return { ...design, pages: design.pages.map(p => p.id !== pageId ? p : { ...p, slots: [...p.slots, { free: true, imageId, crop: studioCrop(), frame: clampPhotoFrame({ x: point.x - 20, y: point.y - 15, w: 40, h: 30, rotation: 0, layer: p.slots.length }) }] }) };
 }
+
+/** Every photo id placed anywhere in the book (covers, cover elements, page slots). */
+export function studioUsedImageIds(design: StudioDesign): Set<string> {
+  const ids = new Set<string>();
+  for (const c of [design.front, design.back]) {
+    if (c.imageId) ids.add(c.imageId);
+    for (const it of c.items ?? []) if (it.imageId) ids.add(it.imageId);
+  }
+  for (const p of design.pages) for (const s of p.slots) if (s.imageId) ids.add(s.imageId);
+  return ids;
+}
+
+/** Fills every empty photo spot (front cover first, then pages in order) with unused photos, in strip order. */
+export function autofillStudio(design: StudioDesign, order: string[]): { design: StudioDesign; placed: number; left: number } {
+  const used = studioUsedImageIds(design);
+  const queue = order.filter((id) => !used.has(id));
+  const start = queue.length;
+  const next = structuredClone(design);
+  if (!next.front.imageId && queue.length) next.front.imageId = queue.shift() ?? null;
+  for (const page of next.pages) for (const slot of page.slots) if (!slot.imageId && queue.length) slot.imageId = queue.shift() ?? null;
+  return { design: next, placed: start - queue.length, left: queue.length };
+}

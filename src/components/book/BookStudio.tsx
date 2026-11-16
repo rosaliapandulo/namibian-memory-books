@@ -10,7 +10,7 @@ import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
 import { BookPhotoPicker } from "./BookPhotoPicker";
-import { addStudioPhotoAt } from "@/lib/book/studio";
+import { addStudioPhotoAt, autofillStudio, studioUsedImageIds } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { NamibiaClipart } from "./NamibiaClipart";
@@ -77,6 +77,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [tool, setTool] = useState<"product" | "design" | "text" | "background" | "border" | "clipart" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
   const [reorganize, setReorganize] = useState(false);
+  const [photoFilter, setPhotoFilter] = useState<"all" | "unused" | "used">("all");
+  const usedIds = studioUsedImageIds(design);
   const [zoom, setZoom] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -308,9 +310,16 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             {onOrder && <Button className="w-full" onClick={onOrder}><ShoppingBag />Add to cart</Button>}
           </div> : tool === "layouts" && section === "pages" && page ? <LayoutLibrary selectedId={page.layoutId} pageNumber={currentIndex + 1} onApply={applyLayout} /> : tool === "photos" ? <div className="space-y-4">
             <h2 className="text-2xl">Your photographs</h2>
+            <div className="flex items-center gap-2">
+              <div className="flex flex-1 rounded-md border border-border p-0.5 text-xs" role="tablist" aria-label="Show photos">
+                {(["all", "unused", "used"] as const).map((f) => <button key={f} type="button" role="tab" aria-selected={photoFilter === f} onClick={() => setPhotoFilter(f)} className={cn("flex-1 rounded px-2 py-1 capitalize", photoFilter === f ? "bg-secondary font-medium" : "text-muted-foreground")}>{f}</button>)}
+              </div>
+              <Button size="sm" variant="outline" disabled={!order.length} title="Put unused photos into every empty spot" onClick={() => { const r = autofillStudio(design, order); commit(r.design); setNotice(r.placed ? `Placed ${r.placed} photo${r.placed === 1 ? "" : "s"}${r.left ? `. ${r.left} didn't fit; add pages or change layouts.` : "."}` : "No empty spots or unused photos to fill."); }}>Autofill</Button>
+            </div>
             <p className="text-xs text-muted-foreground">{photos.length} photos · {section === "pages" ? slot !== null ? `Page ${currentIndex + 1}, photo ${slot + 1}` : "No photo slot selected" : section === "front" ? "Front cover photograph" : "Back cover photograph"}</p>
             <div className="grid grid-cols-3 gap-2">
-              {order.map((id, index) => {
+              {order.filter((id) => photoFilter === "all" || (photoFilter === "used") === usedIds.has(id)).map((id) => {
+                const index = order.indexOf(id);
                 const photo = photos.find((p) => p.id === id);
                 if (!photo) return null;
                 const active = section === "pages" ? page?.slots[slot ?? -1]?.imageId === id : cover.imageId === id;
