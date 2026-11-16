@@ -11,6 +11,8 @@ export type StoredDraft = {
   step: "photos" | "designs" | "editor";
   savedAt: string;
   studio?: StudioDesign;
+  /** Stable id of this book in the browser's list of drafts; assigned by the store on first save. */
+  draftId?: string;
   /** Account copy created by "Order"; reused while it is still a draft. */
   cloudProjectId?: string;
 };
@@ -35,7 +37,7 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-const DB = "memory-books", STORE = "drafts", PHOTOS = "photos", KEY = "current";
+const DB = "memory-books", STORE = "drafts", PHOTOS = "photos", KEY = "current", SAVED = "saved:";
 
 // Draft store v2: the draft record holds only small JSON (design, title, photo ids and names).
 // Each original photo Blob is written once into the `photos` store and deleted when removed,
@@ -93,9 +95,13 @@ export async function saveLocalDraft(d: StoredDraft): Promise<void> {
   const finished = done(tx, db);
   const known = storedPhotoIds ?? new Set((await req(photoStore.getAllKeys())).map(String));
   const { record, blobs } = splitDraft(d);
+  // Photos that other saved drafts still use are kept; the book id stays the same across saves.
+  const keep = referencedPhotoIds(await savedRecords(tx.objectStore(STORE)));
+  const existing = (await req(tx.objectStore(STORE).get(KEY))) as StoredDraftRecord | undefined;
+  const draftId = d.draftId ?? existing?.draftId ?? crypto.randomUUID();
   for (const [id, blob] of blobs) if (!known.has(id)) { photoStore.put(blob, id); known.add(id); }
-  for (const id of [...known]) if (!blobs.has(id)) { photoStore.delete(id); known.delete(id); }
-  tx.objectStore(STORE).put(record, KEY);
+  for (const id of [...known]) if (!blobs.has(id) && !keep.has(id)) { photoStore.delete(id); known.delete(id); }
+  tx.objectStore(STORE).put({ ...record, draftId }, KEY);
   storedPhotoIds = known;
   await finished;
 }
@@ -116,4 +122,120 @@ export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
   // Migration from v1: blobs were inside the record. Re-save once in the split format.
   if (record.photos.some((p) => p.file)) await saveLocalDraft(draft);
   return draft;
+}
+
+// ---- Several books in one browser ----
+// The book being edited stays at KEY. Other books wait at SAVED + id with the same small record shape;
+// every original photo stays in the shared photos store, so switching books never copies images.
+
+export type DraftSummary = { id: string; title: string; savedAt: string; pages: number; photos: number; fromAccount: boolean; active: boolean };
+
+/** A draft worth keeping: it has a design or at least one photo. */
+export const hasDraftContent = (r: StoredDraftRecord | undefined): r is StoredDraftRecord => !!r && (!!r.studio || r.photos.length > 0);
+
+export function summarizeDraft(r: StoredDraftRecord, active: boolean): DraftSummary {
+  return {
+    id: r.draftId ?? "",
+    title: r.studio?.front.title?.trim() || r.title?.trim() || "Untitled book",
+    savedAt: r.savedAt,
+    pages: r.studio?.pages.length ?? 0,
+    photos: r.photos.length,
+    fromAccount: !!r.cloudProjectId,
+    active,
+  };
+}
+
+/** Every photo id used by these draft records. */
+export function referencedPhotoIds(records: StoredDraftRecord[]): Set<string> {
+  return new Set(records.flatMap((r) => r.photos.map((p) => p.id)));
+}
+
+/** A copy of a record under a new name (the cover title and the draft title stay in step). */
+export function renamedRecord(r: StoredDraftRecord, title: string): StoredDraftRecord {
+  const clean = title.trim().slice(0, 120);
+  return { ...r, title: clean, ...(r.studio ? { studio: { ...r.studio, front: { ...r.studio.front, title: clean } } } : {}) };
+}
+
+async function savedRecords(store: IDBObjectStore): Promise<StoredDraftRecord[]> {
+  return (await req(store.getAll(IDBKeyRange.bound(SAVED, SAVED + "￿")))) as StoredDraftRecord[];
+}
+
+/** The book being edited first, then the saved ones, newest first. */
+export async function listDrafts(): Promise<DraftSummary[]> {
+  const db = await open();
+  const tx = db.transaction([STORE], "readonly");
+  const finished = done(tx, db);
+  const store = tx.objectStore(STORE);
+  const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
+  const saved = await savedRecords(store);
+  await finished;
+  const list = saved.map((r) => summarizeDraft(r, false)).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+  return hasDraftContent(current) ? [summarizeDraft(current, true), ...list] : list;
+}
+
+/**
+ * Puts the book being edited away in the list (if it has content) and clears the editing slot.
+ * A book that is the account copy being reopened is not kept twice.
+ */
+export async function startNewDraft(replacingCloudProjectId?: string): Promise<void> {
+  const db = await open();
+  const tx = db.transaction([STORE], "readwrite");
+  const finished = done(tx, db);
+  const store = tx.objectStore(STORE);
+  const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
+  if (hasDraftContent(current) && !(replacingCloudProjectId && current.cloudProjectId === replacingCloudProjectId)) {
+    const currentId = current.draftId ?? crypto.randomUUID();
+    store.put({ ...current, draftId: currentId }, SAVED + currentId);
+  }
+  store.delete(KEY);
+  await finished;
+}
+
+/** Swaps a saved book into the editing slot; the book that was being edited takes its place in the list. */
+export async function openSavedDraft(id: string): Promise<StoredDraft | undefined> {
+  const db = await open();
+  const tx = db.transaction([STORE, PHOTOS], "readwrite");
+  const finished = done(tx, db);
+  const store = tx.objectStore(STORE);
+  const target = (await req(store.get(SAVED + id))) as StoredDraftRecord | undefined;
+  if (!target) { await finished; return undefined; }
+  const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
+  if (hasDraftContent(current)) {
+    const currentId = current.draftId ?? crypto.randomUUID();
+    store.put({ ...current, draftId: currentId }, SAVED + currentId);
+  }
+  store.delete(SAVED + id);
+  store.put({ ...target, draftId: id }, KEY);
+  const photoStore = tx.objectStore(PHOTOS);
+  const keys = (await req(photoStore.getAllKeys())).map(String);
+  const values = (await req(photoStore.getAll())) as Blob[];
+  await finished;
+  storedPhotoIds = new Set(keys);
+  return { ...joinDraft(target, new Map(keys.map((k, i) => [k, values[i]!]))), draftId: id };
+}
+
+/** Removes a saved book, and the photos nothing else uses. */
+export async function deleteSavedDraft(id: string): Promise<void> {
+  const db = await open();
+  const tx = db.transaction([STORE, PHOTOS], "readwrite");
+  const finished = done(tx, db);
+  const store = tx.objectStore(STORE);
+  store.delete(SAVED + id);
+  const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
+  const keep = referencedPhotoIds([...(current ? [current] : []), ...(await savedRecords(store)).filter((r) => r.draftId !== id)]);
+  const photoStore = tx.objectStore(PHOTOS);
+  const keys = (await req(photoStore.getAllKeys())).map(String);
+  for (const k of keys) if (!keep.has(k)) photoStore.delete(k);
+  await finished;
+  storedPhotoIds = new Set(keys.filter((k) => keep.has(k)));
+}
+
+export async function renameSavedDraft(id: string, title: string): Promise<void> {
+  const db = await open();
+  const tx = db.transaction([STORE], "readwrite");
+  const finished = done(tx, db);
+  const store = tx.objectStore(STORE);
+  const record = (await req(store.get(SAVED + id))) as StoredDraftRecord | undefined;
+  if (record && title.trim()) store.put(renamedRecord(record, title), SAVED + id);
+  await finished;
 }

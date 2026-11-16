@@ -49,7 +49,7 @@ function BooksPage() {
     await loadAccountProjectIntoDraft(id);
     void navigate({ to: "/create", search: {} });
   });
-  // Opening replaces the one book kept in this browser, so ask first unless it is this same book.
+  // Opening puts the book being edited here away in My books, so say so first unless it is this same book.
   const open = async (id: string) => {
     const draft = await loadLocalDraft().catch(() => undefined);
     if (draft?.studio && draft.cloudProjectId !== id) {
@@ -71,15 +71,15 @@ function BooksPage() {
       <AlertDialog open={replacing !== null} onOpenChange={(o) => !o && setReplacing(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Replace the book on this device?</AlertDialogTitle>
+            <AlertDialogTitle>Open this book here?</AlertDialogTitle>
             <AlertDialogDescription>
               This browser is holding "{replacing?.title}", last saved {replacing ? new Date(replacing.savedAt).toLocaleString() : ""}.
-              Opening another book replaces it here. If it isn't saved to your account, open it and press Save first.
+              Opening another book keeps "{replacing?.title}" in My books in the editor, so you can switch back to it.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (replacing) void openNow(replacing.id); setReplacing(null); }}>Replace and open</AlertDialogAction>
+            <AlertDialogCancel>Not now</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (replacing) void openNow(replacing.id); setReplacing(null); }}>Open it</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

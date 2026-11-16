@@ -16,7 +16,8 @@ import { useAuth } from "@/lib/auth";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { STUDIO_ORDER_SIZES, printedPageCount, saveDesignToAccount } from "@/lib/book/cloud-save";
 import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-draft";
-import { loadLocalDraft, saveLocalDraft, type PageLayout } from "@/lib/book/local-draft";
+import { loadLocalDraft, saveLocalDraft, startNewDraft, type PageLayout, type StoredDraft } from "@/lib/book/local-draft";
+import { DraftsButton } from "@/components/book/DraftsButton";
 
 export const Route = createFileRoute("/create")({
   validateSearch: (search: Record<string, unknown>): { occasion?: string; template?: string; blank?: boolean; fresh?: boolean } => ({
@@ -66,20 +67,26 @@ function CreateBookPage() {
     return url;
   };
 
+  /** Shows a stored book in the editor (used on first load and when switching books). */
+  const applyDraft = (d: StoredDraft) => {
+    urls.current.forEach((url) => URL.revokeObjectURL(url));
+    urls.current.clear();
+    setTitle(d.title);
+    setPhotos(d.photos.map((p) => ({ id: p.id, name: p.name, file: p.file as File, url: makeUrl(p.file) })));
+    setOrder(d.order);
+    setLayouts(d.layouts);
+    setStep(d.step);
+    const migrated = migrateStudio(d);
+    setStudio(migrated);
+    setThemeId(migrated.occasionId);
+    setCloudProjectId(d.cloudProjectId);
+  };
+
   // Restore a draft saved in this browser.
   useEffect(() => {
     const activeUrls = urls.current;
     loadLocalDraft()
-      .then((d) => {
-        if (!d) return;
-        setTitle(d.title);
-        setPhotos(d.photos.map((p) => ({ id: p.id, name: p.name, file: p.file as File, url: makeUrl(p.file) })));
-        setOrder(d.order);
-        setLayouts(d.layouts);
-        setStep(d.step);
-        setStudio(migrateStudio(d));
-        setCloudProjectId(d.cloudProjectId);
-      })
+      .then((d) => { if (d) applyDraft(d); })
       .catch(() => setSaveStatus("Your saved draft could not be loaded in this browser."))
       .finally(() => setLoaded(true));
     return () => {
@@ -181,6 +188,11 @@ function CreateBookPage() {
     pendingSave.current = setTimeout(() => { pendingSave.current = null; void persistRef.current(false); }, 400);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, title, photos, order, layouts, step, studio, cloudProjectId]);
+  /** Writes any unsaved change now, so a book is complete in the store before it is put away or swapped. */
+  const saveNow = async () => {
+    if (pendingSave.current) { clearTimeout(pendingSave.current); pendingSave.current = null; }
+    if (loaded) await persistRef.current(false);
+  };
   useEffect(() => {
     const flush = () => {
       if (!pendingSave.current) return;
@@ -229,7 +241,8 @@ function CreateBookPage() {
     return <>
       <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
-      onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} onOrder={() => setOrderOpen(true)} />
+      onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} onOrder={() => setOrderOpen(true)}
+      draftsSlot={<DraftsButton beforeSwitch={saveNow} onOpened={(d) => { applyDraft(d); setSaveStatus(`Opened "${d.studio?.front.title || d.title || "Untitled book"}".`); }} onNew={async () => { await saveNow(); await startNewDraft(); void navigate({ to: "/themes" }); }} />} />
       <OrderBookDialog open={orderOpen} onOpenChange={setOrderOpen} title={title} design={studio}
         photos={photos.map((p) => ({ id: p.id, file: p.file }))} cloudProjectId={cloudProjectId} onSaved={setCloudProjectId}
         onFillPages={(target) => setStudio((s) => s ? { ...s, pages: padStudioPages(s.pages, target) } : s)} />

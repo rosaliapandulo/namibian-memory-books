@@ -6,7 +6,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { printedPagesFor, type CoverId, type SizeId } from "@/lib/catalog";
 import { PHOTO_BUCKET, uploadPhoto } from "@/lib/photos";
-import { saveLocalDraft, type StoredPhoto } from "./local-draft";
+import { saveLocalDraft, startNewDraft, type StoredPhoto } from "./local-draft";
 import { studioUsedImageIds, type StudioDesign } from "./studio";
 
 /** The editor lays out square pages, so only square sizes can be ordered from it. */
@@ -153,6 +153,8 @@ export async function loadAccountProjectIntoDraft(projectId: string, onProgress?
     photos.push({ id: row.id, name: row.file_name, file: blob });
     onProgress?.({ done: i + 1, total: rows?.length ?? 0 });
   }
+  // Keep whatever book is open in this browser (it moves to the list of books) before the account copy takes its place.
+  await startNewDraft(projectId);
   await saveLocalDraft({
     title: project.title,
     photos,

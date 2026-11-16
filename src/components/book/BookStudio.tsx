@@ -45,6 +45,8 @@ type Props = {
   design: StudioDesign; photos: CreationPhoto[]; order: string[]; saveStatus: string;
   onChange: (design: StudioDesign) => void; onOrderChange: (order: string[]) => void;
   onSave: () => Promise<void>; onBack: () => void; onDesigns: () => void;
+  /** The "My books" control (list of books kept in this browser), shown beside Save draft. */
+  draftsSlot?: React.ReactNode;
   onAddPhotos?: (files: File[]) => string[];
   onOrder?: () => void;
 };
@@ -96,7 +98,7 @@ function PhotoAdjustments({ onStart }: { onStart: () => void }) {
   return <Button variant="outline" className="w-full" onClick={onStart}>Adjust crop</Button>;
 }
 
-export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder }: Props) {
+export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder, draftsSlot }: Props) {
   const [photoMode, setPhotoMode] = useState<PhotoEditMode>("frame");
   const [coverEl, setCoverEl] = useState<CoverElement | null>(null);
   const [pageEl, setPageEl] = useState<string | null>(null);
@@ -307,6 +309,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         <Button variant="ghost" size="icon-sm" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
         <Button variant="ghost" size="icon-sm" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button>
         <Button variant="ghost" size="sm" onClick={onDesigns}><LayoutGrid /><span className="hidden sm:inline">Designs</span></Button>
+        {draftsSlot}
         <Button variant="outline" size="sm" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span>{saving ? "Saving…" : "Save draft"}</span></Button>
         <Button size="sm" variant="outline" onClick={() => setPreview(true)}><Eye /><span className="hidden sm:inline">Preview book</span><span className="sm:hidden">Preview</span></Button>
         {onOrder && <Button size="sm" className="studio-cart-btn" onClick={onOrder}><ShoppingBag /><span>Add to cart</span></Button>}

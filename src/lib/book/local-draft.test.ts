@@ -36,3 +36,41 @@ describe("Draft store v2 split", () => {
     expect(joined.order).toEqual(["a"]);
   });
 });
+
+describe("Several books in one browser", () => {
+  const rec = (over: Record<string, unknown> = {}) => ({ title: "Trip", photos: [{ id: "a", name: "a.jpg" }, { id: "b", name: "b.jpg" }], order: ["a", "b"], layouts: [], step: "editor" as const, savedAt: "2026-11-16T10:00:00.000Z", draftId: "d1", ...over });
+
+  it("summarises a book by its cover title, then its draft title, then a fallback", async () => {
+    const { summarizeDraft } = await import("./local-draft");
+    const { migrateStudio } = await import("./studio");
+    const studio = migrateStudio({ title: "Etosha 2026", order: ["a", "b"], layouts: [] });
+    expect(summarizeDraft(rec({ studio }), true)).toMatchObject({ id: "d1", title: "Etosha 2026", photos: 2, active: true, fromAccount: false });
+    expect(summarizeDraft(rec(), false).title).toBe("Trip");
+    expect(summarizeDraft(rec({ title: "  " }), false).title).toBe("Untitled book");
+    expect(summarizeDraft(rec({ cloudProjectId: "p1" }), false).fromAccount).toBe(true);
+  });
+
+  it("only keeps a book that has a design or a photo", async () => {
+    const { hasDraftContent } = await import("./local-draft");
+    expect(hasDraftContent(undefined)).toBe(false);
+    expect(hasDraftContent(rec({ photos: [] }))).toBe(false);
+    expect(hasDraftContent(rec())).toBe(true);
+  });
+
+  it("lists the photos every book still needs, so one book's cleanup never removes another's", async () => {
+    const { referencedPhotoIds } = await import("./local-draft");
+    const ids = referencedPhotoIds([rec(), rec({ draftId: "d2", photos: [{ id: "b", name: "b.jpg" }, { id: "c", name: "c.jpg" }] })]);
+    expect([...ids].sort()).toEqual(["a", "b", "c"]);
+  });
+
+  it("renames the draft and the cover title together", async () => {
+    const { renamedRecord } = await import("./local-draft");
+    const { migrateStudio } = await import("./studio");
+    const studio = migrateStudio({ title: "Old name", order: [], layouts: [] });
+    const out = renamedRecord(rec({ studio }), "  New name  ");
+    expect(out.title).toBe("New name");
+    expect(out.studio?.front.title).toBe("New name");
+    expect(studio.front.title).toBe("Old name");
+    expect(renamedRecord(rec(), "x".repeat(200)).title).toHaveLength(120);
+  });
+});

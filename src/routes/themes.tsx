@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Menu, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { loadLocalDraft } from "@/lib/book/local-draft";
+import { loadLocalDraft, startNewDraft } from "@/lib/book/local-draft";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
 import { DESIGN_TEMPLATES, type DesignTemplate } from "@/lib/book/design-templates";
@@ -52,7 +52,7 @@ function ThemePicker() {
       .then((d) => { if (d?.studio) setDraft({ title: d.studio.front.title || d.title || "Untitled book" }); })
       .catch(() => undefined);
   }, []);
-  // A draft in progress is never replaced without asking, using an in-page dialog.
+  // A book in progress is put away in My books (never replaced) after asking, using an in-page dialog.
   const guard = (label: string, go: () => void) => (draft ? setPending({ label, go }) : go());
   const theme = getBookTheme(themeId);
   const templates = theme ? getThemeTemplates(theme) : DESIGN_TEMPLATES;
@@ -137,26 +137,12 @@ function ThemePicker() {
           <AlertDialogHeader>
             <AlertDialogTitle>Start a new book?</AlertDialogTitle>
             <AlertDialogDescription>
-              Starting {pending?.label} replaces the cover and pages of "{draft?.title}". Your uploaded photos are kept.
+              "{draft?.title}" is kept in My books (in the editor) so you can come back to it. Starting {pending?.label} opens a new book.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep my book</AlertDialogCancel>
-            <AlertDialogAction onClick={() => pending?.go()}>Start new book</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Start a new book?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Starting {pending?.label} replaces the cover and pages of "{draft?.title}". Your uploaded photos are kept.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep my book</AlertDialogCancel>
-            <AlertDialogAction onClick={() => pending?.go()}>Start new book</AlertDialogAction>
+            <AlertDialogCancel>Keep working on it</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { const go = pending?.go; void startNewDraft().catch(() => undefined).then(() => go?.()); }}>Start new book</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
