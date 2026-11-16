@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
 import { DESIGN_TEMPLATES, type DesignTemplate } from "@/lib/book/design-templates";
 import { BOOK_THEMES, getBookTheme, getThemeTemplates, themeForTemplate } from "@/lib/book/themes";
-import { DESIGN_SAMPLES, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
-import hero from "@/assets/hero-photobook.jpg";
-import covers from "@/assets/covers-stack.jpg";
+import { sampleImages, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
+import { StudioPageView } from "@/components/book/StudioBook";
+import { newStudioPage } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/themes")({
@@ -24,21 +24,17 @@ export const Route = createFileRoute("/themes")({
   component: ThemePicker,
 });
 
-/** Two small sample spreads drawn with the template's own page colours. */
+/** A small sample spread drawn with the real page renderer, the template's colours and placeholder art. */
 function SampleSpread({ template, flip }: { template: DesignTemplate; flip?: boolean }) {
-  const main = DESIGN_SAMPLES[template.sample];
-  const pal = template.palette;
+  const images = sampleImages(template);
+  const layouts = template.layouts.length ? template.layouts : (["full", "two-rows"] as const);
+  const pages = [0, 1].map((i) => {
+    const layout = layouts[(i + (flip ? 2 : 0)) % layouts.length]!;
+    return { ...newStudioPage(layout, ["s1", "s2", "s3", "s4"].slice(i, i + 3)), text: i === 0 ? template.sampleCaption : "" };
+  });
   return (
-    <div className="grid aspect-[2/1] grid-cols-2 gap-px overflow-hidden rounded-sm bg-border shadow-soft">
-      <div className="p-[6%]" style={{ background: pal.paper }}>
-        <img src={flip ? hero : main} alt="" className="h-full w-full object-cover" />
-      </div>
-      <div className="grid grid-rows-2 gap-[6%] p-[6%]" style={{ background: pal.paper }}>
-        <img src={flip ? main : covers} alt="" className="h-full w-full object-cover" />
-        <div className="flex items-center justify-center">
-          <span className="h-0.5 w-1/2 rounded" style={{ background: pal.accent }} />
-        </div>
-      </div>
+    <div className="studio-open-book pointer-events-none">
+      {pages.map((page) => <StudioPageView key={page.id} palette={template.palette} font={template.cover.font} page={page} images={images} />)}
     </div>
   );
 }

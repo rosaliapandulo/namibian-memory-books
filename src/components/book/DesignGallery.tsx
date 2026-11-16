@@ -27,7 +27,7 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
     <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {BOOK_THEMES.map((t) => <li key={t.id}>
         <Button variant="ghost" onClick={() => { setTheme(t); onThemeChange?.(t.id); window.scrollTo({ top: 0 }); }} className="group flex h-full w-full flex-col items-stretch gap-0 overflow-hidden whitespace-normal rounded-md border border-border bg-card p-0 text-left transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <img src={SAMPLES[t.sample]} alt="" className="aspect-[4/3] w-full object-cover" loading="lazy" />
+          <span className="pointer-events-none flex aspect-[4/3] w-full items-center justify-center bg-secondary/60 p-4">{getThemeTemplates(t)[0] && <span className="block w-1/2"><StudioTemplatePreview template={getThemeTemplates(t)[0]!} /></span>}</span>
           <span className="block p-3"><span className="block text-lg leading-tight">{t.name}</span><span className="mt-1 block text-xs text-muted-foreground">{t.description}</span></span>
         </Button>
       </li>)}
