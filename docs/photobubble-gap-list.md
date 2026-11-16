@@ -118,6 +118,13 @@ Observed in a browser on the public site, no account used.
   Add to cart); "Order" is now "Add to cart" in the top bar.
 - All images, text and code are our own. No Photobubble assets or scripts were copied.
 
+## Ask Lovable (database changes we must not make by hand)
+
+- `place_order` RPC: create the order, its items, lock the projects and clear the cart in one transaction.
+  Until then `placeOrder` checks every step and rolls back by hand.
+- A CHECK or trigger keeping `projects.page_count` equal to the printed count of `design.pages`
+  (the server already refuses to price below it).
+
 ## Before launch: TODO
 
 - [ ] **Re-enable sign-in.** A temporary dev-only bypass lives in `src/lib/dev-auth.ts`

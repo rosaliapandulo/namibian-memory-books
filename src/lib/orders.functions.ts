@@ -120,9 +120,18 @@ export const placeOrder = createServerFn({ method: "POST" })
       throw new Error(itemsError.message);
     }
 
-    // Lock the ordered designs so the printed version matches what was paid for.
-    await supabaseAdmin.from("projects").update({ status: "ordered" }).in("id", projectIds);
-    await supabaseAdmin.from("cart_items").delete().eq("user_id", userId);
+    // Lock the ordered designs so the printed version matches what was paid for. These steps are not
+    // one database transaction (that needs an RPC from Lovable), so on failure undo the order and items
+    // and restore the projects, leaving the cart intact for a clean retry instead of a double order.
+    const rollback = async () => {
+      await supabaseAdmin.from("order_items").delete().eq("order_id", order.id);
+      await supabaseAdmin.from("orders").delete().eq("id", order.id);
+      await supabaseAdmin.from("projects").update({ status: "draft" }).in("id", projectIds);
+    };
+    const { error: lockError } = await supabaseAdmin.from("projects").update({ status: "ordered" }).in("id", projectIds);
+    if (lockError) { await rollback(); throw new Error(`Could not place the order: ${lockError.message}`); }
+    const { error: cartClearError } = await supabaseAdmin.from("cart_items").delete().eq("user_id", userId);
+    if (cartClearError) { await rollback(); throw new Error(`Could not place the order: ${cartClearError.message}`); }
 
     // Remember delivery details for next time.
     await supabase
