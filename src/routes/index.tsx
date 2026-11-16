@@ -8,6 +8,7 @@ import { DESIGN_TEMPLATES, getDesignTemplate } from "@/lib/book/design-templates
 import { COVERS, PRICES_SHOWN, priceLabel, startingPriceCents } from "@/lib/catalog";
 import { StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import { Countdown, ProductCard } from "@/components/site/ShopBits";
+import { SampleBook } from "@/components/site/SampleBook";
 import { BEST_SELLERS, COUNTDOWN, SHOP_CATEGORIES } from "@/lib/shop";
 
 export const Route = createFileRoute("/")({
@@ -72,6 +73,8 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <SampleBook />
 
       {/* Category tiles */}
       <section className="container-page grid grid-cols-2 gap-3 py-6 sm:gap-4 md:grid-cols-4">

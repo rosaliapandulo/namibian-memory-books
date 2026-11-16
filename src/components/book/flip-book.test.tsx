@@ -1,0 +1,70 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { migrateStudio, newStudioPage } from "@/lib/book/studio";
+
+const loader = vi.hoisted(() => ({ loadPageFlip: vi.fn() }));
+vi.mock("@/lib/book/page-flip-loader", () => loader);
+
+import { FlipBook } from "./FlipBook";
+
+const design = (pageCount: number) => ({ ...migrateStudio({ title: "Etosha", order: [], layouts: [] }), pages: Array.from({ length: pageCount }, () => newStudioPage("full")) });
+
+class FakeEngine {
+  static last: FakeEngine | null = null;
+  items: HTMLElement[] = [];
+  handlers: Record<string, (e: { data: unknown }) => void> = {};
+  destroyed = false;
+  constructor(public el: HTMLElement, public settings: Record<string, unknown>) { FakeEngine.last = this; }
+  loadFromHTML(items: HTMLElement[]) { this.items = items; }
+  on(event: string, cb: (e: { data: unknown }) => void) { this.handlers[event] = cb; return this; }
+  getCurrentPageIndex() { return 0; }
+  getOrientation() { return "landscape" as const; }
+  flipNext() {} flipPrev() {} flip() {} turnToPage() {} update() {} getPageCount() { return this.items.length; }
+  destroy() { this.destroyed = true; }
+}
+
+describe("FlipBook", () => {
+  beforeEach(() => { FakeEngine.last = null; loader.loadPageFlip.mockReset(); });
+
+  it("shows the fallback when the page-turn engine cannot load", async () => {
+    loader.loadPageFlip.mockRejectedValue(new Error("blocked"));
+    render(<FlipBook design={design(4)} images={{}} fallback={<p>Plain preview</p>} />);
+    await waitFor(() => expect(screen.getByText("Plain preview")).toBeTruthy());
+  });
+
+  it("hands the engine every sheet, with hard covers, and starts on the front cover", async () => {
+    loader.loadPageFlip.mockResolvedValue(FakeEngine);
+    render(<FlipBook design={design(4)} images={{}} />);
+    await waitFor(() => expect(FakeEngine.last?.items.length).toBe(6));
+    const items = FakeEngine.last!.items;
+    expect(items[0]!.getAttribute("data-density")).toBe("hard");
+    expect(items[5]!.getAttribute("data-density")).toBe("hard");
+    expect(items[2]!.getAttribute("data-density")).toBeNull();
+    await waitFor(() => expect(screen.getAllByText("Front cover").length).toBeGreaterThan(0));
+    expect(FakeEngine.last!.settings["showCover"]).toBe(true);
+  });
+
+  it("pads an odd book with a blank page so spreads pair up", async () => {
+    loader.loadPageFlip.mockResolvedValue(FakeEngine);
+    render(<FlipBook design={design(3)} images={{}} />);
+    await waitFor(() => expect(FakeEngine.last?.items.length).toBe(6));
+  });
+
+  it("offers a plain-text list of the pages", async () => {
+    loader.loadPageFlip.mockResolvedValue(FakeEngine);
+    render(<FlipBook design={design(2)} images={{}} />);
+    await waitFor(() => expect(FakeEngine.last).not.toBeNull());
+    screen.getByRole("button", { name: "List view" }).click();
+    await waitFor(() => expect(screen.getByRole("list", { name: "Pages in this book" })).toBeTruthy());
+    expect(screen.getByText("Page 1: no photos")).toBeTruthy();
+  });
+
+  it("tears the engine down when it is removed", async () => {
+    loader.loadPageFlip.mockResolvedValue(FakeEngine);
+    const { unmount } = render(<FlipBook design={design(2)} images={{}} />);
+    await waitFor(() => expect(FakeEngine.last).not.toBeNull());
+    const engine = FakeEngine.last!;
+    unmount();
+    expect(engine.destroyed).toBe(true);
+  });
+});

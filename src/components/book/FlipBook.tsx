@@ -1,0 +1,247 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { ChevronLeft, ChevronRight, List, BookOpen, Volume2, VolumeX, ZoomIn, ZoomOut, Play, Pause } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { StudioCoverView, StudioPageView } from "./StudioBook";
+import { describeSheet, flipLabel, flipSheets, visibleSheetIndexes, type FlipSheet } from "@/lib/book/flip-pages";
+import { loadPageFlip, type PageFlipApi } from "@/lib/book/page-flip-loader";
+import type { StudioDesign } from "@/lib/book/studio";
+import type { RenderImage } from "@/lib/book/types";
+import { cn } from "@/lib/utils";
+
+const SOUND_KEY = "nmb-flip-sound";
+
+/** A soft paper sound (and a short buzz on phones). Silent until the visitor turns sound on. */
+function whoosh(hard: boolean, ctxRef: { current: AudioContext | null }) {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ac = (ctxRef.current ??= new Ctx());
+    const length = Math.floor(ac.sampleRate * (hard ? 0.34 : 0.26));
+    const buffer = ac.createBuffer(1, length, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const source = ac.createBufferSource(), filter = ac.createBiquadFilter(), gain = ac.createGain();
+    source.buffer = buffer;
+    filter.type = hard ? "lowpass" : "bandpass";
+    filter.frequency.setValueAtTime(hard ? 700 : 1400, ac.currentTime);
+    filter.frequency.linearRampToValueAtTime(hard ? 300 : 3600, ac.currentTime + 0.25);
+    gain.gain.setValueAtTime(0.0001, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(hard ? 0.35 : 0.16, ac.currentTime + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.3);
+    source.connect(filter); filter.connect(gain); gain.connect(ac.destination); source.start();
+  } catch { /* audio blocked: stay silent */ }
+  try { navigator.vibrate?.(hard ? 18 : 9); } catch { /* no haptics on this device */ }
+}
+
+const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+function SheetView({ sheet, design, images }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
+  if (sheet.kind === "page") return <StudioPageView palette={design.palette} font={design.front.font} page={design.pages[sheet.index]!} images={images} />;
+  if (sheet.kind === "blank") return <div className="book-page aspect-square w-full" style={{ background: "var(--studio-paper)" }} />;
+  return <StudioCoverView palette={design.palette} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
+}
+
+type Props = {
+  design: StudioDesign;
+  images: Record<string, RenderImage>;
+  /** Shown if the page-turn engine cannot load (blocked script, very old browser). */
+  fallback?: ReactNode;
+  /** Turn a few pages by itself while the book is on screen (home page). Stops at the first touch. */
+  autoplay?: boolean;
+  label?: string;
+  className?: string;
+};
+
+/**
+ * A book that turns pages: drag or swipe a corner, use the arrows or the keyboard. Pages are drawn by the same
+ * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
+ * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
+ */
+export function FlipBook({ design, images, fallback, autoplay = false, label = "Book preview", className }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const pf = useRef<PageFlipApi | null>(null);
+  const audio = useRef<AudioContext | null>(null);
+  const soundRef = useRef(false);
+  const tour = useRef<{ on: boolean; step: number; timer: ReturnType<typeof setTimeout> | null }>({ on: false, step: 0, timer: null });
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [position, setPosition] = useState(0);
+  const [orientation, setOrientation] = useState<"landscape" | "portrait">("landscape");
+  const [listOn, setListOn] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [tourOn, setTourOn] = useState(false);
+  const sheets = flipSheets(design);
+  const total = sheets.length;
+
+  useEffect(() => {
+    try { const on = localStorage.getItem(SOUND_KEY) === "1"; setSound(on); soundRef.current = on; } catch { /* storage blocked */ }
+  }, []);
+  const toggleSound = () => {
+    const next = !sound;
+    setSound(next); soundRef.current = next;
+    try { localStorage.setItem(SOUND_KEY, next ? "1" : "0"); } catch { /* storage blocked */ }
+    if (next) whoosh(false, audio);
+  };
+
+  const stopTour = useCallback(() => {
+    const t = tour.current;
+    t.on = false;
+    if (t.timer) clearTimeout(t.timer);
+    setTourOn(false);
+  }, []);
+
+  /* Build the engine whenever the book itself changes. The engine moves the page elements around, so each
+     page is rendered by its own small React root and the engine only ever sees plain elements. */
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let cancelled = false;
+    const roots: Root[] = [];
+    const wrap = document.createElement("div");
+    host.appendChild(wrap);
+    setState("loading");
+    loadPageFlip().then(async (PageFlip) => {
+      if (cancelled) return;
+      const elements = flipSheets(design).map((sheet) => {
+        const el = document.createElement("div");
+        el.className = "flip-page";
+        if (sheet.kind === "front" || sheet.kind === "back") el.setAttribute("data-density", "hard");
+        const root = createRoot(el);
+        roots.push(root);
+        root.render(<SheetView sheet={sheet} design={design} images={images} />);
+        wrap.appendChild(el);
+        return el;
+      });
+      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+      if (cancelled) return;
+      const reduced = prefersReducedMotion();
+      const api = new PageFlip(wrap, {
+        width: 400, height: 400, size: "stretch", minWidth: 180, maxWidth: 700, minHeight: 180, maxHeight: 700,
+        showCover: true, maxShadowOpacity: 0.55, drawShadow: true, flippingTime: reduced ? 250 : 900, usePortrait: true,
+        startZIndex: 0, autoSize: true, mobileScrollSupport: false, swipeDistance: 24, clickEventForward: true, showPageCorners: true,
+      });
+      api.loadFromHTML(elements);
+      api.on("flip", (e) => { setPosition(Number(e.data)); setOrientation(api.getOrientation()); });
+      api.on("changeOrientation", () => setOrientation(api.getOrientation()));
+      api.on("changeState", (e) => { if (e.data === "flipping" && soundRef.current) whoosh(false, audio); });
+      pf.current = api;
+      setPosition(api.getCurrentPageIndex());
+      setOrientation(api.getOrientation());
+      setState("ready");
+    }).catch(() => { if (!cancelled) setState("failed"); });
+    return () => {
+      cancelled = true;
+      try { pf.current?.destroy(); } catch { /* already gone */ }
+      pf.current = null;
+      queueMicrotask(() => roots.forEach((r) => r.unmount()));
+      host.replaceChildren();
+    };
+  }, [design, images]);
+
+  /* The optional tour: a few pages turn by themselves while the book is on screen, then it waits. */
+  useEffect(() => {
+    if (!autoplay || state !== "ready" || prefersReducedMotion() || !("IntersectionObserver" in window) || !hostRef.current) return;
+    const t = tour.current;
+    t.on = true; t.step = 0; setTourOn(true);
+    const tick = () => {
+      const api = pf.current;
+      if (!api || !t.on) return;
+      if (t.step < 6) { api.flipNext(); t.step++; t.timer = setTimeout(tick, 2300); }
+      else if (t.step === 6) { t.step++; t.timer = setTimeout(() => { if (t.on) { api.flip(0); t.timer = setTimeout(stopTour, 2000); } }, 1800); }
+    };
+    const io = new IntersectionObserver((entries) => {
+      if (t.timer) clearTimeout(t.timer);
+      if (entries[0]?.isIntersecting && t.on && t.step < 7 && !document.hidden) t.timer = setTimeout(tick, 900);
+    }, { threshold: 0.5 });
+    io.observe(hostRef.current);
+    const onHide = () => { if (document.hidden) stopTour(); };
+    document.addEventListener("visibilitychange", onHide);
+    return () => { io.disconnect(); document.removeEventListener("visibilitychange", onHide); if (t.timer) clearTimeout(t.timer); t.on = false; };
+  }, [autoplay, state, stopTour]);
+
+  const next = () => { stopTour(); pf.current?.flipNext(); };
+  const prev = () => { stopTour(); pf.current?.flipPrev(); };
+  const goTo = (i: number) => { stopTour(); setListOn(false); window.setTimeout(() => { try { pf.current?.update(); pf.current?.turnToPage(i); setPosition(i); } catch { /* engine resizing */ } }, 60); };
+  const showList = (on: boolean) => { stopTour(); setListOn(on); if (!on) window.setTimeout(() => { try { pf.current?.update(); } catch { /* engine resizing */ } }, 60); };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.target instanceof HTMLElement && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); } else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+  };
+
+  /* zoom: pinch with two fingers, drag with the mouse, one finger scrolls */
+  const pinch = useRef<{ d: number; s: number } | null>(null);
+  const dist = (t: React.TouchList) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
+  const labelText = flipLabel(position, total, orientation);
+  const inView = visibleSheetIndexes(position, total, orientation);
+  const shift = state === "ready" && orientation === "landscape" ? (position <= 0 ? "-25%" : position >= total - 1 ? "25%" : "0") : "0";
+
+  if (state === "failed") return <>{fallback ?? <p role="alert" className="text-sm text-muted-foreground">The page-turning preview could not load. Please reload the page.</p>}</>;
+
+  return (
+    <div className={cn("flipbook", className)} role="region" aria-roledescription="book" aria-label={label} onKeyDown={onKeyDown}>
+      <div hidden={listOn} className="relative">
+        <div className="transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
+          <div ref={hostRef} className="h-[calc(100vw-2rem)] max-h-[560px] w-full sm:h-[clamp(240px,46vw,540px)]" aria-hidden={state !== "ready"} />
+        </div>
+        {state === "loading" && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Opening the book…</p>}
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-3 left-1/2 h-5 -translate-x-1/2 rounded-[50%] bg-black/25 blur-md transition-[width] duration-500 motion-reduce:transition-none" style={{ width: shift === "0" ? "86%" : "44%" }} />
+      </div>
+      {listOn && (
+        <ol aria-label="Pages in this book" className="grid gap-1 rounded-md border border-border bg-card p-4 pl-10 text-sm">
+          {sheets.map((sheet, i) => (
+            <li key={i}><button type="button" className="min-h-11 text-left text-primary underline underline-offset-4" onClick={() => goTo(i)}>{describeSheet(design, sheet)}</button></li>
+          ))}
+        </ol>
+      )}
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-label="Previous page" disabled={state !== "ready" || listOn || position <= 0} onClick={prev}><ChevronLeft /></Button>
+        <span className="min-w-[9ch] text-center text-sm tabular-nums text-muted-foreground" role="status" aria-live="polite">{labelText}</span>
+        <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-label="Next page" disabled={state !== "ready" || listOn || position >= total - 1} onClick={next}><ChevronRight /></Button>
+        <span className="flex-1" />
+        {autoplay && !prefersReducedMotion() && (
+          <Button type="button" variant="outline" className="h-11 rounded-full" aria-pressed={tourOn} onClick={() => {
+            if (tourOn) { stopTour(); return; }
+            const t = tour.current; t.on = true; t.step = 0; setTourOn(true); pf.current?.flip(0);
+            t.timer = setTimeout(function tick() {
+              const api = pf.current; if (!api || !t.on) return;
+              if (t.step < 6) { api.flipNext(); t.step++; t.timer = setTimeout(tick, 2300); }
+              else { t.timer = setTimeout(stopTour, 1500); }
+            }, 1400);
+          }}>{tourOn ? <Pause /> : <Play />}{tourOn ? "Pause tour" : "Play tour"}</Button>
+        )}
+        <Button type="button" variant="outline" className="h-11 rounded-full" aria-pressed={listOn} onClick={() => showList(!listOn)}>{listOn ? <BookOpen /> : <List />}{listOn ? "Book view" : "List view"}</Button>
+        <Button type="button" variant="outline" className="h-11 rounded-full" disabled={state !== "ready" || listOn} onClick={() => { stopTour(); setZoom(1); setZoomOpen(true); }}><ZoomIn />Zoom</Button>
+        <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-pressed={sound} aria-label={sound ? "Turn page sound off" : "Turn page sound on"} onClick={toggleSound}>{sound ? <Volume2 /> : <VolumeX />}</Button>
+      </div>
+      {autoplay && state === "ready" && !prefersReducedMotion() && <p className="mt-2 text-sm text-muted-foreground" role="status">{tourOn ? "Tour playing. Touch the book, press an arrow key or Pause tour to take over." : "Tour paused. Use the arrows, drag a page corner, or press Play tour."}</p>}
+
+      <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
+        <DialogContent className="max-h-[92vh] max-w-[96vw] overflow-hidden p-4 sm:max-w-5xl">
+          <DialogHeader>
+            <DialogTitle>{labelText}</DialogTitle>
+            <DialogDescription>Drag to move. Pinch, or use the buttons, to zoom.</DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}><ZoomOut /></Button>
+            <span className="min-w-[5ch] text-center text-sm tabular-nums">{Math.round(zoom * 100)}%</span>
+            <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(3, z + 0.25))}><ZoomIn /></Button>
+          </div>
+          <div
+            className="flex max-h-[68vh] cursor-grab overflow-auto rounded-md bg-muted"
+            style={{ touchAction: "pan-x pan-y" }}
+            onTouchStart={(e) => { if (e.touches.length === 2) pinch.current = { d: dist(e.touches), s: zoom }; }}
+            onTouchMove={(e) => { if (pinch.current && e.touches.length === 2) setZoom(Math.min(3, Math.max(0.5, pinch.current.s * dist(e.touches) / pinch.current.d))); }}
+            onTouchEnd={(e) => { if (e.touches.length < 2) pinch.current = null; }}
+            onPointerDown={(e) => { if (e.pointerType !== "mouse") return; const el = e.currentTarget, start = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop }; el.setPointerCapture(e.pointerId); const move = (ev: PointerEvent) => { el.scrollLeft = start.l - (ev.clientX - start.x); el.scrollTop = start.t - (ev.clientY - start.y); }; const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); }; el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); }}
+          >
+            <div className="m-auto flex shrink-0" style={{ zoom }}>
+              {inView.map((i) => <div key={i} className="shrink-0" style={{ width: 520, height: 520 }}><SheetView sheet={sheets[i]!} design={design} images={images} /></div>)}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

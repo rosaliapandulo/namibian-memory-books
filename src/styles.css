@@ -462,3 +462,8 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 }
 /* Empty photo spaces print as plain paper, never as grey boxes. */
 .print-sheet .studio-photo-content:not(:has(img)) { background: transparent !important; }
+
+/* Flip book pages: the engine sizes each page; the renderer inside fills it without its own shadow. */
+.flip-page { overflow: hidden; }
+.flip-page > * { width: 100%; height: 100%; }
+.flip-page .book-page { box-shadow: none; }
