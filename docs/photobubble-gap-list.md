@@ -135,11 +135,15 @@ Observed in a browser on the public site, no account used.
 - [x] Theme picker as a full-screen step (`/themes`), blank book first, category list,
   in-page "start a new book?" dialog instead of browser pop-ups.
 
-- [x] Editor: separate Text, Background and Clipart rail tools. Still to do: Border tool (photo borders) and first-run Help tips.
-- [x] Product-page size (square only) and cover pre-selected in the order step. Still to do: finish and non-square sizes inside the editor.
-4. Photo panel: Autofill (place all photos in order), used/unused filter.
-5. Reorganize view: drag to reorder spreads.
-6. Non-square page shapes in the editor (landscape and A4 portrait).
-7. Reopen account-saved books; rename, duplicate, delete in My books.
-8. Coupons, gift cards, phone-to-desktop QR upload (need schema and business decisions).
-9. Real prices, payment details and printer specs (blocked on the business).
+- [x] Editor: separate Text, Background, Borders and Clipart rail tools. Border tool: thin/thick white or rounded photo borders per page, or on every page.
+- [x] Product page: size and cover carried into the order step, plus finish and quantity. Landscape and A4 portrait are shown as "Soon" until the editor supports them.
+- [x] Photos panel: Autofill (fills every empty spot with unused photos) and an All/Unused/Used filter.
+- [x] Reorganize view: every page as spreads; tap to pick up and tap to place, move left/right, copy, delete. (Tap-to-move instead of drag so it works on tablets.)
+- [x] Blank books start with 20 empty pages.
+- [x] Editor Save also saves to the account when signed in. My books: open in editor on any device, rename, duplicate, delete.
+- [x] Cart: Edit design link; finish shown. Preview mode can place a test order end to end (nothing charged).
+- [ ] First-run Help tips in the editor.
+- [ ] Non-square page shapes in the editor (landscape and A4 portrait).
+- [ ] Coupons, gift cards, phone-to-desktop QR upload (need schema and business decisions).
+- [ ] Real prices, payment details and printer specs (blocked on the business).
+- [ ] Re-enable sign-in (see "Before launch" above); then test real photo upload, reopen, duplicate and delete with a real account.

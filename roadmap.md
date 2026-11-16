@@ -54,4 +54,8 @@
 - [x] Signed-in cart/checkout, My books, My orders and admin orders pages.
 - [x] Editor "Order" step: choose square size, cover and page count, upload photos to the account, add to cart. Verified up to the sign-in prompt; signed-in upload not yet exercised.
 - [x] FAQ, Contact and Delivery & order dates pages (contact details and deadlines stay empty until supplied).
-- [ ] Reopen an account-saved book in the editor on another device; rename/duplicate/delete in My books.
+- [x] Reopen an account-saved book in the editor on another device; rename/duplicate/delete in My books (needs a real signed-in test once sign-in is back on).
+- [x] Storefront in Photobubble's structure: promo strip, countdown hero, category tiles, shop grid, product pages, full-screen theme picker.
+- [x] Editor tool rail (Product, Photos, Text, Background, Borders, Clipart, Layouts, Themes, Preview), Reorganize pages, photo borders, Autofill and used/unused filter.
+- [x] Preview mode (dev/demo only) with sign-in off; full test order path. Re-enable sign-in before launch.
+- Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.
