@@ -125,7 +125,7 @@ describe("Small safety fixes", () => {
     const { safeRedirect } = await import("@/lib/auth");
     expect(safeRedirect("/cart")).toBe("/cart");
     expect(safeRedirect("//evil.com")).toBe("/books");
-    expect(safeRedirect("/\evil.com")).toBe("/books");
+    expect(safeRedirect("/\\evil.com")).toBe("/books");
     expect(safeRedirect("https://evil.com")).toBe("/books");
   });
   it("asks for more pixels on bigger pages", async () => {
