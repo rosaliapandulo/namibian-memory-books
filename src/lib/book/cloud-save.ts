@@ -211,6 +211,7 @@ export async function duplicateAccountProject(projectId: string, userId: string)
     .single();
   if (insError || !copy) throw new Error(insError?.message ?? "Could not copy the book");
 
+  try {
   for (const r of rows ?? []) {
     const newId = idMap.get(r.id)!;
     const swap = (path: string) => path.replace(`/${projectId}/`, `/${copy.id}/`).replace(r.id, newId);
@@ -223,6 +224,11 @@ export async function duplicateAccountProject(projectId: string, userId: string)
       file_name: r.file_name, width: r.width, height: r.height, size_bytes: r.size_bytes,
     });
     if (rowError) throw new Error(rowError.message);
+  }
+  } catch (err) {
+    // Never leave a half-made copy behind.
+    await deleteAccountProject(copy.id).catch(() => undefined);
+    throw err;
   }
   return copy.id;
 }

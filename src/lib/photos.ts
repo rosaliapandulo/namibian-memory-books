@@ -5,8 +5,12 @@ export const PHOTO_BUCKET = "photos";
 export const PROOF_BUCKET = "payment-proofs";
 export const ACCEPTED_IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/heic,image/heif";
 export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
-/** Shorter side below this prints soft at our sizes (≈150 dpi at 20 cm). */
+/** Shorter side below this prints soft on a 20 cm page (≈150 dpi). */
 export const LOW_RES_PX = 1200;
+/** Minimum shorter side for ≈150 dpi, by page width in cm (a full-page photo). */
+export function lowResThresholdPx(pageWidthCm = 20): number {
+  return Math.round((pageWidthCm / 2.54) * 150 / 10) * 10;
+}
 
 export interface ProjectImage {
   id: string;
@@ -120,6 +124,7 @@ export function useSignedUrls(bucket: string, paths: string[]) {
   });
 }
 
-export function isLowRes(img: { width: number; height: number }) {
-  return Math.min(img.width, img.height) > 0 && Math.min(img.width, img.height) < LOW_RES_PX;
+export function isLowRes(img: { width: number; height: number }, pageWidthCm = 20) {
+  const short = Math.min(img.width, img.height);
+  return short > 0 && short < Math.max(LOW_RES_PX, lowResThresholdPx(pageWidthCm));
 }

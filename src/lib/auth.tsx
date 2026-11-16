@@ -81,6 +81,7 @@ export function useSignOut() {
 /** Only allow same-origin relative paths as post-login destinations. */
 export function safeRedirect(value: unknown): string {
   if (typeof value !== "string") return "/books";
-  if (!value.startsWith("/") || value.startsWith("//")) return "/books";
+  // Only same-origin paths: reject protocol-relative ("//x") and backslash tricks ("/\x", "\x").
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/books";
   return value;
 }

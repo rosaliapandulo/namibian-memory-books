@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FINISHES, PRODUCT_CHOICE_KEY, type FinishId } from "@/lib/shop";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
@@ -80,7 +80,13 @@ export function OrderBookDialog({
   const pages = printedPageCount(design.pages.length);
   const blank = blankPagesNote(design.pages.length);
 
+  const submitting = useRef(false);
   const submit = async () => {
+    if (!user || pages === null || submitting.current) return;
+    submitting.current = true;
+    try { await submitOnce(); } finally { submitting.current = false; }
+  };
+  const submitOnce = async () => {
     if (!user || pages === null) return;
     if (AUTH_BYPASS) {
       // Preview mode: keep the cart in this browser, upload nothing.

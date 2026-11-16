@@ -119,3 +119,19 @@ describe("Upload retry", () => {
     await expect(withRetry(async () => { throw new Error("down"); }, 2, undefined, 0)).rejects.toThrow("down");
   });
 });
+
+describe("Small safety fixes", () => {
+  it("only redirects to same-site paths after sign-in", async () => {
+    const { safeRedirect } = await import("@/lib/auth");
+    expect(safeRedirect("/cart")).toBe("/cart");
+    expect(safeRedirect("//evil.com")).toBe("/books");
+    expect(safeRedirect("/\evil.com")).toBe("/books");
+    expect(safeRedirect("https://evil.com")).toBe("/books");
+  });
+  it("asks for more pixels on bigger pages", async () => {
+    const { isLowRes, lowResThresholdPx } = await import("@/lib/photos");
+    expect(lowResThresholdPx(30)).toBe(1770);
+    expect(isLowRes({ width: 1500, height: 1500 }, 20)).toBe(false);
+    expect(isLowRes({ width: 1500, height: 1500 }, 30)).toBe(true);
+  });
+});
