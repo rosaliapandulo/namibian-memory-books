@@ -4,6 +4,9 @@ import type { StudioDesign } from "./studio";
 // its real specification (trim sizes, bleed, whether covers are separate files or one spread with a spine).
 // Everything that depends on that lives in this file, so correcting it is a one-place change.
 
+/** Set to true once the print partner has confirmed the numbers in this file. */
+export const PRINT_SPEC_CONFIRMED = false;
+
 /** Finished (trim) size in millimetres of each square book size we can print. */
 export const TRIM_MM = { "square-20": 200, "square-30": 300 } as const;
 export type PrintSizeId = keyof typeof TRIM_MM;

@@ -6,6 +6,7 @@ import { AccountGate, StatusPill } from "@/components/site/AccountGate";
 import { useAllOrders, useUpdateOrder, type OrderRow } from "@/lib/account-data";
 import { useIsAdmin } from "@/lib/auth";
 import { notifyOrderStatus } from "@/lib/orders.functions";
+import { LaunchChecklist } from "@/components/site/LaunchChecklist";
 import { formatNAD } from "@/lib/catalog";
 import {
   ORDER_STATUSES,
@@ -71,6 +72,7 @@ function AdminPage() {
           </select>
         </label>
       </div>
+      <LaunchChecklist />
       {orders.isLoading && <Loader2 className="mt-10 h-6 w-6 animate-spin" aria-label="Loading" />}
       {orders.error && <p className="mt-6 text-destructive">Could not load orders.</p>}
       {orders.data && rows.length === 0 && (
