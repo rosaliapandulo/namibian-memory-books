@@ -4,6 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
 import { deleteAccountProject, duplicateAccountProject, loadAccountProjectIntoDraft, renameAccountProject } from "@/lib/book/cloud-save";
 import { useAuth } from "@/lib/auth";
+import { loadLocalDraft } from "@/lib/book/local-draft";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -42,10 +44,20 @@ function BooksPage() {
     setBusy(`${id}:${label}`);
     try { await fn(); } catch (err) { toast.error(err instanceof Error ? err.message : "Something went wrong"); } finally { setBusy(null); }
   };
-  const open = (id: string) => run(id, "open", async () => {
+  const [replacing, setReplacing] = useState<{ id: string; title: string; savedAt: string } | null>(null);
+  const openNow = (id: string) => run(id, "open", async () => {
     await loadAccountProjectIntoDraft(id);
     void navigate({ to: "/create", search: {} });
   });
+  // Opening replaces the one book kept in this browser, so ask first unless it is this same book.
+  const open = async (id: string) => {
+    const draft = await loadLocalDraft().catch(() => undefined);
+    if (draft?.studio && draft.cloudProjectId !== id) {
+      setReplacing({ id, title: draft.studio.front.title || draft.title || "Untitled book", savedAt: draft.savedAt });
+      return;
+    }
+    void openNow(id);
+  };
   const rename = (id: string, current: string) => {
     const title = window.prompt("Rename this book", current);
     if (title === null || title.trim() === current) return;
@@ -56,6 +68,21 @@ function BooksPage() {
   const remove = (id: string) => run(id, "delete", async () => { await deleteAccountProject(id); setConfirmDelete(null); await qc.invalidateQueries({ queryKey: ["projects"] }); toast.success("Book deleted"); });
   return (
     <section className="container-page py-12 md:py-16">
+      <AlertDialog open={replacing !== null} onOpenChange={(o) => !o && setReplacing(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Replace the book on this device?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This browser is holding "{replacing?.title}", last saved {replacing ? new Date(replacing.savedAt).toLocaleString() : ""}.
+              Opening another book replaces it here. If it isn't saved to your account, open it and press Save first.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (replacing) void openNow(replacing.id); setReplacing(null); }}>Replace and open</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <h1 className="text-4xl md:text-5xl">My books</h1>
 
       <div className="mt-8 rounded-lg border border-dashed border-border bg-card p-6">
@@ -91,7 +118,7 @@ function BooksPage() {
                 {p.page_count} pages
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => open(p.id)}>
+                <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void open(p.id)}>
                   {busy === `${p.id}:open` ? <Loader2 className="animate-spin" /> : null}Open in editor
                 </Button>
                 <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => rename(p.id, p.title)}><Pencil />Rename</Button>
