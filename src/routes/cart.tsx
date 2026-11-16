@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AccountGate } from "@/components/site/AccountGate";
-import { useCart } from "@/lib/cart";
+import { useAddToCart, useCart } from "@/lib/cart";
+import { useAuth } from "@/lib/auth";
+import { SavedForLater } from "@/components/site/SavedForLater";
+import { savedFromCartRow, useSavedForLater, type SavedItem } from "@/lib/saved-for-later";
 import { useCartActions } from "@/lib/account-data";
 import {
   DELIVERY_OPTIONS,
@@ -23,7 +26,7 @@ import {
 } from "@/lib/catalog";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import { placeOrder } from "@/lib/orders.functions";
-import { AUTH_BYPASS, placePreviewOrder } from "@/lib/dev-auth";
+import { AUTH_BYPASS, placePreviewOrder, restorePreviewCartItem, type PreviewCartItem } from "@/lib/dev-auth";
 import { blankPagesNote, loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
 
 export const Route = createFileRoute("/cart")({
@@ -54,6 +57,46 @@ function CartPage() {
   // Preview mode shows the whole flow with nothing charged; real payment methods stay off until configured.
   const [payment, setPayment] = useState<string>(availableMethods[0]?.id ?? (AUTH_BYPASS ? "preview" : ""));
   const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
+  const addToCart = useAddToCart();
+  const saved = useSavedForLater(user?.id);
+  const [savedBusy, setSavedBusy] = useState<string | null>(null);
+
+  /** Takes a book out of the order but keeps it in this list; it stays in My books. */
+  const saveForLater = async (item: NonNullable<typeof cart.data>[number]) => {
+    const p = item.projects;
+    if (!p) return;
+    setSavedBusy(item.project_id);
+    try {
+      const entry = savedFromCartRow({ project_id: item.project_id, quantity: item.quantity, projects: p }, AUTH_BYPASS ? (item as unknown as PreviewCartItem) : undefined);
+      if (!saved.save(entry)) throw new Error("This browser could not keep the list. Nothing was changed.");
+      try { await actions.remove(item.id); } catch (err) { saved.drop(item.project_id); throw err; }
+      toast.success(`"${entry.title}" is saved for later.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save it for later");
+    } finally {
+      setSavedBusy(null);
+    }
+  };
+  const moveToCart = async (item: SavedItem) => {
+    setSavedBusy(item.projectId);
+    try {
+      if (AUTH_BYPASS) {
+        if (!item.previewItem) throw new Error("This preview book can't be put back. Start it again from the editor.");
+        restorePreviewCartItem(item.previewItem);
+        await cart.refetch();
+      } else {
+        await addToCart(item.projectId, item.quantity);
+      }
+      saved.drop(item.projectId);
+      toast.success(`"${item.title}" is back in your cart.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "That book is no longer available. Open My books to check it.");
+    } finally {
+      setSavedBusy(null);
+    }
+  };
+  const savedList = <SavedForLater items={saved.items} busyId={savedBusy} onMove={(i) => void moveToCart(i)} onDrop={(i) => saved.drop(i.projectId)} />;
 
   if (cart.isLoading) {
     return (
@@ -78,6 +121,7 @@ function CartPage() {
             <Link to="/books">My books</Link>
           </Button>
         </div>
+        {savedList}
       </section>
     );
   }
@@ -189,6 +233,7 @@ function CartPage() {
                   <span className="w-32 text-right font-display text-lg">
                     {totals ? priceLabel(totals.items[idx]!.lineTotalCents) : "—"}
                   </span>
+                  <Button size="sm" variant="outline" disabled={savedBusy === item.project_id} onClick={() => void saveForLater(item)}>Save for later</Button>
                   <Button
                     size="icon"
                     variant="ghost"
@@ -201,6 +246,7 @@ function CartPage() {
               );
             })}
           </ul>
+          {savedList}
 
           <form id="checkout" onSubmit={onSubmit} className="space-y-8">
             <fieldset className="space-y-3">

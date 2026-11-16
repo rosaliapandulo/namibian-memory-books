@@ -61,6 +61,13 @@ export function addPreviewCartItem(p: { title: string; size: string; cover: stri
   ]);
 }
 
+/** Puts a row that was set aside ("save for later") back in the preview cart. */
+export function restorePreviewCartItem(item: PreviewCartItem) {
+  const cart = readPreviewCart();
+  if (cart.some((i) => i.id === item.id)) return;
+  writePreviewCart([...cart, item]);
+}
+
 export function setPreviewQuantity(id: string, quantity: number) {
   writePreviewCart(readPreviewCart().map((i) => (i.id === id ? { ...i, quantity } : i)));
 }
