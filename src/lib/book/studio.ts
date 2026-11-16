@@ -291,15 +291,33 @@ export function studioUsedImageIds(design: StudioDesign): Set<string> {
   return ids;
 }
 
-/** Fills every empty photo spot (front cover first, then pages in order) with unused photos, in strip order. */
-export function autofillStudio(design: StudioDesign, order: string[]): { design: StudioDesign; placed: number; left: number } {
+/** Layout used for an added page by how many photos go on it. */
+const AUTOFILL_LAYOUT: Record<number, LayoutId> = { 1: "full-caption", 2: "two-rows", 3: "feature-left" };
+/** Photos per added page, repeated: a hero page, then pairs and trios, so the book has rhythm. */
+const AUTOFILL_RHYTHM = [1, 2, 3, 2];
+
+/**
+ * Autofill v2: places ALL unused photos. Fills every empty spot (front cover first, then pages in
+ * order), then adds pages with mixed layouts until every photo has a place. One design change, so
+ * a single Undo reverses it.
+ */
+export function autofillStudio(design: StudioDesign, order: string[]): { design: StudioDesign; placed: number; pages: number; added: number } {
   const used = studioUsedImageIds(design);
   const queue = order.filter((id) => !used.has(id));
   const start = queue.length;
   const next = structuredClone(design);
+  const touched = new Set<string>();
   if (!next.front.imageId && queue.length) next.front.imageId = queue.shift() ?? null;
-  for (const page of next.pages) for (const slot of page.slots) if (!slot.imageId && queue.length) slot.imageId = queue.shift() ?? null;
-  return { design: next, placed: start - queue.length, left: queue.length };
+  for (const page of next.pages) for (const slot of page.slots) if (!slot.imageId && queue.length) { slot.imageId = queue.shift() ?? null; touched.add(page.id); }
+  let added = 0;
+  while (queue.length) {
+    const n = Math.min(queue.length, AUTOFILL_RHYTHM[added % AUTOFILL_RHYTHM.length]!);
+    const page = newStudioPage(AUTOFILL_LAYOUT[n]!, queue.splice(0, n));
+    next.pages.push(page);
+    touched.add(page.id);
+    added++;
+  }
+  return { design: next, placed: start - queue.length, pages: touched.size, added };
 }
 
 /** Mixed starter layouts, so a new book does not open as a run of identical caption pages. */

@@ -13,14 +13,21 @@ describe("Autofill and used photos", () => {
     const r = autofillStudio(blankBook(), ["a", "b", "c", "d"]);
     expect(r.design.front.imageId).toBe("a");
     expect(r.design.pages.flatMap((p) => p.slots.map((s) => s.imageId))).toEqual(["b", "c", "d"]);
-    expect(r).toMatchObject({ placed: 4, left: 0 });
+    expect(r).toMatchObject({ placed: 4, added: 0 });
   });
-  it("never moves photos that are already placed and reports what did not fit", () => {
+  it("never moves placed photos, and adds pages until every photo has a place", () => {
     const start = autofillStudio(blankBook(), ["a"]).design;
-    const r = autofillStudio(start, ["a", "b", "c", "d", "e", "f"]);
+    const ids = ["a", ...Array.from({ length: 12 }, (_, i) => `p${i}`)];
+    const r = autofillStudio(start, ids);
     expect(r.design.front.imageId).toBe("a");
-    expect(r.placed).toBe(3);
-    expect(r.left).toBe(2);
+    expect(r.placed).toBe(12);
+    expect(r.added).toBeGreaterThan(0);
+    expect([...studioUsedImageIds(r.design)].sort()).toEqual([...ids].sort());
+    expect(r.design.pages.length).toBe(2 + r.added);
+  });
+  it("says nothing changed when every photo is already in the book", () => {
+    const full = autofillStudio(blankBook(), ["a", "b"]).design;
+    expect(autofillStudio(full, ["a", "b"])).toMatchObject({ placed: 0, added: 0 });
   });
   it("counts photos on covers, cover elements and pages as used", () => {
     const d = autofillStudio(blankBook(), ["a", "b"]).design;
