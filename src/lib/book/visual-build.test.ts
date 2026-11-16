@@ -100,3 +100,11 @@ describe("Blank printed pages warning", () => {
     expect(blankPagesNote(120)).toBeNull();
   });
 });
+
+describe("Printed page count (shared by editor, cart and order pricing)", () => {
+  it("rounds up to the next allowed step and rejects books that are too long", async () => {
+    const { printedPagesFor } = await import("@/lib/catalog");
+    expect([0, 6, 20, 21, 30, 99, 100].map(printedPagesFor)).toEqual([20, 20, 20, 30, 30, 100, 100]);
+    expect(printedPagesFor(101)).toBeNull();
+  });
+});

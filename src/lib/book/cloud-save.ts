@@ -4,7 +4,7 @@
 // design keeps pointing at the same images.
 import type { Json } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
-import { MAX_PAGES, MIN_PAGES, PAGE_STEP, type CoverId, type SizeId } from "@/lib/catalog";
+import { printedPagesFor, type CoverId, type SizeId } from "@/lib/catalog";
 import { PHOTO_BUCKET, uploadPhoto } from "@/lib/photos";
 import { saveLocalDraft, type StoredPhoto } from "./local-draft";
 import type { StudioDesign } from "./studio";
@@ -17,9 +17,7 @@ export const STUDIO_ORDER_SIZES: SizeId[] = ["square-20", "square-30"];
  * allowed step (unused pages print blank). Null when the book is too long.
  */
 export function printedPageCount(interiorPages: number): number | null {
-  if (interiorPages > MAX_PAGES) return null;
-  const pages = Math.max(MIN_PAGES, interiorPages);
-  return MIN_PAGES + Math.ceil((pages - MIN_PAGES) / PAGE_STEP) * PAGE_STEP;
+  return printedPagesFor(interiorPages);
 }
 
 /** Plain-language note when the printed book will have blank pages the customer didn't design. */

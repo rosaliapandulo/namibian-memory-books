@@ -141,6 +141,16 @@ export function getDelivery(id: string) {
   return DELIVERY_OPTIONS.find((d) => d.id === id);
 }
 
+/**
+ * Printed page count for a design with `interiorPages` pages: rounded up to the next allowed step
+ * (unused pages print blank). Null when the book is too long to print.
+ */
+export function printedPagesFor(interiorPages: number): number | null {
+  if (!Number.isFinite(interiorPages) || interiorPages > MAX_PAGES) return null;
+  const pages = Math.max(MIN_PAGES, Math.ceil(interiorPages));
+  return MIN_PAGES + Math.ceil((pages - MIN_PAGES) / PAGE_STEP) * PAGE_STEP;
+}
+
 export function isValidPageCount(pages: number): boolean {
   return (
     Number.isInteger(pages) &&

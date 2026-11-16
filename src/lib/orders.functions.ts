@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { orderTotals, DELIVERY_OPTIONS } from "@/lib/catalog";
+import { orderTotals, DELIVERY_OPTIONS, NAMIBIA_REGIONS, printedPagesFor } from "@/lib/catalog";
 import { isAvailablePaymentMethod } from "@/lib/payments/methods";
 
 const placeOrderInput = z
@@ -22,8 +22,8 @@ const placeOrderInput = z
       if (v.addressLine1.length < 3)
         ctx.addIssue({ code: "custom", path: ["addressLine1"], message: "Street address is required" });
       if (v.town.length < 2) ctx.addIssue({ code: "custom", path: ["town"], message: "Town is required" });
-      if (v.region.length < 2)
-        ctx.addIssue({ code: "custom", path: ["region"], message: "Region is required" });
+      if (!(NAMIBIA_REGIONS as readonly string[]).includes(v.region))
+        ctx.addIssue({ code: "custom", path: ["region"], message: "Choose a region from the list" });
     }
   });
 
@@ -48,6 +48,11 @@ export const placeOrder = createServerFn({ method: "POST" })
       const p = c.projects;
       if (!p || p.user_id !== userId) throw new Error("A book in your cart is no longer available.");
       if (p.status !== "draft") throw new Error(`"${p.title}" has already been ordered.`);
+      // page_count is editable by its owner, so never price below what the design actually needs.
+      const designed = (p.design as { pages?: unknown[] } | null)?.pages?.length ?? 0;
+      const needed = printedPagesFor(designed);
+      if (needed === null) throw new Error(`"${p.title}" has more pages than we can print.`);
+      if (p.page_count < needed) throw new Error(`"${p.title}" needs ${needed} printed pages. Open it and add it to your cart again.`);
       return { cartId: c.id, quantity: c.quantity, project: p };
     });
 
