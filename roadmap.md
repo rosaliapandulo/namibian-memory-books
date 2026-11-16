@@ -68,5 +68,6 @@
 - [x] Several books in one browser: "My books" in the editor lists every book kept here, with open, rename, delete and start-new; starting a new book or opening one from the account puts the current book away instead of replacing it. Photos are stored once and shared. Old single drafts open unchanged.
 - [x] Save for later in the cart: set a book aside, see it under "Saved for later" (also when the cart is empty), move it back or remove it. The book stays in My books; the list is kept in this browser per visitor.
 - [x] Frames clip art: 15 hollow decorative frames and a bunting banner (simple, rounded, stitched, arch, circle, oval, heart, corners, album corners, dotted, scalloped, ornate, leaf wreath, sunburst), two-tone, in a Frames category. 124 pieces in all.
-- [ ] Next in the editor upgrade: redraw the first 10 Namibia pieces as 2-3 colour art, several named drafts, save for later in the cart.
+- [x] The nine Namibian place pieces (dunes, Deadvlei tree, canyon, shipwreck, lighthouse, arch, ghost house, welwitschia, baobab) redrawn as layered two-colour scenes. The elephant is a colour sticker.
+- [ ] Still open in the editor upgrade: non-square pages (blocked on printer specs), print-ready export (blocked on printer specs), Himba/Herero heritage motifs (needs review by a Namibian designer).
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.
