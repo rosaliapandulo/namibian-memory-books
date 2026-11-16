@@ -90,3 +90,13 @@ describe("Starter pages", () => {
     expect(padStudioPages([], 20).length).toBe(20);
   });
 });
+
+describe("Blank printed pages warning", () => {
+  it("explains when a short book prints with blank pages, and is silent when it does not", async () => {
+    const { blankPagesNote } = await import("./cloud-save");
+    expect(blankPagesNote(6)).toEqual({ printed: 20, blank: 14, text: "You designed 6 pages; it prints as 20 (14 blank pages at the end)." });
+    expect(blankPagesNote(23)?.printed).toBe(30);
+    expect(blankPagesNote(20)).toBeNull();
+    expect(blankPagesNote(120)).toBeNull();
+  });
+});

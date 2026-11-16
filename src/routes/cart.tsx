@@ -22,7 +22,7 @@ import {
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import { placeOrder } from "@/lib/orders.functions";
 import { AUTH_BYPASS, placePreviewOrder } from "@/lib/dev-auth";
-import { loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
+import { blankPagesNote, loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -156,6 +156,7 @@ function CartPage() {
                       {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
                       {(p.design as { finish?: string } | null)?.finish ? ` · ${(p.design as { finish: string }).finish === "matte" ? "Matte" : "Gloss"} finish` : ""}
                     </p>
+                    {(() => { const n = (p.design as { pages?: unknown[] } | null)?.pages?.length; const note = n ? blankPagesNote(n) : null; return note ? <p className="mt-1 text-xs text-muted-foreground">{note.text} Use Edit design to fill them.</p> : null; })()}
                     <button type="button" className="mt-1 text-sm text-primary hover:underline" onClick={() => run((async () => {
                       // Preview carts point at the browser draft; real ones reload the account copy first.
                       if (!AUTH_BYPASS) await loadAccountProjectIntoDraft(p.id);

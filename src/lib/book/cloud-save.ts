@@ -22,6 +22,14 @@ export function printedPageCount(interiorPages: number): number | null {
   return MIN_PAGES + Math.ceil((pages - MIN_PAGES) / PAGE_STEP) * PAGE_STEP;
 }
 
+/** Plain-language note when the printed book will have blank pages the customer didn't design. */
+export function blankPagesNote(interiorPages: number): { printed: number; blank: number; text: string } | null {
+  const printed = printedPageCount(interiorPages);
+  if (printed === null || printed <= interiorPages) return null;
+  const blank = printed - interiorPages;
+  return { printed, blank, text: `You designed ${interiorPages} page${interiorPages === 1 ? "" : "s"}; it prints as ${printed} (${blank} blank page${blank === 1 ? "" : "s"} at the end).` };
+}
+
 export type OrderOptions = { size: SizeId; cover: CoverId; pages: number };
 
 export type SaveProgress = { done: number; total: number };

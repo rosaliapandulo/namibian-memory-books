@@ -218,7 +218,8 @@ function CreateBookPage() {
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
       onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} onOrder={() => setOrderOpen(true)} />
       <OrderBookDialog open={orderOpen} onOpenChange={setOrderOpen} title={title} design={studio}
-        photos={photos.map((p) => ({ id: p.id, file: p.file }))} cloudProjectId={cloudProjectId} onSaved={setCloudProjectId} />
+        photos={photos.map((p) => ({ id: p.id, file: p.file }))} cloudProjectId={cloudProjectId} onSaved={setCloudProjectId}
+        onFillPages={(target) => setStudio((s) => s ? { ...s, pages: padStudioPages(s.pages, target) } : s)} />
     </>;
   }
 

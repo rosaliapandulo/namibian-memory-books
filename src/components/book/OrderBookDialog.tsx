@@ -27,8 +27,7 @@ import {
   STUDIO_ORDER_SIZES,
   printedPageCount,
   saveDesignToAccount,
-  type SaveProgress,
-} from "@/lib/book/cloud-save";
+  type SaveProgress, blankPagesNote } from "@/lib/book/cloud-save";
 import type { StudioDesign } from "@/lib/book/studio";
 
 type Props = {
@@ -39,6 +38,8 @@ type Props = {
   photos: { id: string; file: File }[];
   cloudProjectId?: string | undefined;
   onSaved: (projectId: string) => void;
+  /** Adds empty pages to the design up to the printed count, so nothing prints blank by surprise. */
+  onFillPages?: (target: number) => void;
 };
 
 /** Chooses print options, saves the browser draft to the account and adds it to the cart. */
@@ -50,6 +51,7 @@ export function OrderBookDialog({
   photos,
   cloudProjectId,
   onSaved,
+  onFillPages,
 }: Props) {
   const { user, ready } = useAuth();
   const addToCart = useAddToCart();
@@ -76,6 +78,7 @@ export function OrderBookDialog({
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [busy, setBusy] = useState(false);
   const pages = printedPageCount(design.pages.length);
+  const blank = blankPagesNote(design.pages.length);
 
   const submit = async () => {
     if (!user || pages === null) return;
@@ -173,13 +176,14 @@ export function OrderBookDialog({
                 <Button type="button" size="icon-sm" variant="outline" aria-label="More copies" disabled={quantity >= MAX_QUANTITY} onClick={() => setQuantity(quantity + 1)}>+</Button>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Printed with {pages} interior pages
-              {pages > design.pages.length
-                ? ` (${pages - design.pages.length} left blank at the end)`
-                : ""}
-              .
-            </p>
+            {blank ? (
+              <div role="status" className="rounded-md border border-warning/50 bg-warning/10 p-3 text-sm">
+                <p>{blank.text}</p>
+                {onFillPages && <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => { onFillPages(blank.printed); onOpenChange(false); }}>Add {blank.blank} page{blank.blank === 1 ? "" : "s"} to design</Button>}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Printed with {pages} interior pages.</p>
+            )}
           </div>
         )}
 
