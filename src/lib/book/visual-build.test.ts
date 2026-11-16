@@ -1,0 +1,69 @@
+import { describe, expect, it, beforeEach } from "vitest";
+import { autofillStudio, migrateStudio, newStudioPage, studioUsedImageIds } from "./studio";
+import { moveItem } from "./local-draft";
+import { addPreviewCartItem, placePreviewOrder, readPreviewCart, readPreviewOrders, removePreviewItem, setPreviewQuantity } from "@/lib/dev-auth";
+import { SHOP_PRODUCTS, BEST_SELLERS, getShopProduct } from "@/lib/shop";
+import { COVERS, SIZES } from "@/lib/catalog";
+import { STUDIO_ORDER_SIZES } from "./cloud-save";
+
+const blankBook = () => ({ ...migrateStudio({ title: "", order: [], layouts: [] }), pages: [newStudioPage("full-caption"), newStudioPage("two-rows")] });
+
+describe("Autofill and used photos", () => {
+  it("fills the front cover first, then empty page slots in strip order", () => {
+    const r = autofillStudio(blankBook(), ["a", "b", "c", "d"]);
+    expect(r.design.front.imageId).toBe("a");
+    expect(r.design.pages.flatMap((p) => p.slots.map((s) => s.imageId))).toEqual(["b", "c", "d"]);
+    expect(r).toMatchObject({ placed: 4, left: 0 });
+  });
+  it("never moves photos that are already placed and reports what did not fit", () => {
+    const start = autofillStudio(blankBook(), ["a"]).design;
+    const r = autofillStudio(start, ["a", "b", "c", "d", "e", "f"]);
+    expect(r.design.front.imageId).toBe("a");
+    expect(r.placed).toBe(3);
+    expect(r.left).toBe(2);
+  });
+  it("counts photos on covers, cover elements and pages as used", () => {
+    const d = autofillStudio(blankBook(), ["a", "b"]).design;
+    d.back = { ...d.back, items: [{ id: "x", kind: "photo", imageId: "z", x: 0, y: 0, w: 10, h: 10, rotation: 0 }] } as typeof d.back;
+    expect([...studioUsedImageIds(d)].sort()).toEqual(["a", "b", "z"]);
+  });
+});
+
+describe("Reorganize pages", () => {
+  it("moves a picked-up page to the tapped position and keeps every page", () => {
+    expect(moveItem(["p1", "p2", "p3", "p4"], 0, 2)).toEqual(["p2", "p3", "p1", "p4"]);
+    expect(moveItem(["p1", "p2", "p3", "p4"], 3, 0)).toEqual(["p4", "p1", "p2", "p3"]);
+  });
+});
+
+describe("Shop catalogue", () => {
+  it("only uses sizes and covers the editor, cart and order code understand", () => {
+    for (const p of SHOP_PRODUCTS) expect(COVERS.map((c) => c.id)).toContain(p.cover);
+    expect(BEST_SELLERS.length).toBeGreaterThan(0);
+    expect(getShopProduct("photo-hardcover-book")?.cover).toBe("hardcover");
+    expect(getShopProduct("nope")).toBeUndefined();
+  });
+  it("only lets square sizes be ordered from the square editor", () => {
+    expect(STUDIO_ORDER_SIZES.every((id) => SIZES.find((s) => s.id === id)?.aspect === 1)).toBe(true);
+  });
+});
+
+describe("Preview mode (sign-in off) cart and orders", () => {
+  beforeEach(() => localStorage.clear());
+  it("keeps quantity and finish, edits and removes lines", () => {
+    addPreviewCartItem({ title: "Our trip", size: "square-20", cover: "hardcover", pages: 20, quantity: 3, finish: "matte" });
+    const [line] = readPreviewCart();
+    expect(line).toMatchObject({ quantity: 3, projects: { title: "Our trip", design: { finish: "matte" } } });
+    setPreviewQuantity(line!.id, 5);
+    expect(readPreviewCart()[0]?.quantity).toBe(5);
+    removePreviewItem(line!.id);
+    expect(readPreviewCart()).toEqual([]);
+  });
+  it("places an order shaped like a real one and empties the cart", () => {
+    addPreviewCartItem({ title: "Wedding", size: "square-30", cover: "linen", pages: 30 });
+    const r = placePreviewOrder({ deliveryMethod: "courier", recipientName: "Test", phone: "0811234567", subtotalCents: 100, deliveryCents: 20, totalCents: 120, lines: [{ title: "Wedding", size: "square-30", cover: "linen", pages: 30, quantity: 1, lineTotalCents: 100 }] });
+    expect(r.orderNumber).toMatch(/^PREVIEW-/);
+    expect(readPreviewOrders()[0]).toMatchObject({ order_number: r.orderNumber, status: "awaiting_payment", payment_status: "pending", total_cents: 120 });
+    expect(readPreviewCart()).toEqual([]);
+  });
+});
