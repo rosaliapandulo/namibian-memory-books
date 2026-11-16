@@ -11,7 +11,7 @@ import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
 import { BookPhotoPicker } from "./BookPhotoPicker";
-import { addStudioPhotoAt, autofillStudio, studioUsedImageIds } from "@/lib/book/studio";
+import { addStudioPhotoAt, autofillStudio, AUTOFILL_STYLES, studioUsedImageIds, type AutofillStyle } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { NamibiaClipart } from "./NamibiaClipart";
@@ -97,6 +97,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [photoTarget, setPhotoTarget] = useState<{ cover?: "front" | "back"; itemId?: string; pageId?: string; slot?: number; point?: { x: number; y: number } } | null>(null);
   const [tool, setTool] = useState<"product" | "design" | "text" | "background" | "border" | "clipart" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
+  const [autofillStyle, setAutofillStyle] = useState<AutofillStyle>("mixed");
   // Full-screen preview must close with Escape, like any modal dialog.
   useEffect(() => {
     if (!preview) return;
@@ -222,13 +223,22 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       else selectSection("front");
     }
   };
-  const addPage = () => {
+  const runAutofill = (mode: "fill" | "rearrange") => {
+    const r = autofillStudio(design, order, { mode, style: autofillStyle });
+    commit(r.design);
+    setNotice(r.placed ? `${mode === "rearrange" ? "Re-arranged" : "Placed"} ${r.placed} photo${r.placed === 1 ? "" : "s"} on ${r.pages} page${r.pages === 1 ? "" : "s"}${r.added ? ` (${r.added} new)` : ""}. Press Undo at the top to reverse.` : "Every photo is already in your book.");
+  };
+  /** Adds one page, or a spread (two facing pages), after the current page. Unused photos go on the new pages first. */
+  const addPages = (count: 1 | 2) => {
     const used = new Set(design.pages.flatMap((p) => p.slots.map((s) => s.imageId)));
-    const unused = order.find((id) => !used.has(id));
+    const unused = order.filter((id) => !used.has(id));
     const insertAt = section === "pages" ? currentIndex + 1 : design.pages.length;
-    const pages = [...design.pages]; pages.splice(insertAt, 0, newStudioPage("full-caption", unused ? [unused] : []));
+    const fresh = Array.from({ length: count }, (_, i) => newStudioPage("full-caption", unused[i] ? [unused[i]!] : []));
+    const pages = [...design.pages]; pages.splice(insertAt, 0, ...fresh);
     commit({ ...design, pages }); selectSection("pages", insertAt); setPageIndex(insertAt); setSelectedPageId(pages[insertAt]?.id ?? null);
   };
+  const addPage = () => addPages(1);
+  const addSpread = () => addPages(2);
 
   const canvas = (readOnly = false) => section !== "pages" ? (
     <div className={cn("mx-auto w-full", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]")}>
@@ -345,7 +355,16 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               <div className="flex flex-1 rounded-md border border-border p-0.5 text-xs" role="tablist" aria-label="Show photos">
                 {(["all", "unused", "used"] as const).map((f) => <button key={f} type="button" role="tab" aria-selected={photoFilter === f} onClick={() => setPhotoFilter(f)} className={cn("flex-1 rounded px-2 py-1 capitalize", photoFilter === f ? "bg-secondary font-medium" : "text-muted-foreground")}>{f}</button>)}
               </div>
-              <Button size="sm" variant="outline" disabled={!order.length} title="Place every unused photo, adding pages if needed" onClick={() => { const r = autofillStudio(design, order); commit(r.design); setNotice(r.placed ? `Placed ${r.placed} photo${r.placed === 1 ? "" : "s"} on ${r.pages} page${r.pages === 1 ? "" : "s"}${r.added ? ` (${r.added} new)` : ""}. Press Undo at the top to reverse.` : "Every photo is already in your book."); }}>Autofill</Button>
+              <Button size="sm" variant="outline" disabled={!order.length} title="Place every unused photo, adding pages if needed" onClick={() => runAutofill("fill")}>Autofill</Button>
+            </div>
+            <div className="space-y-2 rounded-md border border-border p-3">
+              <Label className="text-xs text-muted-foreground" htmlFor="autofill-style">Layout style for new pages</Label>
+              <select id="autofill-style" aria-label="Autofill style" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={autofillStyle} onChange={(e) => setAutofillStyle(e.target.value as AutofillStyle)}>
+                {AUTOFILL_STYLES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <p className="text-[11px] text-muted-foreground">{AUTOFILL_STYLES.find((s) => s.id === autofillStyle)?.hint}.</p>
+              <Button size="sm" variant="ghost" className="w-full" disabled={!order.length || !design.pages.length} title="Take every photo off the pages and lay them out again in photo order. Captions, layouts and clip art stay." onClick={() => runAutofill("rearrange")}>Re-arrange all photos</Button>
+              <p className="text-[11px] text-muted-foreground">Autofill keeps your photos where they are. Re-arrange lays them all out again in order, and Undo brings your pages back.</p>
             </div>
             <p className="text-xs text-muted-foreground">{photos.length} photos · {section === "pages" ? slot !== null ? `Page ${currentIndex + 1}, photo ${slot + 1}` : "No photo slot selected" : section === "front" ? "Front cover photograph" : "Back cover photograph"}</p>
             <div className="grid grid-cols-3 gap-2">
@@ -511,7 +530,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             })()}
             <div className="flex flex-wrap gap-2">{page.slots.map((s, i) => <Button key={i} variant="outline" size="sm" onClick={() => { setSlot(i); setTool("photos"); }} aria-label={`Edit photo ${i + 1}`}><Image />Photo {i + 1}{s.imageId ? "" : " · empty"}</Button>)}</div>
             <div className="flex items-center justify-between border-t border-border pt-4"><Label className="text-xs text-muted-foreground">Page order</Label><div className="flex"><Button variant="ghost" size="icon-sm" aria-label="Move page earlier" title="Move page earlier" disabled={currentIndex === 0} onClick={() => { commit({ ...design, pages: moveItem(design.pages, currentIndex, currentIndex - 1) }); }}><ArrowLeft /></Button><Button variant="ghost" size="icon-sm" aria-label="Move page later" title="Move page later" disabled={currentIndex === design.pages.length - 1} onClick={() => { commit({ ...design, pages: moveItem(design.pages, currentIndex, currentIndex + 1) }); }}><ArrowRight /></Button></div></div>
-            <Button variant="outline" className="w-full" onClick={addPage}><Plus />Add page</Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="outline" onClick={addSpread} title="Add two facing pages after this one"><Plus />Add 2 pages</Button>
+              <Button variant="ghost" onClick={addPage} title="Add a single page after this one"><Plus />Add 1 page</Button>
+            </div>
+            {design.pages.length % 2 === 1 && <p className="text-[11px] text-muted-foreground">Your last spread has one empty page. “Add 1 page” completes it.</p>}
             {confirmRemove ? <div className="space-y-2"><p className="text-xs text-muted-foreground">Remove this page? Its photos remain in your photo library.</p><div className="flex gap-2"><Button variant="destructive" size="sm" onClick={() => { commit({ ...design, pages: design.pages.filter((p) => p.id !== page.id) }); setSlot(null); setConfirmRemove(false); if (design.pages.length === 1) selectSection("front"); }}>Remove page</Button><Button variant="ghost" size="sm" onClick={() => setConfirmRemove(false)}>Cancel</Button></div></div> : <Button variant="ghost" className="w-full text-destructive" onClick={() => setConfirmRemove(true)}><Trash2 />Remove page</Button>}
           </div> : null}
           </>}
@@ -536,7 +559,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           onPointerDown={e => { thumbnailGesture.current = { x: e.clientX, y: e.clientY, scroll: e.currentTarget.scrollLeft, moved: false }; }}
           onPointerMove={e => { const g = thumbnailGesture.current; if (g && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) g.moved = true; }}>
           {thumbnail("front", 0, true)}{design.pages.map((p, i) => <div key={p.id} className="shrink-0">{thumbnail("pages", i, true)}</div>)}{thumbnail("back", 0, true)}
-          <Button variant="ghost" className="h-[80px] w-[60px] shrink-0 self-center" aria-label="Add interior page" title="Add interior page" onClick={addPage}><Plus /></Button>
+          <Button variant="ghost" className="h-[80px] w-[60px] shrink-0 self-center" aria-label="Add interior page" title="Add a spread (2 pages)" onClick={addSpread}><Plus /></Button>
         </nav>
       </div>
     </div>

@@ -301,26 +301,42 @@ export function studioUsedImageIds(design: StudioDesign): Set<string> {
 }
 
 /** Layout used for an added page by how many photos go on it. */
-const AUTOFILL_LAYOUT: Record<number, LayoutId> = { 1: "full-caption", 2: "two-rows", 3: "feature-left" };
-/** Photos per added page, repeated: a hero page, then pairs and trios, so the book has rhythm. */
-const AUTOFILL_RHYTHM = [1, 2, 3, 2];
+const AUTOFILL_LAYOUT: Record<number, LayoutId> = { 1: "full-caption", 2: "two-rows", 3: "feature-left", 4: "grid-4" };
+/** How added pages are laid out: a mix with rhythm, one big photo per page, or busy collage pages. */
+export type AutofillStyle = "mixed" | "big" | "collage";
+export const AUTOFILL_STYLES: { id: AutofillStyle; name: string; hint: string }[] = [
+  { id: "mixed", name: "Mixed", hint: "Hero pages, pairs and trios for rhythm" },
+  { id: "big", name: "Big photos", hint: "One large photo per page" },
+  { id: "collage", name: "Collage", hint: "Three or four photos per page" },
+];
+/** Photos per added page, repeated, for each style. */
+const AUTOFILL_RHYTHMS: Record<AutofillStyle, number[]> = { mixed: [1, 2, 3, 2], big: [1], collage: [3, 4] };
 
 /**
  * Autofill v2: places ALL unused photos. Fills every empty spot (front cover first, then pages in
- * order), then adds pages with mixed layouts until every photo has a place. One design change, so
- * a single Undo reverses it.
+ * order), then adds pages until every photo has a place. One design change, so a single Undo reverses it.
+ *
+ * mode "fill" (default) keeps every photo where it is and only places the unused ones.
+ * mode "rearrange" first lifts every photo off the interior pages (they stay in the photo library, the cover
+ * photo stays on the cover, and page layouts, captions and clip art are kept) and then lays them out again
+ * in photo order. Photos used by free items (cover or page elements) stay where they are.
  */
-export function autofillStudio(design: StudioDesign, order: string[]): { design: StudioDesign; placed: number; pages: number; added: number } {
-  const used = studioUsedImageIds(design);
+export function autofillStudio(
+  design: StudioDesign, order: string[], opts: { mode?: "fill" | "rearrange"; style?: AutofillStyle } = {},
+): { design: StudioDesign; placed: number; pages: number; added: number } {
+  const rhythm = AUTOFILL_RHYTHMS[opts.style ?? "mixed"];
+  const base = structuredClone(design);
+  if (opts.mode === "rearrange") for (const page of base.pages) for (const slot of page.slots) slot.imageId = null;
+  const used = studioUsedImageIds(base);
   const queue = order.filter((id) => !used.has(id));
   const start = queue.length;
-  const next = structuredClone(design);
+  const next = base;
   const touched = new Set<string>();
   if (!next.front.imageId && queue.length) next.front.imageId = queue.shift() ?? null;
   for (const page of next.pages) for (const slot of page.slots) if (!slot.imageId && queue.length) { slot.imageId = queue.shift() ?? null; touched.add(page.id); }
   let added = 0;
   while (queue.length) {
-    const n = Math.min(queue.length, AUTOFILL_RHYTHM[added % AUTOFILL_RHYTHM.length]!);
+    const n = Math.min(queue.length, rhythm[added % rhythm.length]!);
     const page = newStudioPage(AUTOFILL_LAYOUT[n]!, queue.splice(0, n));
     next.pages.push(page);
     touched.add(page.id);

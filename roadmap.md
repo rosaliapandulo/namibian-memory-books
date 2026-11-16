@@ -58,4 +58,6 @@
 - [x] Storefront in Photobubble's structure: promo strip, countdown hero, category tiles, shop grid, product pages, full-screen theme picker.
 - [x] Editor tool rail (Product, Photos, Text, Background, Borders, Clipart, Layouts, Themes, Preview), Reorganize pages, photo borders, Autofill and used/unused filter.
 - [x] Preview mode (dev/demo only) with sign-in off; full test order path. Re-enable sign-in before launch.
+- [x] Editor upgrade (see docs/editor-upgrade-design.md): clip art search, categories, flip and opacity; wildlife pack; Autofill places every photo, with a layout style (mixed, big photos, collage) and "Re-arrange all photos"; pages are added as spreads (2 pages) or singly; first-run tips; draft saved once per change, photos stored once.
+- [ ] Next in the editor upgrade: colour layers for clip art (colours[] per item), frame and mask stickers, seasonal packs, redraw the first 10 Namibia pieces as 2-3 colour art, several named drafts, save for later in the cart.
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.
