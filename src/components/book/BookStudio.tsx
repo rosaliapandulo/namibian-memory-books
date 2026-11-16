@@ -17,6 +17,7 @@ import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionSt
 import { NamibiaClipart } from "./NamibiaClipart";
 import { CLIPART_CATEGORIES, clipartCategoryForTheme, isNamibiaClipart, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
+import { PHOTO_BORDERS } from "@/lib/book/photo-borders";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
@@ -340,10 +341,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <div><p className="text-[10px] uppercase text-primary">Borders</p><h2 className="mt-1 text-2xl">Photo borders</h2></div>
             {section !== "pages" || !page ? <div className="space-y-3"><p className="text-sm text-muted-foreground">Borders go on the photos inside your book. Open a page to add one.</p>{design.pages.length > 0 && <Button variant="outline" className="w-full" onClick={() => selectSection("pages")}>Go to pages</Button>}</div> : <>
               <p className="text-xs text-muted-foreground">Page {currentIndex + 1}: every photo on this page</p>
-              <div className="grid grid-cols-2 gap-2">{([["none", "No border"], ["thin", "Thin white"], ["thick", "Thick white"], ["rounded", "Rounded"]] as const).map(([id, name]) => {
+              <div className="grid grid-cols-2 gap-2">{PHOTO_BORDERS.map((b) => [b.id, b.name] as const).map(([id, name]) => {
                 const current = (page.photoBorder ?? "none") === id;
                 return <button key={id} type="button" aria-pressed={current} onClick={() => commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, photoBorder: id === "none" ? undefined : id } : p) })} className={cn("flex flex-col items-center gap-2 rounded-md border p-3 text-xs", current ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}>
-                  <span className={cn("block size-12 bg-muted-foreground/40", id === "thin" && "shadow-[inset_0_0_0_3px_var(--studio-paper)] outline outline-1 outline-border", id === "thick" && "shadow-[inset_0_0_0_7px_var(--studio-paper)] outline outline-1 outline-border", id === "rounded" && "rounded-lg")} />{name}</button>;
+                  <span className={cn("block size-12 bg-muted-foreground/40", id === "thin" && "shadow-[inset_0_0_0_3px_var(--studio-paper)] outline outline-1 outline-border", id === "thick" && "shadow-[inset_0_0_0_7px_var(--studio-paper)] outline outline-1 outline-border", id === "polaroid" && "border-[4px] border-b-[12px] border-[var(--studio-paper)] outline outline-1 outline-border", !["none", "thin", "thick", "polaroid"].includes(id) && `studio-item-border-${id}`)} />{name}</button>;
               })}</div>
               <Button variant="outline" className="w-full" onClick={() => commit({ ...design, pages: design.pages.map((p) => ({ ...p, photoBorder: page.photoBorder })) })}>Use this border on every page</Button>
             </>}
@@ -430,7 +431,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload a photo<input type="file" accept="image/*" className="sr-only" aria-label="Upload a photo into this frame" onChange={(e) => { const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/")); e.target.value = ""; const [id] = onAddPhotos(files); if (id) patchItem({ imageId: id, crop: { x: 50, y: 50, zoom: 1 } }); else setNotice("Please choose an image file."); }} /></Label>}
                   {it.imageId && <PhotoAdjustments onStart={() => setPhotoMode("crop")} />}
                   <PhotoFrameControls frame={it} onChange={frame => patchItem(frame)} onReset={() => patchItem({ x: 30, y: 35, w: 40, h: 30, rotation: 0, crop: { x: 50, y: 50, zoom: 1 } })} />
-                  <Field label="Frame"><select aria-label="Photo frame" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={it.border ?? "none"} onChange={(e) => patchItem({ border: e.target.value as CoverItem["border"] })}><option value="none">No border</option><option value="thin">Thin white border</option><option value="thick">Thick white border</option><option value="rounded">Circle</option></select></Field>
+                  <Field label="Frame"><select aria-label="Photo frame" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={it.border ?? "none"} onChange={(e) => patchItem({ border: e.target.value as CoverItem["border"] })}>{PHOTO_BORDERS.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
                   {it.imageId && <Button variant="ghost" size="sm" onClick={() => patchItem({ imageId: null })}><X />Clear photo</Button>}
                 </>}
                 {it.kind === "decoration" && <>

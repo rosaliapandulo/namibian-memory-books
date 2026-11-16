@@ -1,5 +1,6 @@
 import { buildPages, type StoredDraft } from "./local-draft";
 import { getLayout } from "./layouts";
+import type { PhotoBorderId } from "./photo-borders";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, PhotoFrame } from "./types";
 
 /** Fallback when a page has no caption styling yet (older drafts). */
@@ -296,7 +297,7 @@ export type CoverItem = {
   id: string; kind: "text" | "photo" | "decoration";
   x: number; y: number; w: number; h: number; rotation: number;
   text?: string; font?: CaptionStyle["font"]; size?: number; colour?: CoverItemColour; align?: CaptionStyle["align"];
-  imageId?: string | null; crop?: Crop; border?: "none" | "thin" | "thick" | "rounded" | undefined;
+  imageId?: string | null; crop?: Crop; border?: PhotoBorderId | undefined;
   decoration?: CoverDecoration;
   /** Mirror left-to-right (photos and clip art). Missing = not flipped. */
   flipX?: boolean;

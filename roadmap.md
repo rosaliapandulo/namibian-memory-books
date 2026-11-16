@@ -64,5 +64,6 @@
 - [x] Namibian life and seasons clip art: 33 more original pieces (map, braai, potjie, biltong, Namibian sun, basket, drum, Christuskirche, hot-air balloon, lion, rhino, kudu, fish eagle, quiver tree, makalani palm; Christmas, Easter, Valentine's, New Year and summer sets). 92 pieces in all; searching looks in every category.
 - [x] Colour art: 10 watercolour destination landscapes (used on the Namibian destination covers), 7 line-art pieces and colour sticker versions of the wildlife animals. 109 pieces in all.
 - [x] Placeholder prices shown as labelled test prices and EFT payment opened (bank details sent by the business after ordering); sign-in stays off until a test account exists.
-- [ ] Next in the editor upgrade: frame and mask stickers, redraw the first 10 Namibia pieces as 2-3 colour art, several named drafts, save for later in the cart.
+- [x] Photo shapes and borders: circle, arch, diamond, hexagon, heart, rounded corners and polaroid beside the thin and thick white borders, for page photos and cover photos (one list in src/lib/book/photo-borders.ts).
+- [ ] Next in the editor upgrade: decorative sticker frames, redraw the first 10 Namibia pieces as 2-3 colour art, several named drafts, save for later in the cart.
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.

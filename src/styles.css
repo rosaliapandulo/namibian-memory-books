@@ -427,6 +427,16 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 .studio-item-border-thin { box-shadow: inset 0 0 0 1.2cqw var(--studio-paper); }
 .studio-item-border-thick { box-shadow: inset 0 0 0 3cqw var(--studio-paper); }
 .studio-item-border-rounded { border-radius: 8%; }
+/* Photo shapes: crop the photo to an outline. Polaroid adds a deeper bottom edge. */
+.studio-item-border-circle { border-radius: 50%; }
+.studio-item-border-arch { border-radius: 50% 50% 0 0 / 38% 38% 0 0; }
+.studio-item-border-diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.studio-item-border-hexagon { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
+.studio-item-border-heart {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 92 C8 62 2 36 13 21 C23 8 43 10 50 27 C57 10 77 8 87 21 C98 36 92 62 50 92 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 92 C8 62 2 36 13 21 C23 8 43 10 50 27 C57 10 77 8 87 21 C98 36 92 62 50 92 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.studio-item-border-polaroid { border: 3cqw solid var(--studio-paper); border-bottom-width: 10cqw; box-shadow: 0 1px 4px oklch(0 0 0 / 0.2); }
 
 /* Text, Background and Clipart rail tools show only their own blocks of the design panel. */
 .studio-properties[data-panel="text"] [data-only]:not([data-only~="text"]),

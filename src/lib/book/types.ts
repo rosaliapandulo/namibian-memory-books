@@ -2,6 +2,8 @@
 // Keep this shape backwards compatible: bump `version` and migrate in
 // normalizeDesign() when the structure changes.
 
+import type { PhotoBorderId } from "./photo-borders";
+
 export type LayoutId =
   | "full"
   | "full-caption"
@@ -39,7 +41,7 @@ export interface Slot {
 export interface PhotoFrame extends Rect {
   rotation: number;
   layer?: number | undefined;
-  border?: "none" | "thin" | "thick" | "rounded" | undefined;
+  border?: PhotoBorderId | undefined;
 }
 
 export type CaptionFont = "serif" | "sans" | "script" | "playful";
