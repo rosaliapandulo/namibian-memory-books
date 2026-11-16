@@ -23,6 +23,7 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
     <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft />Back</Button>
     <h1 className="mt-4 text-4xl sm:text-5xl">Choose a theme</h1>
     <p className="mt-3 max-w-xl text-sm text-muted-foreground">What is your book about? Each theme has its own collection of cover designs.</p>
+    <p role="note" className="mt-3 max-w-xl rounded-md border border-border bg-secondary/60 px-3 py-2 text-sm">Your book is safe: changing the theme only restyles the cover. Your photos, text and pages are kept, and Back returns to the editor.</p>
     <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {BOOK_THEMES.map((t) => <li key={t.id}>
         <Button variant="ghost" onClick={() => { setTheme(t); onThemeChange?.(t.id); window.scrollTo({ top: 0 }); }} className="group flex h-full w-full flex-col items-stretch gap-0 overflow-hidden whitespace-normal rounded-md border border-border bg-card p-0 text-left transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -38,6 +39,7 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
     <Button variant="ghost" size="sm" onClick={() => fixedOccasion ? onBack() : setTheme(null)}><ArrowLeft />{fixedOccasion ? "All occasions" : "All themes"}</Button>
     <p className="mt-4 text-[11px] uppercase text-primary">{theme.name}</p>
     <h1 className="mt-1 text-4xl sm:text-5xl">Choose a cover design</h1>
+    <p className="mt-2 text-sm text-muted-foreground">Only the cover style changes. Your photos, text and pages are kept.</p>
     <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {shown.map((t) => <li key={t.id} className={cn("flex flex-col overflow-hidden rounded-md border bg-card", currentId === t.id ? "border-primary shadow-soft ring-2 ring-primary/40" : "border-border")}>
         <Button variant="ghost" aria-label={`Select ${t.name} cover`} className="studio-canvas h-auto w-full rounded-none px-8 pb-2 pt-8" onClick={() => onUse(t)}><div className="w-full max-w-[240px]"><StudioTemplatePreview template={t} /></div></Button>
