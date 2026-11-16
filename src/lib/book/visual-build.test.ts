@@ -67,3 +67,19 @@ describe("Preview mode (sign-in off) cart and orders", () => {
     expect(readPreviewCart()).toEqual([]);
   });
 });
+
+describe("Starter pages", () => {
+  it("a new themed book starts at the minimum printable page count with mixed layouts", async () => {
+    const { selectCoverDesign, DESIGN_TEMPLATES } = await import("./design-templates");
+    const t = DESIGN_TEMPLATES[0]!;
+    const d = selectCoverDesign(migrateStudio({ title: "", order: [], layouts: [] }), t, "travel", []);
+    expect(d.pages.length).toBe(20);
+    expect(new Set(d.pages.map((p) => p.layoutId)).size).toBeGreaterThan(2);
+  });
+  it("keeps every photo and never shrinks a longer book", async () => {
+    const { padStudioPages } = await import("./studio");
+    const pages = Array.from({ length: 24 }, () => newStudioPage("full", ["x"]));
+    expect(padStudioPages(pages)).toHaveLength(24);
+    expect(padStudioPages([], 20).length).toBe(20);
+  });
+});

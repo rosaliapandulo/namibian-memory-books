@@ -9,7 +9,7 @@ import { OrderBookDialog } from "@/components/book/OrderBookDialog";
 import { DesignGallery } from "@/components/book/DesignGallery";
 import { getDesignTemplate, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
 import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
-import { migrateStudio, newStudioPage, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
+import { migrateStudio, padStudioPages, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
 import { MIN_PAGES } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
@@ -100,7 +100,7 @@ function CreateBookPage() {
         // The theme picker already asked before replacing a draft in progress.
         // A blank book starts with the minimum page count, all empty, like a fresh printed book.
         const blank = migrateStudio({ title: "", order: [], layouts: [] });
-        setStudio({ ...blank, pages: Array.from({ length: MIN_PAGES }, (_, i) => newStudioPage(i % 2 ? "two-rows" : "full-caption", [])) });
+        setStudio({ ...blank, pages: padStudioPages([], MIN_PAGES) });
         setTitle("");
         setStep("editor");
         void navigate({ to: "/create", search: {}, replace: true });

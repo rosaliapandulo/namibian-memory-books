@@ -1,4 +1,4 @@
-import { newStudioPage, type CoverItem, type CoverDecoration, type CoverItemColour, type StudioCover, type StudioDesign, type StudioPalette } from "./studio";
+import { newStudioPage, padStudioPages, STARTER_LAYOUTS, type CoverItem, type CoverDecoration, type CoverItemColour, type StudioCover, type StudioDesign, type StudioPalette } from "./studio";
 import type { LayoutId } from "./types";
 
 // Reusable, original design templates. Add a new entry here to add a design; the editor needs no changes.
@@ -89,7 +89,8 @@ export function applyDesignTemplate(design: StudioDesign, template: DesignTempla
   } while (i < photos.length);
   const textColour = "template" as const;
   return {
-    ...design, templateId: template.id, palette: template.palette, pages,
+    // Start at the minimum printable page count, in the theme's own mix of layouts.
+    ...design, templateId: template.id, palette: template.palette, pages: padStudioPages(pages, undefined, [...new Set([...template.layouts, ...STARTER_LAYOUTS])]),
     front: { ...design.front, ...template.cover, ...(template.cover.items ? { items: template.cover.items.map((i) => ({ ...i, id: crypto.randomUUID() })) } : {}), subtitle: !design.front.subtitle || design.front.subtitle === getDesignTemplate(design.templateId)?.cover.subtitle ? template.cover.subtitle : design.front.subtitle, colour: "template", textColour, imageId: design.front.imageId ?? photos[0] ?? null },
     back: { ...design.back, style: "minimal", font: template.cover.font, placement: "center", colour: "template", textColour, title: !design.back.title || design.back.title === getDesignTemplate(design.templateId)?.backTitle ? template.backTitle : design.back.title },
   };

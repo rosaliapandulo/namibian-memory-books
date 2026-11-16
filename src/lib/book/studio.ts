@@ -301,3 +301,16 @@ export function autofillStudio(design: StudioDesign, order: string[]): { design:
   for (const page of next.pages) for (const slot of page.slots) if (!slot.imageId && queue.length) slot.imageId = queue.shift() ?? null;
   return { design: next, placed: start - queue.length, left: queue.length };
 }
+
+/** Mixed starter layouts, so a new book does not open as a run of identical caption pages. */
+export const STARTER_LAYOUTS: LayoutId[] = ["full-caption", "two-rows", "feature-left", "full", "two-columns", "grid-4"];
+/** Smallest printable book (keep in step with MIN_PAGES in catalog.ts). */
+export const STARTER_PAGE_COUNT = 20;
+
+/** Adds empty pages, cycling through `layouts`, until the book reaches `count` pages. */
+export function padStudioPages(pages: BookPageData[], count = STARTER_PAGE_COUNT, layouts: LayoutId[] = STARTER_LAYOUTS): BookPageData[] {
+  const next = [...pages];
+  const cycle = layouts.length ? layouts : STARTER_LAYOUTS;
+  while (next.length < count) next.push(newStudioPage(cycle[next.length % cycle.length]!, []));
+  return next;
+}
