@@ -6,6 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { FINISHES, PRODUCT_CHOICE_KEY, SHOP_PRODUCTS, getShopProduct, type FinishId } from "@/lib/shop";
 import { SIZES, MAX_QUANTITY, MIN_PAGES, bookPriceCents, priceLabel, getCover, type SizeId } from "@/lib/catalog";
 import { ProductCard } from "@/components/site/ShopBits";
+import { STUDIO_ORDER_SIZES } from "@/lib/book/cloud-save";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -91,13 +92,16 @@ function ProductPage() {
                   key={s.id}
                   role="radio"
                   aria-checked={size === s.id}
-                  title={`${s.name} (${s.dimensions})`}
+                  // The editor lays out square pages only; other shapes are shown but not orderable yet.
+                  disabled={!STUDIO_ORDER_SIZES.includes(s.id)}
+                  title={STUDIO_ORDER_SIZES.includes(s.id) ? `${s.name} (${s.dimensions})` : `${s.name}: coming soon`}
                   onClick={() => setSize(s.id)}
                   className={cn(
-                    "flex h-[72px] w-[72px] flex-col items-center justify-center gap-1.5 rounded-md border text-[10px] text-muted-foreground transition-colors",
+                    "relative flex h-[72px] w-[72px] flex-col items-center justify-center gap-1.5 rounded-md border text-[10px] text-muted-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                     size === s.id ? "border-primary text-primary ring-1 ring-primary" : "border-border hover:border-foreground/40",
                   )}
                 >
+                  {!STUDIO_ORDER_SIZES.includes(s.id) && <span className="absolute -top-2 rounded-full bg-gold px-1.5 text-[9px] font-semibold uppercase text-ink">Soon</span>}
                   <SizeIcon aspect={s.aspect} scale={s.id === "square-30" ? 1.15 : s.id === "square-20" ? 0.8 : 1} />
                   {s.dimensions.replace(/ cm$/, "")}
                 </button>
