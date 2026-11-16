@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CLIPART_CATEGORIES, COVER_DECORATIONS, NAMIBIA_CLIPART, searchClipart } from "./studio";
+import { CLIPART_CATEGORIES, COVER_DECORATIONS, CLIPART_LIBRARY, searchClipart } from "./studio";
 
 describe("clip art search", () => {
   it("shows everything with no query and the all category", () => {
     const all = searchClipart("", "all");
-    expect(all.namibia).toHaveLength(NAMIBIA_CLIPART.length);
+    expect(all.namibia).toHaveLength(CLIPART_LIBRARY.length);
     expect(all.shapes).toHaveLength(COVER_DECORATIONS.length);
   });
 
@@ -34,7 +34,7 @@ describe("clip art search", () => {
 
   it("gives every Namibia piece a category that exists in the category list", () => {
     const ids = new Set<string>(CLIPART_CATEGORIES.map((c) => c.id));
-    for (const c of NAMIBIA_CLIPART) expect(ids.has(c.category), c.id).toBe(true);
+    for (const c of CLIPART_LIBRARY) expect(ids.has(c.category), c.id).toBe(true);
   });
 
   it("returns nothing for a word that matches nothing", () => {

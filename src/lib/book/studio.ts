@@ -150,7 +150,56 @@ export const NAMIBIA_CLIPART = [
   { id: "zebra", name: "Zebra", category: "wildlife", tags: "zebra stripes safari etosha hartmann mountain" },
 ] as const;
 export type NamibiaClipartId = (typeof NAMIBIA_CLIPART)[number]["id"];
-export const isNamibiaClipart = (d: string | undefined): d is NamibiaClipartId => NAMIBIA_CLIPART.some((c) => c.id === d);
+/** Clip art for the book themes (baby, birthday, wedding, graduation, family, travel, friends, memorial, memories). Original art. */
+export const THEME_CLIPART = [
+  { id: "bottle", name: "Baby bottle", category: "baby", tags: "baby bottle milk feed newborn" },
+  { id: "rattle", name: "Rattle", category: "baby", tags: "baby rattle toy newborn first" },
+  { id: "footprints", name: "Little feet", category: "baby", tags: "baby feet footprints steps newborn first steps" },
+  { id: "teddy", name: "Teddy bear", category: "baby", tags: "teddy bear toy cuddly baby child" },
+  { id: "rubber-duck", name: "Rubber duck", category: "baby", tags: "duck rubber bath baby toddler water" },
+  { id: "cake", name: "Birthday cake", category: "birthday", tags: "cake birthday candles party celebrate" },
+  { id: "balloons", name: "Balloons", category: "birthday", tags: "balloons party birthday celebrate float" },
+  { id: "party-hat", name: "Party hat", category: "birthday", tags: "party hat birthday confetti celebrate" },
+  { id: "gift", name: "Gift", category: "birthday", tags: "gift present box ribbon birthday surprise" },
+  { id: "cupcake", name: "Cupcake", category: "birthday", tags: "cupcake sweet treat birthday party" },
+  { id: "rings", name: "Wedding rings", category: "wedding", tags: "rings wedding engagement proposal marriage diamond" },
+  { id: "bouquet", name: "Bouquet", category: "wedding", tags: "bouquet flowers bride wedding bloom" },
+  { id: "champagne", name: "Champagne toast", category: "wedding", tags: "champagne toast glasses cheers wedding celebrate anniversary" },
+  { id: "dove", name: "Dove", category: "wedding", tags: "dove bird peace love wedding memorial remembrance" },
+  { id: "two-hearts", name: "Two hearts", category: "wedding", tags: "hearts love couple together anniversary romance" },
+  { id: "grad-cap", name: "Graduation cap", category: "graduation", tags: "graduation cap tassel mortarboard school university" },
+  { id: "diploma", name: "Diploma", category: "graduation", tags: "diploma scroll certificate graduation degree" },
+  { id: "books", name: "Stack of books", category: "graduation", tags: "books study school learning reading library" },
+  { id: "medal", name: "Medal", category: "graduation", tags: "medal award prize winner honour achievement" },
+  { id: "home", name: "Home", category: "family", tags: "home house family heart together" },
+  { id: "family-figures", name: "Family", category: "family", tags: "family parents children people mother father kids" },
+  { id: "family-tree", name: "Family tree", category: "family", tags: "family tree roots generations heritage" },
+  { id: "campfire", name: "Campfire", category: "family", tags: "campfire fire braai camping evening stories" },
+  { id: "suitcase", name: "Suitcase", category: "travel", tags: "suitcase luggage travel trip holiday pack" },
+  { id: "camera", name: "Camera", category: "travel", tags: "camera photo photograph picture snap travel" },
+  { id: "plane", name: "Aeroplane", category: "travel", tags: "plane aeroplane airplane flight fly airport holiday" },
+  { id: "map-pin", name: "Map pin", category: "travel", tags: "map pin location place destination marker" },
+  { id: "safari-truck", name: "Safari truck", category: "travel", tags: "safari truck 4x4 vehicle road trip drive game" },
+  { id: "tent", name: "Tent", category: "travel", tags: "tent camping camp outdoors nature" },
+  { id: "binoculars", name: "Binoculars", category: "travel", tags: "binoculars watch birds game drive safari spot" },
+  { id: "anchor", name: "Anchor", category: "travel", tags: "anchor sea ship boat cruise coast sailing" },
+  { id: "mug", name: "Coffee mug", category: "friends", tags: "coffee mug tea friends chat cosy hot" },
+  { id: "speech-bubbles", name: "Chat bubbles", category: "friends", tags: "chat speech bubbles talk friends conversation message" },
+  { id: "sparkle", name: "Sparkle", category: "friends", tags: "sparkle star shine magic fun celebrate friends" },
+  { id: "candle", name: "Candle", category: "memorial", tags: "candle light remembrance memorial tribute flame" },
+  { id: "butterfly", name: "Butterfly", category: "memorial", tags: "butterfly remembrance memorial freedom spring" },
+  { id: "forget-me-not", name: "Forget-me-not", category: "memorial", tags: "flower forget me not remembrance memorial blue petals" },
+  { id: "sunrise", name: "Sunrise", category: "memorial", tags: "sunrise hope new day dawn light horizon" },
+  { id: "polaroid", name: "Instant photo", category: "memories", tags: "polaroid instant photo picture snapshot memory" },
+  { id: "photo-frame", name: "Photo frame", category: "memories", tags: "frame photo picture heart memory wall" },
+  { id: "film-strip", name: "Film strip", category: "memories", tags: "film strip movie photos negatives roll" },
+  { id: "ribbon-banner", name: "Ribbon banner", category: "memories", tags: "ribbon banner title label text name" },
+] as const;
+export type ThemeClipartId = (typeof THEME_CLIPART)[number]["id"];
+/** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs. */
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId;
+export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
   heart: "love romance wedding valentine", star: "favourite night sparkle celebrate", flower: "bloom garden spring floral",
@@ -158,20 +207,28 @@ const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
   circle: "round dot frame", line: "divider rule stroke separator",
 };
 export const CLIPART_CATEGORIES = [
-  { id: "all", name: "All" }, { id: "places", name: "Places" }, { id: "wildlife", name: "Wildlife" },
-  { id: "plants", name: "Plants" }, { id: "shapes", name: "Shapes" },
+  { id: "all", name: "All" }, { id: "places", name: "Places" }, { id: "wildlife", name: "Wildlife" }, { id: "plants", name: "Plants" },
+  { id: "baby", name: "Baby" }, { id: "birthday", name: "Birthday" }, { id: "wedding", name: "Wedding" }, { id: "graduation", name: "Graduation" },
+  { id: "family", name: "Family" }, { id: "travel", name: "Travel" }, { id: "friends", name: "Friends" }, { id: "memorial", name: "Memorial" },
+  { id: "memories", name: "Memories" }, { id: "shapes", name: "Shapes" },
 ] as const;
 export type ClipartCategory = (typeof CLIPART_CATEGORIES)[number]["id"];
+/** Which clip art category a book theme opens on in the picker (the customer can still pick All). */
+export const THEME_CLIPART_CATEGORY: Record<string, ClipartCategory> = {
+  baby: "baby", "first-birthday": "baby", birthday: "birthday", wedding: "wedding", anniversary: "wedding", graduation: "graduation",
+  family: "family", travel: "travel", friendship: "friends", memorial: "memorial", general: "memories", other: "memories",
+};
+export const clipartCategoryForTheme = (themeId?: string | null): ClipartCategory => (themeId && THEME_CLIPART_CATEGORY[themeId]) || "all";
 /** Filters the clip art library by category and a search phrase (every word must match a name or tag). */
 export function searchClipart(query: string, category: ClipartCategory = "all") {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const hit = (text: string) => words.every((w) => text.toLowerCase().includes(w));
   return {
-    namibia: NAMIBIA_CLIPART.filter((c) => (category === "all" || category === c.category) && hit(`${c.name} ${c.tags}`)),
+    namibia: CLIPART_LIBRARY.filter((c) => (category === "all" || category === c.category) && hit(`${c.name} ${c.tags}`)),
     shapes: COVER_DECORATIONS.filter((d) => (category === "all" || category === "shapes") && hit(`${d} ${SHAPE_TAGS[d]}`)),
   };
 }
-export type CoverDecoration = (typeof COVER_DECORATIONS)[number] | NamibiaClipartId;
+export type CoverDecoration = (typeof COVER_DECORATIONS)[number] | ClipartId;
 export const COVER_PATTERNS = ["none", "dots", "stripes", "grid", "waves"] as const;
 export type CoverPattern = (typeof COVER_PATTERNS)[number];
 export type CoverItemColour = CaptionStyle["colour"] | "ivory";

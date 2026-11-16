@@ -60,5 +60,6 @@
 - [x] Preview mode (dev/demo only) with sign-in off; full test order path. Re-enable sign-in before launch.
 - [x] Editor upgrade (see docs/editor-upgrade-design.md): clip art search, categories, flip and opacity; wildlife pack; Autofill places every photo, with a layout style (mixed, big photos, collage) and "Re-arrange all photos"; pages are added as spreads (2 pages) or singly; first-run tips; draft saved once per change, photos stored once.
 - [x] Clip art second colour: the lighter layers of the Namibia pieces can be recoloured separately (item `accent`); "Same" restores one colour.
+- [x] Themed clip art: 42 original two-tone pieces for baby, birthday, wedding, graduation, family, travel, friends, memorial and memories (59 pieces in all with the Namibia set); the picker opens on the category that matches the book's theme.
 - [ ] Next in the editor upgrade: frame and mask stickers, seasonal packs, redraw the first 10 Namibia pieces as 2-3 colour art, several named drafts, save for later in the cart.
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.

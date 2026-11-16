@@ -15,7 +15,7 @@ import { addStudioPhotoAt, autofillStudio, AUTOFILL_STYLES, studioUsedImageIds, 
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { NamibiaClipart } from "./NamibiaClipart";
-import { CLIPART_CATEGORIES, isNamibiaClipart, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
+import { CLIPART_CATEGORIES, clipartCategoryForTheme, isNamibiaClipart, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, RenderImage } from "@/lib/book/types";
@@ -53,9 +53,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 /** Clip-art chooser shared by the cover and interior-page panels. */
-function ClipartPicker({ current, onPick }: { current?: string | undefined; onPick: (d: CoverDecoration) => void }) {
+function ClipartPicker({ current, onPick, themeId }: { current?: string | undefined; onPick: (d: CoverDecoration) => void; themeId?: string | undefined }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<ClipartCategory>("all");
+  // Opens on the category that matches the book's theme (baby, wedding, travel...); "All" is one tap away.
+  const [category, setCategory] = useState<ClipartCategory>(clipartCategoryForTheme(themeId));
   const found = searchClipart(query, category);
   const empty = !found.namibia.length && !found.shapes.length;
   return <div className="space-y-3">
@@ -430,7 +431,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   {it.imageId && <Button variant="ghost" size="sm" onClick={() => patchItem({ imageId: null })}><X />Clear photo</Button>}
                 </>}
                 {it.kind === "decoration" && <>
-                  <div><Label className="text-xs text-muted-foreground">Shape or Namibian clip art</Label><div className="mt-2"><ClipartPicker current={it.decoration} onPick={(d) => patchItem({ decoration: d })} /></div></div>
+                  <div><Label className="text-xs text-muted-foreground">Shape or Namibian clip art</Label><div className="mt-2"><ClipartPicker current={it.decoration} themeId={design.occasionId} onPick={(d) => patchItem({ decoration: d })} /></div></div>
                   <div><Label className="text-xs text-muted-foreground">Colour</Label>{colours}</div>
                   <ClipartLook item={it} patch={patchItem} />
                 </>}
@@ -511,7 +512,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   <Button variant="outline" size="sm" className="text-destructive" onClick={() => { if (page) setPageClip(removeCoverItem(page, pageItem.id)); setPageEl(null); }}><Trash2 />Remove</Button>
                 </div>
               </> : <>
-                <ClipartPicker onPick={addPageClip} />
+                <ClipartPicker themeId={design.occasionId} onPick={addPageClip} />
                 {!!page.items?.length && <p className="text-[11px] text-muted-foreground">Tap any clip art on the page to move, resize, exchange or remove it.</p>}
               </>}
             </div>

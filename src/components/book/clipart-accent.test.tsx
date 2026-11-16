@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { NamibiaClipart } from "./NamibiaClipart";
-import { NAMIBIA_CLIPART } from "@/lib/book/studio";
+import { CLIPART_LIBRARY } from "@/lib/book/studio";
 
 describe("clip art second colour", () => {
   it("tags the lighter shapes with the accent variable, falling back to the main colour", () => {
@@ -16,7 +16,7 @@ describe("clip art second colour", () => {
   });
 
   it("renders every piece without crashing", () => {
-    for (const c of NAMIBIA_CLIPART) {
+    for (const c of CLIPART_LIBRARY) {
       const { container, unmount } = render(<NamibiaClipart id={c.id} />);
       expect(container.querySelector("svg"), c.id).not.toBeNull();
       unmount();
