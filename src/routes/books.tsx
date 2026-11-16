@@ -2,7 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
-import { deleteAccountProject, loadAccountProjectIntoDraft, renameAccountProject } from "@/lib/book/cloud-save";
+import { deleteAccountProject, duplicateAccountProject, loadAccountProjectIntoDraft, renameAccountProject } from "@/lib/book/cloud-save";
+import { useAuth } from "@/lib/auth";
+import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AccountGate, StatusPill } from "@/components/site/AccountGate";
@@ -49,6 +51,8 @@ function BooksPage() {
     if (title === null || title.trim() === current) return;
     void run(id, "rename", async () => { await renameAccountProject(id, title); await qc.invalidateQueries({ queryKey: ["projects"] }); toast.success("Renamed"); });
   };
+  const { user } = useAuth();
+  const duplicate = (id: string) => run(id, "copy", async () => { if (!user) return; await duplicateAccountProject(id, user.id); await qc.invalidateQueries({ queryKey: ["projects"] }); toast.success("Copy made"); });
   const remove = (id: string) => run(id, "delete", async () => { await deleteAccountProject(id); setConfirmDelete(null); await qc.invalidateQueries({ queryKey: ["projects"] }); toast.success("Book deleted"); });
   return (
     <section className="container-page py-12 md:py-16">
@@ -91,6 +95,7 @@ function BooksPage() {
                   {busy === `${p.id}:open` ? <Loader2 className="animate-spin" /> : null}Open in editor
                 </Button>
                 <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => rename(p.id, p.title)}><Pencil />Rename</Button>
+                <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => duplicate(p.id)}>{busy === `${p.id}:copy` ? <Loader2 className="animate-spin" /> : <Copy />}Duplicate</Button>
                 {p.status === "draft" && (confirmDelete === p.id
                   ? <Button variant="destructive" size="sm" disabled={busy !== null} onClick={() => remove(p.id)}>Delete for good?</Button>
                   : <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => setConfirmDelete(p.id)}><Trash2 />Delete</Button>)}

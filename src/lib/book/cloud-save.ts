@@ -142,3 +142,47 @@ export async function deleteAccountProject(projectId: string) {
   const { error } = await supabase.from("projects").delete().eq("id", projectId).eq("status", "draft");
   if (error) throw new Error(error.message);
 }
+
+/**
+ * Makes an editable copy of a saved book: a new draft project with its own copies of every
+ * photo file. Photo ids are re-issued, so the copied design is rewritten to point at them.
+ */
+export async function duplicateAccountProject(projectId: string, userId: string): Promise<string> {
+  const { data: src, error } = await supabase
+    .from("projects")
+    .select("title, occasion, template_id, size, cover_type, page_count, design")
+    .eq("id", projectId)
+    .single();
+  if (error || !src) throw new Error(error?.message ?? "Book not found");
+  const { data: rows, error: imgError } = await supabase.from("project_images").select("*").eq("project_id", projectId);
+  if (imgError) throw new Error(imgError.message);
+
+  const idMap = new Map((rows ?? []).map((r) => [r.id, crypto.randomUUID()]));
+  let designText = JSON.stringify(src.design ?? null);
+  for (const [oldId, newId] of idMap) designText = designText.split(oldId).join(newId);
+
+  const { data: copy, error: insError } = await supabase
+    .from("projects")
+    .insert({
+      user_id: userId, title: `Copy of ${src.title}`.slice(0, 120), occasion: src.occasion, template_id: src.template_id,
+      size: src.size, cover_type: src.cover_type, page_count: src.page_count, design: JSON.parse(designText) as Json,
+    })
+    .select("id")
+    .single();
+  if (insError || !copy) throw new Error(insError?.message ?? "Could not copy the book");
+
+  for (const r of rows ?? []) {
+    const newId = idMap.get(r.id)!;
+    const swap = (path: string) => path.replace(`/${projectId}/`, `/${copy.id}/`).replace(r.id, newId);
+    const storagePath = swap(r.storage_path), previewPath = swap(r.preview_path);
+    const a = await supabase.storage.from(PHOTO_BUCKET).copy(r.storage_path, storagePath);
+    const b = await supabase.storage.from(PHOTO_BUCKET).copy(r.preview_path, previewPath);
+    if (a.error || b.error) throw new Error(`Could not copy ${r.file_name}`);
+    const { error: rowError } = await supabase.from("project_images").insert({
+      id: newId, project_id: copy.id, user_id: userId, storage_path: storagePath, preview_path: previewPath,
+      file_name: r.file_name, width: r.width, height: r.height, size_bytes: r.size_bytes,
+    });
+    if (rowError) throw new Error(rowError.message);
+  }
+  return copy.id;
+}
