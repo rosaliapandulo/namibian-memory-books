@@ -32,7 +32,7 @@ export const Route = createFileRoute("/pricing")({
 function PricingPage() {
   return (
     <div className="container-page py-12 md:py-20">
-      <p className="eyebrow text-primary">Sizes & pricing</p>
+      <p className="eyebrow text-primary-deep">Sizes & pricing</p>
       <h1 className="mt-3 text-5xl md:text-6xl">Sizes & prices, in N$</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
         Every book starts with {MIN_PAGES} pages. Add pages in blocks of {PAGE_STEP}, up to {MAX_PAGES}.

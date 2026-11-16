@@ -121,7 +121,7 @@ function Home() {
       <section className="container-page py-16 md:py-24">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow text-primary">Shop by occasion</p>
+            <p className="eyebrow text-primary-deep">Shop by occasion</p>
             <h2 className="mt-3 text-4xl md:text-5xl">A book for every chapter</h2>
           </div>
           <Link to="/occasions" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
@@ -158,7 +158,7 @@ function Home() {
       <section className="bg-secondary/60">
         <div className="container-page py-16 md:py-24">
           <div className="max-w-xl">
-            <p className="eyebrow text-primary">Sample books</p>
+            <p className="eyebrow text-primary-deep">Sample books</p>
             <h2 className="mt-3 text-4xl md:text-5xl">Start from a beautiful template</h2>
             <p className="mt-4 text-muted-foreground">
               {DESIGN_TEMPLATES.length} cover designs for your favourite memories.
@@ -190,7 +190,7 @@ function Home() {
       {/* How it works */}
       <section className="container-page py-16 md:py-24">
         <div className="text-center">
-          <p className="eyebrow text-primary">Simple from the first page</p>
+          <p className="eyebrow text-primary-deep">Simple from the first page</p>
           <h2 className="mt-3 text-4xl md:text-5xl">How it works</h2>
         </div>
         <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -201,7 +201,7 @@ function Home() {
             { icon: Truck, title: "We print & deliver", text: "Pay by EFT. We print locally and courier it anywhere in Namibia." },
           ].map((step, i) => (
             <li key={step.title} className="relative rounded-lg border border-border bg-card p-6 shadow-soft">
-              <span className="font-display text-5xl text-primary/25">0{i + 1}</span>
+              <span aria-hidden="true" className="font-display text-5xl text-primary-deep/70">0{i + 1}</span>
               <step.icon className="mt-2 h-6 w-6 text-primary" />
               <h3 className="mt-3 text-2xl">{step.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/occasions/")({
 function OccasionsPage() {
   return (
     <div className="container-page py-12 md:py-20">
-      <p className="eyebrow text-primary">Occasions</p>
+      <p className="eyebrow text-primary-deep">Occasions</p>
       <h1 className="mt-3 text-5xl md:text-6xl">Choose an occasion</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
         Every occasion comes with templates designed for it — and you can always switch later.

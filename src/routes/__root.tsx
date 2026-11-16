@@ -23,7 +23,7 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <p className="eyebrow text-primary">404</p>
+        <p className="eyebrow text-primary-deep">404</p>
         <h1 className="mt-3 text-5xl text-foreground">This page is missing</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.

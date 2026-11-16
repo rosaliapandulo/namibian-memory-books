@@ -45,7 +45,7 @@ const STEPS = [
 function HowItWorks() {
   return (
     <div className="container-page max-w-3xl py-12 md:py-20">
-      <p className="eyebrow text-primary">How it works</p>
+      <p className="eyebrow text-primary-deep">How it works</p>
       <h1 className="mt-3 text-5xl md:text-6xl">From your phone to your shelf</h1>
       <ol className="mt-12 space-y-8">
         {STEPS.map((s, i) => (
