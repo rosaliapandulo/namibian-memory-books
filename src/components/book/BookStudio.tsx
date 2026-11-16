@@ -289,7 +289,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       </div>
     </header>
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-2 text-[11px] text-muted-foreground">
-      <span className="flex items-center gap-2"><BookOpen className="size-3.5" />Square book · {design.binding === "hardcover" ? "Hardcover" : "Softcover"}</span>
+      <span className="flex items-center gap-2"><BookOpen className="size-3.5" />{design.sizeId === "square-30" ? "Grand Square 30 × 30 cm" : "Classic Square 20 × 20 cm"} · {design.binding === "hardcover" ? "Hardcover" : "Softcover"} · {design.finish === "matte" ? "Matte" : "Gloss"}</span>
       <span role="status">{saveStatus || "Draft saved on this browser only"}</span>
     </div>
     <div className="studio-workspace">
@@ -328,10 +328,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <div><p className="text-[10px] uppercase text-primary">Product</p><h2 className="mt-1 text-2xl">Your book</h2></div>
             <Field label="Project title"><input className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={design.front.title} placeholder="Add title" onChange={(e) => commit({ ...design, front: { ...design.front, title: e.target.value } })} /></Field>
             <div><Label className="text-xs text-muted-foreground">Cover</Label><div className="mt-2 grid grid-cols-2 gap-2">{(["hardcover", "softcover"] as const).map((b) => <button key={b} type="button" aria-pressed={design.binding === b} onClick={() => commit({ ...design, binding: b })} className={cn("rounded-md border p-3 text-left text-xs capitalize", design.binding === b ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}><BookOpen className="mb-1 size-4" />{b}</button>)}</div></div>
+            <div><Label className="text-xs text-muted-foreground">Size</Label><div className="mt-2 grid grid-cols-2 gap-2">{([["square-20", "Classic Square", "20 × 20 cm"], ["square-30", "Grand Square", "30 × 30 cm"]] as const).map(([id, name, dims]) => <button key={id} type="button" aria-pressed={(design.sizeId ?? "square-20") === id} onClick={() => commit({ ...design, sizeId: id })} className={cn("rounded-md border p-3 text-left text-xs", (design.sizeId ?? "square-20") === id ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}><span className="block font-medium">{name}</span>{dims}</button>)}</div><p className="mt-1 text-[11px] text-muted-foreground">Landscape and A4 portrait are coming soon.</p></div>
+            <div><Label className="text-xs text-muted-foreground">Finish</Label><div className="mt-2 grid grid-cols-2 gap-2">{(["gloss", "matte"] as const).map((f) => <button key={f} type="button" aria-pressed={(design.finish ?? "gloss") === f} onClick={() => commit({ ...design, finish: f })} className={cn("rounded-md border p-3 text-left text-xs capitalize", (design.finish ?? "gloss") === f ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}>{f}</button>)}</div></div>
             <dl className="divide-y divide-border rounded-md border border-border text-xs">
               <div className="flex justify-between p-3"><dt className="text-muted-foreground">Pages</dt><dd>{design.pages.length} interior</dd></div>
               <div className="flex justify-between p-3"><dt className="text-muted-foreground">Photos</dt><dd>{photos.length} uploaded</dd></div>
-              <div className="flex justify-between p-3"><dt className="text-muted-foreground">Size and finish</dt><dd>Chosen at checkout</dd></div>
+
             </dl>
             <Button variant="outline" className="w-full" onClick={onDesigns}><Shapes />Change theme</Button>
             {onOrder && <Button className="w-full" onClick={onOrder}><ShoppingBag />Add to cart</Button>}

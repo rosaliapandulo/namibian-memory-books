@@ -56,7 +56,7 @@ export function OrderBookDialog({
   const { user, ready } = useAuth();
   const addToCart = useAddToCart();
   const navigate = useNavigate();
-  const [size, setSize] = useState<SizeId>(STUDIO_ORDER_SIZES[0]!);
+  const [size, setSize] = useState<SizeId>(design.sizeId ?? STUDIO_ORDER_SIZES[0]!);
   const [cover, setCover] = useState<CoverId>(
     design.binding === "softcover" ? "softcover" : "hardcover",
   );

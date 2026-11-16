@@ -43,6 +43,8 @@ export type StudioDesign = {
   binding: "hardcover" | "softcover";
   /** Cover lamination picked on the product page or at ordering. */
   finish?: "gloss" | "matte" | undefined;
+  /** Book size picked on the product page or in the Product panel (square sizes only for now). */
+  sizeId?: "square-20" | "square-30" | undefined;
   front: StudioCover;
   back: StudioCover;
   pages: BookPageData[];

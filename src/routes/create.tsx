@@ -11,6 +11,7 @@ import { getDesignTemplate, selectCoverDesign, type DesignTemplate } from "@/lib
 import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
 import { migrateStudio, padStudioPages, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
 import { MIN_PAGES } from "@/lib/catalog";
+import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
 import { useAuth } from "@/lib/auth";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { STUDIO_ORDER_SIZES, printedPageCount, saveDesignToAccount } from "@/lib/book/cloud-save";
@@ -100,7 +101,7 @@ function CreateBookPage() {
         // The theme picker already asked before replacing a draft in progress.
         // A blank book starts with the minimum page count, all empty, like a fresh printed book.
         const blank = migrateStudio({ title: "", order: [], layouts: [] });
-        setStudio({ ...blank, pages: padStudioPages([], MIN_PAGES) });
+        setStudio({ ...blank, ...productChoice(), pages: padStudioPages([], MIN_PAGES) });
         setTitle("");
         setStep("editor");
         void navigate({ to: "/create", search: {}, replace: true });
@@ -111,7 +112,7 @@ function CreateBookPage() {
     }
     if (!search.fresh && studio?.templateId && studio.templateId !== template.id && !window.confirm(`Use "${template.name}" for your saved book? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
     const base = search.fresh || !studio ? migrateStudio({ title: search.fresh ? template.name : title || template.name, order: search.fresh ? [] : order, layouts: search.fresh ? [] : layouts }) : studio;
-    const next = selectCoverDesign(base, template, theme.id, order);
+    const next = { ...selectCoverDesign(base, template, theme.id, order), ...(search.fresh || !studio ? productChoice() : {}) };
     setStudio(next);
     setTitle(next.front.title);
     setThemeId(theme.id);
@@ -134,6 +135,18 @@ function CreateBookPage() {
     } catch {
       setSaveStatus("Could not save your draft. Your browser may be out of space or in private mode.");
     }
+  };
+
+  /** Size, cover and finish picked on a product page, applied to a newly started book. */
+  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "finish" | "binding">> => {
+    try {
+      const c = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; finish?: string; cover?: string } | null;
+      return {
+        ...(c?.size === "square-20" || c?.size === "square-30" ? { sizeId: c.size } : {}),
+        ...(c?.finish === "gloss" || c?.finish === "matte" ? { finish: c.finish } : {}),
+        ...(c?.cover === "softcover" ? { binding: "softcover" as const } : c?.cover ? { binding: "hardcover" as const } : {}),
+      };
+    } catch { return {}; }
   };
 
   /** Manual save: always to this browser, and to the account too when the visitor is signed in. */
