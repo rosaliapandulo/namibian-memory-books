@@ -427,3 +427,8 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 .studio-item-border-thin { box-shadow: inset 0 0 0 1.2cqw var(--studio-paper); }
 .studio-item-border-thick { box-shadow: inset 0 0 0 3cqw var(--studio-paper); }
 .studio-item-border-rounded { border-radius: 8%; }
+
+/* Text, Background and Clipart rail tools show only their own blocks of the design panel. */
+.studio-properties[data-panel="text"] [data-only]:not([data-only~="text"]),
+.studio-properties[data-panel="background"] [data-only]:not([data-only~="background"]),
+.studio-properties[data-panel="clipart"] [data-only]:not([data-only~="clipart"]) { display: none; }

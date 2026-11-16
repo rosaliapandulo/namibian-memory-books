@@ -302,11 +302,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           { id: "border", label: "Borders", icon: <Square /> },
           { id: "clipart", label: "Clipart", icon: <Smile /> },
           { id: "layouts", label: "Layouts", icon: <LayoutGrid /> },
-        ] as const).map((t) => <button key={t.id} type="button" className="studio-rail-btn" aria-pressed={tool === t.id || (t.id === "text" && tool === "design")} onClick={() => { if (t.id === "layouts" && section !== "pages" && design.pages.length) selectSection("pages"); setTool(t.id); const anchor = t.id === "text" ? (section === "pages" ? "studio-caption" : "studio-text") : t.id === "background" ? "studio-bg" : t.id === "clipart" ? "studio-clipart" : null; if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}>{t.icon}<span>{t.label}</span></button>)}
+        ] as const).map((t) => <button key={t.id} type="button" className="studio-rail-btn" aria-pressed={tool === t.id || (t.id === "text" && tool === "design")} onClick={() => { if (t.id === "layouts" && section !== "pages" && design.pages.length) selectSection("pages"); setTool(t.id); if (section !== "pages") { if (t.id === "text") setCoverEl("title"); else if (t.id === "background") setCoverEl("background"); else if (t.id === "clipart") setCoverEl(null); } const anchor = t.id === "text" ? (section === "pages" ? "studio-caption" : "studio-text") : t.id === "background" ? "studio-bg" : t.id === "clipart" ? "studio-clipart" : null; if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}>{t.icon}<span>{t.label}</span></button>)}
         <button type="button" className="studio-rail-btn" onClick={onDesigns}><Shapes /><span>Themes</span></button>
         <button type="button" className="studio-rail-btn" onClick={() => setPreview(true)}><Eye /><span>Preview</span></button>
       </nav>
-      <aside className="studio-properties min-w-0 border-r border-border bg-card p-5">
+      <aside data-panel={tool} className="studio-properties min-w-0 border-r border-border bg-card p-5">
         <div className="studio-properties-inner">
           {photoMode === "crop" && cropTarget ? <div className="space-y-5" aria-label="Crop editing">
             <h2 className="text-2xl">Adjust crop</h2>
@@ -450,11 +450,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               return <>
                 {heading(isFront ? "Front cover" : "Back cover")}
                 <p className="rounded-md border border-border bg-secondary/50 p-3 text-sm">Tap anything on the cover to edit it: the title or other text, the photo, or the background.</p>
-                <div className="flex flex-wrap gap-2">
+                <div data-only="text" className="flex flex-wrap gap-2">
                   {(["title", "subtitle", "date", "dedication"] as const).filter((f) => !cover[f]).map((f) => <Button key={f} variant="outline" size="sm" onClick={() => setCoverEl(f)}><Plus />Add {f}</Button>)}
                   <Button variant="outline" size="sm" onClick={() => setCoverEl("photo")}><Image />{cover.imageId ? "Select cover photo" : "Add photo"}</Button>
                 </div>
-                <div id="studio-clipart" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Add free elements</Label><div className="mt-2 grid grid-cols-3 gap-2">
+                <div id="studio-clipart" data-only="clipart" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Add free elements</Label><div className="mt-2 grid grid-cols-3 gap-2">
                   <Button variant="outline" size="sm" onClick={() => addItem("text")}><Type />Text box</Button>
                   <Button variant="outline" size="sm" onClick={() => addItem("photo", { imageId: order[0] ?? null })}><Image />Photo</Button>
                   <Button variant="outline" size="sm" onClick={() => addItem("decoration")}><Shapes />Decoration</Button>
@@ -465,9 +465,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             })()}
           </div> : page ? <div className="space-y-5">
             <div><p className="text-[10px] uppercase text-primary">Page design</p><h2 className="mt-1 text-2xl">Page {currentIndex + 1}</h2></div>
-            <div id="studio-bg" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
+            <div id="studio-bg" data-only="background" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
             <Button variant="outline" className="w-full" onClick={() => setTool("layouts")}><LayoutGrid />Choose page layout</Button>
-            <div id="studio-clipart" className="scroll-mt-4 space-y-3 rounded-md border border-border p-3">
+            <div id="studio-clipart" data-only="clipart" className="scroll-mt-4 space-y-3 rounded-md border border-border p-3">
               <div className="flex items-center justify-between gap-2"><Label className="text-xs text-muted-foreground">{pageItem ? "Selected clip art" : "Add clip art to this page"}</Label>{pageItem && <Button variant="ghost" size="sm" onClick={() => setPageEl(null)}><Check />Done</Button>}</div>
               {pageItem ? <>
                 <p className="text-xs text-muted-foreground">Drag it on the page to move it, and drag the round corner handle to resize. Choose another picture below to exchange it.</p>
@@ -490,7 +490,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             {(() => {
               const cap = page.textStyle ?? defaultCaptionStyle();
               const setCap = (patch: Partial<CaptionStyle>) => updatePage({ textStyle: { ...cap, ...patch } });
-              return <div className="space-y-4">
+              return <div data-only="text" className="space-y-4">
                 {!getLayout(page.layoutId).text && <div className="rounded-md border border-border bg-secondary/50 p-3 text-xs text-muted-foreground">
                   This layout has no caption area, so your caption will not show on the page yet. <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => { commit(changeStudioLayout(design, page.id, "full-caption")); setSlot(null); }}>Switch to the “Photo + caption” layout</button> to display it.
                 </div>}
