@@ -15,7 +15,7 @@ import { addStudioPhotoAt, autofillStudio, AUTOFILL_STYLES, studioUsedImageIds, 
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { NamibiaClipart } from "./NamibiaClipart";
-import { CLIPART_CATEGORIES, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
+import { CLIPART_CATEGORIES, isNamibiaClipart, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, RenderImage } from "@/lib/book/types";
@@ -75,6 +75,13 @@ function ClipartPicker({ current, onPick }: { current?: string | undefined; onPi
 function ClipartLook({ item, patch }: { item: CoverItem; patch: (p: Partial<CoverItem>) => void }) {
   const opacity = Math.round((item.opacity ?? 1) * 100);
   return <div className="space-y-3">
+    {isNamibiaClipart(item.decoration) && <div>
+      <Label className="text-xs text-muted-foreground">Second colour (the lighter parts)</Label>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" aria-pressed={!item.accent} onClick={() => patch({ accent: undefined })}>Same</Button>
+        {CAPTION_COLOUR_SWATCHES.map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} second colour`} aria-pressed={item.accent === c.id} className={cn("studio-swatch border border-border", item.accent === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => patch({ accent: c.id })} />)}
+      </div>
+    </div>}
     <Button variant="outline" size="sm" aria-pressed={!!item.flipX} onClick={() => patch({ flipX: !item.flipX })}><FlipHorizontal2 />Flip horizontally</Button>
     <Field label={`Opacity (${opacity}%)`}><input aria-label="Clip art opacity" type="range" min={10} max={100} step={5} value={opacity} className="mt-2 w-full accent-primary" onChange={(e) => patch({ opacity: Number(e.target.value) / 100 })} /></Field>
   </div>;

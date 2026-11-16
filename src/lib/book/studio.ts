@@ -186,6 +186,8 @@ export type CoverItem = {
   flipX?: boolean;
   /** 0.1 to 1; missing = fully opaque. */
   opacity?: number;
+  /** Second colour for the faded layers of clip art; missing = same as `colour`. */
+  accent?: CoverItemColour | undefined;
 };
 /** Print-safe area, in percent of the cover. */
 export const COVER_SAFE = { min: 5, max: 95 } as const;

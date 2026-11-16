@@ -84,7 +84,7 @@ export function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]
           : editing ? <div className="studio-item-empty grid size-full place-items-center text-[2.6cqw]">Choose a photo</div> : null}</div>;
       } else {
         const Icon = item.decoration && item.decoration !== "line" && !isNamibiaClipart(item.decoration) ? DECORATION_ICONS[item.decoration] : undefined;
-        body = isNamibiaClipart(item.decoration) ? <NamibiaClipart id={item.decoration} className="size-full" style={{ color: colour }} /> : Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
+        body = isNamibiaClipart(item.decoration) ? <NamibiaClipart id={item.decoration} className="size-full" style={{ color: colour, ...(item.accent ? { "--clip-accent": coverItemColour(item.accent) } : {}) } as React.CSSProperties} /> : Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
       }
       return <div key={item.id} role={editing ? "button" : undefined} tabIndex={editing ? 0 : undefined}
         aria-label={editing ? `Cover ${item.kind}${item.kind === "text" && item.text ? `: ${item.text}` : ""}` : undefined}
