@@ -295,6 +295,20 @@ export const FRIENDS_CLIPART = [
   { id: "frd-dice", name: "Dice", category: "friends", tags: "dice game board night play luck roll friends fun" },
 ] as const;
 export type FriendsClipartId = (typeof FRIENDS_CLIPART)[number]["id"];
+/** More memorial and remembrance pieces (two-tone, gentle, not tied to one faith). Original art. */
+export const MEMORIAL_CLIPART = [
+  { id: "mrl-lily", name: "Lily", category: "memorial", tags: "lily calla flower funeral sympathy peace remembrance memorial tribute" },
+  { id: "mrl-lantern", name: "Lantern", category: "memorial", tags: "lantern light flame glow guide evening remembrance memorial tribute" },
+  { id: "mrl-wings", name: "Angel wings", category: "memorial", tags: "wings angel halo heaven watching over loved one remembrance memorial tribute" },
+  { id: "mrl-tree", name: "Tree of life", category: "memorial", tags: "tree life roots legacy family generations growth remembrance memorial tribute" },
+  { id: "mrl-winged-heart", name: "Winged heart", category: "memorial", tags: "heart wings love forever in our hearts angel remembrance memorial tribute" },
+  { id: "mrl-star", name: "Guiding star", category: "memorial", tags: "star guiding night sky shine watching over bright remembrance memorial tribute" },
+  { id: "mrl-feather", name: "Feather", category: "memorial", tags: "feather gentle soft sign bird light peace remembrance memorial tribute" },
+  { id: "mrl-bench", name: "Memorial bench", category: "memorial", tags: "bench park quiet seat rest sit garden place remembrance memorial tribute" },
+  { id: "mrl-sprig", name: "Olive sprig", category: "memorial", tags: "olive sprig branch leaves peace calm hope laurel remembrance memorial tribute" },
+  { id: "mrl-cloud-sun", name: "Sun through cloud", category: "memorial", tags: "sun cloud hope light after rain comfort sunshine remembrance memorial tribute" },
+] as const;
+export type MemorialClipartId = (typeof MEMORIAL_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -373,8 +387,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
