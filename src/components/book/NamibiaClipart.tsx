@@ -10,6 +10,7 @@ import { birthdayArt } from "./BirthdayClipart";
 import { graduationArt } from "./GraduationClipart";
 import { familyArt } from "./FamilyClipart";
 import { travelArt } from "./TravelClipart";
+import { friendsArt } from "./FriendsClipart";
 
 /**
  * Original clip art drawn on a 100x100 canvas. Shapes use the item colour (currentColor); lighter
@@ -54,7 +55,7 @@ const art: Record<NamibiaClipartId, React.ReactNode> = {
 
 /** Every piece: Namibian places and wildlife (this file) plus the book-theme pack (ThemeClipart.tsx). */
 // The colour wildlife stickers come last so they replace the one-colour animals of the same ids above.
-const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...weddingArt, ...babyArt, ...birthdayArt, ...graduationArt, ...familyArt, ...travelArt, ...moreArt, ...artClipart, ...frameArt, ...stickerArt };
+const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...weddingArt, ...babyArt, ...birthdayArt, ...graduationArt, ...familyArt, ...travelArt, ...friendsArt, ...moreArt, ...artClipart, ...frameArt, ...stickerArt };
 
 export function NamibiaClipart({ id, className, style }: { id: ClipartId; className?: string; style?: React.CSSProperties }) {
   return <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="currentColor" role="img" aria-hidden="true" className={className} style={style}>{id.startsWith("wc-") && <WatercolourDefs />}{allArt[id]}</svg>;

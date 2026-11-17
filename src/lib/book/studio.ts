@@ -281,6 +281,20 @@ export const TRAVEL_CLIPART = [
   { id: "trv-sunglasses", name: "Sunglasses", category: "travel", tags: "sunglasses shades sun summer beach cool holiday travel" },
 ] as const;
 export type TravelClipartId = (typeof TRAVEL_CLIPART)[number]["id"];
+/** More friends and fun pieces (two-tone). Original art. */
+export const FRIENDS_CLIPART = [
+  { id: "frd-pizza", name: "Pizza slice", category: "friends", tags: "pizza slice food takeaway hangout party night friends fun" },
+  { id: "frd-headphones", name: "Headphones", category: "friends", tags: "headphones music listening playlist festival friends fun" },
+  { id: "frd-notes", name: "Music notes", category: "friends", tags: "music notes song sing band concert dance festival friends fun" },
+  { id: "frd-cheers", name: "Cheers", category: "friends", tags: "cheers beer mugs toast drinks pub braai celebrate friends fun" },
+  { id: "frd-controller", name: "Game controller", category: "friends", tags: "game controller gaming video games console play night friends fun" },
+  { id: "frd-pals", name: "Best friends", category: "friends", tags: "best friends pals buddies hug arm around together forever bff friends love" },
+  { id: "frd-phone", name: "Phone", category: "friends", tags: "phone chat message selfie call text social friends fun" },
+  { id: "frd-popcorn", name: "Popcorn", category: "friends", tags: "popcorn movie night cinema film snack friends fun" },
+  { id: "frd-skateboard", name: "Skateboard", category: "friends", tags: "skateboard skate trick park street cool friends fun" },
+  { id: "frd-dice", name: "Dice", category: "friends", tags: "dice game board night play luck roll friends fun" },
+] as const;
+export type FriendsClipartId = (typeof FRIENDS_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -359,8 +373,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
