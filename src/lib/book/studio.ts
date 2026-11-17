@@ -267,6 +267,20 @@ export const FAMILY_CLIPART = [
   { id: "fam-key", name: "House key", category: "family", tags: "key house new home move heart family welcome" },
 ] as const;
 export type FamilyClipartId = (typeof FAMILY_CLIPART)[number]["id"];
+/** More travel and holiday pieces (two-tone). Original art. */
+export const TRAVEL_CLIPART = [
+  { id: "trv-passport", name: "Passport", category: "travel", tags: "passport travel document visa border trip abroad holiday" },
+  { id: "trv-compass", name: "Compass", category: "travel", tags: "compass direction north explore adventure navigate map travel holiday" },
+  { id: "trv-hat", name: "Safari hat", category: "travel", tags: "hat safari sun bush explorer outdoors summer travel holiday" },
+  { id: "trv-backpack", name: "Backpack", category: "travel", tags: "backpack rucksack hiking bag trek camping adventure travel holiday" },
+  { id: "trv-sailboat", name: "Sailboat", category: "travel", tags: "sailboat boat sailing sea ocean yacht coast cruise travel holiday" },
+  { id: "trv-island", name: "Palm island", category: "travel", tags: "palm island beach tropical sun holiday sea coast relax travel" },
+  { id: "trv-ticket", name: "Boarding pass", category: "travel", tags: "ticket boarding pass flight airport plane trip journey travel holiday" },
+  { id: "trv-mountain", name: "Mountain summit", category: "travel", tags: "mountain summit peak flag hiking climb trek adventure travel holiday" },
+  { id: "trv-signpost", name: "Signpost", category: "travel", tags: "signpost sign direction road trip route way destination travel holiday" },
+  { id: "trv-sunglasses", name: "Sunglasses", category: "travel", tags: "sunglasses shades sun summer beach cool holiday travel" },
+] as const;
+export type TravelClipartId = (typeof TRAVEL_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -345,8 +359,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
