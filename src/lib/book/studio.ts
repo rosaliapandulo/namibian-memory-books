@@ -253,6 +253,20 @@ export const GRADUATION_CLIPART = [
   { id: "grad-caps", name: "Caps in the air", category: "graduation", tags: "caps throw toss air celebrate graduation ceremony mortarboard" },
 ] as const;
 export type GraduationClipartId = (typeof GRADUATION_CLIPART)[number]["id"];
+/** More family and home pieces (two-tone). Original art. */
+export const FAMILY_CLIPART = [
+  { id: "fam-braai", name: "Braai", category: "family", tags: "braai barbecue bbq kettle grill fire cooking weekend family gathering" },
+  { id: "fam-basket", name: "Picnic basket", category: "family", tags: "picnic basket outing lunch park hamper family day out" },
+  { id: "fam-plate", name: "Family meal", category: "family", tags: "plate meal dinner lunch table fork knife eating sunday family" },
+  { id: "fam-gallery", name: "Photo gallery", category: "family", tags: "gallery frames photos wall shelf memories portraits home family" },
+  { id: "fam-hand-in-hand", name: "Hand in hand", category: "family", tags: "hand in hand parent child mother father walk together love family" },
+  { id: "fam-paw", name: "Pet paw", category: "family", tags: "paw pet dog cat animal family pets love" },
+  { id: "fam-bike", name: "Bicycle", category: "family", tags: "bicycle bike ride cycling outing kids fun family" },
+  { id: "fam-kite", name: "Kite", category: "family", tags: "kite fly wind beach park play kids fun family" },
+  { id: "fam-swing", name: "Swing", category: "family", tags: "swing playground garden kids play fun childhood family" },
+  { id: "fam-key", name: "House key", category: "family", tags: "key house new home move heart family welcome" },
+] as const;
+export type FamilyClipartId = (typeof FAMILY_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -331,8 +345,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {

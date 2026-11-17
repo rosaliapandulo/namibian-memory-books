@@ -73,9 +73,10 @@
 - [x] Order emails (placed, proof received, paid, printing, shipped, delivered, cancelled): written and wired in, sent once an email account is added (docs/emails-and-print-files.md).
 - [x] Print file page (/print): every sheet at printed size as a PDF via the browser, with an assumed 3 mm bleed; linked from the Admin page. Final sizes, bleed and spine wait for the printer's specification.
 - [x] Flip book (warm editorial look chosen by the client): real page-turn preview in Preview book and a sample book on the home page (docs/flip-book.md). Also in the theme picker (Flip through a sample) and the editor (Book view).
-- [x] Wedding clip art pack: ten more two-tone pieces in the Wedding category (cake, dress, bow tie, bells, rose, flower arch, love letter, tiara, just married car, love lock), 15 wedding pieces in all. The other theme categories (family, travel, friends, memorial, memories) are next.
+- [x] Wedding clip art pack: ten more two-tone pieces in the Wedding category (cake, dress, bow tie, bells, rose, flower arch, love letter, tiara, just married car, love lock), 15 wedding pieces in all. The other theme categories (travel, friends, memorial, memories) are next.
 - [x] Baby clip art pack: ten more two-tone pieces in the Baby category (pram, onesie, dummy, cot mobile, cot, bib, building blocks, bootie, rocking horse, moon and stars), 15 baby pieces in all.
 - [x] Birthday clip art pack: ten more two-tone pieces in the Birthday category (party popper, blower, pinata, crown, ice cream, lollipop, candles, card, slice of cake, firework), 15 birthday pieces in all.
 - [x] Graduation clip art pack: ten more two-tone pieces in the Graduation category (gown, trophy, wise owl, laurel wreath, award rosette, pencil, globe, bright idea, winners' podium, caps in the air), 14 graduation pieces in all.
+- [x] Family clip art pack: ten more two-tone pieces in the Family category (braai, picnic basket, family meal, photo gallery, hand in hand, pet paw, bicycle, kite, swing, house key), 14 family pieces in all.
 - [ ] Still open in the editor upgrade: non-square pages (blocked on printer specs), print-ready export (blocked on printer specs), Himba/Herero heritage motifs (needs review by a Namibian designer).
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.
