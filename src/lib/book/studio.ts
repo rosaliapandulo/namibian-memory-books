@@ -225,6 +225,20 @@ export const BABY_CLIPART = [
   { id: "baby-moon", name: "Moon and stars", category: "baby", tags: "moon stars night lullaby sleep baby nursery goodnight bedtime" },
 ] as const;
 export type BabyClipartId = (typeof BABY_CLIPART)[number]["id"];
+/** More birthday and party pieces (two-tone). Original art. */
+export const BIRTHDAY_CLIPART = [
+  { id: "bday-popper", name: "Party popper", category: "birthday", tags: "party popper confetti streamers celebrate birthday new year surprise" },
+  { id: "bday-blower", name: "Party blower", category: "birthday", tags: "party blower horn noise whistle birthday celebrate fun" },
+  { id: "bday-pinata", name: "Pinata", category: "birthday", tags: "pinata star party candy birthday celebrate fiesta" },
+  { id: "bday-crown", name: "Birthday crown", category: "birthday", tags: "crown birthday king queen princess party hat celebrate" },
+  { id: "bday-icecream", name: "Ice cream", category: "birthday", tags: "ice cream cone scoop sweet treat summer birthday party dessert" },
+  { id: "bday-lollipop", name: "Lollipop", category: "birthday", tags: "lollipop sweet candy swirl treat birthday party" },
+  { id: "bday-candles", name: "Candles", category: "birthday", tags: "candles flame wish birthday cake blow celebrate" },
+  { id: "bday-card", name: "Birthday card", category: "birthday", tags: "card greeting birthday wishes message invitation star" },
+  { id: "bday-slice", name: "Slice of cake", category: "birthday", tags: "slice cake piece dessert cherry birthday party sweet" },
+  { id: "bday-firework", name: "Firework", category: "birthday", tags: "firework burst sparkle celebrate new year party birthday bang" },
+] as const;
+export type BirthdayClipartId = (typeof BIRTHDAY_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -303,8 +317,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
