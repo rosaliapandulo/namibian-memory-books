@@ -239,6 +239,20 @@ export const BIRTHDAY_CLIPART = [
   { id: "bday-firework", name: "Firework", category: "birthday", tags: "firework burst sparkle celebrate new year party birthday bang" },
 ] as const;
 export type BirthdayClipartId = (typeof BIRTHDAY_CLIPART)[number]["id"];
+/** More graduation and achievement pieces (two-tone). Original art. */
+export const GRADUATION_CLIPART = [
+  { id: "grad-gown", name: "Graduation gown", category: "graduation", tags: "gown robe graduation ceremony stole university school academic" },
+  { id: "grad-trophy", name: "Trophy", category: "graduation", tags: "trophy cup winner champion award prize achievement sport graduation" },
+  { id: "grad-owl", name: "Wise owl", category: "graduation", tags: "owl wise graduate cap school learning smart education graduation" },
+  { id: "grad-laurel", name: "Laurel wreath", category: "graduation", tags: "laurel wreath victory honour achievement award olive graduation" },
+  { id: "grad-rosette", name: "Award rosette", category: "graduation", tags: "rosette ribbon award prize first place winner badge honour graduation" },
+  { id: "grad-pencil", name: "Pencil", category: "graduation", tags: "pencil write school study draw exam learning stationery graduation" },
+  { id: "grad-globe", name: "Globe", category: "graduation", tags: "globe world geography school study travel earth graduation" },
+  { id: "grad-bulb", name: "Bright idea", category: "graduation", tags: "light bulb idea bright clever smart learning science graduation" },
+  { id: "grad-podium", name: "Winners' podium", category: "graduation", tags: "podium winners first second third place sport medal achievement star graduation" },
+  { id: "grad-caps", name: "Caps in the air", category: "graduation", tags: "caps throw toss air celebrate graduation ceremony mortarboard" },
+] as const;
+export type GraduationClipartId = (typeof GRADUATION_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -317,8 +331,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
