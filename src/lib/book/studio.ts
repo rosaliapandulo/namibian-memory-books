@@ -309,6 +309,20 @@ export const MEMORIAL_CLIPART = [
   { id: "mrl-cloud-sun", name: "Sun through cloud", category: "memorial", tags: "sun cloud hope light after rain comfort sunshine remembrance memorial tribute" },
 ] as const;
 export type MemorialClipartId = (typeof MEMORIAL_CLIPART)[number]["id"];
+/** More keepsake and scrapbook pieces for general memory books (two-tone). Original art. */
+export const MEMORIES_CLIPART = [
+  { id: "mem-album", name: "Photo album", category: "memories", tags: "album photo book pictures scrapbook keepsake memories collection" },
+  { id: "mem-postcard", name: "Postcard", category: "memories", tags: "postcard stamp letter post card greetings souvenir holiday memories" },
+  { id: "mem-watch", name: "Pocket watch", category: "memories", tags: "pocket watch clock time vintage old antique heirloom memories" },
+  { id: "mem-locket", name: "Heart locket", category: "memories", tags: "locket heart necklace jewellery keepsake treasured love memories" },
+  { id: "mem-bottle", name: "Message in a bottle", category: "memories", tags: "bottle message letter note sea ocean wish note memories" },
+  { id: "mem-journal", name: "Journal", category: "memories", tags: "journal diary notebook write notes story book memories" },
+  { id: "mem-box", name: "Keepsake box", category: "memories", tags: "box keepsake chest treasure memory trunk heart memories" },
+  { id: "mem-cassette", name: "Cassette tape", category: "memories", tags: "cassette tape music retro mixtape nostalgia old school memories" },
+  { id: "mem-calendar", name: "Calendar", category: "memories", tags: "calendar date day special year month remember planner memories" },
+  { id: "mem-tape", name: "Washi tape", category: "memories", tags: "washi tape scrapbook craft sticky decoration strip dots memories" },
+] as const;
+export type MemoriesClipartId = (typeof MEMORIES_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -387,8 +401,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MEMORIES_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MemoriesClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
