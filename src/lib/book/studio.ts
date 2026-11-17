@@ -211,6 +211,20 @@ export const WEDDING_CLIPART = [
   { id: "wed-lock", name: "Love lock", category: "wedding", tags: "love lock padlock heart forever couple engagement wedding" },
 ] as const;
 export type WeddingClipartId = (typeof WEDDING_CLIPART)[number]["id"];
+/** More baby and newborn pieces (two-tone). Original art. */
+export const BABY_CLIPART = [
+  { id: "baby-pram", name: "Pram", category: "baby", tags: "pram stroller pushchair buggy baby walk newborn carriage" },
+  { id: "baby-onesie", name: "Onesie", category: "baby", tags: "onesie bodysuit vest clothes baby newborn outfit" },
+  { id: "baby-pacifier", name: "Dummy", category: "baby", tags: "dummy pacifier soother baby newborn sleep" },
+  { id: "baby-mobile", name: "Cot mobile", category: "baby", tags: "mobile cot crib hanging moon star heart baby nursery sleep" },
+  { id: "baby-crib", name: "Cot", category: "baby", tags: "cot crib bed nursery baby sleep newborn" },
+  { id: "baby-bib", name: "Bib", category: "baby", tags: "bib feeding meal baby heart newborn" },
+  { id: "baby-blocks", name: "Building blocks", category: "baby", tags: "blocks building toy baby toddler play stack first birthday" },
+  { id: "baby-booties", name: "Baby bootie", category: "baby", tags: "bootie shoe sock baby feet newborn first steps knitted" },
+  { id: "baby-horse", name: "Rocking horse", category: "baby", tags: "rocking horse toy baby toddler nursery first birthday play" },
+  { id: "baby-moon", name: "Moon and stars", category: "baby", tags: "moon stars night lullaby sleep baby nursery goodnight bedtime" },
+] as const;
+export type BabyClipartId = (typeof BABY_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -289,8 +303,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
