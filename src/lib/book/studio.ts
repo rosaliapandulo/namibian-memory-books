@@ -197,6 +197,20 @@ export const THEME_CLIPART = [
   { id: "ribbon-banner", name: "Ribbon banner", category: "memories", tags: "ribbon banner title label text name" },
 ] as const;
 export type ThemeClipartId = (typeof THEME_CLIPART)[number]["id"];
+/** More wedding and engagement pieces (two-tone). Original art. */
+export const WEDDING_CLIPART = [
+  { id: "wed-cake", name: "Wedding cake", category: "wedding", tags: "wedding cake tiers tiered dessert reception celebrate heart" },
+  { id: "wed-dress", name: "Wedding dress", category: "wedding", tags: "wedding dress gown bride bridal white" },
+  { id: "wed-bowtie", name: "Bow tie", category: "wedding", tags: "bow tie groom suit tuxedo wedding formal" },
+  { id: "wed-bells", name: "Wedding bells", category: "wedding", tags: "bells wedding church ring celebrate ceremony" },
+  { id: "wed-rose", name: "Rose", category: "wedding", tags: "rose flower love romance bloom wedding anniversary valentine" },
+  { id: "wed-arch", name: "Flower arch", category: "wedding", tags: "arch flowers ceremony altar aisle floral wedding garden" },
+  { id: "wed-letter", name: "Love letter", category: "wedding", tags: "love letter envelope invitation card save the date heart wedding" },
+  { id: "wed-tiara", name: "Tiara", category: "wedding", tags: "tiara crown bride princess veil jewels wedding" },
+  { id: "wed-car", name: "Just married car", category: "wedding", tags: "car just married honeymoon getaway wedding cans vintage" },
+  { id: "wed-lock", name: "Love lock", category: "wedding", tags: "love lock padlock heart forever couple engagement wedding" },
+] as const;
+export type WeddingClipartId = (typeof WEDDING_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -275,8 +289,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
