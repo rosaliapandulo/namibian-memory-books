@@ -36,7 +36,7 @@ const DECORATION_ICONS = { heart: Heart, star: Star, flower: Flower2, sun: Sun, 
 const ITEM_FONTS = { serif: "font-display", sans: "font-sans", script: "font-script", playful: "font-playful" } as const;
 export const coverItemColour = (c: CoverItem["colour"]) => c === "ivory" ? "var(--studio-paper)" : c === "gold" ? "var(--gold)" : c === "ink" || !c ? "var(--studio-dark)" : `var(--studio-${c})`;
 
-export function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined }) {
+export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined; scope?: "Cover" | "Page" }) {
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<CoverItem | null>(null);
   const drag = useRef<{ mode: "move" | "resize"; px: number; py: number; item: CoverItem; moved: boolean; wasSelected: boolean } | null>(null);
@@ -74,7 +74,7 @@ export function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]
       const colour = coverItemColour(item.colour);
       let body: React.ReactNode = null;
       if (item.kind === "text") body = typing === item.id && selected
-        ? <textarea autoFocus aria-label="Cover text box" className="studio-inline-edit size-full resize-none" style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center" }} value={item.text ?? ""} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onChange={(e) => editing?.onItemChange?.({ ...raw, text: e.target.value })} onBlur={() => setTyping(null)} />
+        ? <textarea autoFocus aria-label={`${scope} text box`} className="studio-inline-edit size-full resize-none" style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center" }} value={item.text ?? ""} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onChange={(e) => editing?.onItemChange?.({ ...raw, text: e.target.value })} onBlur={() => setTyping(null)} />
         : <div className={cn("size-full overflow-hidden whitespace-pre-line leading-tight", ITEM_FONTS[item.font ?? "serif"])} style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center", overflowWrap: "anywhere" }}>{item.text || (editing ? "Your text" : "")}</div>;
       else if (item.kind === "photo") {
         const img = item.imageId ? images[item.imageId] : undefined;
@@ -87,7 +87,7 @@ export function CoverItemsLayer({ items, images, editing }: { items: CoverItem[]
         body = isNamibiaClipart(item.decoration) ? <NamibiaClipart id={item.decoration} className="size-full" style={{ color: colour, ...(item.accent ? { "--clip-accent": coverItemColour(item.accent) } : {}) } as React.CSSProperties} /> : Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
       }
       return <div key={item.id} role={editing ? "button" : undefined} tabIndex={editing ? 0 : undefined}
-        aria-label={editing ? `Cover ${item.kind}${item.kind === "text" && item.text ? `: ${item.text}` : ""}` : undefined}
+        aria-label={editing ? `${scope} ${item.kind}${item.kind === "text" && item.text ? `: ${item.text}` : ""}` : undefined}
         className={cn("absolute", editing && "pointer-events-auto touch-none cursor-move", selected && "studio-item-selected")} style={style}
         onPointerDown={begin(raw, "move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Enter") editing?.onSelect(`item:${item.id}`); }}>
@@ -167,5 +167,6 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   const themed = page.background ? { ...template, theme: { ...template.theme, paper: `var(--studio-${page.background})` } } : template;
   const book = <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
   if (!page.items?.length) return book;
-  return <div className="relative">{book}<CoverItemsLayer items={page.items} images={images} editing={itemEditing} /></div>;
+  // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
+  return <div className="relative" style={{ containerType: "inline-size" }}>{book}<CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" /></div>;
 }

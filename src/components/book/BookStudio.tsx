@@ -7,6 +7,7 @@ import { StudioCoverDisplay, StudioCoverView, StudioPageView, type CoverElement 
 import { LayoutLibrary } from "./LayoutLibrary";
 import { ReorganizePages } from "./ReorganizePages";
 import { CoachMarks } from "./CoachMarks";
+import { SpineEditor } from "./SpineEditor";
 import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
@@ -207,6 +208,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const addPageClip = (decoration: CoverDecoration) => {
     if (!page) return;
     const item = newCoverItem("decoration", { decoration, colour: "terracotta", x: 38, y: 38, w: 24, h: 24 });
+    setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool("design");
+  };
+  const addPageText = () => {
+    if (!page) return;
+    const item = newCoverItem("text", { x: 15, y: 72, w: 70, h: 14 });
     setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool("design");
   };
   const applyLayout = (id: LayoutId) => {
@@ -500,6 +506,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   <Button variant="outline" size="sm" onClick={() => addItem("decoration")}><Shapes />Decoration</Button>
                 </div></div>
                 <Field label="Book cover"><select aria-label="Book cover" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={design.binding} onChange={(e) => commit({ ...design, binding: e.target.value as StudioDesign["binding"] })}><option value="hardcover">Hardcover</option><option value="softcover">Softcover</option></select></Field>
+                <div><Label className="text-xs text-muted-foreground">Spine</Label><div className="mt-2"><SpineEditor design={design} onChange={(spine) => commit({ ...design, spine })} /></div></div>
                 <p className="text-[11px] text-muted-foreground">Material availability is subject to print-partner confirmation.</p>
               </>;
             })()}
@@ -508,8 +515,24 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <div id="studio-bg" data-only="background" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
             <Button variant="outline" className="w-full" onClick={() => setTool("layouts")}><LayoutGrid />Choose page layout</Button>
             <div id="studio-clipart" data-only="clipart" className="scroll-mt-4 space-y-3 rounded-md border border-border p-3">
-              <div className="flex items-center justify-between gap-2"><Label className="text-xs text-muted-foreground">{pageItem ? "Selected clip art" : "Add clip art to this page"}</Label>{pageItem && <Button variant="ghost" size="sm" onClick={() => setPageEl(null)}><Check />Done</Button>}</div>
-              {pageItem ? <>
+              <div className="flex items-center justify-between gap-2"><Label className="text-xs text-muted-foreground">{pageItem ? (pageItem.kind === "text" ? "Selected text box" : "Selected clip art") : "Add a text box or clip art to this page"}</Label>{pageItem && <Button variant="ghost" size="sm" onClick={() => setPageEl(null)}><Check />Done</Button>}</div>
+              {pageItem?.kind === "text" ? <>
+                <p className="text-xs text-muted-foreground">Drag it on the page to move it, and drag the round corner handle to resize. Tap it again to type on the page.</p>
+                <Field label="Text"><Textarea aria-label="Page text box content" className="mt-2" rows={2} value={pageItem.text ?? ""} onChange={(e) => patchPageItem({ text: e.target.value })} /></Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Font"><select aria-label="Page text box font" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={pageItem.font ?? "serif"} onChange={(e) => patchPageItem({ font: e.target.value as CaptionStyle["font"] })}><option value="serif">Elegant serif</option><option value="sans">Modern sans</option><option value="script">Script</option><option value="playful">Handwritten</option></select></Field>
+                  <Field label={`Size (${(pageItem.size ?? 6).toFixed(1)})`}><input aria-label="Page text box size" type="range" min={2} max={16} step={0.5} value={pageItem.size ?? 6} className="mt-2 w-full accent-primary" onChange={(e) => patchPageItem({ size: Number(e.target.value) })} /></Field>
+                </div>
+                <div><Label className="text-xs text-muted-foreground">Alignment</Label><div className="mt-2 flex gap-2">{([["left", AlignLeft], ["center", AlignCenter], ["right", AlignRight]] as const).map(([a, Icon]) => <Button key={a} size="icon-sm" variant={(pageItem.align ?? "center") === a ? "secondary" : "outline"} aria-label={`Align page text ${a}`} aria-pressed={(pageItem.align ?? "center") === a} onClick={() => patchPageItem({ align: a })}><Icon /></Button>)}</div></div>
+                <div><Label className="text-xs text-muted-foreground">Colour</Label><div className="mt-2 flex flex-wrap gap-2">{[...CAPTION_COLOUR_SWATCHES, { id: "ivory" as const, name: "Ivory", value: "var(--studio-paper)" }].map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} page text colour`} aria-pressed={pageItem.colour === c.id} className={cn("studio-swatch border border-border", pageItem.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => patchPageItem({ colour: c.id })} />)}</div></div>
+                <Field label={`Rotation (${pageItem.rotation}°)`}><input aria-label="Page text box rotation" type="range" min={-180} max={180} step={1} value={pageItem.rotation} className="mt-2 w-full accent-primary" onChange={(e) => patchPageItem({ rotation: Number(e.target.value) })} /></Field>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="sm" onClick={() => page && setPageClip(moveCoverItemLayer(page, pageItem.id, 1))}><ArrowUp />Bring forward</Button>
+                  <Button variant="outline" size="sm" onClick={() => page && setPageClip(moveCoverItemLayer(page, pageItem.id, -1))}><ArrowDown />Send backward</Button>
+                  <Button variant="outline" size="sm" onClick={() => { if (!page) return; const r = duplicateCoverItem(page, pageItem.id); setPageClip(r.cover); if (r.id) setPageEl(r.id); }}><Copy />Duplicate</Button>
+                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => { if (page) setPageClip(removeCoverItem(page, pageItem.id)); setPageEl(null); }}><Trash2 />Remove</Button>
+                </div>
+              </> : pageItem ? <>
                 <p className="text-xs text-muted-foreground">Drag it on the page to move it, and drag the round corner handle to resize. Choose another picture below to exchange it.</p>
                 <ClipartPicker current={pageItem.decoration} onPick={(d) => patchPageItem({ decoration: d })} />
                 <div><Label className="text-xs text-muted-foreground">Colour</Label><div className="mt-2 flex flex-wrap gap-2">{CAPTION_COLOUR_SWATCHES.map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} clip art colour`} aria-pressed={pageItem.colour === c.id} className={cn("studio-swatch border border-border", pageItem.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => patchPageItem({ colour: c.id })} />)}</div></div>
@@ -523,8 +546,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   <Button variant="outline" size="sm" className="text-destructive" onClick={() => { if (page) setPageClip(removeCoverItem(page, pageItem.id)); setPageEl(null); }}><Trash2 />Remove</Button>
                 </div>
               </> : <>
+                <Button variant="outline" size="sm" className="w-full" onClick={addPageText}><Type />Add a text box</Button>
                 <ClipartPicker themeId={design.occasionId} onPick={addPageClip} />
-                {!!page.items?.length && <p className="text-[11px] text-muted-foreground">Tap any clip art on the page to move, resize, exchange or remove it.</p>}
+                {!!page.items?.length && <p className="text-[11px] text-muted-foreground">Tap any text box or clip art on the page to move, resize, change or remove it.</p>}
               </>}
             </div>
             {(() => {

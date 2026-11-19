@@ -1,4 +1,4 @@
-import type { ClipartId, NamibiaClipartId } from "@/lib/book/studio";
+import type { ClipartId, NamibiaClipartId, StyleClipartId } from "@/lib/book/studio";
 import { artClipart, WatercolourDefs } from "./ArtClipart";
 import { frameArt } from "./FrameClipart";
 import { moreArt } from "./MoreClipart";
@@ -13,6 +13,9 @@ import { travelArt } from "./TravelClipart";
 import { friendsArt } from "./FriendsClipart";
 import { memorialArt } from "./MemorialClipart";
 import { memoriesArt } from "./MemoriesClipart";
+import { styleStickers } from "./StyleStickers";
+import { styleWatercolours } from "./StyleWatercolours";
+import { styleLineArt } from "./StyleLineArt";
 
 /**
  * Original clip art drawn on a 100x100 canvas. Shapes use the item colour (currentColor); lighter
@@ -55,9 +58,12 @@ const art: Record<NamibiaClipartId, React.ReactNode> = {
   zebra: <><path d="M18 46 Q20 36 32 36 H66 Q72 26 82 22 Q88 24 88 32 Q86 40 80 44 L78 54 V88 H72 L70 62 H44 L40 88 H34 L32 62 Q22 62 18 54 Z" /><g fill="var(--studio-paper)" opacity=".7"><path d="M36 36 L40 58 H43 L39 36 Z M46 36 L50 60 H53 L49 36 Z M56 36 L60 60 H63 L59 36 Z M66 38 L70 58 H72 L69 38 Z M76 28 L79 40 H81 L78 27 Z" /></g><path d="M82 22 L78 14 L84 20 Z M66 30 Q70 24 76 22 L74 26 Q70 28 68 32 Z" /><path d="M18 46 Q10 50 12 62 L14 62 Q14 54 20 52 Z" /></>,
 };
 
+/** The sticker, watercolour and line art variants, split over three files by style. */
+const styleArt = { ...styleStickers, ...styleWatercolours, ...styleLineArt } as Record<StyleClipartId, React.ReactNode>;
+
 /** Every piece: Namibian places and wildlife (this file) plus the book-theme pack (ThemeClipart.tsx). */
 // The colour wildlife stickers come last so they replace the one-colour animals of the same ids above.
-const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...weddingArt, ...babyArt, ...birthdayArt, ...graduationArt, ...familyArt, ...travelArt, ...friendsArt, ...memorialArt, ...memoriesArt, ...moreArt, ...artClipart, ...frameArt, ...stickerArt };
+const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...weddingArt, ...babyArt, ...birthdayArt, ...graduationArt, ...familyArt, ...travelArt, ...friendsArt, ...memorialArt, ...memoriesArt, ...styleArt, ...moreArt, ...artClipart, ...frameArt, ...stickerArt };
 
 export function NamibiaClipart({ id, className, style }: { id: ClipartId; className?: string; style?: React.CSSProperties }) {
   return <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="currentColor" role="img" aria-hidden="true" className={className} style={style}>{id.startsWith("wc-") && <WatercolourDefs />}{allArt[id]}</svg>;

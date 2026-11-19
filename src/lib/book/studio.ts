@@ -48,6 +48,8 @@ export type StudioDesign = {
   sizeId?: "square-20" | "square-30" | undefined;
   front: StudioCover;
   back: StudioCover;
+  /** Spine wording and colour (preview only until the print partner confirms the spine width). Missing = cover title, cover colour. */
+  spine?: { text?: string | undefined; colour?: StudioColour | "cover" | undefined } | undefined;
   pages: BookPageData[];
   templateId?: string;
   occasionId?: string;
@@ -323,6 +325,55 @@ export const MEMORIES_CLIPART = [
   { id: "mem-tape", name: "Washi tape", category: "memories", tags: "washi tape scrapbook craft sticky decoration strip dots memories" },
 ] as const;
 export type MemoriesClipartId = (typeof MEMORIES_CLIPART)[number]["id"];
+/** Extra styles for every book theme, added beside the two-tone pieces: colour cartoon stickers (st-), watercolour (wc-) and clean line art (line-). Original art. */
+export const STYLE_CLIPART = [
+  { id: "st-wed-rings", name: "Wedding rings sticker", category: "wedding", tags: "wedding rings diamond engagement marriage colour cartoon sticker" },
+  { id: "st-wed-cake", name: "Wedding cake sticker", category: "wedding", tags: "wedding cake tiers heart reception colour cartoon sticker" },
+  { id: "wc-wed-bouquet", name: "Bouquet watercolour", category: "wedding", tags: "wedding bouquet flowers bride roses watercolour watercolor painting" },
+  { id: "wc-wed-dove", name: "Dove watercolour", category: "wedding", tags: "wedding dove bird peace love watercolour watercolor painting" },
+  { id: "line-wed-bells", name: "Wedding bells line art", category: "wedding", tags: "wedding bells ceremony celebrate line art outline drawing" },
+  { id: "st-baby-duck", name: "Rubber duck sticker", category: "baby", tags: "baby duck rubber bath toddler yellow colour cartoon sticker" },
+  { id: "st-baby-teddy", name: "Teddy bear sticker", category: "baby", tags: "baby teddy bear toy cuddly bow colour cartoon sticker" },
+  { id: "wc-baby-moon", name: "Moon and stars watercolour", category: "baby", tags: "baby moon stars lullaby night nursery watercolour watercolor painting" },
+  { id: "wc-baby-rattle", name: "Rattle watercolour", category: "baby", tags: "baby rattle toy newborn pink watercolour watercolor painting" },
+  { id: "line-baby-pram", name: "Pram line art", category: "baby", tags: "baby pram stroller pushchair newborn line art outline drawing" },
+  { id: "st-bday-cake", name: "Birthday cake sticker", category: "birthday", tags: "birthday cake candles party celebrate colour cartoon sticker" },
+  { id: "st-bday-balloons", name: "Balloons sticker", category: "birthday", tags: "birthday balloons party celebrate float colour cartoon sticker" },
+  { id: "wc-bday-gift", name: "Gift watercolour", category: "birthday", tags: "birthday gift present ribbon surprise watercolour watercolor painting" },
+  { id: "wc-bday-cupcake", name: "Cupcake watercolour", category: "birthday", tags: "birthday cupcake sweet treat party watercolour watercolor painting" },
+  { id: "line-bday-hat", name: "Party hat line art", category: "birthday", tags: "birthday party hat confetti celebrate line art outline drawing" },
+  { id: "st-grad-cap", name: "Graduation cap sticker", category: "graduation", tags: "graduation cap tassel mortarboard school university colour cartoon sticker" },
+  { id: "st-grad-owl", name: "Wise owl sticker", category: "graduation", tags: "graduation owl wise graduate cap learning colour cartoon sticker" },
+  { id: "wc-grad-books", name: "Books watercolour", category: "graduation", tags: "graduation books study school learning reading watercolour watercolor painting" },
+  { id: "wc-grad-diploma", name: "Diploma watercolour", category: "graduation", tags: "graduation diploma scroll certificate degree watercolour watercolor painting" },
+  { id: "line-grad-trophy", name: "Trophy line art", category: "graduation", tags: "graduation trophy cup winner award prize achievement line art outline drawing" },
+  { id: "st-fam-home", name: "Family home sticker", category: "family", tags: "family home house heart together colour cartoon sticker" },
+  { id: "st-fam-braai", name: "Braai sticker", category: "family", tags: "family braai barbecue kettle grill weekend colour cartoon sticker" },
+  { id: "wc-fam-tree", name: "Family tree watercolour", category: "family", tags: "family tree hearts roots generations heritage watercolour watercolor painting" },
+  { id: "wc-fam-kite", name: "Kite watercolour", category: "family", tags: "family kite fly wind play kids fun watercolour watercolor painting" },
+  { id: "line-fam-basket", name: "Picnic basket line art", category: "family", tags: "family picnic basket outing hamper day out line art outline drawing" },
+  { id: "st-trv-suitcase", name: "Suitcase sticker", category: "travel", tags: "travel suitcase luggage trip holiday pack colour cartoon sticker" },
+  { id: "st-trv-plane", name: "Aeroplane sticker", category: "travel", tags: "travel plane aeroplane flight fly airport holiday colour cartoon sticker" },
+  { id: "wc-trv-compass", name: "Compass watercolour", category: "travel", tags: "travel compass direction explore adventure map watercolour watercolor painting" },
+  { id: "wc-trv-balloon", name: "Hot-air balloon watercolour", category: "travel", tags: "travel hot air balloon flight sky adventure watercolour watercolor painting" },
+  { id: "line-trv-camera", name: "Camera line art", category: "travel", tags: "travel camera photo photograph snap holiday line art outline drawing" },
+  { id: "st-frd-pizza", name: "Pizza slice sticker", category: "friends", tags: "friends pizza slice food hangout fun colour cartoon sticker" },
+  { id: "st-frd-cheers", name: "Cheers sticker", category: "friends", tags: "friends cheers beer mugs toast drinks celebrate colour cartoon sticker" },
+  { id: "wc-frd-headphones", name: "Headphones watercolour", category: "friends", tags: "friends headphones music playlist festival fun watercolour watercolor painting" },
+  { id: "wc-frd-coffee", name: "Coffee mug watercolour", category: "friends", tags: "friends coffee mug tea chat cosy hot watercolour watercolor painting" },
+  { id: "line-frd-chat", name: "Chat bubbles line art", category: "friends", tags: "friends chat speech bubbles talk message line art outline drawing" },
+  { id: "st-mrl-butterfly", name: "Butterfly sticker", category: "memorial", tags: "memorial butterfly remembrance freedom spring colour cartoon sticker" },
+  { id: "st-mrl-candle", name: "Candle sticker", category: "memorial", tags: "memorial candle flame light tribute colour cartoon sticker" },
+  { id: "wc-mrl-lily", name: "Lily watercolour", category: "memorial", tags: "memorial lily flower sympathy peace remembrance watercolour watercolor painting" },
+  { id: "wc-mrl-feather", name: "Feather watercolour", category: "memorial", tags: "memorial feather gentle soft peace remembrance watercolour watercolor painting" },
+  { id: "line-mrl-star", name: "Guiding star line art", category: "memorial", tags: "memorial star guiding night shine remembrance line art outline drawing" },
+  { id: "st-mem-polaroid", name: "Instant photo sticker", category: "memories", tags: "memories polaroid instant photo snapshot picture colour cartoon sticker" },
+  { id: "st-mem-camera", name: "Retro camera sticker", category: "memories", tags: "memories camera retro photo vintage snapshot colour cartoon sticker" },
+  { id: "wc-mem-locket", name: "Heart locket watercolour", category: "memories", tags: "memories locket heart necklace keepsake treasured watercolour watercolor painting" },
+  { id: "wc-mem-postcard", name: "Postcard watercolour", category: "memories", tags: "memories postcard stamp letter souvenir holiday watercolour watercolor painting" },
+  { id: "line-mem-journal", name: "Journal line art", category: "memories", tags: "memories journal diary notebook write story book line art outline drawing" },
+] as const;
+export type StyleClipartId = (typeof STYLE_CLIPART)[number]["id"];
 /** Namibian life and culture (food, landmarks, crafts, more wildlife and plants) and seasonal pieces. Original art. */
 export const MORE_CLIPART = [
   { id: "namibia-map", name: "Map of Namibia", category: "culture", tags: "namibia map country outline windhoek home land caprivi zambezi" },
@@ -401,8 +452,8 @@ export const FRAME_CLIPART = [
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MEMORIES_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MemoriesClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MEMORIES_CLIPART, ...STYLE_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MemoriesClipartId | StyleClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
