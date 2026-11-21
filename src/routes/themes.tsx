@@ -11,7 +11,7 @@ import { sampleImages, StudioTemplatePreview } from "@/components/site/StudioTem
 import { StudioPageView } from "@/components/book/StudioBook";
 import { LazyMount } from "@/components/site/LazyMount";
 import { TemplateFlipDialog } from "@/components/site/TemplateFlipDialog";
-import { newStudioPage } from "@/lib/book/studio";
+import { sampleInteriorPages } from "@/components/site/sample-design";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/themes")({
@@ -29,11 +29,7 @@ export const Route = createFileRoute("/themes")({
 /** A small sample spread drawn with the real page renderer, the template's colours and placeholder art. */
 function SampleSpread({ template, flip }: { template: DesignTemplate; flip?: boolean }) {
   const images = sampleImages(template);
-  const layouts = template.layouts.length ? template.layouts : (["full", "two-rows"] as const);
-  const pages = [0, 1].map((i) => {
-    const layout = layouts[(i + (flip ? 2 : 0)) % layouts.length]!;
-    return { ...newStudioPage(layout, ["s1", "s2", "s3", "s4"].slice(i, i + 3)), text: i === 0 ? template.sampleCaption : "" };
-  });
+  const pages = sampleInteriorPages(template, 2, flip ? 2 : 0);
   return (
     <div className="studio-open-book pointer-events-none">
       {pages.map((page) => <StudioPageView key={page.id} palette={template.palette} font={template.cover.font} page={page} images={images} />)}
@@ -99,9 +95,9 @@ function ThemePicker() {
               <Button asChild size="sm"><Link to="/create" search={{}}>Continue editing</Link></Button>
             </div>
           )}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <article className="flex flex-col rounded-md bg-card p-4 shadow-soft">
-              <div className="grid flex-1 grid-cols-[1fr_1.1fr] items-center gap-4">
+              <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-4">
                 <div className="flex aspect-square items-center justify-center rounded-sm border border-dashed border-border bg-background">
                   <Plus className="size-8 text-muted-foreground" />
                 </div>
@@ -117,9 +113,9 @@ function ThemePicker() {
             {templates.map((t) => (
               <article key={t.id} className="flex flex-col rounded-md bg-card p-4 shadow-soft">
                 <LazyMount className="flex-1" minHeight={260}>
-                  <div className="grid grid-cols-[1fr_1.1fr] items-center gap-4">
-                    <div className="pointer-events-none"><StudioTemplatePreview template={t} /></div>
-                    <div className="space-y-3">
+                  <div className="grid min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-center gap-4">
+                    <div role="img" aria-label={`${t.name} front cover`} className="theme-card-cover pointer-events-none"><StudioTemplatePreview template={t} /></div>
+                    <div role="img" aria-label={`${t.name} sample inside pages`} className="space-y-3">
                       <SampleSpread template={t} />
                       <SampleSpread template={t} flip />
                     </div>

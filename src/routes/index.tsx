@@ -42,23 +42,22 @@ const SAMPLE_COVERS = [
 function Home() {
   return (
     <>
-      {/* Hero: dark banner with a seasonal countdown */}
+      {/* Hero: dark banner with a seasonal countdown. The copy sits on the dark left side; the family stays clear on the right. */}
       <section className="relative overflow-hidden bg-ink text-ink-foreground">
-        <img src={hero} alt="" aria-hidden width={1600} height={1200} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-25" />
-        <div className="relative container-page grid items-center gap-8 py-12 md:grid-cols-[1.2fr_1fr] md:py-20">
-          <div className="animate-rise">
+        <img src={hero} alt="A family in sun hats smiling beside an open Namibian photo book of dunes" width={1600} height={1200} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[78%_40%] opacity-60 md:opacity-90" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-ink/95 via-ink/80 to-ink/60 md:bg-gradient-to-r md:from-ink md:via-ink/90 md:to-transparent md:to-[62%]" />
+        <div className="relative container-page py-12 md:py-24">
+          <div className="max-w-xl animate-rise">
             <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">Made in Namibia · Designed by you</p>
             <h1 className="mt-4 font-sans text-5xl font-extrabold uppercase leading-[0.95] sm:text-7xl lg:text-8xl">
               Your story,
               <br />
               <span className="text-primary">bound.</span>
             </h1>
-          </div>
-          <div className="flex flex-col items-start gap-5 md:items-end md:text-right">
-            <p className="max-w-sm text-base text-ink-foreground/85">
+            <p className="mt-6 max-w-sm text-base text-ink-foreground/90">
               Upload your photos, choose a template and we'll print a keepsake you can hold — with delivery nationwide.
             </p>
-            <div className="flex flex-wrap gap-3 md:justify-end">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full px-7 uppercase tracking-wider">
                 <Link to="/shop">Shop photo books</Link>
               </Button>
@@ -66,8 +65,8 @@ function Home() {
                 <Link to="/create" search={{ blank: true }}>Start a blank book</Link>
               </Button>
             </div>
-            <div>
-              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] opacity-60 md:text-right">Countdown to {COUNTDOWN.label}</p>
+            <div className="mt-8">
+              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] opacity-70">Countdown to {COUNTDOWN.label}</p>
               <Countdown to={COUNTDOWN.date} />
             </div>
           </div>
@@ -81,7 +80,7 @@ function Home() {
         {SHOP_CATEGORIES.map((c) => {
           const inner = (
             <>
-              <img src={c.image} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+              <img src={c.image} alt={c.alt} loading="lazy" style={c.position ? { objectPosition: c.position } : undefined} className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
                 <h2 className="font-sans text-lg font-bold uppercase tracking-wide text-ink-foreground sm:text-xl">{c.name}</h2>
@@ -132,12 +131,15 @@ function Home() {
           </Link>
         </div>
         <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-          {OCCASIONS.map((o, i) => (
+          {OCCASIONS.map((o, i) => {
+            // An odd last tile (Memorial books, a flat studio shot) spans the whole row as a wide banner so the grid stays balanced.
+            const wide = OCCASIONS.length % 2 === 1 && i === OCCASIONS.length - 1;
+            return (
             <Link
               key={o.id}
               to="/occasions/$slug"
               params={{ slug: o.id }}
-              className="group relative overflow-hidden rounded-lg bg-muted"
+              className={`group relative overflow-hidden rounded-lg bg-muted${wide ? " col-span-2 lg:col-span-3" : ""}`}
             >
               <img
                 src={o.image}
@@ -145,7 +147,7 @@ function Home() {
                 width={1024}
                 height={1280}
                 loading={i < 2 ? "eager" : "lazy"}
-                className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                className={`w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${wide ? "aspect-[16/9] object-[50%_32%] sm:aspect-[21/8]" : "aspect-[4/5]"}`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
@@ -153,7 +155,8 @@ function Home() {
                 <p className="mt-1 hidden text-sm text-ink-foreground/80 sm:block">{o.tagline}</p>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 

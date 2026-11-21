@@ -5,12 +5,12 @@ import type { ShopProduct } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 
-/** Days / hours / minutes / seconds until a date. Renders zeros on the server. */
+/** Days / hours / minutes until a date (no ticking seconds, which distract from the page). Renders zeros on the server. */
 export function Countdown({ to, className }: { to: string; className?: string }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const t = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(t);
   }, []);
   const diff = now === null ? 0 : Math.max(0, new Date(to).getTime() - now);
@@ -18,7 +18,6 @@ export function Countdown({ to, className }: { to: string; className?: string })
     { label: "Days", value: Math.floor(diff / 86_400_000) },
     { label: "Hrs", value: Math.floor(diff / 3_600_000) % 24 },
     { label: "Mins", value: Math.floor(diff / 60_000) % 60 },
-    { label: "Secs", value: Math.floor(diff / 1000) % 60 },
   ];
   return (
     <div className={cn("flex items-start gap-2 sm:gap-3", className)} role="timer" aria-label="Countdown">
@@ -26,7 +25,7 @@ export function Countdown({ to, className }: { to: string; className?: string })
         <div key={p.label} className="flex items-start gap-2 sm:gap-3">
           {i > 0 && <span className="pt-1 text-2xl opacity-40 sm:text-3xl">:</span>}
           <div className="text-center">
-            <div className={cn("font-sans text-3xl font-semibold tabular-nums sm:text-5xl", i === 3 && "text-primary")}>
+            <div className={cn("font-sans text-3xl font-semibold tabular-nums sm:text-5xl", i === 0 && "text-primary")}>
               {String(p.value).padStart(2, "0")}
             </div>
             <div className="mt-1 text-[10px] uppercase tracking-[0.2em] opacity-60">{p.label}</div>
@@ -48,9 +47,10 @@ export function ProductCard({ product }: { product: ShopProduct }) {
     <Link to="/product/$slug" params={{ slug: product.slug }} className="group block">
       <div className="relative overflow-hidden rounded-md bg-muted">
         <img
-          src={product.images[0]}
+          src={product.cardImage ?? product.images[0]}
           alt={product.name}
           loading="lazy"
+          style={product.cardPosition ? { objectPosition: product.cardPosition } : undefined}
           className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
         {product.badge && (
@@ -71,13 +71,14 @@ export function ProductCard({ product }: { product: ShopProduct }) {
   );
 }
 
-/** Thin announcement strip above the header. */
+/** Thin announcement strip above the header. Chips stay whole; phones get the short message on one line. */
 export function PromoBar() {
   return (
-    <div className="bg-ink py-1.5 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-ink-foreground">
-      Design online for free · Printed in Namibia · Delivered nationwide
-      {IS_TEST_PRICING && <span className="ml-2 rounded bg-gold px-2 py-0.5 text-ink">{TEST_PRICE_NOTE}</span>}
-      {AUTH_BYPASS && <span className="ml-2 rounded bg-gold px-2 py-0.5 text-ink">Preview mode: sign-in off</span>}
+    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-ink px-3 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.1em] text-ink-foreground sm:text-[11px] sm:tracking-[0.18em]">
+      <span className="promo-long">Design online for free · Printed in Namibia · Delivered nationwide</span>
+      <span className="sm:hidden">Printed in Namibia</span>
+      {IS_TEST_PRICING && <span className="promo-chip rounded bg-gold px-2 py-0.5 text-ink">{TEST_PRICE_NOTE}</span>}
+      {AUTH_BYPASS && <span className="promo-chip rounded bg-gold px-2 py-0.5 text-ink max-sm:hidden">Preview mode: sign-in off</span>}
     </div>
   );
 }

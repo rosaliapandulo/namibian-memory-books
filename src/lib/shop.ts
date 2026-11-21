@@ -27,6 +27,9 @@ export interface ShopProduct {
   occasion?: string;
   badge?: string;
   images: string[];
+  /** Home page and shop cards use this picture and crop instead of images[0], so neighbouring cards do not repeat the same shot. */
+  cardImage?: string;
+  cardPosition?: string;
   details: string[];
   specs: { label: string; value: string }[];
 }
@@ -47,6 +50,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     category: "photobooks",
     badge: "Best seller",
     images: [hero, coversStack, family],
+    cardPosition: "90% 45%",
     details: [
       "Design every page online with your own photos, captions and layouts.",
       "Start from a blank book or choose one of our themed cover designs.",
@@ -61,6 +65,8 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     cover: "softcover",
     category: "photobooks",
     images: [travel, hero, coversStack],
+    cardImage: family,
+    cardPosition: "50% 70%",
     details: [
       "A lighter book that is easy to give and simple to send.",
       "Same editor, layouts and themes as our hardcover books.",
@@ -111,6 +117,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     category: "occasion",
     occasion: "travel",
     images: [travel, hero, coversStack],
+    cardPosition: "88% 40%",
     details: ["Wide layouts that suit landscapes and panoramas."],
     specs: [{ label: "Cover", value: "Flexible printed softcover" }, ...COMMON_SPECS],
   },
@@ -139,11 +146,11 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
 ];
 
 /** Shop categories shown as tiles. Ones without products yet are marked coming soon. */
-export const SHOP_CATEGORIES: { id: string; name: string; image: string; to?: string; soon?: boolean }[] = [
-  { id: "photobooks", name: "Photo books", image: hero, to: "/shop" },
-  { id: "occasions", name: "By occasion", image: wedding, to: "/occasions" },
-  { id: "calendars", name: "Calendars", image: family, soon: true },
-  { id: "prints", name: "Prints & boxes", image: travel, soon: true },
+export const SHOP_CATEGORIES: { id: string; name: string; image: string; alt: string; position?: string; to?: string; soon?: boolean }[] = [
+  { id: "photobooks", name: "Photo books", image: hero, alt: "An open photo book of Namibian dunes", position: "12% 55%", to: "/shop" },
+  { id: "occasions", name: "By occasion", image: graduation, alt: "A graduation photo book open on a table", position: "50% 50%", to: "/occasions" },
+  { id: "calendars", name: "Calendars", image: birthday, alt: "A birthday photo book with party props", position: "50% 85%", soon: true },
+  { id: "prints", name: "Prints & boxes", image: travel, alt: "A passport, map and sunglasses beside a travel book", position: "20% 8%", soon: true },
 ];
 
 export function getShopProduct(slug: string): ShopProduct | undefined {
