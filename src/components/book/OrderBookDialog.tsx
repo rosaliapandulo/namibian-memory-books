@@ -193,7 +193,7 @@ export function OrderBookDialog({
           </div>
         )}
 
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="sticky bottom-0 -mx-6 -mb-6 gap-2 border-t border-border bg-background px-6 py-4 sm:gap-0">
           {!ready ? null : !user ? (
             <div className="w-full space-y-3">
               <p className="text-sm text-muted-foreground">

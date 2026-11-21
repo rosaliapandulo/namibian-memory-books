@@ -13,7 +13,7 @@ export function SampleBook() {
   const sample = useMemo(() => buildSampleDesign(getDesignTemplate("cover-sossusvlei") ?? DESIGN_TEMPLATES[0]!), []);
   return (
     <section aria-labelledby="sample-book-title" className="bg-secondary/40 py-14 md:py-20">
-      <div className="container-page grid items-center gap-10 md:grid-cols-[5fr_7fr]">
+      <div className="container-page grid items-center gap-10 md:grid-cols-[minmax(0,24rem)_minmax(0,38rem)] md:justify-center md:gap-6 lg:gap-10">
         <div>
           <p className="eyebrow text-primary-deep">Flip through a sample</p>
           <h2 id="sample-book-title" className="mt-3 text-4xl leading-[1.05] sm:text-5xl">Turn the page on your best memories.</h2>

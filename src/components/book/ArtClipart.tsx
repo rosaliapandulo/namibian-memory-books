@@ -40,6 +40,11 @@ const deadTree = <path d="M10 34 L11.5 16 L8 10 L3 2 L5 1 L9.5 7 L11 0 H13.5 L13
 const acacia = <g><path d="M14 26 L15 14 L8 9 M15 14 L22 9" stroke="#6b4a2e" strokeWidth="1.6" fill="none" strokeLinecap="round" /><path d="M0 9 Q4 2 15 3 Q27 2 30 9 Q22 11 15 9.5 Q7 11 0 9 Z" fill="#7d9a55" /><path d="M4 7 Q10 4 16 5 Q10 7 4 7 Z" fill="#b5cb86" opacity=".7" /></g>;
 
 export const artClipart: Record<ArtClipartId, ReactNode> = {
+  // CC0 community artwork; source and license recorded in docs/clipart-sources.md.
+  "open-african-safari": <image href="/clipart/openclipart/african-safari-scene.svg" x="0" y="8" width="100" height="84" preserveAspectRatio="xMidYMid meet" />,
+  "open-family-trees": <image href="/clipart/openclipart/family-trees.svg" x="2" y="6" width="96" height="88" preserveAspectRatio="xMidYMid meet" />,
+  "open-graduation-cap": <image href="/clipart/openclipart/graduation-cap.svg" x="2" y="6" width="96" height="88" preserveAspectRatio="xMidYMid meet" />,
+  "open-birthday-cake": <image href="/clipart/openclipart/birthday-cake.svg" x="2" y="6" width="96" height="88" preserveAspectRatio="xMidYMid meet" />,
   // Sossusvlei / Deadvlei: red-orange dunes, an oryx on the pale clay and a quiver tree
   "wc-sossusvlei": wc("#f8d9b0", <>
     <rect width="100" height="34" fill="#9fc6dc" opacity=".55" /><circle cx="70" cy="24" r="8" fill="#fbe7a8" opacity=".9" />

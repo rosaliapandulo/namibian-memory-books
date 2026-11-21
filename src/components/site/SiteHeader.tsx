@@ -34,7 +34,7 @@ export function SiteHeader() {
   const count = cart.data?.reduce((n, i) => n + i.quantity, 0) ?? 0;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+    <header className="site-header sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <PromoBar />
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
-          <Button asChild variant="default" size="sm" className="hidden sm:inline-flex">
+          <Button asChild variant="default" size="sm" className="hidden bg-[#2f7d4f] text-white hover:bg-[#276a43] sm:inline-flex">
             <Link to="/themes" search={{}}>Create a book</Link>
           </Button>
           {user && (

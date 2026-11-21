@@ -467,3 +467,17 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 .flip-page { overflow: hidden; }
 .flip-page > * { width: 100%; height: 100%; }
 .flip-page .book-page { box-shadow: none; }
+
+/* --- Re-added after the stylesheet was restored from the last commit (these rules were uncommitted) --- */
+/* Spine edge of the 3D mock-up, showing the spine title. Visual only: the real spine width comes from the print partner. */
+.studio-spine3d { position: absolute; top: 1%; bottom: 1%; width: 14px; display: grid; place-items: center; overflow: hidden; background: var(--cover-colour); color: var(--cover-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--studio-dark) 14%, transparent); }
+.studio-spine3d-front { left: -14px; border-radius: 2px 0 0 2px; transform: skewY(3deg); transform-origin: right center; }
+.studio-spine3d-back { right: -14px; border-radius: 0 2px 2px 0; transform: skewY(-3deg); transform-origin: left center; }
+.studio-spine3d span { writing-mode: vertical-rl; max-height: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display, serif); font-size: 8px; letter-spacing: .06em; }
+/* Alignment guides shown while a text box, photo or clip art is moved. */
+.studio-guide { position: absolute; z-index: 5; pointer-events: none; background: var(--primary); opacity: .75; }
+.studio-guide-v { top: 0; bottom: 0; width: 1px; }
+.studio-guide-h { left: 0; right: 0; height: 1px; }
+/* Theme card cover wrapper and the long promo strip text (rewritten; the originals were lost with the uncommitted stylesheet). */
+.theme-card-cover { min-width: 0; }
+@media (max-width: 640px) { .promo-long { display: none; } }

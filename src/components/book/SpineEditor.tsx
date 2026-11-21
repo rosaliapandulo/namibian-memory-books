@@ -9,6 +9,15 @@ type Spine = NonNullable<StudioDesign["spine"]>;
 /** What the spine says: the customer's own wording, or the book title when they have not typed any. */
 export const spineLabel = (design: StudioDesign) => (design.spine?.text ?? "").trim() || design.front.title.trim();
 
+/** Classes, colour variables and wording for drawing the spine, shared by the preview strip and the 3D book. */
+export function spineAppearance(design: StudioDesign): { label: string; className: string; style: React.CSSProperties | undefined } {
+  const colour = design.spine?.colour ?? "cover";
+  const cover = design.front;
+  const className = colour === "cover" ? `studio-colour-${cover.colour} studio-text-${cover.textColour}` : `studio-colour-${colour} studio-text-${colour === "ink" ? "light" : "dark"}`;
+  const style = colour === "cover" && design.palette ? ({ "--tpl-cover": design.palette.cover, "--tpl-cover-text": design.palette.coverText } as React.CSSProperties) : undefined;
+  return { label: spineLabel(design), className, style };
+}
+
 /**
  * Spine title and colour, with a preview strip. The real spine width depends on the print partner's page-count
  * specification, which is not known yet, so this is a preview of the wording and colour only.

@@ -2,6 +2,7 @@ import type { ClipartId, NamibiaClipartId, StyleClipartId } from "@/lib/book/stu
 import { artClipart, WatercolourDefs } from "./ArtClipart";
 import { frameArt } from "./FrameClipart";
 import { moreArt } from "./MoreClipart";
+import { plantArt } from "./PlantClipart";
 import { stickerArt } from "./WildlifeStickers";
 import { themeArt } from "./ThemeClipart";
 import { weddingArt } from "./WeddingClipart";
@@ -63,7 +64,7 @@ const styleArt = { ...styleStickers, ...styleWatercolours, ...styleLineArt } as 
 
 /** Every piece: Namibian places and wildlife (this file) plus the book-theme pack (ThemeClipart.tsx). */
 // The colour wildlife stickers come last so they replace the one-colour animals of the same ids above.
-const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...weddingArt, ...babyArt, ...birthdayArt, ...graduationArt, ...familyArt, ...travelArt, ...friendsArt, ...memorialArt, ...memoriesArt, ...styleArt, ...moreArt, ...artClipart, ...frameArt, ...stickerArt };
+const allArt: Record<ClipartId, React.ReactNode> = { ...art, ...themeArt, ...weddingArt, ...babyArt, ...birthdayArt, ...graduationArt, ...familyArt, ...travelArt, ...friendsArt, ...memorialArt, ...memoriesArt, ...styleArt, ...moreArt, ...artClipart, ...frameArt, ...stickerArt, ...plantArt };
 
 export function NamibiaClipart({ id, className, style }: { id: ClipartId; className?: string; style?: React.CSSProperties }) {
   return <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" fill="currentColor" role="img" aria-hidden="true" className={className} style={style}>{id.startsWith("wc-") && <WatercolourDefs />}{allArt[id]}</svg>;

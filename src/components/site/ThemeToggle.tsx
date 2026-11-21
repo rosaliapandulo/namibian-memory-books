@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 export const THEME_KEY = "nmb-theme";
-// Dark mode is limited to the landing page and sign-in screen; the book studio is unchanged.
-const THEMED_PATHS = ["/", "/auth"];
+// Dark mode covers the whole site except the print file page, which must stay white. The book pages themselves keep their paper colours.
+const isThemedPath = (path: string) => !/^\/print(\/|$)/.test(path);
 
 /** Inline script (runs before first paint) that applies the saved theme on themed pages. */
-export const THEME_INIT_SCRIPT = `try{var p=location.pathname;if((p==="/"||p==="/auth")&&localStorage.getItem("${THEME_KEY}")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+export const THEME_INIT_SCRIPT = `try{var p=location.pathname;if(!/^\\/print(\\/|$)/.test(p)&&localStorage.getItem("${THEME_KEY}")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
 
 function readStored(): "light" | "dark" {
   try {
@@ -20,7 +20,7 @@ function readStored(): "light" | "dark" {
 
 export function ThemeToggle() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const themed = THEMED_PATHS.includes(pathname.replace(/(.)\/$/, "$1"));
+  const themed = isThemedPath(pathname);
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {

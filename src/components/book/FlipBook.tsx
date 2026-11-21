@@ -67,6 +67,8 @@ type Props = {
 export function FlipBook({ design, images, fallback, autoplay = false, label = "Book preview", className, initialPosition = 0, onPositionChange, jump }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const pf = useRef<PageFlipApi | null>(null);
+  const drawRef = useRef<((centre: number) => void) | null>(null);
+  const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const soundRef = useRef(false);
   const tour = useRef<{ on: boolean; step: number; timer: ReturnType<typeof setTimeout> | null }>({ on: false, step: 0, timer: null });
@@ -117,16 +119,23 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
     setState("loading");
     loadPageFlip().then(async (PageFlip) => {
       if (cancelled) return;
-      const elements = flipSheets(design).map((sheet) => {
+      const sheetList = flipSheets(design);
+      const drawn = new Set<number>();
+      const draw = (i: number) => { if (drawn.has(i) || !roots[i]) return; drawn.add(i); roots[i]!.render(<SheetView sheet={sheetList[i]!} design={design} images={imagesRef.current} />); };
+      /* Only the sheets near the visitor's place are drawn, so only their photos are downloaded; the rest wait as blank paper. */
+      const drawNear = (centre: number) => { for (let i = Math.max(0, centre - 3); i <= Math.min(sheetList.length - 1, centre + 4); i++) draw(i); };
+      drawRef.current = drawNear;
+      const elements = sheetList.map((sheet) => {
         const el = document.createElement("div");
         el.className = "flip-page";
         if (sheet.kind === "front" || sheet.kind === "back") el.setAttribute("data-density", "hard");
         const root = createRoot(el);
         roots.push(root);
-        root.render(<SheetView sheet={sheet} design={design} images={imagesRef.current} />);
+        root.render(<div className="book-page aspect-square w-full" style={{ background: "var(--studio-paper)" }} />);
         wrap.appendChild(el);
         return el;
       });
+      draw(0); drawNear(startRef.current);
       await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
       if (cancelled) return;
       const reduced = prefersReducedMotion();
@@ -136,7 +145,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
         startZIndex: 0, autoSize: true, mobileScrollSupport: false, swipeDistance: 24, clickEventForward: true, showPageCorners: true,
       });
       api.loadFromHTML(elements);
-      api.on("flip", (e) => { setPosition(Number(e.data)); setOrientation(api.getOrientation()); changedRef.current?.(Number(e.data), elements.length); });
+      api.on("flip", (e) => { drawNear(Number(e.data)); setPosition(Number(e.data)); setOrientation(api.getOrientation()); changedRef.current?.(Number(e.data), elements.length); });
       api.on("changeOrientation", () => setOrientation(api.getOrientation()));
       api.on("changeState", (e) => { if (e.data === "flipping" && soundRef.current) whoosh(false, audio); });
       pf.current = api;
@@ -165,6 +174,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
     const target = jump.to < 0 ? total - 1 : Math.min(jump.to, total - 1);
     if (visibleSheetIndexes(api.getCurrentPageIndex(), total, api.getOrientation()).includes(target)) return;
     stopTour();
+    drawRef.current?.(target);
     api.flip(target);
   }, [jump, state, total, stopTour]);
 
@@ -191,7 +201,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
 
   const next = () => { stopTour(); pf.current?.flipNext(); };
   const prev = () => { stopTour(); pf.current?.flipPrev(); };
-  const goTo = (i: number) => { stopTour(); setListOn(false); window.setTimeout(() => { try { pf.current?.update(); pf.current?.turnToPage(i); setPosition(i); } catch { /* engine resizing */ } }, 60); };
+  const goTo = (i: number) => { stopTour(); drawRef.current?.(i); setListOn(false); window.setTimeout(() => { try { pf.current?.update(); pf.current?.turnToPage(i); setPosition(i); } catch { /* engine resizing */ } }, 60); };
   const showList = (on: boolean) => { stopTour(); setListOn(on); if (!on) window.setTimeout(() => { try { pf.current?.update(); } catch { /* engine resizing */ } }, 60); };
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.target instanceof HTMLElement && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
@@ -201,6 +211,14 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
   /* zoom: pinch with two fingers, drag with the mouse, one finger scrolls */
   const pinch = useRef<{ d: number; s: number } | null>(null);
   const dist = (t: React.TouchList) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
+  /* Double-click or double-tap the book to zoom in; double-tap again inside the zoom to come back out. */
+  const openZoom = () => { if (state !== "ready" || listOn) return; stopTour(); setZoom(2); setZoomOpen(true); };
+  const onBookTouchEnd = (e: React.TouchEvent) => {
+    const t = e.changedTouches[0]; if (!t) return;
+    const before = lastTap.current, now = Date.now();
+    if (before && now - before.t < 320 && Math.hypot(before.x - t.clientX, before.y - t.clientY) < 24) { lastTap.current = null; openZoom(); }
+    else lastTap.current = { t: now, x: t.clientX, y: t.clientY };
+  };
   const labelText = flipLabel(position, total, orientation);
   const inView = visibleSheetIndexes(position, total, orientation);
   const shift = state === "ready" && orientation === "landscape" ? (position <= 0 ? "-25%" : position >= total - 1 ? "25%" : "0") : "0";
@@ -209,9 +227,9 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
 
   return (
     <div className={cn("flipbook", className)} role="region" aria-roledescription="book" aria-label={label} onKeyDown={onKeyDown}>
-      <div hidden={listOn} className="relative">
+      <div hidden={listOn} className="relative overflow-x-clip" onDoubleClick={openZoom} onTouchEnd={onBookTouchEnd}>
         <div className="transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
-          <div ref={hostRef} className="h-[calc(100vw-2rem)] max-h-[560px] w-full sm:h-[clamp(240px,46vw,540px)]" aria-hidden={state !== "ready"} />
+          <div ref={hostRef} className="h-[calc(100vw-2rem)] max-h-[560px] w-full sm:h-auto sm:aspect-[2/1]" aria-hidden={state !== "ready"} />
         </div>
         {state === "loading" && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Opening the book…</p>}
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-3 left-1/2 h-5 -translate-x-1/2 rounded-[50%] bg-black/25 blur-md transition-[width] duration-500 motion-reduce:transition-none" style={{ width: shift === "0" ? "86%" : "44%" }} />
@@ -249,7 +267,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
         <DialogContent className="max-h-[92vh] max-w-[96vw] overflow-hidden p-4 sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle>{labelText}</DialogTitle>
-            <DialogDescription>Drag to move. Pinch, or use the buttons, to zoom.</DialogDescription>
+            <DialogDescription>Drag to move. Double-tap, pinch or use the buttons to zoom.</DialogDescription>
           </DialogHeader>
           <div className="flex items-center gap-2">
             <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}><ZoomOut /></Button>
@@ -259,6 +277,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
           <div
             className="flex max-h-[68vh] cursor-grab overflow-auto rounded-md bg-muted"
             style={{ touchAction: "pan-x pan-y" }}
+            onDoubleClick={() => setZoom((z) => (z >= 2 ? 1 : 2))}
             onTouchStart={(e) => { if (e.touches.length === 2) pinch.current = { d: dist(e.touches), s: zoom }; }}
             onTouchMove={(e) => { if (pinch.current && e.touches.length === 2) setZoom(Math.min(3, Math.max(0.5, pinch.current.s * dist(e.touches) / pinch.current.d))); }}
             onTouchEnd={(e) => { if (e.touches.length < 2) pinch.current = null; }}
