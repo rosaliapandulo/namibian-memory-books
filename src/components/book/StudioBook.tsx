@@ -6,6 +6,7 @@ import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
 import { NamibiaClipart } from "./NamibiaClipart";
 import { clampCoverItem, resizeCoverItem, coverPhotoFrame, isNamibiaClipart, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
+import { snapCoverItem, type Guide } from "@/lib/book/snap";
 
 const studioTemplate: BookTemplate = {
   id: "studio", name: "Studio", occasions: [], description: "", coverTitle: "", coverSubtitle: "", openingText: "", layoutSequence: [],
@@ -41,6 +42,7 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { i
   const [live, setLive] = useState<CoverItem | null>(null);
   const drag = useRef<{ mode: "move" | "resize"; px: number; py: number; item: CoverItem; moved: boolean; wasSelected: boolean } | null>(null);
   const [typing, setTyping] = useState<string | null>(null);
+  const [guides, setGuides] = useState<Guide[]>([]);
   const begin = (item: CoverItem, mode: "move" | "resize") => (e: React.PointerEvent) => {
     if (!editing || typing === item.id) return;
     e.stopPropagation(); e.preventDefault();
@@ -54,17 +56,23 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { i
     if (!d || !r) return;
     const dx = (e.clientX - d.px) / r.width * 100, dy = (e.clientY - d.py) / r.height * 100;
     if (Math.abs(dx) + Math.abs(dy) > 0.5) d.moved = true;
-    if (d.moved) setLive(d.mode === "move" ? clampCoverItem({ ...d.item, x: d.item.x + dx, y: d.item.y + dy }) : resizeCoverItem(d.item, dx, dy));
+    if (d.moved && d.mode === "move") {
+      // Snap to the page centre and to the other items, and show the guide lines while the item is held.
+      const snapped = snapCoverItem({ ...d.item, x: d.item.x + dx, y: d.item.y + dy }, items.filter((i) => i.id !== d.item.id));
+      setLive(clampCoverItem({ ...d.item, x: snapped.x, y: snapped.y }));
+      setGuides(snapped.guides);
+    } else if (d.moved) setLive(resizeCoverItem(d.item, dx, dy));
   };
   const end = () => {
     const d = drag.current; drag.current = null;
     if (d?.moved && live) editing?.onItemChange?.(live);
     else if (d && d.wasSelected && d.item.kind === "text" && d.mode === "move") setTyping(d.item.id);
-    setLive(null);
+    setLive(null); setGuides([]);
   };
   const editingAny = editing?.selected?.startsWith("item:");
   return <div ref={ref} className="pointer-events-none absolute inset-0 z-10">
     {editingAny && <div className="studio-safe-area" aria-hidden="true" />}
+    {guides.map((g) => <div key={`${g.axis}${g.pos}`} aria-hidden="true" className={cn("studio-guide", g.axis === "x" ? "studio-guide-v" : "studio-guide-h")} style={g.axis === "x" ? { left: `${g.pos}%` } : { top: `${g.pos}%` }} />)}
     {items.map((raw) => {
       const item = live?.id === raw.id ? live : raw;
       const selected = editing?.selected === `item:${item.id}`;
@@ -141,13 +149,16 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
 }
 
 /** Single book shown with faux-3D depth: spine shade, page-block edge and a floor shadow. Visual mockup only. */
-export function StudioCoverDisplay({ cover, images, binding, palette, back = false, editing }: {
+export function StudioCoverDisplay({ cover, images, binding, palette, back = false, editing, spine }: {
+  /** The spine wording and colours, drawn down the spine edge of the book. Missing or empty = no spine label. */
+  spine?: { label: string; className: string; style?: React.CSSProperties | undefined } | undefined;
   cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; palette?: StudioPalette | undefined; back?: boolean; editing?: CoverEditing | undefined;
 }) {
   return (
     <div className={cn("studio-book-3d", back && "studio-book-3d-back")}>
       <div className="studio-book-3d-inner">
         <StudioCoverView cover={cover} images={images} binding={binding} palette={palette} editing={editing} />
+        {spine?.label && <div aria-hidden="true" className={cn("studio-spine3d", back ? "studio-spine3d-back" : "studio-spine3d-front", spine.className)} style={spine.style}><span>{spine.label}</span></div>}
       </div>
     </div>
   );

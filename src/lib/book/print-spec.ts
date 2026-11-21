@@ -38,6 +38,19 @@ export function printSequence(design: Pick<StudioDesign, "pages">): PrintSheet[]
   return [{ kind: "front" }, ...design.pages.map((_, index) => ({ kind: "page" as const, index })), { kind: "back" }];
 }
 
+/**
+ * What the spine should say and which colour it takes, resolved exactly as the on-screen spine preview does
+ * (own wording, else the cover title; "cover" colour = the front cover's colour). A later PDF export can read
+ * this instead of re-deriving it. The spine WIDTH is not here: it depends on the print partner's page-count table.
+ */
+export function resolveSpine(design: Pick<StudioDesign, "spine" | "front">): { text: string; colour: string; usesCoverColour: boolean } {
+  const text = (design.spine?.text ?? "").trim() || design.front.title.trim();
+  const colour = design.spine?.colour ?? "cover";
+  return colour === "cover"
+    ? { text, colour: design.front.colour, usesCoverColour: true }
+    : { text, colour, usesCoverColour: false };
+}
+
 export function sheetLabel(sheet: PrintSheet): string {
   return sheet.kind === "front" ? "Front cover" : sheet.kind === "back" ? "Back cover" : `Page ${sheet.index + 1}`;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampBleed, DEFAULT_BLEED_MM, isPrintSize, printSequence, sheetLabel, sheetSize } from "./print-spec";
+import { clampBleed, DEFAULT_BLEED_MM, isPrintSize, printSequence, resolveSpine, sheetLabel, sheetSize } from "./print-spec";
 
 describe("print sheets", () => {
   it("adds the bleed to both sides of the trim size and says how much the artwork grows", () => {
@@ -30,4 +30,9 @@ describe("print sheets", () => {
     expect(printSequence({ pages: [] })).toHaveLength(2);
   });
 
+  it("resolves the spine like the preview: own wording/colour, else cover title/colour", () => {
+    const front = { title: " Our Namibia ", colour: "sage" } as never;
+    expect(resolveSpine({ front })).toEqual({ text: "Our Namibia", colour: "sage", usesCoverColour: true });
+    expect(resolveSpine({ front, spine: { text: " Etosha 2025 ", colour: "ink" } })).toEqual({ text: "Etosha 2025", colour: "ink", usesCoverColour: false });
+  });
 });

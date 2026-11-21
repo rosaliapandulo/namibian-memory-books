@@ -72,10 +72,10 @@ export const styleWatercolours: Partial<Record<StyleClipartId, ReactNode>> = {
 
   "wc-mrl-lily": wcObj("#dfe8f4", <>
     <path d="M50 60 Q54 80 48 98" fill="none" stroke="#6f9150" strokeWidth="4.5" strokeLinecap="round" opacity=".85" /><path d="M50 84 Q74 74 84 56 Q76 90 50 92Z" fill="#8fb36b" opacity=".75" /><path d="M49 88 Q28 82 18 68 Q26 94 48 96Z" fill="#a3c97d" opacity=".75" />
-    <path d="M16 20 Q42 24 50 62 Q20 54 16 20Z" fill="#f4eef8" opacity=".92" /><path d="M84 20 Q58 24 50 62 Q80 54 84 20Z" fill="#efe6f4" opacity=".92" /><path d="M50 6 Q66 34 50 62 Q34 34 50 6Z" fill="#fff" opacity=".95" />
+    <path d="M16 20 Q42 24 50 62 Q20 54 16 20Z" fill="#d6c2ec" opacity=".9" /><path d="M84 20 Q58 24 50 62 Q80 54 84 20Z" fill="#cbb4e6" opacity=".9" /><path d="M50 6 Q66 34 50 62 Q34 34 50 6Z" fill="#ebe0f6" opacity=".95" />
     <path d="M50 58 V34 M50 58 L41 40 M50 58 L59 40" stroke="#f2c14e" strokeWidth="2" fill="none" strokeLinecap="round" opacity=".9" /><circle cx="50" cy="34" r="2.4" fill="#e9a23c" opacity=".9" /></>),
   "wc-mrl-feather": wcObj("#d7e0ee", <>
-    <path d="M78 8 C34 14 18 48 20 90 C30 72 40 64 58 56 C82 46 90 28 78 8Z" fill="#9fb4d0" opacity=".78" /><path d="M58 56 C82 46 90 28 78 8 C86 32 76 46 58 56Z" fill="#c9d6ea" opacity=".85" />
+    <path d="M78 8 C34 14 18 48 20 90 C30 72 40 64 58 56 C82 46 90 28 78 8Z" fill="#7f9bc4" opacity=".82" /><path d="M58 56 C82 46 90 28 78 8 C86 32 76 46 58 56Z" fill="#a9bfdf" opacity=".85" />
     <path d="M24 90 C40 56 62 34 78 12" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".85" /><path d="M36 66 L28 60 M46 54 L40 46 M56 44 L54 34" stroke="#fff" strokeWidth="1.6" opacity=".7" strokeLinecap="round" /></>),
 
   "wc-mem-locket": wcObj("#f4c3cf", <>

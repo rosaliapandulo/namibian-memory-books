@@ -423,6 +423,10 @@ export const ART_CLIPART = [
   { id: "wc-kolmanskop", name: "Kolmanskop watercolour", category: "places", tags: "kolmanskop ghost town house diamond sand watercolour watercolor landscape painting" },
   { id: "wc-damaraland", name: "Damaraland watercolour", category: "places", tags: "damaraland twyfelfontein table mountain welwitschia watercolour watercolor landscape painting" },
   { id: "wc-zambezi", name: "Zambezi watercolour", category: "places", tags: "zambezi caprivi river baobab sunset watercolour watercolor landscape painting" },
+  { id: "open-african-safari", name: "African safari scene · Openclipart CC0", category: "wildlife", tags: "openclipart open source cc0 public domain african safari animals giraffe lion elephant panorama scene" },
+  { id: "open-family-trees", name: "Family trees · Openclipart CC0", category: "family", tags: "openclipart open source cc0 public domain family tree genealogy heritage ancestors" },
+  { id: "open-graduation-cap", name: "Graduation cap · Openclipart CC0", category: "graduation", tags: "openclipart open source cc0 public domain graduation education school university study" },
+  { id: "open-birthday-cake", name: "Birthday cake · Openclipart CC0", category: "birthday", tags: "openclipart open source cc0 public domain birthday cake party celebration anniversary" },
   { id: "line-oryx", name: "Oryx line art", category: "wildlife", tags: "gemsbok antelope horns head line art outline drawing" },
   { id: "line-quiver-tree", name: "Quiver tree line art", category: "plants", tags: "quiver aloe south line art outline drawing" },
   { id: "line-acacia", name: "Camelthorn line art", category: "plants", tags: "acacia camelthorn thorn umbrella savanna line art outline drawing" },
@@ -451,9 +455,26 @@ export const FRAME_CLIPART = [
   { id: "frame-bunting", name: "Bunting banner", category: "frames", tags: "bunting banner flags party birthday celebration decoration" },
 ] as const;
 export type FrameClipartId = (typeof FRAME_CLIPART)[number]["id"];
+/** Namibian plants, each a separate piece on a clear background: colour stickers (st-), watercolours (wc-plant-) and line art (line-, item colour). Original art. */
+export const PLANT_CLIPART = [
+  { id: "st-quiver-tree", name: "Quiver tree sticker", category: "plants", tags: "quiver aloe south keetmanshoop colour cartoon sticker" },
+  { id: "st-welwitschia", name: "Welwitschia sticker", category: "plants", tags: "welwitschia namib desert plant oldest colour cartoon sticker" },
+  { id: "st-camelthorn", name: "Camelthorn tree sticker", category: "plants", tags: "acacia camelthorn thorn umbrella kalahari savanna colour cartoon sticker" },
+  { id: "st-aloe", name: "Aloe sticker", category: "plants", tags: "aloe windhoek red flower succulent colour cartoon sticker" },
+  { id: "st-lithops", name: "Living stones sticker", category: "plants", tags: "lithops living stones succulent desert flower pebble colour cartoon sticker" },
+  { id: "wc-plant-quiver", name: "Quiver tree watercolour", category: "plants", tags: "quiver aloe south keetmanshoop watercolour watercolor painting" },
+  { id: "wc-plant-welwitschia", name: "Welwitschia watercolour", category: "plants", tags: "welwitschia namib desert plant oldest watercolour watercolor painting" },
+  { id: "wc-plant-camelthorn", name: "Camelthorn tree watercolour", category: "plants", tags: "acacia camelthorn thorn umbrella kalahari savanna watercolour watercolor painting" },
+  { id: "wc-plant-aloe", name: "Aloe watercolour", category: "plants", tags: "aloe windhoek red flower succulent watercolour watercolor painting" },
+  { id: "wc-plant-lithops", name: "Living stones watercolour", category: "plants", tags: "lithops living stones succulent desert flower pebble watercolour watercolor painting" },
+  { id: "line-welwitschia", name: "Welwitschia line art", category: "plants", tags: "welwitschia namib desert plant line art outline drawing" },
+  { id: "line-aloe", name: "Aloe line art", category: "plants", tags: "aloe windhoek flower succulent line art outline drawing" },
+  { id: "line-lithops", name: "Living stones line art", category: "plants", tags: "lithops living stones succulent desert flower line art outline drawing" },
+] as const;
+export type PlantClipartId = (typeof PLANT_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MEMORIES_CLIPART, ...STYLE_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MemoriesClipartId | StyleClipartId | MoreClipartId | ArtClipartId | FrameClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MEMORIES_CLIPART, ...STYLE_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART, ...PLANT_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MemoriesClipartId | StyleClipartId | MoreClipartId | ArtClipartId | FrameClipartId | PlantClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
@@ -638,7 +659,7 @@ const AUTOFILL_RHYTHMS: Record<AutofillStyle, number[]> = { mixed: [1, 2, 3, 2],
  */
 export function autofillStudio(
   design: StudioDesign, order: string[], opts: { mode?: "fill" | "rearrange"; style?: AutofillStyle } = {},
-): { design: StudioDesign; placed: number; pages: number; added: number } {
+): { design: StudioDesign; placed: number; pages: number; added: number; unplaced: number } {
   const rhythm = AUTOFILL_RHYTHMS[opts.style ?? "mixed"];
   const base = structuredClone(design);
   if (opts.mode === "rearrange") for (const page of base.pages) for (const slot of page.slots) slot.imageId = null;
@@ -650,15 +671,18 @@ export function autofillStudio(
   if (!next.front.imageId && queue.length) next.front.imageId = queue.shift() ?? null;
   for (const page of next.pages) for (const slot of page.slots) if (!slot.imageId && queue.length) { slot.imageId = queue.shift() ?? null; touched.add(page.id); }
   let added = 0;
-  while (queue.length) {
+  while (queue.length && next.pages.length < AUTOFILL_MAX_PAGES) {
     const n = Math.min(queue.length, rhythm[added % rhythm.length]!);
     const page = newStudioPage(AUTOFILL_LAYOUT[n]!, queue.splice(0, n));
     next.pages.push(page);
     touched.add(page.id);
     added++;
   }
-  return { design: next, placed: start - queue.length, pages: touched.size, added };
+  return { design: next, placed: start - queue.length, pages: touched.size, added, unplaced: queue.length };
 }
+
+/** Most interior pages Autofill may grow a book to (keep in step with MAX_PAGES in catalog.ts); photos that do not fit stay unplaced. */
+export const AUTOFILL_MAX_PAGES = 100;
 
 /** Mixed starter layouts, so a new book does not open as a run of identical caption pages. */
 export const STARTER_LAYOUTS: LayoutId[] = ["full-caption", "two-rows", "feature-left", "full", "two-columns", "grid-4"];
