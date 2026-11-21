@@ -87,7 +87,7 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
                         <Button size="icon-sm" variant="ghost" aria-label={`Move page ${i + 1} earlier`} disabled={i === 0} onClick={() => move(i, i - 1)}><ArrowLeft /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Move page ${i + 1} later`} disabled={i === pages.length - 1} onClick={() => move(i, i + 1)}><ArrowRight /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Duplicate page ${i + 1}`} onClick={() => duplicate(i)}><Copy /></Button>
-                        <Button size="icon-sm" variant="ghost" aria-label={`Delete page ${i + 1}`} disabled={pages.length <= 1} onClick={() => remove(i)}><Trash2 /></Button>
+                        <Button size="icon-sm" variant="ghost" aria-label={`Remove page ${i + 1}`} title={`Remove page ${i + 1}`} disabled={pages.length <= 1} onClick={() => remove(i)}><Trash2 /></Button>
                       </div>
                     </div>
                   </div>

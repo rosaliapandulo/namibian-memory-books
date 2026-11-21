@@ -204,6 +204,19 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     if (!next) return;
     history.current.past.push(design); onChange(next); setSlot(null);
   };
+  // Ctrl/Cmd+Z undoes; Ctrl+Y or Ctrl/Cmd+Shift+Z redoes. Text fields keep their own native undo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || preview) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   const updateCover = (patch: Partial<StudioCover>) => commit({ ...design, [section === "back" ? "back" : "front"]: { ...cover, ...patch } });
   const coverKey = section === "back" ? "back" : "front";
   const setCover = (next: StudioCover) => commit({ ...design, [coverKey]: next });
@@ -341,8 +354,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         <div className="min-w-0"><h1 className="max-w-[190px] truncate text-2xl md:max-w-[340px]">{design.front.title || "Untitled book"}</h1><p className="text-[11px] text-muted-foreground">Design studio · {design.pages.length} interior pages</p></div>
       </div>
       <div className="ml-auto flex flex-wrap items-center gap-1 max-sm:w-full sm:gap-2">
-        <Button variant="ghost" size="icon-sm" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
+        <Button variant="ghost" size="icon-sm" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button>
         <Button variant="ghost" size="sm" onClick={onDesigns}><LayoutGrid /><span className="hidden sm:inline">Designs</span></Button>
         {draftsSlot}
         <div className="flex gap-2 max-sm:w-full">
@@ -483,7 +496,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   <Button variant="outline" size="sm" onClick={() => setCover(moveCoverItemLayer(cover, it.id, 1))}><ArrowUp />Bring forward</Button>
                   <Button variant="outline" size="sm" onClick={() => setCover(moveCoverItemLayer(cover, it.id, -1))}><ArrowDown />Send backward</Button>
                   <Button variant="outline" size="sm" onClick={() => { const r = duplicateCoverItem(cover, it.id); setCover(r.cover); if (r.id) setCoverEl(`item:${r.id}`); }}><Copy />Duplicate</Button>
-                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => { setCover(removeCoverItem(cover, it.id)); setCoverEl(null); }}><Trash2 />Delete</Button>
+                  <Button variant="outline" size="sm" className="text-destructive" onClick={() => { setCover(removeCoverItem(cover, it.id)); setCoverEl(null); }}><Trash2 />Remove</Button>
                 </div>
               </>; }
               if (coverEl === "title" || coverEl === "subtitle" || coverEl === "date" || coverEl === "dedication") return <>

@@ -22,10 +22,10 @@ describe("Reorganize pages view", () => {
     const { rerender } = render(<ReorganizePages design={d} images={{}} onChange={onChange} onOpenPage={() => {}} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Duplicate page 2" }));
     expect(onChange.mock.calls[0]![0]).toHaveLength(4);
-    fireEvent.click(screen.getByRole("button", { name: "Delete page 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove page 3" }));
     expect(onChange.mock.calls[1]![0]).toHaveLength(2);
     rerender(<ReorganizePages design={{ ...d, pages: [d.pages[0]!] }} images={{}} onChange={onChange} onOpenPage={() => {}} onClose={() => {}} />);
-    expect(screen.getByRole("button", { name: "Delete page 1" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Remove page 1" })).toBeDisabled();
   });
 });
 
