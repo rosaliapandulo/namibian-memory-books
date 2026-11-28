@@ -1,0 +1,28 @@
+---
+type: test
+area: tests
+status: generated
+tags: [area/tests, test]
+path: src/lib/pricing/server-price-adapter.test.ts
+updated: 2026-11-28
+generated: true
+---
+
+# server-price-adapter.test.ts
+
+- File: `src/lib/pricing/server-price-adapter.test.ts`
+- Test cases: 4
+
+## Subject
+
+- [[Lib pricing server-price-adapter]]
+
+## What it checks
+
+- server-backed price adapter
+- a visitor with nothing stored sees the admin's prices from the server
+- keeps the local copy when the server is down, and says it is not shared
+- saving PUTs the prices with the admin's token and syncs coupons and gift cards
+- a failed server save (not an admin) falls back to this browser only
+
+Back to [[Tests map]].

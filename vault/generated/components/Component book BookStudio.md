@@ -1,0 +1,85 @@
+---
+type: component
+area: components
+status: generated
+tags: [area/components, component, folder/book]
+path: src/components/book/BookStudio.tsx
+updated: 2026-11-28
+generated: true
+---
+
+# BookStudio.tsx
+
+- File: `src/components/book/BookStudio.tsx`
+- Folder: [[Components book]]
+- Size: 763 lines
+
+**Purpose.** No file comment yet (see the exports below).
+
+**Props** (`Props`): `design`, `photos`, `order`, `saveStatus`, `onChange`, `onOrderChange`, `onSave`, `onBack`, `onDesigns`, `draftsSlot?`, `onAddPhotos?`, `onOrder?`, `shell?`, `onLeave?`
+
+## Exports
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `BookStudio` | function |  |
+
+## Imports
+
+### Components
+- [[Components ui]]
+- [[Component site DisplayMenu]]
+- [[Component book Hint]]
+- [[Component book QuickRow]]
+- [[Component book CollapsibleSection]]
+- [[Component book StudioBook]]
+- [[Component book SpineEditor]]
+- [[Component book PhotoFrameControls]]
+- [[Component book PhotoElement]]
+- [[Component book SpreadEditor]]
+- [[Component book EditorSkeleton]]
+- [[Component book PhotoQualityBadge]]
+- [[Component book LayoutLibrary]]
+- [[Component book ReorganizePages]]
+- [[Component book CoachMarks]]
+- [[Component book BookPhotoPicker]]
+- [[Component book PhoneUploadDialog]]
+- [[Component book ClipartPicker]]
+- [[Component book FlipBook]]
+
+### Lib modules
+- [[Lib prefs personal-hooks]]
+- [[Lib prefs personal]]
+- [[Lib book spread]]
+- [[Lib book layouts]]
+- [[Lib book page-extras]]
+- [[Lib book design-templates]]
+- [[Lib book studio]]
+- [[Lib book local-draft]]
+- [[Lib book editor-panels]]
+- [[Lib book readable-colour]]
+- [[Lib book simple-mode]]
+- [[Lib book sample-photo-files]]
+- [[Lib book photo-borders]]
+- [[Lib book creation-draft]]
+- [[Lib book types]]
+- [[Lib utils]]
+- [[Lib catalog]]
+- [[Lib photos quality]]
+- [[Lib photos use-photo-sizes]]
+
+Packages: `react`, `lucide-react`, `sonner`
+
+## Imported by
+
+### Routes
+- [[Route create]]
+
+### Other modules
+- none
+
+## Tests
+
+- [[Test components book book-studio-shell]]
+
+Back to [[Components book]] and [[Components index]].

@@ -1,0 +1,38 @@
+---
+type: route
+area: routes
+status: generated
+tags: [area/routes, route]
+path: src/routes/contact.tsx
+updated: 2026-11-28
+generated: true
+---
+
+# Route /contact
+
+- File: `src/routes/contact.tsx`
+- URL path: `/contact`
+- Size: 95 lines
+
+**Purpose.** Page titled "Contact us / Namibian Memory Books".
+
+## Feature folder
+
+- none yet (see [[Features]])
+
+## Imports
+
+### Components
+- [[Component site layout]]
+- [[Component site SuggestButton]]
+
+### Lib modules
+- [[Lib business]]
+
+Packages: `@tanstack/react-router`, `lucide-react`
+
+## Tests
+
+- none mapped (no test file named after it or importing it)
+
+Back to [[Routes index]] and [[02 Routes map]].

@@ -1,0 +1,19 @@
+{
+  "name": "nmb-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Small stdio MCP server for auditing the Namibian Memory Books preview site (status, routes, audit snippet, test data, feature folders).",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "selftest": "node selftest.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}
