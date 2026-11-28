@@ -3,6 +3,8 @@ import { getLayout } from "./layouts";
 import { isSampleImageId } from "./sample-images";
 import type { PhotoBorderId } from "./photo-borders";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, PhotoFrame } from "./types";
+import type { TextFrame } from "../typography/styles";
+import type { TextLanguage } from "../typography/hyphenate";
 
 /** Fallback when a page has no caption styling yet (older drafts). */
 export const defaultCaptionStyle = (): CaptionStyle => ({ font: "serif", size: "medium", colour: "ink", align: "center" });
@@ -63,6 +65,8 @@ export type StudioDesign = {
   spine?: { text?: string | undefined; colour?: StudioColour | "cover" | undefined } | undefined;
   pages: BookPageData[];
   pageNumbers?: PageNumberSettings | undefined;
+  /** Language of the words, for hyphenation and quote marks in magazine text frames. Missing = English. */
+  language?: TextLanguage | undefined;
   templateId?: string;
   occasionId?: string;
   palette?: StudioPalette;
@@ -550,6 +554,8 @@ export type CoverItem = {
   fill?: { colour: string; opacity: number; gradient?: boolean | undefined } | undefined;
   /** May touch or cross the trim (0 to 100 percent) instead of staying inside the 5 to 95 safe area. */
   bleed?: boolean | undefined;
+  /** Makes a text item a magazine text frame: columns, a style preset and a story that can continue in another frame (src/lib/typography). */
+  frame?: TextFrame | undefined;
 };
 /** Print-safe area, in percent of the cover. */
 export const COVER_SAFE = { min: 5, max: 95 } as const;

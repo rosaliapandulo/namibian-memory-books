@@ -14,7 +14,9 @@ import { SpineEditor, spineAppearance } from "./SpineEditor";
 import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { SpreadOverlay, SpreadPanel } from "./SpreadEditor";
-import { spreadHalf, spreadItemsOf, updateSpreadItem } from "@/lib/book/spread";
+import { useBookFlow } from "./useBookFlow";
+import { MagazineSection } from "./MagazineSection";
+import { addSpreadItem, completePairs, pairIndexOf, spreadHalf, spreadItemsOf, updateSpreadItem } from "@/lib/book/spread";
 import { getLayout } from "@/lib/book/layouts";
 import { pageNumberFor } from "@/lib/book/page-extras";
 import { designSampleImages } from "@/lib/book/design-templates";
@@ -174,6 +176,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const history = useRef<{ past: StudioDesign[]; future: StudioDesign[] }>({ past: [], future: [] });
   // Sample pictures from a chosen template show until the customer's own photos take their places.
   const images: Record<string, RenderImage> = { ...designSampleImages(design), ...Object.fromEntries(photos.map((p) => [p.id, { id: p.id, url: p.url, width: 1024, height: 1024 }])) };
+  const bookFlow = useBookFlow(design);
   const currentIndex = studioPageIndex(design.pages, selectedPageId, pageIndex);
   const page = design.pages[currentIndex];
   const setCurrentPage = (index: number) => {
@@ -249,6 +252,27 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     const item = newCoverItem("decoration", { decoration, colour: "terracotta", x: 38, y: 38, w: 24, h: 24 });
     setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool("design");
   };
+  /* Magazine text frames: the selected text item wherever it lives (cover, page or across the fold) and how to add or change one. */
+  const spreadLeft = design.pages[spreadStart];
+  const spreadFrame = spreadEl ? spreadItemsOf(design, spreadStart).find((i) => i.id === spreadEl && i.kind === "text") : undefined;
+  const magazineItem = section !== "pages" ? (selectedItem?.kind === "text" ? selectedItem : undefined) : pageItem?.kind === "text" ? pageItem : spreadFrame;
+  const magazinePatch = (patch: Partial<CoverItem>) => {
+    if (section !== "pages") patchItem(patch);
+    else if (pageItem?.kind === "text") patchPageItem(patch);
+    else if (spreadFrame && spreadLeft) commit(updateSpreadItem(design, spreadLeft.id, spreadFrame.id, patch));
+  };
+  const magazineAdd = (patch: Partial<CoverItem>, where: "here" | "spread") => {
+    if (section !== "pages") { addItem("text", patch); return; }
+    if (!page) return;
+    const colour = newTextColourFor(design, "page", page);
+    if (where === "spread" && spreadLeft) {
+      const item = { id: crypto.randomUUID(), kind: "text" as const, rotation: 0, x: 8, y: 14, w: 184, h: 74, colour, ...patch };
+      commit(addSpreadItem(design, spreadLeft.id, item)); setSpreadEl(item.id); setPageEl(null); setSlot(null); setTool("design"); return;
+    }
+    const item = newCoverItem("text", { colour, ...patch });
+    setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSpreadEl(null); setSlot(null); setTool("design");
+  };
+  const magazine = <MagazineSection design={design} item={magazineItem} flow={bookFlow} canSpread={section === "pages" && pairIndexOf(currentIndex) < completePairs(design)} onAdd={magazineAdd} onPatch={magazinePatch} onLanguage={(language) => commit({ ...design, language })} />;
   const addPageText = () => {
     if (!page) return;
     const item = newCoverItem("text", { x: 15, y: 72, w: 70, h: 14, colour: newTextColourFor(design, "page", page) });
@@ -320,7 +344,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
 
   const canvas = (readOnly = false) => section !== "pages" ? (
     <div className={cn("mx-auto w-full max-sm:px-4", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]", studioShell && !zoom && !readOnly && "lg:max-w-[min(370px,max(200px,calc((100dvh_-_350px)*0.88)))]")}>
-      <StudioCoverDisplay palette={design.palette} cover={cover} images={images} binding={design.binding} back={section === "back"} spine={spineAppearance(design)}
+      <StudioCoverDisplay palette={design.palette} flow={bookFlow} language={design.language} cover={cover} images={images} binding={design.binding} back={section === "back"} spine={spineAppearance(design)}
         editing={readOnly ? undefined : { selected: coverEl, onSelect: (el) => { if (el !== coverEl) setPhotoMode("frame"); setCoverEl(el); setTool("design"); if (el === "photo" && !cover.imageId) setPhotoTarget({ cover: coverKey }); const item = cover.items?.find(i => `item:${i.id}` === el); if (item?.kind === "photo" && !item.imageId) setPhotoTarget({ cover: coverKey, itemId: item.id }); }, onEmptyClick: point => { setCoverEl("background"); setPhotoTarget({ cover: coverKey, point }); }, onText: (field, value) => updateCover({ [field]: value }), onItemChange: (item) => setCover(updateCoverItem(cover, item.id, photoMode === "crop" ? { crop: item.crop ?? { x: 50, y: 50, zoom: 1 } } : item)), photoMode, onPhotoChange: (value) => updateCover(photoMode === "crop" ? { crop: value.crop } : { photoFrame: value.frame, crop: value.crop }) }} />
     </div>
   ) : (
@@ -329,7 +353,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         const spreadPage = design.pages[index];
         return <div key={spreadPage?.id ?? "blank"} aria-label={spreadPage ? `Page ${index + 1}` : undefined} aria-current={index === currentIndex ? "page" : undefined} className={cn("relative min-w-0", !readOnly && index === currentIndex && "ring-2 ring-primary")}>
           {studioShell && !readOnly && spreadPage && <PlacedPhotoBadges design={design} page={spreadPage} sizes={photoSizes} />}
-          {spreadPage ? <StudioPageView palette={design.palette} font={design.front.font} page={spreadPage} images={images} pageNumber={pageNumberFor(design, index)} interactive={!readOnly} spreadHalf={readOnly ? spreadHalf(design, index) : undefined}
+          {spreadPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={spreadPage} images={images} pageNumber={pageNumberFor(design, index)} interactive={!readOnly} spreadHalf={readOnly ? spreadHalf(design, index) : undefined}
             selectedSlot={index === currentIndex ? slot : null}
             itemEditing={readOnly ? undefined : { selected: index === currentIndex && pageEl ? `item:${pageEl}` : null, onSelect: (el) => { setCurrentPage(index); setSlot(null); setPageEl(el?.startsWith("item:") ? el.slice(5) : null); setTool("design"); }, onText: () => undefined, onItemChange: (item) => setPageClip(updateCoverItem(spreadPage, item.id, item)) }}
             onSlotSelect={(i) => { setPageEl(null); if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); if (!spreadPage.slots[i]?.imageId) setPhotoTarget({ pageId: spreadPage.id, slot: i }); }}
@@ -341,8 +365,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           /> : <div className="aspect-square bg-studio-paper" aria-label="Blank facing page" />}
         </div>;
       })}
-      {!readOnly && !!spreadItemsOf(design, spreadStart).length && <SpreadOverlay items={spreadItemsOf(design, spreadStart)} images={images} selectedId={spreadEl} photoMode={photoMode}
-        onSelect={(id) => { setSpreadEl(id); if (id) { setSlot(null); setPageEl(null); setTool("layouts"); } else setPhotoMode("frame"); }}
+      {!readOnly && !!spreadItemsOf(design, spreadStart).length && <SpreadOverlay flow={bookFlow} language={design.language} items={spreadItemsOf(design, spreadStart)} images={images} selectedId={spreadEl} photoMode={photoMode}
+        onSelect={(id) => { setSpreadEl(id); if (id) { setSlot(null); setPageEl(null); setTool(spreadItemsOf(design, spreadStart).find((i) => i.id === id)?.kind === "text" ? "design" : "layouts"); } else setPhotoMode("frame"); }}
         onItemChange={(item) => { const left = design.pages[spreadStart]; if (left) commit(updateSpreadItem(design, left.id, item.id, item)); }} />}
     </div>
   );
@@ -392,7 +416,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     }}
       className={cn("studio-thumbnail h-auto shrink-0 flex-col gap-2 rounded-md p-2", compact ? "w-[80px]" : "w-full", active && "bg-secondary shadow-soft ring-2 ring-primary")}>
       <div className={cn("pointer-events-none w-full", !compact && "max-w-[100px]")}>
-        {kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} font={design.front.font} page={thumbPage} images={images} spreadHalf={spreadHalf(design, index)} /> : <StudioCoverView palette={design.palette} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
+        {kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={thumbPage} images={images} spreadHalf={spreadHalf(design, index)} /> : <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
       </div>
       <span className="text-xs font-normal">{label}</span>
     </Button>;
@@ -556,6 +580,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 return <>
                 {heading(kindName)}
                 <p className="text-xs text-muted-foreground">Drag it on the cover to move it, and drag the round corner handle to resize.{it.kind === "text" ? " Tap it again to type on the cover." : ""}</p>
+                {it.kind === "text" && magazine}
                 {it.kind === "text" && <>
                   <Field label="Text"><Textarea aria-label="Text box content" className="mt-2" rows={2} value={it.text ?? ""} onChange={(e) => patchItem({ text: e.target.value })} /></Field>
                   <div className="grid grid-cols-2 gap-3">
@@ -627,6 +652,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   {(["title", "subtitle", "date", "dedication"] as const).filter((f) => !cover[f]).map((f) => <Button key={f} variant="outline" size="sm" onClick={() => setCoverEl(f)}><Plus />Add {f}</Button>)}
                   <Button variant="outline" size="sm" onClick={() => setCoverEl("photo")}><Image />{cover.imageId ? "Select cover photo" : "Add photo"}</Button>
                 </div>
+                {magazine}
                 <div id="studio-clipart" data-only="clipart" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Add free elements</Label><div className="mt-2 grid grid-cols-3 gap-2">
                   <Button variant="outline" size="sm" className="h-auto flex-col gap-1 px-1 py-2" onClick={() => addItem("text")}><Type />Text box</Button>
                   <Button variant="outline" size="sm" className="h-auto flex-col gap-1 px-1 py-2" onClick={() => addItem("photo", { imageId: order[0] ?? null })}><Image />Photo</Button>
@@ -641,6 +667,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <div><p className="text-xs uppercase text-primary">Page design</p><h2 className="mt-1 text-2xl">Page {currentIndex + 1}</h2></div>
             <div id="studio-bg" data-only="background" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
             <Button variant="outline" className="w-full" onClick={() => setTool("layouts")}><LayoutGrid />Choose page layout</Button>
+            {magazine}
             <div id="studio-clipart" data-only="clipart" className="scroll-mt-4 space-y-3 rounded-md border border-border p-3">
               <div className="flex items-center justify-between gap-2"><Label className="text-xs text-muted-foreground">{pageItem ? (pageItem.kind === "text" ? "Selected text box" : "Selected clip art") : "Add a text box or clip art to this page"}</Label>{pageItem && <Button variant="ghost" size="sm" onClick={() => setPageEl(null)}><Check />Done</Button>}</div>
               {pageItem?.kind === "text" ? <>

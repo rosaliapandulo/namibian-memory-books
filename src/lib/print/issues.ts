@@ -112,6 +112,8 @@ function checkItem(c: Ctx, item: CoverItem, pageId: string, number: number | nul
         fix: "Move the text box in from the edge." });
     }
     if (ptOf(fontMm) < PRINT_CONTRACT.minTextPt) add(c, { ...base, rule: "text-too-small", severity: "warn", message: `${where(number, pageId)}: a text box is about ${ptOf(fontMm).toFixed(1)} pt, which is hard to read in print.`, fix: `Make the text bigger (${PRINT_CONTRACT.minTextPt} pt or more).` });
+    // A magazine frame carries a story that flows on into other frames; its overflow badge in the editor tells the customer, so one box is not measured against the whole story.
+    if (item.frame) return;
     const pad = item.fill ? (2 * ITEM_FILL_PAD_CQW / 100) * c.page.widthMm : 0;
     const widthMm = (item.w / 100) * c.page.widthMm - pad;
     const needMm = estimateTextHeightMm(item.text ?? "", fontMm, widthMm, item.lineHeight ?? ITEM_DEFAULT_LEADING, 0.52 + (item.letterSpacing ?? 0)) + pad;

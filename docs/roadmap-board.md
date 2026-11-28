@@ -12,8 +12,8 @@ Status: RUNNING (agent working), QUEUED (waits for the named trigger), WAITING (
 | A2b | Photo preparation: orientation fix and smart crop | DONE | src/lib/photos/prepare* | owner approves exifr and smartcrop |
 | A3 | Auto layout for photo pages | DONE | src/lib/book/auto-layout* | owner approves justified-layout |
 | A4 | Spreads: a picture across the fold, spread editing view | DONE | studio model and renderer: types.ts, studio.ts, StudioBook.tsx, BookPage.tsx, FlipBook props, PrintSheets | now |
-| A5 | Magazine tools: linked text frames and columns, masthead, cover lines, kicker, pull quote, running head, contents page | QUEUED | text frame model and tools | A4 lands |
-| A6 | Hyphenation and typography | QUEUED | src/lib/typography/* | owner approves hyphenopoly |
+| A5 | Magazine tools: linked text frames and columns, masthead, cover lines, kicker, pull quote, running head, contents page | DONE | text frame model and tools | A4 lands |
+| A6 | Hyphenation and typography | DONE | src/lib/typography/* | owner approves hyphenopoly |
 | B1 | Page sizes: A5 portrait, A5 landscape, 30 x 30, 15 x 15 and 12, 16, 24, 32 pages | QUEUED | catalog.ts, print-spec.ts, size model | A1 and A4 land |
 | B2 | Children's pack: kids fonts, large text on colour panel, speech bubbles, kids clip art | QUEUED | new components | fonts agent lands |
 | B3 | Read-aloud narration (recorded, word timing) | QUEUED | narration modules | B1 lands |

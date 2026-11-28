@@ -12,6 +12,7 @@ import type { StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
 import { createPageTurnPlayer } from "@/lib/book/page-sound";
+import { useBookFlow } from "./useBookFlow";
 
 const SOUND_KEY = "nmb-flip-sound";
 
@@ -46,9 +47,10 @@ function synthesisedWhoosh(hard: boolean, ctxRef: { current: AudioContext | null
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function SheetView({ sheet, design, images }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
-  if (sheet.kind === "page") return <StudioPageView palette={design.palette} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />;
+  const flow = useBookFlow(design);
+  if (sheet.kind === "page") return <StudioPageView palette={design.palette} flow={flow} language={design.language} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />;
   if (sheet.kind === "blank") return <div className="book-page aspect-square w-full" style={{ background: "var(--studio-paper)" }} />;
-  return <StudioCoverView palette={design.palette} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
+  return <StudioCoverView palette={design.palette} flow={flow} language={design.language} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
 }
 
 type Props = {

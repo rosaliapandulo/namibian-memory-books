@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, Copy, MoveRight, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StudioPageView } from "./StudioBook";
+import { useBookFlow } from "./useBookFlow";
 import { moveItem } from "@/lib/book/local-draft";
 import { spreadHalf } from "@/lib/book/spread";
 import type { StudioDesign } from "@/lib/book/studio";
@@ -24,6 +25,7 @@ type Props = {
 export function ReorganizePages({ design, images, onChange, onOpenPage, onClose }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const pages = design.pages;
+  const flow = useBookFlow(design);
 
   const move = (from: number, to: number) => {
     if (to < 0 || to >= pages.length || from === to) return;
@@ -74,7 +76,7 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
                       onDoubleClick={() => onOpenPage(i)}
                     >
                       <div className="pointer-events-none">
-                        <StudioPageView palette={design.palette} font={design.front.font} page={page} images={images} spreadHalf={spreadHalf({ pages }, i)} />
+                        <StudioPageView palette={design.palette} flow={flow} language={design.language} font={design.front.font} page={page} images={images} spreadHalf={spreadHalf({ pages }, i)} />
                       </div>
                     </button>
                     {picked !== null && !isPicked && (

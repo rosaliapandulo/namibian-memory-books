@@ -10,6 +10,10 @@ import type { PhotoFrame } from "@/lib/book/types";
 import { isSafeCssColour, pageBackgroundColour, readableItemColour, resolvePageBackground, STUDIO_PAPER } from "@/lib/book/readable-colour";
 import { cn } from "@/lib/utils";
 import { snapCoverItem, type Guide } from "@/lib/book/snap";
+import { FlowedFrame, OverflowBadge } from "./FlowedFrame";
+import type { BookFlow } from "@/lib/typography/book-flow";
+import type { TextLanguage } from "@/lib/typography/hyphenate";
+import { smartTypography } from "@/lib/typography/smart";
 
 const studioTemplate: BookTemplate = {
   id: "studio", name: "Studio", occasions: [], description: "", coverTitle: "", coverSubtitle: "", openingText: "", layoutSequence: [],
@@ -72,7 +76,7 @@ export type ItemGeometry = {
   centres?: readonly number[];
 };
 
-export function CoverItemsLayer({ items, images, editing, scope = "Cover", geometry }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined; scope?: "Cover" | "Page"; geometry?: ItemGeometry | undefined }) {
+export function CoverItemsLayer({ items, images, editing, scope = "Cover", geometry, flow, language }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined; scope?: "Cover" | "Page"; geometry?: ItemGeometry | undefined; /** Flowed lines of the magazine text frames (see useBookFlow). Without it a frame shows its own words as a plain text box. */ flow?: BookFlow | undefined; language?: TextLanguage | undefined }) {
   const fit = geometry?.clamp ?? clampCoverItem;
   const fitResize = geometry?.resize ?? resizeCoverItem;
   const ref = useRef<HTMLDivElement>(null);
@@ -118,8 +122,10 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
       const style: React.CSSProperties = { left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%`, transform: [item.rotation ? `rotate(${item.rotation}deg)` : "", item.flipX ? "scaleX(-1)" : ""].filter(Boolean).join(" ") || undefined, opacity: item.opacity !== undefined && item.opacity < 1 ? Math.max(0.1, item.opacity) : undefined };
       const colour = coverItemColour(item.colour);
       let body: React.ReactNode = null;
-      if (item.kind === "text") body = typing === item.id && selected
-        ? <textarea autoFocus aria-label={`${scope} text box`} className="studio-inline-edit size-full resize-none" style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center" }} value={item.text ?? ""} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onChange={(e) => editing?.onItemChange?.({ ...raw, text: e.target.value })} onBlur={() => setTyping(null)} />
+      const view = item.kind === "text" && item.frame ? flow?.get(item.id) : undefined;
+      if (item.kind === "text" && view && !(typing === item.id && selected && !view.continued)) body = <div className="relative size-full"><FlowedFrame item={item} view={view} colour={colour} {...(language ? { language } : {})} />{editing && view.overflowed && <OverflowBadge />}</div>;
+      else if (item.kind === "text") body = typing === item.id && selected
+        ? <textarea autoFocus aria-label={`${scope} text box`} className="studio-inline-edit size-full resize-none" style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center" }} value={item.text ?? ""} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onChange={(e) => editing?.onItemChange?.({ ...raw, text: e.target.value })} onBlur={(e) => { setTyping(null); if (raw.frame) { const clean = smartTypography(e.target.value, language); if (clean !== e.target.value) editing?.onItemChange?.({ ...raw, text: clean }); } }} />
         : <div data-text-box className={cn("size-full overflow-hidden whitespace-pre-line leading-tight", ITEM_FONTS[item.font ?? "serif"])} style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center", overflowWrap: "anywhere", ...textBoxStyle(item), ...(!item.text && !editing ? { background: undefined } : {}) }}><div><TextBoxWords item={item}>{item.text || (editing ? "Your text" : "")}</TextBoxWords></div></div>;
       else if (item.kind === "photo") {
         const img = item.imageId ? images[item.imageId] : undefined;
@@ -143,7 +149,8 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
   </div>;
 }
 
-export function StudioCoverView({ cover, images, binding, small = false, palette, editing }: {
+export function StudioCoverView({ cover, images, binding, small = false, palette, editing, flow, language }: {
+  flow?: BookFlow | undefined; language?: TextLanguage | undefined;
   cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; small?: boolean; palette?: StudioPalette | undefined; editing?: CoverEditing | undefined;
 }) {
   const vars = palette ? ({ "--tpl-cover": palette.cover, "--tpl-cover-text": palette.coverText } as React.CSSProperties) : undefined;
@@ -180,13 +187,14 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
         {text("dedication", "p", "studio-cover-dedication")}
       </div>
       {!small && cover.style === "minimal" && <div className="studio-cover-rule" />}
-      {!!cover.items?.length && <CoverItemsLayer items={cover.items} images={images} editing={editing} />}
+      {!!cover.items?.length && <CoverItemsLayer items={cover.items} images={images} editing={editing} flow={flow} language={language} />}
     </div>
   );
 }
 
 /** Single book shown with faux-3D depth: spine shade, page-block edge and a floor shadow. Visual mockup only. */
-export function StudioCoverDisplay({ cover, images, binding, palette, back = false, editing, spine }: {
+export function StudioCoverDisplay({ cover, images, binding, palette, back = false, editing, spine, flow, language }: {
+  flow?: BookFlow | undefined; language?: TextLanguage | undefined;
   /** The spine wording and colours, drawn down the spine edge of the book. Missing or empty = no spine label. */
   spine?: { label: string; className: string; style?: React.CSSProperties | undefined } | undefined;
   cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; palette?: StudioPalette | undefined; back?: boolean; editing?: CoverEditing | undefined;
@@ -194,7 +202,7 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
   return (
     <div className={cn("studio-book-3d", back && "studio-book-3d-back")}>
       <div className="studio-book-3d-inner">
-        <StudioCoverView cover={cover} images={images} binding={binding} palette={palette} editing={editing} />
+        <StudioCoverView cover={cover} images={images} binding={binding} palette={palette} editing={editing} flow={flow} language={language} />
         {spine?.label && <div aria-hidden="true" className={cn("studio-spine3d", back ? "studio-spine3d-back" : "studio-spine3d-front", spine.className)} style={spine.style}><span>{spine.label}</span></div>}
       </div>
     </div>
@@ -204,7 +212,9 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
 const PAGE_COLOURS = /^(ivory|terracotta|sage|ink|rose)$/;
 export const pageLineColour = (c: string): string => c === "gold" ? "var(--gold)" : PAGE_COLOURS.test(c) ? `var(--studio-${c})` : isSafeCssColour(c) ? c : "currentColor";
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber, spreadHalf }: {
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber, spreadHalf, flow, language }: {
+  /** Flowed lines of the magazine text frames in the book, and the book language (see useBookFlow). */
+  flow?: BookFlow | undefined; language?: TextLanguage | undefined;
   /** This page's half of a picture that runs across the fold (see spreadHalf in spread.ts). Drawn above the photos and below the page's own text and clip art. */
   spreadHalf?: SpreadHalf | undefined;
   /** Printed page number for this page (see pageNumberFor), or none. */
@@ -227,8 +237,8 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   if (!page.items?.length && !pageNumber && !page.border && !spreadHalf) return book;
   // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
   return <div className="relative" style={{ containerType: "inline-size", color: themed.theme.ink }}>{book}
-    {spreadHalf && <div data-spread-half={spreadHalf.side} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden" style={spreadHalf.clipFoldPct ? { clipPath: spreadHalf.side === "left" ? `inset(0 ${spreadHalf.clipFoldPct}% 0 0)` : `inset(0 0 0 ${spreadHalf.clipFoldPct}%)` } : undefined}><CoverItemsLayer items={spreadHalf.items} images={images} scope="Page" /></div>}
-    {!!page.items?.length && <CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" />}
+    {spreadHalf && <div data-spread-half={spreadHalf.side} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden" style={spreadHalf.clipFoldPct ? { clipPath: spreadHalf.side === "left" ? `inset(0 ${spreadHalf.clipFoldPct}% 0 0)` : `inset(0 0 0 ${spreadHalf.clipFoldPct}%)` } : undefined}><CoverItemsLayer items={spreadHalf.items} images={images} scope="Page" flow={flow} language={language} /></div>}
+    {!!page.items?.length && <CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" flow={flow} language={language} />}
     {page.border && <div data-page-border aria-hidden="true" className="pointer-events-none absolute z-10" style={{ inset: `${page.border.inset}%`, border: `${page.border.width}cqw solid ${pageLineColour(page.border.colour)}` }} />}
     {pageNumber && <span data-page-number={pageNumber.side} aria-hidden="true" className="pointer-events-none absolute z-10 font-sans tabular-nums" style={{ bottom: "1.7cqw", fontSize: "2.3cqw", letterSpacing: "0.12em", opacity: 0.6, ...(pageNumber.side === "left" ? { left: "7cqw" } : pageNumber.side === "right" ? { right: "7cqw" } : { left: "50%", transform: "translateX(-50%)" }) }}>{pageNumber.label}</span>}
   </div>;

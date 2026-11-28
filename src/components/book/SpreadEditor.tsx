@@ -12,18 +12,21 @@ import {
 import { studioUsedImageIds, type CoverItem, type StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
+import type { BookFlow } from "@/lib/typography/book-flow";
+import type { TextLanguage } from "@/lib/typography/hyphenate";
 
 /**
  * The picture across the fold, drawn over the open book in the editor. It is a box one page wide that lets its items
  * run on over the right-hand page, so units are the same on both pages (percent of one page, 0 to 200 across).
  * It sits above the photos and below the pages' own text and clip art, so a caption stays on top of the picture.
  */
-export function SpreadOverlay({ items, images, selectedId, photoMode, onSelect, onItemChange }: {
+export function SpreadOverlay({ items, images, selectedId, photoMode, onSelect, onItemChange, flow, language }: {
+  flow?: BookFlow | undefined; language?: TextLanguage | undefined;
   items: CoverItem[]; images: Record<string, RenderImage>; selectedId: string | null; photoMode?: PhotoEditMode | undefined;
   onSelect: (id: string | null) => void; onItemChange: (item: CoverItem) => void;
 }) {
   return <div data-spread-overlay className="pointer-events-none absolute left-0 top-0 z-[8] h-full w-1/2" style={{ containerType: "inline-size" }}>
-    <CoverItemsLayer items={items} images={images} scope="Page" geometry={SPREAD_GEOMETRY}
+    <CoverItemsLayer items={items} images={images} scope="Page" geometry={SPREAD_GEOMETRY} flow={flow} language={language}
       editing={{ selected: selectedId ? `item:${selectedId}` : null, onSelect: (el) => onSelect(el?.startsWith("item:") ? el.slice(5) : null), onText: () => undefined, onItemChange, ...(photoMode ? { photoMode } : {}) }} />
   </div>;
 }

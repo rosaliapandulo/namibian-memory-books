@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { StudioCoverView, StudioPageView } from "@/components/book/StudioBook";
+import { useBookFlow } from "@/components/book/useBookFlow";
 import { getInteriorData } from "@/lib/book/design-templates";
 import { pageNumberFor } from "@/lib/book/page-extras";
 import { spreadHalf } from "@/lib/book/spread";
@@ -52,9 +53,10 @@ function SampleBookReview() {
     return () => window.removeEventListener("keydown", onKey);
   }, [last]);
 
+  const flow = useBookFlow(design);
   const view = (sheet: Sheet) => sheet.kind === "page"
-    ? <StudioPageView palette={design.palette} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />
-    : <StudioCoverView palette={design.palette} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
+    ? <StudioPageView palette={design.palette} flow={flow} language={design.language} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />
+    : <StudioCoverView palette={design.palette} flow={flow} language={design.language} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
   const shown: Sheet[] = position === 0 ? [sheets[0]!] : position === last ? [sheets[sheets.length - 1]!] : [sheets[(position - 1) * 2 + 1]!, sheets[(position - 1) * 2 + 2]].filter((s): s is Sheet => !!s && s.kind === "page");
   const jump = (sheet: Sheet) => setPosition(sheet.kind === "front" ? 0 : sheet.kind === "back" ? last : Math.floor(sheet.index / 2) + 1);
   const label = position === 0 ? "Front cover" : position === last ? "Back cover" : shown.map((s) => s.label).join(" and ");

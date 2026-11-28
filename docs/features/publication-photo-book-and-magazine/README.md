@@ -67,6 +67,15 @@ Fonts, hyphenation dictionaries and photo preparation load on demand (by languag
 - `src/lib/book/auto-layout.ts`: pure, deterministic. Keeps the owner order, splits photos into pages of 1 to 6, 9 or 12, and picks a layout per page from photo shapes: crop over 35 percent and pictures below the print contract resolution cost a lot, portraits prefer portrait slots. Pages of 5, 6, 9 or 12 may use justified-layout rows (frame overrides with the registry margin of 6 and gap of 3 percent) when they crop less.
 - `src/lib/book/auto-arrange.ts` and `src/components/book/ArrangePanel.tsx`: Autofill and Re-arrange all photos now show a short summary first ("Arrange 20 photos onto 5 pages? You can undo this.", with a one-time hint), then make one change (one Undo). Empty pages are given a suited layout (their words, colours and clip art stay; a page with words gets a layout with a caption area), partly filled pages only get their empty spots filled, extra pages are added two at a time up to MAX_PAGES. The older `autofillStudio` in `studio.ts` is kept (its tests still pass) but the editor no longer calls it.
 
+## A5 Magazine text tools (built)
+- Text frames: a text item with a `frame` field (style preset, 1 to 3 columns, "story continues in" link, justified, vertical alignment). Pure flow in `src/lib/typography/flow.ts`, book chains in `book-flow.ts`, ten style presets as data in `styles.ts` (masthead, cover line, kicker, headline, standfirst, body, pull quote, caption, running head, folio). Text panel section "Magazine" (`MagazineSection.tsx`): style, Add a text frame, Frame across both pages, columns, width and height, story, link to the next frame, overflow note. A red "Text does not fit" badge on a full frame in the editor.
+- One renderer (`FlowedFrame.tsx`) for the editor, thumbnails, flip book, Reorganize and print sheets, so the lines are the same everywhere (renderer test). Details and limits: `docs/typography.md`.
+- Not built: contents page, drop cap in frames, runaround.
+
+## A6 Hyphenation and typography (built)
+- `hyphenate.ts`: hyphenopoly loaded on demand for English, Afrikaans and German, with a no-hyphenation fallback; "Text language" setting stored as `design.language` (default English). `smart.ts`: curly quotes, dashes and ellipsis, applied only when typing in a magazine frame ends. Not built: widow and orphan control.
+- Tests: `flow.test.ts`, `book-flow.test.ts`, `styles.test.ts`, `frame-ops.test.ts`, `hyphenate.test.ts`, `smart.test.ts`, `src/components/book/text-frame-render.test.tsx`.
+
 ## Known limits
 - Auto layout and smart crop work on page photos only (not the cover photo or free photo items). Orientation is read for JPEG; a browser that does not turn pictures itself gets corrected sizes but the pixels are not rotated (none of the current browsers needs this). Smart crop runs on the main thread (about 256 px, short). Valid print page counts are still 20 to 100 in tens: the order flow handles padding, Arrange only keeps pages even.
 - Nothing in this list is built except the items named as already built.
@@ -77,6 +86,7 @@ Fonts, hyphenation dictionaries and photo preparation load on demand (by languag
 - Will the printer accept RGB PDF with 3 mm bleed? Send one sample file early.
 
 ## Changelog
+- 2026-11-28: A5 magazine text frames and A6 hyphenation and typography built (`docs/typography.md`).
 - 2026-11-28: A2b photo preparation and A3 auto layout built (files above; tests prepare, smart-crop, auto-layout, auto-arrange).
 - 2026-11-28: spreads built (`src/lib/book/spread.ts`, `src/components/book/SpreadEditor.tsx`, tests `src/lib/book/spread.test.ts`, `src/components/book/spread-render.test.tsx`).
 - 2026-11-28: folder written as planned from `docs/ideas/publication-capabilities.md`.
