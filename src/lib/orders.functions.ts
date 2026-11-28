@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { orderTotals, DELIVERY_OPTIONS, NAMIBIA_REGIONS, printedPagesFor } from "@/lib/catalog";
+import { PRICES_CONFIRMED, orderTotals, DELIVERY_OPTIONS, NAMIBIA_REGIONS, printedPagesFor } from "@/lib/catalog";
+import { logServerError } from "@/lib/server-log";
 import { isAvailablePaymentMethod } from "@/lib/payments/methods";
 import type { OrderEmailKind } from "@/lib/notifications/templates";
 
@@ -17,6 +18,8 @@ const placeOrderInput = z
     region: z.string().trim().max(60).optional().default(""),
     postalCode: z.string().trim().max(20).optional().default(""),
     notes: z.string().trim().max(1000).optional().default(""),
+    coupon: z.string().trim().max(40).optional().default(""),
+    giftCardCode: z.string().trim().max(40).optional().default(""),
   })
   .superRefine((v, ctx) => {
     if (v.deliveryMethod === "courier") {
@@ -67,6 +70,25 @@ export const placeOrder = createServerFn({ method: "POST" })
       data.deliveryMethod,
     );
 
+    // When the admin has set prices, the total comes from the shared server price document and the coupon and
+    // gift card are checked again here. With no prices set this stays null and the totals above (zero) are kept.
+    const { getShopStore } = await import("@/lib/shop/runtime.server");
+    const { priceOrder, redeemOrderDiscounts, OrderPricingError } = await import("@/lib/shop/order-pricing.server");
+    const shop = getShopStore();
+    let priced: Awaited<ReturnType<typeof priceOrder>> = null;
+    try {
+      priced = await priceOrder(
+        shop,
+        projects.map(({ project, quantity }) => ({ size: project.size, cover: project.cover_type, pages: project.page_count, quantity })),
+        data.deliveryMethod,
+        { coupon: data.coupon, giftCardCode: data.giftCardCode },
+      );
+    } catch (error) {
+      if (error instanceof OrderPricingError) throw new Error(error.message);
+      throw error;
+    }
+    const orderNotes = [data.notes, priced?.note].filter(Boolean).join("\n");
+
     const projectIds = projects.map((p) => p.project.id);
     const { data: images, error: imgError } = await supabase
       .from("project_images")
@@ -82,9 +104,9 @@ export const placeOrder = createServerFn({ method: "POST" })
       .insert({
         user_id: userId,
         payment_method: data.paymentMethod,
-        subtotal_cents: totals.subtotalCents,
-        delivery_cents: totals.deliveryCents,
-        total_cents: totals.totalCents,
+        subtotal_cents: priced ? priced.pricing.subtotalCents : totals.subtotalCents,
+        delivery_cents: priced ? priced.pricing.deliveryCents : totals.deliveryCents,
+        total_cents: priced ? priced.pricing.totalCents : totals.totalCents,
         delivery_method: data.deliveryMethod,
         recipient_name: data.recipientName,
         email,
@@ -94,7 +116,7 @@ export const placeOrder = createServerFn({ method: "POST" })
         town: data.town || null,
         region: data.region || null,
         postal_code: data.postalCode || null,
-        customer_notes: data.notes || null,
+        customer_notes: orderNotes || null,
       })
       .select("id, order_number")
       .single();
@@ -110,8 +132,8 @@ export const placeOrder = createServerFn({ method: "POST" })
       cover_type: project.cover_type,
       page_count: project.page_count,
       quantity,
-      unit_price_cents: totals.items[i]?.unitPriceCents ?? (() => { throw new Error("Missing book price."); })(),
-      line_total_cents: totals.items[i]?.lineTotalCents ?? (() => { throw new Error("Missing book total."); })(),
+      unit_price_cents: priced ? (priced.unitCents[i] ?? 0) : (totals.items[i]?.unitPriceCents ?? (() => { throw new Error("Missing book price."); })()),
+      line_total_cents: priced ? (priced.unitCents[i] ?? 0) * quantity : (totals.items[i]?.lineTotalCents ?? (() => { throw new Error("Missing book total."); })()),
       design_snapshot: project.design,
       images: (images ?? []).filter((img) => img.project_id === project.id),
     }));
@@ -133,6 +155,12 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (lockError) { await rollback(); throw new Error(`Could not place the order: ${lockError.message}`); }
     const { error: cartClearError } = await supabaseAdmin.from("cart_items").delete().eq("user_id", userId);
     if (cartClearError) { await rollback(); throw new Error(`Could not place the order: ${cartClearError.message}`); }
+
+    // Count the coupon use and take the gift card amount (atomic on the server); if either ran out meanwhile, undo the order.
+    if (priced) {
+      try { await redeemOrderDiscounts(shop, priced, order.id); }
+      catch (error) { await rollback(); throw new Error(error instanceof OrderPricingError ? error.message : "Could not apply the discount. Please try again."); }
+    }
 
     // Remember delivery details for next time.
     await supabase
@@ -216,14 +244,15 @@ async function emailOrder(kind: OrderEmailKind, orderId: string): Promise<{ sent
     const email = renderOrderEmail(kind, {
       orderNumber: order.order_number,
       recipientName: order.recipient_name,
-      totalCents: order.total_cents,
+      totalCents: PRICES_CONFIRMED ? order.total_cents : null,
       deliveryMethod: order.delivery_method,
       items: order.order_items.map((i) => ({ title: i.title, size: i.size, cover: i.cover_type, pages: i.page_count, quantity: i.quantity })),
       ordersUrl: site ? `${site}/orders` : undefined,
       contactLine: CONTACT.configured ? ["Contact us:", CONTACT.email, CONTACT.phone, CONTACT.whatsapp && `WhatsApp ${CONTACT.whatsapp}`].filter(Boolean).join(" ") : undefined,
     });
-    return await sendEmail(order.email, email);
-  } catch {
+    return await sendEmail(order.email, email, process.env, { context: `order ${order.order_number}` });
+  } catch (error) {
+    logServerError("email", new Error(`Email could not be prepared for order ${orderId}: ${error instanceof Error ? error.message : String(error)}`));
     return { sent: false, reason: "The email could not be prepared." };
   }
 }

@@ -16,7 +16,8 @@ export type OrderEmailKind =
 export type OrderEmailData = {
   orderNumber: string;
   recipientName: string;
-  totalCents: number;
+  /** The real total, or null/omitted when prices are not confirmed: the email then shows no total. */
+  totalCents?: number | null | undefined;
   deliveryMethod: string;
   items: { title: string; size: string; cover: string; pages: number; quantity: number }[];
   /** Shown in the footer when the business has set its contact details. */
@@ -68,7 +69,7 @@ function body(kind: OrderEmailKind, data: OrderEmailData): Body {
       return {
         subject: `We have your order ${n}`,
         lead: `Thank you, ${firstName(data.recipientName)}. We have received your order ${n}.`,
-        extra: [...bankLines().map((l) => l.replace("{ORDER}", n)), "Your book goes to print once your payment is confirmed. You can upload your proof of payment from My orders."],
+        extra: [...bankLines().map((l) => l.replace("{ORDER}", n)), "Your book goes to print once your payment is confirmed. After you pay, please reply to this email to tell us, and we will check it."],
       };
     case "payment_proof_received":
       return { subject: `Proof of payment received for ${n}`, lead: `Thank you. We have received your proof of payment for order ${n}.`, extra: ["We will check it and email you as soon as your payment is confirmed."] };
@@ -79,7 +80,7 @@ function body(kind: OrderEmailKind, data: OrderEmailData): Body {
     case "shipped":
       return { subject: `Your book ${n} is on its way`, lead: `Your order ${n} is on its way.`, extra: [delivery] };
     case "delivered":
-      return { subject: `Your book ${n} has been delivered`, lead: `Your order ${n} is marked as delivered. We hope you love your book.`, extra: ["If anything is not right, please contact us as soon as you can."] };
+      return { subject: `Your book ${n} has been delivered`, lead: `Your order ${n} is marked as delivered. We hope you like your book.`, extra: ["If anything is not right, please contact us as soon as you can."] };
     case "cancelled":
       return { subject: `Your order ${n} was cancelled`, lead: `Your order ${n} has been cancelled.`, extra: ["If you have already paid, we will contact you about your refund. If you think this is a mistake, please contact us."] };
   }
@@ -88,7 +89,7 @@ function body(kind: OrderEmailKind, data: OrderEmailData): Body {
 export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): RenderedEmail {
   const b = body(kind, data);
   const items = itemLines(data);
-  const total = `Total: ${priceLabel(data.totalCents)}`;
+  const total = typeof data.totalCents === "number" ? `Total: ${priceLabel(data.totalCents)}` : null;
   const includeSummary = kind === "order_placed";
   const footer = data.contactLine ?? "";
   const textParts = [
@@ -96,7 +97,7 @@ export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): Re
     "",
     b.lead,
     ...(b.extra ? ["", ...b.extra] : []),
-    ...(includeSummary ? ["", "Your order:", ...items.map((i) => `  ${i}`), `  ${total}`] : []),
+    ...(includeSummary ? ["", "Your order:", ...items.map((i) => `  ${i}`), ...(total ? [`  ${total}`] : [])] : []),
     ...(data.ordersUrl ? ["", `See your order: ${data.ordersUrl}`] : []),
     ...(footer ? ["", footer] : []),
     "",
@@ -107,7 +108,7 @@ export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): Re
     p(`Hello ${firstName(data.recipientName)},`),
     p(b.lead),
     ...(b.extra ?? []).map(p),
-    ...(includeSummary ? [`<p style="margin:16px 0 6px"><strong>Your order</strong></p><ul style="margin:0 0 12px;padding-left:20px">${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`, p(total)] : []),
+    ...(includeSummary ? [`<p style="margin:16px 0 6px"><strong>Your order</strong></p><ul style="margin:0 0 12px;padding-left:20px">${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`, ...(total ? [p(total)] : [])] : []),
     ...(data.ordersUrl ? [`<p style="margin:0 0 12px"><a href="${escapeHtml(data.ordersUrl)}">See your order</a></p>`] : []),
     ...(footer ? [`<p style="margin:16px 0 0;color:#666;font-size:13px">${escapeHtml(footer)}</p>`] : []),
     `<p style="margin:16px 0 0;color:#666;font-size:13px">Namibian Memory Books</p>`,

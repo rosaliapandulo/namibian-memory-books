@@ -63,6 +63,20 @@ describe("order emails", () => {
     expect(e.text).toContain("Contact us: shop@example.test");
   });
 
+  it("does not point customers to a proof upload screen that does not exist", () => {
+    const e = renderOrderEmail("order_placed", data);
+    expect(e.text).not.toMatch(/upload/i);
+    expect(e.text).not.toMatch(/from My orders/i);
+    expect(e.text).toMatch(/reply to this email/i);
+  });
+
+  it("leaves the total out when there is no real total to show", () => {
+    const e = renderOrderEmail("order_placed", { ...data, totalCents: null });
+    expect(e.text).not.toContain("Total:");
+    expect(e.html).not.toContain("Total:");
+    expect(e.text).toContain("2 × Etosha");
+  });
+
   it("only maps real order statuses, and never emails for 'awaiting payment'", () => {
     for (const k of Object.keys(STATUS_EMAIL)) expect(ORDER_STATUSES as readonly string[], k).toContain(k);
     expect(STATUS_EMAIL["awaiting_payment"]).toBeUndefined();
@@ -108,5 +122,38 @@ describe("sending email", () => {
     expect(await sendEmail("a@b.co", email, env)).toEqual({ sent: false, reason: "The email service answered 403." });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     expect(await sendEmail("a@b.co", email, env)).toMatchObject({ sent: false, reason: "The email service could not be reached." });
+  });
+});
+
+describe("email failures are visible and bounded", () => {
+  const email = renderOrderEmail("paid", data);
+  const env = { EMAIL_PROVIDER: "resend", RESEND_API_KEY: "key_test", EMAIL_FROM: "Shop <orders@example.test>" };
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  it("logs a clear server-side message when the email secrets are missing", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await sendEmail("a@b.co", email, {}, { context: "order NMB-1042" })).toMatchObject({ sent: false });
+    const logged = spy.mock.calls.map((c) => String(c[0])).join("\n");
+    expect(logged).toContain("NMB-1042");
+    expect(logged).toMatch(/EMAIL_PROVIDER/);
+    expect(logged).not.toContain("key_test");
+  });
+
+  it("logs a provider refusal without the key", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 403 }));
+    await sendEmail("a@b.co", email, env, { context: "order NMB-1" });
+    const logged = spy.mock.calls.map((c) => String(c[0])).join("\n");
+    expect(logged).toContain("403");
+    expect(logged).not.toContain("key_test");
+  });
+
+  it("gives up on a provider that never answers", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn((_u: string, init: { signal: AbortSignal }) => new Promise((_res, rej) => {
+      init.signal.addEventListener("abort", () => rej(new Error("aborted")));
+    })));
+    const r = await sendEmail("a@b.co", email, env, { timeoutMs: 20 });
+    expect(r).toMatchObject({ sent: false });
   });
 });
