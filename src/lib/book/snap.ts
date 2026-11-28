@@ -6,8 +6,8 @@ export const SNAP_DISTANCE = 1.4;
 export type Guide = { axis: "x" | "y"; pos: number };
 
 /** The positions an item lines up with: the page centre and the edges and centre of every other item. */
-function targets(others: readonly CoverItem[], axis: "x" | "y"): number[] {
-  const out = [50];
+function targets(others: readonly CoverItem[], axis: "x" | "y", centres: readonly number[]): number[] {
+  const out = [...centres];
   for (const o of others) {
     const start = axis === "x" ? o.x : o.y;
     const size = axis === "x" ? o.w : o.h;
@@ -32,9 +32,9 @@ function nearest(start: number, size: number, candidates: readonly number[]): { 
  * Snap a moved item to the page centre and to the edges and centres of the other items.
  * Returns the adjusted position and the guide lines to draw while the item is held.
  */
-export function snapCoverItem(item: CoverItem, others: readonly CoverItem[]): { x: number; y: number; guides: Guide[] } {
-  const sx = nearest(item.x, item.w, targets(others, "x"));
-  const sy = nearest(item.y, item.h, targets(others, "y"));
+export function snapCoverItem(item: CoverItem, others: readonly CoverItem[], xCentres: readonly number[] = [50]): { x: number; y: number; guides: Guide[] } {
+  const sx = nearest(item.x, item.w, targets(others, "x", xCentres));
+  const sy = nearest(item.y, item.h, targets(others, "y", [50]));
   const guides: Guide[] = [];
   if (sx) guides.push({ axis: "x", pos: sx.pos });
   if (sy) guides.push({ axis: "y", pos: sy.pos });

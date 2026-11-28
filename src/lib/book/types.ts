@@ -73,6 +73,8 @@ export interface BookPageData {
   photoBorder?: PhotoFrame["border"];
   /** Free-form clip art placed on the page (percent geometry; array order = stacking). */
   items?: import("./studio").CoverItem[] | undefined;
+  /** A picture or element across the fold. Stored on the LEFT page of a pair (pages 1-2, 3-4, ...). See docs/spread-model.md. */
+  spread?: { items: import("./studio").CoverItem[] } | undefined;
 }
 
 /** Page border: colour is a studio swatch name or any CSS colour; width and inset are percent of the page width. */

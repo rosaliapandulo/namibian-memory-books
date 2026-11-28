@@ -39,7 +39,7 @@ export function describeSheet(design: StudioDesign, sheet: FlipSheet): string {
   if (sheet.kind === "back") return "Back cover";
   if (sheet.kind === "blank") return "Blank page";
   const page = design.pages[sheet.index]!;
-  const photos = page.slots.filter((s) => s.imageId).length + (page.items ?? []).filter((i) => i.kind === "photo" && i.imageId).length;
+  const photos = page.slots.filter((s) => s.imageId).length + (page.items ?? []).filter((i) => i.kind === "photo" && i.imageId).length + (page.spread?.items ?? []).filter((i) => i.kind === "photo" && i.imageId).length;
   const parts = [photos === 0 ? "no photos" : photos === 1 ? "1 photo" : `${photos} photos`];
   if (page.text?.trim()) parts.push(`caption “${page.text.trim().replace(/\s+/g, " ").slice(0, 80)}”`);
   return `Page ${sheet.index + 1}: ${parts.join(", ")}`;

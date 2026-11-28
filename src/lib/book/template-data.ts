@@ -1,6 +1,7 @@
 import type { DesignCategory } from "./design-templates";
 import { LAYOUTS, getLayout } from "./layouts";
 import { replaceSamplesInOrder } from "./sample-images";
+import { normaliseSpreads } from "./spread";
 import { COVER_DECORATIONS, isNamibiaClipart, studioCrop, type CoverItem, type PageNumberSettings, type StudioCover, type StudioDesign, type StudioPalette } from "./studio";
 import type { BookPageData, Crop, PageBorder, PhotoFrame, RenderImage, Slot } from "./types";
 
@@ -11,6 +12,8 @@ export type TemplateSlot = { imageSlot: string | null; crop: Crop; frame?: Photo
 export type TemplatePage = {
   layoutId: BookPageData["layoutId"]; slots: TemplateSlot[]; text: string; textStyle?: BookPageData["textStyle"];
   background?: string; photoBorder?: BookPageData["photoBorder"]; textRect?: BookPageData["textRect"]; border?: PageBorder; items?: PlainItem[];
+  /** Items across the fold, stored on the left page of a pair (docs/spread-model.md). */
+  spread?: { items: PlainItem[] };
 };
 export type TemplateImage = { id: string; src: string; w: number; h: number; credit: string };
 
@@ -43,7 +46,7 @@ function photosInOrder(design: StudioDesign): string[] {
   const seen: string[] = [];
   const see = (id: string | null | undefined) => { if (id && !seen.includes(id)) seen.push(id); };
   for (const c of [design.front, design.back]) { see(c.imageId); for (const i of c.items ?? []) see(i.imageId); }
-  for (const p of design.pages) { for (const s of p.slots) see(s.imageId); for (const i of p.items ?? []) see(i.imageId); }
+  for (const p of design.pages) { for (const s of p.slots) see(s.imageId); for (const i of p.items ?? []) see(i.imageId); for (const i of p.spread?.items ?? []) see(i.imageId); }
   return seen;
 }
 
@@ -65,6 +68,7 @@ export function designToTemplate(design: StudioDesign, meta: TemplateMeta): Stud
     slots: p.slots.map((s) => dropUndefined({ imageSlot: map(s.imageId), crop: s.crop, frame: s.frame, free: s.free })),
     text: p.text, textStyle: p.textStyle, background: p.background, photoBorder: p.photoBorder, textRect: p.textRect, border: p.border,
     items: p.items?.length ? plainItems(p.items, map) : undefined,
+    spread: p.spread?.items.length ? { items: plainItems(p.spread.items, map)! } : undefined,
   }) as TemplatePage);
   return dropUndefined({
     v: 1 as const, id: meta.id, name: meta.name, category: meta.category, palette: design.palette,
@@ -82,8 +86,8 @@ const coverFrom = (c: PlainCover): StudioCover => {
 /** Build a design from template data. New page and item ids every time. With `photos`, the customer's photos take the sample pictures' places in order. */
 export function templateToDesign(t: StudioTemplateData, opts: { photos?: string[] } = {}): StudioDesign {
   const pages: BookPageData[] = t.pages.map((p) => {
-    const { slots, items, ...rest } = p;
-    return { id: crypto.randomUUID(), ...rest, slots: slots.map((s): Slot => ({ imageId: s.imageSlot, crop: s.crop ?? studioCrop(), ...(s.frame ? { frame: s.frame } : {}), ...(s.free ? { free: true } : {}) })), ...(items ? { items: withIds(items)! } : {}) };
+    const { slots, items, spread, ...rest } = p;
+    return { id: crypto.randomUUID(), ...rest, slots: slots.map((s): Slot => ({ imageId: s.imageSlot, crop: s.crop ?? studioCrop(), ...(s.frame ? { frame: s.frame } : {}), ...(s.free ? { free: true } : {}) })), ...(items ? { items: withIds(items)! } : {}), ...(spread ? { spread: { items: withIds(spread.items)! } } : {}) };
   });
   const design: StudioDesign = dropUndefined({
     version: 1 as const, binding: t.binding, sizeId: t.sizeId, front: coverFrom(t.front), back: coverFrom(t.back), spine: t.spine,
@@ -108,7 +112,9 @@ export function normalizeStudio(design: StudioDesign): { design: StudioDesign; i
     if (!ok) issues.push(`${where}: clip art "${i.decoration}" does not exist and was removed.`);
     return ok;
   });
-  const pages = design.pages.map((p, n): BookPageData => {
+  const spreadsChecked = normaliseSpreads(design.pages);
+  issues.push(...spreadsChecked.issues);
+  const pages = spreadsChecked.pages.map((p, n): BookPageData => {
     let layoutId = p.layoutId;
     if (!LAYOUTS.some((l) => l.id === layoutId)) { issues.push(`Page ${n + 1}: layout "${layoutId}" does not exist, "Photo + caption" is used.`); layoutId = "full-caption"; }
     const want = getLayout(layoutId).slots.length;

@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ImagePlus, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Crop, PhotoFrame, RenderImage } from "@/lib/book/types";
-import { clampPhotoFrame, resizePhotoFrame } from "@/lib/book/studio";
+import { clampPhotoFrame } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 
 export type PhotoEditMode = "frame" | "crop";
@@ -13,8 +13,16 @@ const midpoint = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y +
 const angle = (a: Point, b: Point) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
 const boundedCrop = (crop: Crop): Crop => ({ zoom: Math.max(1, Math.min(3, crop.zoom)), x: Math.max(0, Math.min(100, crop.x)), y: Math.max(0, Math.min(100, crop.y)) });
 
+/** The frame grown or shrunk about its centre (at least 6 percent on the short side); the caller clamps it. */
+const scaleFrame = (frame: PhotoFrame, scale: number): PhotoFrame => {
+  const k = Math.max(6 / Math.min(frame.w, frame.h), scale);
+  return { ...frame, x: frame.x + frame.w * (1 - k) / 2, y: frame.y + frame.h * (1 - k) / 2, w: frame.w * k, h: frame.h * k };
+};
+
 /** One gesture = one saved change/undo step. Originals are never rewritten. */
-export function PhotoElement({ image, frame, crop, selected, interactive, mode = "frame", onSelect, onChange, label, placeholderColor, className, style }: {
+export function PhotoElement({ image, frame, crop, selected, interactive, mode = "frame", onSelect, onChange, label, placeholderColor, className, style, clampFrame = clampPhotoFrame }: {
+  /** Keeps a moved, resized or turned frame inside its area. Default: the page. A spread passes its own, which allows the whole pair. */
+  clampFrame?: (frame: PhotoFrame) => PhotoFrame;
   image?: RenderImage | undefined; frame: PhotoFrame; crop: Crop; selected?: boolean | undefined;
   interactive?: boolean | undefined; mode?: PhotoEditMode | undefined;
   onSelect?: (() => void) | undefined; onChange?: ((value: PhotoTransform) => void) | undefined;
@@ -57,13 +65,13 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
     if (second && g.second) {
       const initial = midpoint(g.first, g.second), current = midpoint(first, second);
       next = { frame: g.start.frame, crop: boundedCrop({ zoom: g.start.crop.zoom * distance(first, second) / Math.max(1, distance(g.first, g.second)), x: g.start.crop.x - (current.x - initial.x) / g.width * 10000 / g.start.frame.w / g.start.crop.zoom, y: g.start.crop.y - (current.y - initial.y) / g.height * 10000 / g.start.frame.h / g.start.crop.zoom }) };
-    } else if (g.operation === "frame") next = { ...next, frame: clampPhotoFrame({ ...g.start.frame, x: g.start.frame.x + dx, y: g.start.frame.y + dy }) };
+    } else if (g.operation === "frame") next = { ...next, frame: clampFrame({ ...g.start.frame, x: g.start.frame.x + dx, y: g.start.frame.y + dy }) };
     else if (g.operation === "crop") {
       const a = -g.start.frame.rotation * Math.PI / 180;
       const rx = dx * Math.cos(a) - dy * Math.sin(a), ry = dx * Math.sin(a) + dy * Math.cos(a);
       next = { ...next, crop: boundedCrop({ ...g.start.crop, x: g.start.crop.x - rx * 100 / g.start.frame.w / g.start.crop.zoom, y: g.start.crop.y - ry * 100 / g.start.frame.h / g.start.crop.zoom }) };
-    } else if (g.operation === "resize") next = { ...next, frame: resizePhotoFrame(g.start.frame, distance(first, g.center) / Math.max(1, distance(g.first, g.center))) };
-    else next = { ...next, frame: clampPhotoFrame({ ...g.start.frame, rotation: g.start.frame.rotation + angle(g.center, first) - angle(g.center, g.first) }) };
+    } else if (g.operation === "resize") next = { ...next, frame: clampFrame(scaleFrame(g.start.frame, distance(first, g.center) / Math.max(1, distance(g.first, g.center)))) };
+    else next = { ...next, frame: clampFrame({ ...g.start.frame, rotation: g.start.frame.rotation + angle(g.center, first) - angle(g.center, g.first) }) };
     show(next);
   };
   const end = (e: PointerEvent<HTMLElement>) => {

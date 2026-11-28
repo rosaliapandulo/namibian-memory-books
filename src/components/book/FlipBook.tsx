@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StudioCoverView, StudioPageView } from "./StudioBook";
 import { pageNumberFor } from "@/lib/book/page-extras";
+import { spreadHalf } from "@/lib/book/spread";
 import { describeSheet, flipLabel, flipSheets, visibleSheetIndexes, type FlipSheet } from "@/lib/book/flip-pages";
 import { loadPageFlip, type PageFlipApi } from "@/lib/book/page-flip-loader";
 import type { StudioDesign } from "@/lib/book/studio";
@@ -45,7 +46,7 @@ function synthesisedWhoosh(hard: boolean, ctxRef: { current: AudioContext | null
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function SheetView({ sheet, design, images }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
-  if (sheet.kind === "page") return <StudioPageView palette={design.palette} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} />;
+  if (sheet.kind === "page") return <StudioPageView palette={design.palette} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />;
   if (sheet.kind === "blank") return <div className="book-page aspect-square w-full" style={{ background: "var(--studio-paper)" }} />;
   return <StudioCoverView palette={design.palette} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
 }

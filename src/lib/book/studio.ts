@@ -53,6 +53,8 @@ export type StudioDesign = {
   binding: "hardcover" | "softcover";
   /** Cover lamination picked on the product page or at ordering. */
   finish?: "gloss" | "matte" | undefined;
+  /** The customer asked the shop to finish this book for them (a paid extra); set by the order dialog. */
+  finishingService?: boolean | undefined;
   /** Book size picked on the product page or in the Product panel (square sizes only for now). */
   sizeId?: "square-20" | "square-30" | undefined;
   front: StudioCover;
@@ -138,7 +140,7 @@ export function removeStudioPhoto(design: StudioDesign, photoId: string): Studio
   return { ...design,
     front: { ...design.front, imageId: design.front.imageId === photoId ? null : design.front.imageId, items: design.front.items?.map((i) => i.imageId === photoId ? { ...i, imageId: null } : i) },
     back: { ...design.back, imageId: design.back.imageId === photoId ? null : design.back.imageId, items: design.back.items?.map((i) => i.imageId === photoId ? { ...i, imageId: null } : i) },
-    pages: design.pages.map((p) => ({ ...p, slots: p.slots.map((s) => s.imageId === photoId ? { ...s, imageId: null } : s) })),
+    pages: design.pages.map((p) => ({ ...p, slots: p.slots.map((s) => s.imageId === photoId ? { ...s, imageId: null } : s), ...(p.spread ? { spread: { items: p.spread.items.map((i) => i.imageId === photoId ? { ...i, imageId: null } : i) } } : {}) })),
   };
 }
 /* ---------- Free-form cover elements ---------- */
@@ -659,6 +661,8 @@ export function duplicateStudioPage(design: StudioDesign, pageId: string): { des
   if (!source) return { design, id: null };
   const copy: BookPageData = { ...structuredClone(source), id: crypto.randomUUID() };
   if (copy.items) copy.items = copy.items.map((i) => ({ ...i, id: crypto.randomUUID() }));
+  // A copy lands on the other side of the pair, so it cannot carry the original's spread.
+  delete copy.spread;
   const pages = [...design.pages];
   pages.splice(index + 1, 0, copy);
   return { design: { ...design, pages }, id: copy.id };
@@ -675,6 +679,7 @@ export function studioUsedImageIds(design: StudioDesign): Set<string> {
   for (const p of design.pages) {
     for (const s of p.slots) add(s.imageId);
     for (const it of p.items ?? []) add(it.imageId);
+    for (const it of p.spread?.items ?? []) add(it.imageId);
   }
   return ids;
 }

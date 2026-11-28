@@ -5,6 +5,8 @@ import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from 
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
 import { NamibiaClipart } from "./NamibiaClipart";
 import { clampCoverItem, resizeCoverItem, coverPhotoFrame, isNamibiaClipart, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
+import type { SpreadHalf } from "@/lib/book/spread";
+import type { PhotoFrame } from "@/lib/book/types";
 import { isSafeCssColour, pageBackgroundColour, readableItemColour, resolvePageBackground, STUDIO_PAPER } from "@/lib/book/readable-colour";
 import { cn } from "@/lib/utils";
 import { snapCoverItem, type Guide } from "@/lib/book/snap";
@@ -61,7 +63,18 @@ function TextBoxWords({ item, children }: { item: CoverItem; children: string })
   return <><span data-drop-cap="true" className="font-display" style={{ float: "left", fontSize: "3.3em", lineHeight: 0.82, paddingRight: "0.06em", paddingTop: "0.04em" }}>{first}</span>{rest.join("")}</>;
 }
 
-export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined; scope?: "Cover" | "Page" }) {
+/** Where items may go. The cover and the page use the defaults; a spread passes rules that allow the whole pair. */
+export type ItemGeometry = {
+  clamp: (item: CoverItem) => CoverItem;
+  resize: (item: CoverItem, dx: number, dy: number) => CoverItem;
+  clampFrame: (frame: PhotoFrame) => PhotoFrame;
+  /** x positions (percent) items snap to besides other items; default is the page centre. */
+  centres?: readonly number[];
+};
+
+export function CoverItemsLayer({ items, images, editing, scope = "Cover", geometry }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined; scope?: "Cover" | "Page"; geometry?: ItemGeometry | undefined }) {
+  const fit = geometry?.clamp ?? clampCoverItem;
+  const fitResize = geometry?.resize ?? resizeCoverItem;
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<CoverItem | null>(null);
   const drag = useRef<{ mode: "move" | "resize"; px: number; py: number; item: CoverItem; moved: boolean; wasSelected: boolean } | null>(null);
@@ -82,10 +95,10 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { i
     if (Math.abs(dx) + Math.abs(dy) > 0.5) d.moved = true;
     if (d.moved && d.mode === "move") {
       // Snap to the page centre and to the other items, and show the guide lines while the item is held.
-      const snapped = snapCoverItem({ ...d.item, x: d.item.x + dx, y: d.item.y + dy }, items.filter((i) => i.id !== d.item.id));
-      setLive(clampCoverItem({ ...d.item, x: snapped.x, y: snapped.y }));
+      const snapped = snapCoverItem({ ...d.item, x: d.item.x + dx, y: d.item.y + dy }, items.filter((i) => i.id !== d.item.id), geometry?.centres);
+      setLive(fit({ ...d.item, x: snapped.x, y: snapped.y }));
       setGuides(snapped.guides);
-    } else if (d.moved) setLive(resizeCoverItem(d.item, dx, dy));
+    } else if (d.moved) setLive(fitResize(d.item, dx, dy));
   };
   const end = () => {
     const d = drag.current; drag.current = null;
@@ -95,12 +108,12 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { i
   };
   const editingAny = editing?.selected?.startsWith("item:");
   return <div ref={ref} className="pointer-events-none absolute inset-0 z-10">
-    {editingAny && <div className="studio-safe-area" aria-hidden="true" />}
+    {editingAny && !geometry && <div className="studio-safe-area" aria-hidden="true" />}
     {guides.map((g) => <div key={`${g.axis}${g.pos}`} aria-hidden="true" className={cn("studio-guide", g.axis === "x" ? "studio-guide-v" : "studio-guide-h")} style={g.axis === "x" ? { left: `${g.pos}%` } : { top: `${g.pos}%` }} />)}
     {items.map((raw) => {
       const item = live?.id === raw.id ? live : raw;
       const selected = editing?.selected === `item:${item.id}`;
-      if (raw.kind === "photo") return <PhotoElement key={raw.id} image={raw.imageId ? images[raw.imageId] : undefined} frame={raw} crop={raw.crop ?? { x: 50, y: 50, zoom: 1 }} selected={selected} interactive={!!editing} mode={editing?.photoMode} label="Cover photo" onSelect={() => editing?.onSelect(`item:${raw.id}`)} onChange={editing ? value => editing.onItemChange?.({ ...raw, ...value.frame, crop: value.crop }) : undefined} placeholderColor="var(--muted)" />;
+      if (raw.kind === "photo") return <PhotoElement key={raw.id} image={raw.imageId ? images[raw.imageId] : undefined} frame={raw} crop={raw.crop ?? { x: 50, y: 50, zoom: 1 }} selected={selected} interactive={!!editing} mode={editing?.photoMode} label={geometry ? "Spread photo" : "Cover photo"} {...(geometry ? { clampFrame: geometry.clampFrame } : {})} onSelect={() => editing?.onSelect(`item:${raw.id}`)} onChange={editing ? value => editing.onItemChange?.({ ...raw, ...value.frame, crop: value.crop }) : undefined} placeholderColor="var(--muted)" />;
 
       const style: React.CSSProperties = { left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%`, transform: [item.rotation ? `rotate(${item.rotation}deg)` : "", item.flipX ? "scaleX(-1)" : ""].filter(Boolean).join(" ") || undefined, opacity: item.opacity !== undefined && item.opacity < 1 ? Math.max(0.1, item.opacity) : undefined };
       const colour = coverItemColour(item.colour);
@@ -191,7 +204,9 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
 const PAGE_COLOURS = /^(ivory|terracotta|sage|ink|rose)$/;
 export const pageLineColour = (c: string): string => c === "gold" ? "var(--gold)" : PAGE_COLOURS.test(c) ? `var(--studio-${c})` : isSafeCssColour(c) ? c : "currentColor";
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber }: {
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber, spreadHalf }: {
+  /** This page's half of a picture that runs across the fold (see spreadHalf in spread.ts). Drawn above the photos and below the page's own text and clip art. */
+  spreadHalf?: SpreadHalf | undefined;
   /** Printed page number for this page (see pageNumberFor), or none. */
   pageNumber?: { label: string; side: "left" | "right" | "centre" } | null | undefined;
   palette?: StudioPalette | undefined; font?: "serif" | "sans";
@@ -209,9 +224,10 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   const lightText = paper && readableItemColour(pageBackgroundColour(page, palette)) === "ivory";
   const themed = paper ? { ...template, theme: { ...template.theme, paper, ...(lightText ? { ink: "var(--studio-paper)" } : {}) } } : template;
   const book = <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
-  if (!page.items?.length && !pageNumber && !page.border) return book;
+  if (!page.items?.length && !pageNumber && !page.border && !spreadHalf) return book;
   // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
   return <div className="relative" style={{ containerType: "inline-size", color: themed.theme.ink }}>{book}
+    {spreadHalf && <div data-spread-half={spreadHalf.side} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden" style={spreadHalf.clipFoldPct ? { clipPath: spreadHalf.side === "left" ? `inset(0 ${spreadHalf.clipFoldPct}% 0 0)` : `inset(0 0 0 ${spreadHalf.clipFoldPct}%)` } : undefined}><CoverItemsLayer items={spreadHalf.items} images={images} scope="Page" /></div>}
     {!!page.items?.length && <CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" />}
     {page.border && <div data-page-border aria-hidden="true" className="pointer-events-none absolute z-10" style={{ inset: `${page.border.inset}%`, border: `${page.border.width}cqw solid ${pageLineColour(page.border.colour)}` }} />}
     {pageNumber && <span data-page-number={pageNumber.side} aria-hidden="true" className="pointer-events-none absolute z-10 font-sans tabular-nums" style={{ bottom: "1.7cqw", fontSize: "2.3cqw", letterSpacing: "0.12em", opacity: 0.6, ...(pageNumber.side === "left" ? { left: "7cqw" } : pageNumber.side === "right" ? { right: "7cqw" } : { left: "50%", transform: "translateX(-50%)" }) }}>{pageNumber.label}</span>}

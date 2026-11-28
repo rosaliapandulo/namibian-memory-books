@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Copy, MoveRight, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { StudioPageView } from "./StudioBook";
 import { moveItem } from "@/lib/book/local-draft";
+import { spreadHalf } from "@/lib/book/spread";
 import type { StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
@@ -73,7 +74,7 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
                       onDoubleClick={() => onOpenPage(i)}
                     >
                       <div className="pointer-events-none">
-                        <StudioPageView palette={design.palette} font={design.front.font} page={page} images={images} />
+                        <StudioPageView palette={design.palette} font={design.front.font} page={page} images={images} spreadHalf={spreadHalf({ pages }, i)} />
                       </div>
                     </button>
                     {picked !== null && !isPicked && (
