@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { moneyLabel } from "@/lib/pricing/price-display";
 import { discountRows, type OrderDiscounts } from "@/lib/shop/discount-note";
 import { trackingPath } from "@/lib/order-proofs/tracking-note";
+import { finishingRow, type OrderFinishing } from "@/lib/shop/finishing-note";
 
 export interface PlacedOrder {
   orderNumber: string;
@@ -11,6 +12,8 @@ export interface PlacedOrder {
   /** No prices are set, so the shop will reply with a quote. */
   quote: boolean;
   preview: boolean;
+  /** The customer asked for the finishing service (cents null while it is only a quote request). */
+  finishing?: OrderFinishing | null | undefined;
   /** The secret in the order notes; with the order number it makes the link to the tracking page. */
   trackingToken?: string | null | undefined;
 }
@@ -19,6 +22,7 @@ export interface PlacedOrder {
 export function OrderPlaced({ order }: { order: PlacedOrder }) {
   const a = order.amounts;
   const rows = a ? discountRows(a.discounts) : [];
+  const fin = finishingRow(order.finishing ?? null);
   return (
     <section className="container-page py-12 md:py-16" aria-labelledby="placed-heading">
       <div className="max-w-xl">
@@ -28,6 +32,7 @@ export function OrderPlaced({ order }: { order: PlacedOrder }) {
             <dl className="mt-8 space-y-2 rounded-lg border border-border bg-card p-6 text-sm">
               <Row label="Books" value={moneyLabel(a.subtotalCents)} />
               {rows.map((r) => <Row key={r.label} label={r.label} value={`- ${moneyLabel(r.cents)}`} />)}
+              {fin && <Row label={fin.label} value={moneyLabel(fin.cents)} />}
               <Row label="Delivery" value={a.deliveryCents ? moneyLabel(a.deliveryCents) : "Free"} />
               <div className="border-t border-border pt-3">
                 <Row label={a.totalCents > 0 ? "Still to pay by EFT" : "Still to pay"} value={moneyLabel(a.totalCents)} strong />
@@ -43,6 +48,9 @@ export function OrderPlaced({ order }: { order: PlacedOrder }) {
           <p className="mt-4 text-muted-foreground">
             {order.quote ? "We will reply with a quote. You can follow your order in My orders." : "Your order is in. The amounts are in My orders."}
           </p>
+        )}
+        {order.finishing && (
+          <p className="mt-4 text-sm" data-testid="placed-finishing">You asked us to finish your book for you. We will contact you to confirm what we will do before we start{order.finishing.cents === null ? ", and to send you the price" : ""}.</p>
         )}
         {order.preview && (
           <p className="mt-4 text-sm text-muted-foreground">Preview mode: this order is saved in this browser only. Nothing was charged, and no gift card or coupon was used up.</p>

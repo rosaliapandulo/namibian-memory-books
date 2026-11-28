@@ -7,13 +7,17 @@
  */
 import { useSyncExternalStore } from "react";
 import { createServerBackedAdapter } from "./server-price-adapter";
-import { EMPTY_PRICE_SETTINGS, hasAnyPrice, type Coupon, type PriceSettings } from "./pricing-model";
+import { EMPTY_PRICE_SETTINGS, FINISHING_MAX_CENTS, hasAnyPrice, type Coupon, type PriceSettings } from "./pricing-model";
 
 export const SETTINGS_VERSION = 1;
 
+export interface WriteOptions { allowEmpty?: boolean }
+export type LoadStatus = "loading" | "ready" | "failed";
+
 export interface SettingsAdapter {
   read(): Promise<unknown>;
-  write(value: unknown): Promise<void>;
+  /** `allowEmpty` is set only by the explicit "clear all prices" action; the server refuses an empty document without it. */
+  write(value: unknown, options?: WriteOptions): Promise<void>;
   /** Optional: set by the server-backed adapter. True when the last save reached the shared server. */
   shared?(): boolean;
   /** Optional: called when a background check found newer prices on the server. */
@@ -52,6 +56,7 @@ export function migratePriceSettings(stored: unknown): PriceSettings {
         ...(typeof c.endsAt === "string" ? { endsAt: c.endsAt } : {}),
       }));
   }
+  if (typeof s.finishingCents === "number" && Number.isInteger(s.finishingCents) && s.finishingCents >= 0 && s.finishingCents <= FINISHING_MAX_CENTS) out.finishingCents = s.finishingCents;
   if (Array.isArray(s.giftCardAmountsCents)) out.giftCardAmountsCents = (s.giftCardAmountsCents as unknown[]).filter((n): n is number => cents(n) && n > 0);
   if (Array.isArray(s.giftCards)) {
     const cards = (s.giftCards as unknown[])
@@ -92,6 +97,7 @@ export function indexedDbAdapter(): SettingsAdapter {
 
 export function createPriceStore(adapter: SettingsAdapter) {
   let current: PriceSettings = EMPTY_PRICE_SETTINGS;
+  let status: LoadStatus = "loading";
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
   const sharedListeners = new Set<() => void>();
@@ -99,19 +105,23 @@ export function createPriceStore(adapter: SettingsAdapter) {
   adapter.onSharedChange?.(() => sharedListeners.forEach((l) => l()));
   const store = {
     getSnapshot: () => current,
+    /** "loading" until the saved prices have been read; "failed" when the first read failed (the empty default is then NOT the saved state). */
+    getStatus: (): LoadStatus => status,
     /** True when the last save (or the last read) came from the shared server, so every visitor sees it. */
     getShared: () => adapter.shared?.() ?? false,
     subscribeShared(l: () => void) { sharedListeners.add(l); return () => { sharedListeners.delete(l); }; },
     subscribe(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; },
     async load() {
-      try { current = migratePriceSettings(await adapter.read()); } catch { current = EMPTY_PRICE_SETTINGS; }
+      if (status === "failed") { status = "loading"; emit(); }
+      try { current = migratePriceSettings(await adapter.read()); status = "ready"; } catch { if (status !== "ready") status = "failed"; }
       emit();
     },
     /** Applies a change; the new settings are used at once even if the browser could not store them. */
-    async update(change: (s: PriceSettings) => PriceSettings): Promise<{ saved: boolean }> {
+    async update(change: (s: PriceSettings) => PriceSettings, options?: WriteOptions): Promise<{ saved: boolean }> {
       current = migratePriceSettings({ version: SETTINGS_VERSION, settings: change(current) });
+      status = "ready";
       emit();
-      try { await adapter.write({ version: SETTINGS_VERSION, settings: current }); return { saved: true }; } catch { return { saved: false }; }
+      try { await adapter.write({ version: SETTINGS_VERSION, settings: current }, options); return { saved: true }; } catch { return { saved: false }; }
     },
   };
   return store;
@@ -126,6 +136,13 @@ const SERVER_SNAPSHOT = EMPTY_PRICE_SETTINGS;
 export function usePriceSettings(): PriceSettings {
   if (!started && typeof window !== "undefined") { started = true; void priceStore.load(); }
   return useSyncExternalStore(priceStore.subscribe, priceStore.getSnapshot, () => SERVER_SNAPSHOT);
+}
+
+/** Whether the saved prices have been read yet, and a way to try again after a failed read. */
+export function usePriceLoad(): { status: LoadStatus; retry: () => void } {
+  usePriceSettings();
+  const status = useSyncExternalStore(priceStore.subscribe, priceStore.getStatus, () => "loading" as LoadStatus);
+  return { status, retry: () => { void priceStore.load(); } };
 }
 
 /** True when the prices on this page came from, or were last saved to, the shared server. */

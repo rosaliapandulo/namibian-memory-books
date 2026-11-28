@@ -1,55 +1,78 @@
 # Finishing service
 
 ## Name and one-line job
-Finishing service: a paid extra where the shop finishes a customer's book for them, priced by the admin like any other product.
+Finishing service: a paid extra where the shop finishes a customer's book for them (checks the layout, fixes spacing and photo placement, tidies the text), priced by the admin.
 
 ## Status
-planned.
+shipped (2026-11-28). Building and verifying finished the same day.
 
 ## Owner decision
-2026-11-28: the owner decided that customers make their books in the editor, with an optional paid "we finish it for you" (`docs/ideas/publication-capabilities.md`). The ideas note still lists "is it priced by the admin like any other product?" as a question; the build request for this folder states that the admin prices it.
+2026-11-28: customers make their books in the editor, with an optional paid "we finish it for you" (`docs/ideas/publication-capabilities.md`). The admin sets the price; no price is invented in code.
 
 ## Who uses it and where
-Customers choose it when ordering; the owner or a designer does the work; the admin sets the price and sees the request on the order.
+- Customer: ticks "Finish my book for me" in the order dialog (`/create`), sees it in the cart, the confirmation, My orders and `/track`.
+- Admin: sets the fee in Admin, Prices, "Finishing service"; sees a "Finishing requested" pill and a note in the order drawer.
 
 ## How it works
-Planned: the customer ticks the finishing service in the order dialog and may leave a note. The price comes from the admin's price settings, so no price shows until the admin enters one. The order carries the request. A designer can finish difficult books outside the editor, so pages can be exported as PDF or SVG, for example to finish in Affinity or Scribus. Details of the export depend on the PDF work (see print-contract-and-pdf).
+- One flat fee per book (not per copy). The admin enters it in Prices as "Finishing service (per book)". Empty means the service is not offered as a priced extra.
+- Order dialog: with a price, a tick box with the fee and a plain description. Without a price, the text "Finishing service: ask us for a quote" with WhatsApp and email links (message already written from the contact details in `src/lib/business.ts`); nothing is added to the cart for that. When the pre-flight checks find problems, the option is introduced as "Not sure? Let us finish it for you". The pre-flight block is unchanged.
+- The tick is saved with the book design (`finishingService: true`), so it travels with the cart row. It is remembered when the customer reopens the book.
+- Pricing: the fee is a separate line in `cartPricing` (`finishingCents`). Decision: bulk tiers and coupons never reduce it (it is a service, not a book); a gift card can pay for it. The fee counts books that asked, not copies.
+- At order time the server counts the books that asked and works the fee out again from the shared price document (`priceOrder`); the browser amount is never trusted. The order total includes it; `subtotal_cents` stays books only.
+- The order notes carry a line, like discounts and tracking: `[Finishing: yes, 2 books, 50000 cents]`, or `[Finishing: yes]` when the shop had no price (a quote request). Pure helpers in `src/lib/shop/finishing-note.ts` read, build and hide it.
+- If a book still carries the request but the admin has since cleared the price, the cart says "we will send you a quote" and the order records the plain request.
 
 ## Key files
-Existing files this work will change:
-- `src/lib/pricing/pricing-model.ts`: price settings and cart pricing (a new price line is needed).
-- `src/components/admin/PriceSettingsPanel.tsx`: where the admin enters it.
-- `src/components/book/OrderBookDialog.tsx`: where the customer chooses it.
-- `src/lib/orders.functions.ts`: stores the request with the order.
-- `src/lib/shop/order-pricing.server.ts`: server side pricing.
-- `src/components/admin/OrderDrawer.tsx`: shows the request to the admin.
-New files are not named yet (to be created).
+- `src/lib/pricing/pricing-model.ts`: `finishingCents` setting, `FINISHING_MAX_CENTS` (N$ 10 000), `finishingFeeCents`, `cartPricing` option `finishingBooks`.
+- `src/lib/pricing/price-store.ts`, `server-price-adapter.ts`: validation and sharing through the server price document (`src/lib/shop/api.server.ts` needs no change: it migrates the document).
+- `src/lib/admin/price-draft.ts`, `src/components/admin/PriceSettingsPanel.tsx`: the Prices row and checks.
+- `src/lib/shop/finishing-note.ts`, `finishing-quote.ts`: notes line and quote links.
+- `src/lib/shop/order-pricing.server.ts`, `src/lib/orders.functions.ts`, `src/lib/dev-auth.ts`: server and preview order placing.
+- `src/components/book/FinishingOption.tsx`, `OrderBookDialog.tsx`: the order dialog.
+- `src/routes/cart.tsx`, `src/components/site/OrderPlaced.tsx`, `src/routes/orders.tsx`, `src/routes/track.tsx`, `src/lib/order-proofs/order-lookup.server.ts`, `src/components/admin/OrderDrawer.tsx`, `src/lib/notifications/templates.ts`: where it is shown.
 
 ## Data and API
-The orders table has no column for it and the database schema is managed by Lovable, so the first version would carry the request in the order notes (as discounts are today) or ask Lovable for a column. The price document gains one field.
+No database column (the schema is managed elsewhere). The price document gains one optional field, `finishingCents`, validated as a whole number from 0 to 1 000 000 cents on every read and on the admin save. The request lives in the order notes line and in the book design JSON.
 
 ## Design rules that apply
-`docs/design-language.md` section 5 (price tags: nothing shown until the admin has set the price).
+`docs/design-language.md` section 5 (price tags: nothing shown until the admin has set the price). Dune Paper look, 44 px touch targets, no em dashes.
 
 ## Tests
-To be created first: price model with and without the service, server order pricing includes it, hidden until priced.
+Run one file at a time:
+- `src/lib/pricing/pricing-model.test.ts` (fee per book, not discounted, hidden without price)
+- `src/lib/pricing/price-store.test.ts`, `server-price-adapter.test.ts`, `src/lib/shop/api.server.test.ts` (validation, sharing)
+- `src/lib/shop/order-pricing.server.test.ts` (server recomputes, quote case)
+- `src/lib/shop/finishing-note.test.ts`, `finishing-quote.test.ts`
+- `src/lib/admin/price-draft.test.ts`, `src/components/admin/PriceSettingsPanel.test.tsx`
+- `src/components/book/finishing-option.test.tsx`, `src/routes/track-finishing.test.tsx`
+- `src/lib/notifications/notifications.test.ts`, `src/lib/order-proofs/preview-orders.test.ts`
 
 ## How to verify
-Acceptance checks (to run when built):
-1. With no finishing price set, open the order dialog. Must be visible: no finishing option.
-2. Set a finishing price in Admin, Prices. Must be visible: the option with its price in the order dialog.
-3. Order with it. Must be visible: the total includes it and the admin sees "finishing requested" on the order.
-4. Browser audit recipes: tools/ui-audit/RECIPES.md when that file exists.
+1. With no finishing price, open the order dialog: "Finishing service: ask us for a quote" with WhatsApp and email links, no tick box.
+2. In Admin, Prices, enter an amount under "Finishing service" and save. The dialog shows "Finish my book for me" with "per book".
+3. Tick it, order (preview mode). The cart shows the book note and a "Finishing service" line; the total includes it.
+4. The confirmation, My orders, `/track` ("Finishing service: yes") and the admin order drawer ("Finishing requested" pill, fee line) all show it.
+5. Clean up with `node tools/ui-audit/preview-data.mjs clean-all`, delete IndexedDB `nmb-settings`, reload.
+Verified in the browser on 2026-11-28 at 1280 wide (scale 0.6 screenshots) and once at 390 for the quote case.
 
 ## Print and performance notes
-None until the export exists.
+None. The service does not change the print file.
 
 ## Known limits
-- Nothing built. Turnaround time, what "finished" includes and how the designer receives the book are not defined.
+- The customer cannot untick it in the cart; they reopen the book and order again, or remove the book.
+- The request is one choice per book design, so a book re-ordered later keeps the tick until it is unticked.
+- Turnaround time, how the designer receives the book and what happens when the customer disagrees are not defined; the shop contacts the customer to confirm.
+- The fee is not shown on the admin orders table, only in the drawer.
+- The quote request is a prepared WhatsApp or email message, not a record in the shop.
+
+## Not doing
+- Per page or per size finishing prices (one flat fee only).
+- Discounting the fee with bulk tiers or coupons.
+- Export of pages to a designer (waits for the PDF work, see print-contract-and-pdf).
 
 ## Open questions
-- What does the service include, and how long does it take?
-- Export format for the designer (PDF, SVG or both)?
+- What does the service include, and how long does it take? (Wording in the dialog is a first draft.)
 
 ## Changelog
 - 2026-11-28: folder written as planned.
+- 2026-11-28: built and shipped: price, admin row, order dialog, notes line, cart, confirmation, My orders, tracking, admin drawer, email.

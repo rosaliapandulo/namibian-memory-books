@@ -52,4 +52,17 @@ describe("PriceSettingsPanel", () => {
     expect(within(preview).getByText("Sample total")).toBeInTheDocument();
     expect(within(preview).queryByText(/no price shown/i)).not.toBeInTheDocument();
   });
+  it("saves the finishing service price, guards it as an unsaved change, and clears it when emptied", async () => {
+    await priceStore.update(() => EMPTY_PRICE_SETTINGS);
+    render(<PriceSettingsPanel />);
+    const box = screen.getByLabelText("Finishing service per book (N$)");
+    expect(box).toHaveValue("");
+    fireEvent.change(box, { target: { value: "250" } });
+    expect(unsavedGuard.has("prices")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /save prices/i }));
+    await waitFor(() => expect(priceStore.getSnapshot().finishingCents).toBe(25000));
+    fireEvent.change(screen.getByLabelText("Finishing service per book (N$)"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: /save prices/i }));
+    await waitFor(() => expect(priceStore.getSnapshot().finishingCents).toBeUndefined());
+  });
 });

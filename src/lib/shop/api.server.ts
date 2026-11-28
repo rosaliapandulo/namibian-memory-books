@@ -2,7 +2,7 @@
  * Request handling for the shop routes, free of any router so it can be tested with plain Requests.
  *
  *   GET  /api/shop/prices               public: the price document only (never coupons or gift cards)
- *   PUT  /api/shop/prices               admin:  replace the price document
+ *   PUT  /api/shop/prices               admin:  replace the price document (an empty one over saved prices needs {allowEmpty:true})
  *   POST /api/shop/coupons/check        {code, amountCents}  -> {ok, code, discountCents} | {ok:false, reason}   (20/min per IP)
  *   POST /api/shop/gift-cards/check     {code, dueCents}     -> {ok, usedCents, remainingCents} | {ok:false, reason}
  *   GET/PUT/DELETE /api/shop/coupons    admin: list, create or edit, delete (?code=)
@@ -62,12 +62,20 @@ export async function handleGetPrices(_request: Request, deps: ShopDeps): Promis
   return json({ settings: row ? publicPrices(row.settings) : null, updatedAt: row?.updatedAt ?? null });
 }
 
+/** True when the document holds no size, cover or delivery price at all. */
+const isBlankPrices = (d: PriceDocument) => Object.keys(d.sizes).length === 0 && Object.keys(d.covers).length === 0 && Object.keys(d.delivery).length === 0;
+
 export async function handlePutPrices(request: Request, deps: ShopDeps): Promise<Response> {
   const admin = await deps.isAdmin(request);
   if (!admin.ok) return failure("forbidden", 403);
   const body = await readJson(request);
   if (!body || typeof body["settings"] !== "object" || body["settings"] === null) return failure("bad-request", 400);
   const doc = publicPrices(body["settings"]); // validated and migrated; coupons and cards in the body are dropped
+  if (body["allowEmpty"] !== true && isBlankPrices(doc)) {
+    // A form that never finished loading would send an empty document: only the Reset action may clear saved prices.
+    const current = await deps.store.getPrices();
+    if (current && !isBlankPrices(publicPrices(current.settings))) return failure("would-clear-prices", 409);
+  }
   await deps.store.setPrices(doc, admin.userId);
   return json({ ok: true, settings: doc });
 }

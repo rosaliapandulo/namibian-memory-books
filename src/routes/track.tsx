@@ -10,6 +10,7 @@ import { moneyLabel } from "@/lib/pricing/price-display";
 import { findPreviewOrder, markPreviewProofReceived } from "@/lib/order-proofs/preview-orders";
 import { getTrackedOrder } from "@/lib/order-proofs/track.functions";
 import { isOrderRef, isTrackingToken } from "@/lib/order-proofs/tracking-note";
+import { parseFinishingNote } from "@/lib/shop/finishing-note";
 import { headline, nextStepLine, timelineFor } from "@/lib/order-proofs/timeline";
 
 export const Route = createFileRoute("/track")({
@@ -32,16 +33,16 @@ function TrackRoute() {
   return <TrackPage order={order} token={t} />;
 }
 
-interface Tracked { orderNumber: string; status: string; totalCents: number }
+interface Tracked { orderNumber: string; status: string; totalCents: number; /** The customer asked for the finishing service. */ finishing?: boolean }
 type Loaded = { state: "loading" } | { state: "missing" } | { state: "ready"; order: Tracked };
 
 async function loadOrder(order: string, token: string): Promise<Tracked | null> {
   if (AUTH_BYPASS && order.startsWith("PREVIEW-")) {
     const o = findPreviewOrder(order, token);
-    return o ? { orderNumber: o.order_number, status: o.status, totalCents: o.total_cents } : null;
+    return o ? { orderNumber: o.order_number, status: o.status, totalCents: o.total_cents, finishing: parseFinishingNote(o.customer_notes) !== null } : null;
   }
   const o = await getTrackedOrder({ data: { order, token } });
-  return o ? { orderNumber: o.orderNumber, status: o.status, totalCents: o.totalCents } : null;
+  return o ? { orderNumber: o.orderNumber, status: o.status, totalCents: o.totalCents, finishing: o.finishing } : null;
 }
 
 const dayLabel = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-NA", { day: "numeric", month: "long", year: "numeric" }); };
@@ -87,6 +88,7 @@ function Ready({ order, token, onUploaded }: { order: Tracked; token: string; on
     <div>
       <h1 id="track-heading" className="text-4xl md:text-5xl">Order {order.orderNumber}</h1>
       <p className="mt-3 text-lg"><span className="sr-only">{headline(order.status)}. </span>{nextStepLine(order.status, payable)}</p>
+      {order.finishing && <p className="mt-2 text-sm text-muted-foreground" data-testid="track-finishing">Finishing service: yes</p>}
 
       <ol className="mt-8 space-y-1" aria-label="Order progress">
         {steps.map((s) => (

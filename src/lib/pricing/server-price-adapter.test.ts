@@ -71,4 +71,40 @@ describe("server-backed price adapter", () => {
     expect(r.saved).toBe(true);
     expect(store.getShared()).toBe(false);
   });
+
+  it("shares the finishing price with every visitor, and a cleared price clears it again", async () => {
+    const s = fakeServer({ prices: { ...remote, finishingCents: 25000 } });
+    const store = createPriceStore(createServerBackedAdapter(memoryAdapter(), { fetchFn: s.fn, getToken: async () => "a.b.c" }));
+    await store.load();
+    expect(store.getSnapshot().finishingCents).toBe(25000);
+    const { finishingCents: _gone, ...rest } = store.getSnapshot();
+    await store.update(() => rest);
+    expect((s.getPrices() as Record<string, unknown>)["finishingCents"]).toBeUndefined();
+    await store.update((cur) => ({ ...cur, finishingCents: 30000 }));
+    expect((s.getPrices() as Record<string, unknown>)["finishingCents"]).toBe(30000);
+  });
+  it("a first read with nothing stored and the server down is a failed load, not empty prices", async () => {
+    const s = fakeServer({ down: true });
+    const store = createPriceStore(createServerBackedAdapter(memoryAdapter(), { fetchFn: s.fn, getToken: async () => null }));
+    await store.load();
+    expect(store.getStatus()).toBe("failed");
+  });
+
+  it("a server that answers with no published prices is a good, empty load", async () => {
+    const s = fakeServer({ prices: null });
+    const store = createPriceStore(createServerBackedAdapter(memoryAdapter(), { fetchFn: s.fn, getToken: async () => null }));
+    await store.load();
+    expect(store.getStatus()).toBe("ready");
+  });
+
+  it("sends allowEmpty with the PUT only when the update asks for it", async () => {
+    const s = fakeServer({ prices: remote });
+    const store = createPriceStore(createServerBackedAdapter(memoryAdapter(), { fetchFn: s.fn, getToken: async () => "a.b.c" }));
+    await store.load();
+    const bodies = () => (s.fn as unknown as ReturnType<typeof vi.fn>).mock.calls.filter((c) => c[1]?.method === "PUT" && c[0] === "/api/shop/prices").map((c) => JSON.parse(String((c[1] as RequestInit).body)));
+    await store.update((cur) => ({ ...cur, delivery: { collect: 5 } }));
+    expect(bodies()[0]).not.toHaveProperty("allowEmpty");
+    await store.update(() => ({ ...store.getSnapshot(), sizes: {}, covers: {}, delivery: {} }), { allowEmpty: true });
+    expect(bodies()[1].allowEmpty).toBe(true);
+  });
 });

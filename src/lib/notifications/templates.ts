@@ -75,7 +75,7 @@ function body(kind: OrderEmailKind, data: OrderEmailData): Body {
       return {
         subject: `We have your order ${n}`,
         lead: `Thank you, ${firstName(data.recipientName)}. We have received your order ${n}.`,
-        extra: [...bankLines().map((l) => l.replace("{ORDER}", n)), "Your book goes to print once your payment is confirmed.", ...(data.trackingUrl ? [`After you pay, send us your proof of payment here: ${data.trackingUrl}`, "You can also reply to this email with your proof."] : ["After you pay, please reply to this email to tell us, and we will check it."])],
+        extra: [...(data.finishing ? ["You asked us to finish your book for you. We will contact you to confirm what we will do before we start."] : []), ...bankLines().map((l) => l.replace("{ORDER}", n)), "Your book goes to print once your payment is confirmed.", ...(data.trackingUrl ? [`After you pay, send us your proof of payment here: ${data.trackingUrl}`, "You can also reply to this email with your proof."] : ["After you pay, please reply to this email to tell us, and we will check it."])],
       };
     case "payment_proof_received":
       return { subject: `Proof of payment received for ${n}`, lead: `Thank you. We have received your proof of payment for order ${n}.`, extra: ["We will check it and email you as soon as your payment is confirmed."] };
@@ -120,7 +120,6 @@ export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): Re
     p(`Hello ${firstName(data.recipientName)},`),
     p(b.lead),
     ...(b.extra ?? []).map(p),
-    ...(kind === "order_placed" && data.finishing ? [p("You asked us to finish your book for you. We will contact you to confirm what we will do before we start.")] : []),
     ...(includeSummary ? [`<p style="margin:16px 0 6px"><strong>Your order</strong></p><ul style="margin:0 0 12px;padding-left:20px">${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`, ...(finishingText ? [p(finishingText)] : []), ...discountText.map(p), ...(total ? [p(total)] : [])] : []),
     ...(data.ordersUrl ? [`<p style="margin:0 0 12px"><a href="${escapeHtml(data.ordersUrl)}">See your order</a></p>`] : []),
     ...(footer ? [`<p style="margin:16px 0 0;color:#666;font-size:13px">${escapeHtml(footer)}</p>`] : []),

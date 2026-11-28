@@ -31,6 +31,20 @@ export interface PriceSettings {
   giftCardAmountsCents: number[];
   /** Gift cards the admin has issued; a customer redeems one by typing its code. */
   giftCards?: GiftCard[];
+  /**
+   * Finishing service: one flat fee per book (not per copy) when the shop finishes the layout for the customer.
+   * Unset means the service is not offered as a priced extra (customers are told to ask for a quote).
+   */
+  finishingCents?: number;
+}
+
+/** The largest finishing fee the shop accepts, N$ 10 000 in cents: a sanity limit against typing mistakes. */
+export const FINISHING_MAX_CENTS = 1_000_000;
+
+/** The fee for this many finishing requests (one per book), or null when the admin has set no finishing price. */
+export function finishingFeeCents(s: PriceSettings, books: number): number | null {
+  if (typeof s.finishingCents !== "number") return null;
+  return Math.max(0, Math.floor(books)) * s.finishingCents;
 }
 
 export const EMPTY_PRICE_SETTINGS: PriceSettings = {
@@ -91,20 +105,26 @@ export interface CartPricing {
   bulkDiscountCents: number;
   couponDiscountCents: number;
   couponError?: string;
+  /** Finishing service fee, a separate line. 0 when not requested or when the shop has no finishing price. */
+  finishingCents: number;
   deliveryCents: number;
   giftCardCents: number;
   totalCents: number;
 }
 
-/** Order: subtotal, bulk discount, coupon on the discounted amount, delivery, then gift card on the total. */
+/**
+ * Order: subtotal, bulk discount, coupon on the discounted amount, finishing service, delivery, then gift card on the total.
+ * The finishing fee is a service, not a book: bulk tiers and coupons never reduce it, a gift card can pay it.
+ * `finishingBooks` is how many books in the cart asked for it (one fee each, whatever the number of copies).
+ */
 export function cartPricing(
   s: PriceSettings,
   lines: PriceLine[],
   deliveryId: string,
-  opts: { coupon?: string; giftCard?: GiftCard } = {},
+  opts: { coupon?: string; giftCard?: GiftCard; finishingBooks?: number } = {},
   now = new Date(),
 ): CartPricing {
-  const zero: CartPricing = { complete: false, subtotalCents: 0, bulkDiscountCents: 0, couponDiscountCents: 0, deliveryCents: 0, giftCardCents: 0, totalCents: 0 };
+  const zero: CartPricing = { complete: false, subtotalCents: 0, bulkDiscountCents: 0, couponDiscountCents: 0, finishingCents: 0, deliveryCents: 0, giftCardCents: 0, totalCents: 0 };
   const units = lines.map((l) => lineUnitCents(s, l));
   const delivery = s.delivery[deliveryId];
   if (units.some((u) => u === null) || typeof delivery !== "number") return zero;
@@ -120,7 +140,8 @@ export function cartPricing(
     else couponError = r.reason;
   }
   const deliveryCents = lines.length === 0 ? 0 : delivery;
-  const beforeGift = afterBulk - couponDiscountCents + deliveryCents;
+  const finishingCents = lines.length === 0 ? 0 : (finishingFeeCents(s, Math.min(opts.finishingBooks ?? 0, lines.length)) ?? 0);
+  const beforeGift = afterBulk - couponDiscountCents + finishingCents + deliveryCents;
   const giftCardCents = opts.giftCard ? applyGiftCard(opts.giftCard, beforeGift).usedCents : 0;
-  return { complete: true, subtotalCents, bulkDiscountCents, couponDiscountCents, ...(couponError ? { couponError } : {}), deliveryCents, giftCardCents, totalCents: beforeGift - giftCardCents };
+  return { complete: true, subtotalCents, bulkDiscountCents, couponDiscountCents, ...(couponError ? { couponError } : {}), finishingCents, deliveryCents, giftCardCents, totalCents: beforeGift - giftCardCents };
 }

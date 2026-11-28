@@ -5,6 +5,7 @@ import {
   applyGiftCard,
   bulkDiscountPercent,
   cartPricing,
+  finishingFeeCents,
   hasAnyPrice,
   lineUnitCents,
   newGiftCardCode,
@@ -84,5 +85,45 @@ describe("cart pricing", () => {
     expect(r).toMatchObject({ subtotalCents: subtotal, bulkDiscountCents: bulk, couponDiscountCents: coupon, deliveryCents: 12000 });
     expect(r.giftCardCents).toBe(10000);
     expect(r.totalCents).toBe(subtotal - bulk - coupon + 12000 - 10000);
+  });
+});
+
+describe("finishing service price", () => {
+  const withFinishing: PriceSettings = { ...priced, finishingCents: 25000 };
+  const two = [{ ...line }, { ...line, quantity: 3 }];
+
+  it("charges one flat fee per book, not per copy", () => {
+    expect(finishingFeeCents(withFinishing, 1)).toBe(25000);
+    expect(finishingFeeCents(withFinishing, 2)).toBe(50000);
+    expect(finishingFeeCents(withFinishing, 0)).toBe(0);
+  });
+  it("is not offered until the admin enters a price", () => {
+    expect(finishingFeeCents(priced, 2)).toBeNull();
+    expect(cartPricing(priced, [line], "courier", { finishingBooks: 1 }).finishingCents).toBe(0);
+  });
+  it("adds a separate line to the total", () => {
+    const base = cartPricing(withFinishing, [line], "courier");
+    const withIt = cartPricing(withFinishing, [line], "courier", { finishingBooks: 1 });
+    expect(base.finishingCents).toBe(0);
+    expect(withIt.finishingCents).toBe(25000);
+    expect(withIt.subtotalCents).toBe(base.subtotalCents);
+    expect(withIt.totalCents).toBe(base.totalCents + 25000);
+  });
+  it("is never reduced by bulk discounts or coupons", () => {
+    const five = [{ ...line, quantity: 5 }];
+    const plain = cartPricing(withFinishing, five, "collect", { coupon: "WELCOME10" });
+    const fin = cartPricing(withFinishing, five, "collect", { coupon: "WELCOME10", finishingBooks: 1 });
+    expect(fin.bulkDiscountCents).toBe(plain.bulkDiscountCents);
+    expect(fin.couponDiscountCents).toBe(plain.couponDiscountCents);
+    expect(fin.totalCents - plain.totalCents).toBe(25000);
+  });
+  it("counts only the books that ask for it", () => {
+    const p = cartPricing(withFinishing, two, "collect", { finishingBooks: 1 });
+    expect(p.finishingCents).toBe(25000);
+    expect(cartPricing(withFinishing, two, "collect", { finishingBooks: 2 }).finishingCents).toBe(50000);
+  });
+  it("a gift card can pay for it", () => {
+    const p = cartPricing(withFinishing, [line], "collect", { finishingBooks: 1, giftCard: { code: "X", balanceCents: 1_000_000 } });
+    expect(p.totalCents).toBe(0);
   });
 });

@@ -42,4 +42,30 @@ describe("priceOrder", () => {
     await s.redeemGiftCard("NMB-BBBB", 9000, "other");
     await expect(redeemOrderDiscounts(s, p, "mine")).rejects.toThrow(/too low/);
   });
+
+  it("adds the finishing fee from the server price, never from the browser", async () => {
+    const s = createFileShopStore({ dir: null });
+    await s.setPrices({ ...prices, finishingCents: 25000 }, "a");
+    const p = (await priceOrder(s, [{ ...lines[0]!, quantity: 3 }], "collect", { finishingBooks: 1 }))!;
+    expect(p.pricing).toMatchObject({ subtotalCents: 135000, finishingCents: 25000, totalCents: 160000 });
+    expect(p.note).toBe("");
+    expect(p.finishingNote).toBe("[Finishing: yes, 1 book, 25000 cents]");
+    const none = (await priceOrder(s, lines, "collect"))!;
+    expect(none.pricing.finishingCents).toBe(0);
+    expect(none.finishingNote).toBe("");
+  });
+
+  it("with no finishing price the request is kept as a quote and nothing is added", async () => {
+    const s = createFileShopStore({ dir: null });
+    await s.setPrices(prices, "a");
+    const p = (await priceOrder(s, lines, "collect", { finishingBooks: 1 }))!;
+    expect(p.pricing.finishingCents).toBe(0);
+    expect(p.pricing.totalCents).toBe(90000);
+    expect(p.finishingNote).toBe("[Finishing: yes]");
+  });
+
+  it("when no prices are set at all the order stays a quote and the caller writes the plain request", async () => {
+    const s = createFileShopStore({ dir: null });
+    expect(await priceOrder(s, lines, "collect", { finishingBooks: 1 })).toBeNull();
+  });
 });

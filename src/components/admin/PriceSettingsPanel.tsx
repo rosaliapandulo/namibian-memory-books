@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { COVERS, DELIVERY_OPTIONS, PAGE_OPTIONS, SIZES, MAX_QUANTITY } from "@/lib/catalog";
-import { priceStore, usePriceSettings } from "@/lib/pricing/price-store";
+import { priceStore, usePriceLoad, usePriceSettings } from "@/lib/pricing/price-store";
 import { EMPTY_PRICE_SETTINGS, type PriceSettings } from "@/lib/pricing/pricing-model";
 import { moneyLabel, testPriceSettings } from "@/lib/pricing/price-display";
 import { fromDraft, previewFor, toDraft, validateDraft, type Draft } from "@/lib/admin/price-draft";
@@ -13,9 +13,46 @@ const numCell = (label: string, node: ReactNode) => (
   <td data-label={label} className={`${tdCls} text-right`}><span className="ml-auto">{node}</span></td>
 );
 
+/**
+ * The form only exists once the saved prices have been read. Before that it would start empty, count as "unsaved",
+ * and a click on Save would replace the real saved prices with nothing.
+ */
 export function PriceSettingsPanel() {
+  const { status, retry } = usePriceLoad();
+  if (status === "ready") return <PriceForm />;
+  return (
+    <section className="space-y-6" aria-labelledby="prices-heading">
+      <PanelHeader id="prices-heading" title="Prices" intro="Until you set a price, the shop shows no prices at all. Amounts are in Namibian dollars (N$)." aside={<SavedHere />} />
+      {status === "failed" ? (
+        <div role="alert" className="rounded-[4px] border border-destructive bg-destructive/10 p-4 text-sm">
+          <p className="font-medium">We could not load the saved prices.</p>
+          <p className="mt-1">Nothing has been changed. Check the connection and try again. You cannot save prices until they have loaded, so the saved ones are never replaced by an empty form.</p>
+          <button type="button" className={`${outlineBtn} mt-3`} onClick={retry}>Try again</button>
+        </div>
+      ) : (
+        <div role="status" aria-live="polite" className="rounded-[4px] border border-border bg-card p-4 text-sm text-muted-foreground">Loading saved prices&hellip;</div>
+      )}
+      {status === "loading" && (
+        <div role="region" aria-label="Save prices" className="flex items-center gap-4 rounded-[4px] border border-border bg-card px-5 py-3">
+          <button type="button" className={primaryBtn} disabled aria-disabled="true">Save prices</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PriceForm() {
   const settings = usePriceSettings();
   const [draft, setDraft] = useState<Draft>(() => toDraft(settings));
+  const savedKey = JSON.stringify(toDraft(settings));
+  const lastSaved = useRef(savedKey);
+  // Newer saved prices (for example the server answering after the form opened) replace boxes the admin has not touched.
+  useEffect(() => {
+    if (lastSaved.current === savedKey) return;
+    if (JSON.stringify(draft) === lastSaved.current) { setDraft(toDraft(settings)); setUndo([]); lastKey.current = ""; }
+    lastSaved.current = savedKey;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedKey]);
   const [undo, setUndo] = useState<Draft[]>([]);
   const lastKey = useRef("");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -41,8 +78,8 @@ export function PriceSettingsPanel() {
     lastKey.current = "";
   };
 
-  const apply = async (change: (s: PriceSettings) => PriceSettings, message: string) => {
-    const r = await priceStore.update(change);
+  const apply = async (change: (s: PriceSettings) => PriceSettings, message: string, options?: { allowEmpty?: boolean }) => {
+    const r = await priceStore.update(change, options);
     if (r.saved) toast.success(message);
     else toast.info(`${message} This browser could not keep it, so it is only used until you reload.`);
     setSaved(message);
@@ -50,7 +87,7 @@ export function PriceSettingsPanel() {
   };
   const save = async () => reset(await apply((s) => fromDraft(draft, s), "Prices saved."));
   const loadTest = async () => reset(await apply((s) => ({ ...testPriceSettings(), bulkTiers: s.bulkTiers, coupons: s.coupons, giftCardAmountsCents: s.giftCardAmountsCents, ...(s.giftCards ? { giftCards: s.giftCards } : {}) }), "Test prices loaded."));
-  const clearAll = async () => { setConfirmClear(false); reset(await apply(() => EMPTY_PRICE_SETTINGS, "All prices cleared. The shop shows no prices now.")); };
+  const clearAll = async () => { setConfirmClear(false); reset(await apply(() => EMPTY_PRICE_SETTINGS, "All prices cleared. The shop shows no prices now.", { allowEmpty: true })); };
 
   const setSize = (id: string, key: "base" | "extra", v: string) => edit(`size-${id}-${key}`, { ...draft, sizes: { ...draft.sizes, [id]: { ...draft.sizes[id]!, [key]: v } } });
   const setTier = (i: number, key: "min" | "percent", v: string) => edit(`tier-${i}-${key}`, { ...draft, tiers: draft.tiers.map((x, j) => (j === i ? { ...x, [key]: v } : x)) });
@@ -120,6 +157,18 @@ export function PriceSettingsPanel() {
             </table>
           </AdminCard>
 
+          <AdminCard id="finishing" title="Finishing service" help="A flat extra fee per book when we finish the layout for the customer (check the layout, fix spacing and photo placement, tidy the text). Bulk discounts and coupons do not reduce it. Leave it empty if you do not offer it: customers are then asked to request a quote.">
+            <table className={`${tableCls} min-[821px]:max-w-xl`}>
+              <thead className={theadCls}><tr>{th("Service")}{th("Fee per book", true)}</tr></thead>
+              <tbody className="max-[820px]:block">
+                <tr className={trCls}>
+                  <th scope="row" className={thRowCls}>Finishing service (per book)<span className="block text-xs font-normal text-muted-foreground">Charged once per book, not per copy</span></th>
+                  {numCell("Fee per book", <UnitInput label="Finishing service per book (N$)" value={draft.finishing} onChange={(v) => edit("finishing", { ...draft, finishing: v })} />)}
+                </tr>
+              </tbody>
+            </table>
+          </AdminCard>
+
           <AdminCard id="bulk" title="Bulk discounts" help="A percentage off when a customer orders this many books or more.">
             {draft.tiers.length === 0 ? <EmptyState title="No bulk discounts yet">Add one below, for example 10% off from 5 books.</EmptyState> : (
               <table className={`${tableCls} min-[821px]:max-w-xl`}>
@@ -159,6 +208,7 @@ export function PriceSettingsPanel() {
                   <div className="flex justify-between"><dt className="text-muted-foreground">Price of one book</dt><dd>{moneyLabel(prev.unitCents)}</dd></div>
                   {prev.bulkPercent > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Bulk discount ({prev.bulkPercent}% off)</dt><dd>&minus;{moneyLabel(prev.bulkDiscountCents)}</dd></div>}
                   <div className="flex justify-between"><dt className="text-muted-foreground">Delivery</dt><dd>{moneyLabel(prev.deliveryCents)}</dd></div>
+                  {prev.finishingCents !== null && <div className="flex justify-between"><dt className="text-muted-foreground">Finishing service, if chosen (per book)</dt><dd>{moneyLabel(prev.finishingCents)}</dd></div>}
                   <div className="flex justify-between border-t border-border pt-2 text-base font-medium"><dt>Sample total</dt><dd>{moneyLabel(prev.totalCents)}</dd></div>
                 </dl>
               ) : (

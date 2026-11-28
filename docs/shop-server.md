@@ -18,7 +18,7 @@ Fixes TD-001 in `docs/tech-debt-audit.md`: prices, coupons and gift cards no lon
 Routes:
 
 - `GET /api/shop/prices` is public. It returns only the price document (sizes, covers, delivery, bulk tiers, gift card amounts), never coupons or gift cards.
-- `PUT /api/shop/prices` is admin only.
+- `PUT /api/shop/prices` is admin only. An empty document (no size, cover or delivery price) over saved prices is refused with 409 `would-clear-prices` unless the body also has `allowEmpty: true`.
 - `POST /api/shop/coupons/check` takes `{code, amountCents}` and returns `{ok, code, discountCents}` or `{ok:false, reason}`.
 - `POST /api/shop/gift-cards/check` takes `{code, dueCents}` and returns `{ok, usedCents, remainingCents}` or `{ok:false, reason}`.
 - Both check routes allow 20 calls per minute per caller IP (then 429), so codes cannot be guessed.

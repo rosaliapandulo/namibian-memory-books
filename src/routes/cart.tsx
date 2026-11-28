@@ -30,6 +30,7 @@ import { OrderPlaced, type PlacedOrder } from "@/components/site/OrderPlaced";
 import { useCartCodes } from "@/lib/shop/use-cart-codes";
 import { buildDiscountNote, parseDiscountNote } from "@/lib/shop/discount-note";
 import { parseTrackingToken } from "@/lib/order-proofs/tracking-note";
+import { designWantsFinishing, parseFinishingNote } from "@/lib/shop/finishing-note";
 import { AUTH_BYPASS, placePreviewOrder, restorePreviewCartItem, type PreviewCartItem } from "@/lib/dev-auth";
 import { blankPagesNote, loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
 
@@ -112,9 +113,12 @@ function CartPage() {
     quantity: i.quantity,
   }));
   // Prices come only from the admin's settings; with none set the order is a quote request and shows no amounts.
-  const pricing = cartPricing(priceSettings, priceLines, delivery);
+  // Finishing service: one fee per book that asked for it (the choice is saved with the book). The server works the fee out again at order time.
+  const finishingBooks = items.filter((i) => designWantsFinishing(i.projects!.design)).length;
+  const finishingQuote = finishingBooks > 0 && typeof priceSettings.finishingCents !== "number";
+  const pricing = cartPricing(priceSettings, priceLines, delivery, { finishingBooks });
   // Coupon and gift card amounts always come from the shop server checks, never from this browser's copy.
-  const codes = useCartCodes(pricing.subtotalCents - pricing.bulkDiscountCents, pricing.deliveryCents, pricing.complete && items.length > 0);
+  const codes = useCartCodes(pricing.subtotalCents - pricing.bulkDiscountCents, pricing.deliveryCents + pricing.finishingCents, pricing.complete && items.length > 0);
   const couponCents = pricing.complete ? codes.coupon.cents : 0;
   const giftCents = pricing.complete ? codes.gift.cents : 0;
   const totalCents = pricing.totalCents - couponCents - giftCents;
@@ -159,11 +163,12 @@ function CartPage() {
           deliveryMethod: delivery, recipientName: get("recipientName"), phone: get("phone"),
           subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents,
           discounts: { bulkCents: pricing.bulkDiscountCents, ...(couponCents > 0 ? { coupon: { code: codes.coupon.code, cents: couponCents } } : {}), ...(giftCents > 0 ? { giftCard: { code: codes.gift.code, cents: giftCents } } : {}) },
+          ...(finishingBooks > 0 ? { finishing: { books: finishingBooks, cents: pricing.complete && !finishingQuote ? pricing.finishingCents : null } } : {}),
           lines: items.map((i, n) => ({ title: i.projects!.title, size: i.projects!.size, cover: i.projects!.cover_type, pages: i.projects!.page_count, quantity: i.quantity, lineTotalCents: pricing.complete ? (lineUnitCents(priceSettings, priceLines[n]!) ?? 0) * i.quantity : 0 })),
         });
         // Preview keeps the amounts in this browser only: no coupon use or gift card balance is taken.
         const noteDiscounts = parseDiscountNote(buildDiscountNote({ bulkCents: pricing.bulkDiscountCents, ...(couponCents > 0 ? { coupon: { code: codes.coupon.code, cents: couponCents } } : {}), ...(giftCents > 0 ? { giftCard: { code: codes.gift.code, cents: giftCents } } : {}) }));
-        setPlaced({ orderNumber: preview.orderNumber, trackingToken: preview.trackingToken, preview: true, quote: !pricing.complete, amounts: pricing.complete ? { subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents, discounts: noteDiscounts } : null });
+        setPlaced({ orderNumber: preview.orderNumber, trackingToken: preview.trackingToken, preview: true, quote: !pricing.complete, finishing: finishingBooks > 0 ? { books: finishingBooks, cents: pricing.complete && !finishingQuote ? pricing.finishingCents : null } : null, amounts: pricing.complete ? { subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents, discounts: noteDiscounts } : null });
         await cart.refetch();
         return;
       }
@@ -187,7 +192,7 @@ function CartPage() {
       const { data: stored } = await supabase.from("orders").select("subtotal_cents, delivery_cents, total_cents, customer_notes").eq("id", result.orderId).maybeSingle();
       const quote = !!stored && stored.subtotal_cents === 0 && stored.total_cents === 0;
       setPlaced({
-        orderNumber: result.orderNumber, trackingToken: parseTrackingToken(stored?.customer_notes), preview: false, quote,
+        orderNumber: result.orderNumber, trackingToken: parseTrackingToken(stored?.customer_notes), preview: false, quote, finishing: parseFinishingNote(stored?.customer_notes),
         amounts: stored && !quote ? { subtotalCents: stored.subtotal_cents, deliveryCents: stored.delivery_cents, totalCents: stored.total_cents, discounts: parseDiscountNote(stored.customer_notes) } : null,
       });
       await cart.refetch();
@@ -218,6 +223,7 @@ function CartPage() {
                       {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
                       {(p.design as { finish?: string } | null)?.finish ? ` · ${(p.design as { finish: string }).finish === "matte" ? "Matte" : "Gloss"} finish` : ""}
                     </p>
+                    {designWantsFinishing(p.design) && <p className="mt-1 text-xs font-medium" data-testid="cart-finishing">Finishing service requested{typeof priceSettings.finishingCents === "number" ? ` (${moneyLabel(priceSettings.finishingCents)})` : ": we will send you a quote for it"}</p>}
                     {(() => { const n = (p.design as { pages?: unknown[] } | null)?.pages?.length; const note = n ? blankPagesNote(n) : null; return note ? <p className="mt-1 text-xs text-muted-foreground">{note.text} Use Edit design to fill them.</p> : null; })()}
                     <button type="button" className="mt-1 text-sm text-primary hover:underline" onClick={() => run((async () => {
                       // Preview carts point at the browser draft; real ones reload the account copy first.
@@ -379,12 +385,16 @@ function CartPage() {
                 <Row label="Subtotal" value={moneyLabel(pricing.subtotalCents)} />
                 {pricing.bulkDiscountCents > 0 && <Row label="Bulk discount" value={`- ${moneyLabel(pricing.bulkDiscountCents)}`} />}
                 {couponCents > 0 && <Row label={`Coupon ${codes.coupon.code}`} value={`- ${moneyLabel(couponCents)}`} />}
+                {pricing.finishingCents > 0 && <Row label={`Finishing service${finishingBooks > 1 ? ` (${finishingBooks} books)` : ""}`} value={moneyLabel(pricing.finishingCents)} />}
+                {pricing.finishingCents === 0 && finishingBooks > 0 && !finishingQuote && <Row label="Finishing service" value="Free" />}
                 <Row label="Delivery" value={pricing.deliveryCents ? moneyLabel(pricing.deliveryCents) : "Free"} />
                 {giftCents > 0 && <Row label={`Gift card ${codes.gift.code}`} value={`- ${moneyLabel(giftCents)}`} />}
                 <div className="border-t border-border pt-2">
                   <Row label={giftCents > 0 ? "Still to pay" : "Total"} value={moneyLabel(totalCents)} strong />
                 </div>
               </dl>
+              {finishingQuote && <p className="mt-3 text-sm text-muted-foreground">Finishing service: not priced yet. We will contact you with a quote for it and confirm before we start.</p>}
+              {finishingBooks > 0 && !finishingQuote && <p className="mt-3 text-sm text-muted-foreground">After you order we will contact you to confirm what we will do for finishing.</p>}
               <div className="mt-6 space-y-4">
                 <CodeField id="couponCode" label="Coupon code" applyLabel="Apply" state={codes.coupon} onApply={(c) => void codes.applyCoupon(c)} onRemove={codes.removeCoupon} />
                 <CodeField id="giftCardCode" label="Gift card code" applyLabel="Apply" state={codes.gift} onApply={(c) => void codes.applyGift(c)} onRemove={codes.removeGift} />

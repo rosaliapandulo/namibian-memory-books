@@ -8,6 +8,7 @@ import { getCover, getSize } from "@/lib/catalog";
 import { usePricesShown } from "@/lib/pricing/price-store";
 import { moneyLabel } from "@/lib/pricing/price-display";
 import { discountRows, parseDiscountNote } from "@/lib/shop/discount-note";
+import { finishingRow, parseFinishingNote } from "@/lib/shop/finishing-note";
 import { parseTrackingToken, trackingPath } from "@/lib/order-proofs/tracking-note";
 import { PAYMENT_STATUS_LABEL, statusLabel, statusTone } from "@/lib/order-status";
 
@@ -86,7 +87,8 @@ function OrdersPage() {
             </ul>
             {pricesShown && (() => {
               const rows = discountRows(parseDiscountNote(o.customer_notes));
-              return rows.length > 0 ? (
+              const fin = finishingRow(parseFinishingNote(o.customer_notes));
+              return rows.length > 0 || fin ? (
                 <dl className="mt-2 space-y-1 border-t border-border pt-3 text-sm">
                   {rows.map((r) => (
                     <div key={r.label} className="flex justify-between gap-4">
@@ -94,9 +96,16 @@ function OrdersPage() {
                       <dd className="shrink-0">- {moneyLabel(r.cents)}</dd>
                     </div>
                   ))}
+                  {fin && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="min-w-0 break-words text-muted-foreground">{fin.label}</dt>
+                      <dd className="shrink-0">{moneyLabel(fin.cents)}</dd>
+                    </div>
+                  )}
                 </dl>
               ) : null;
             })()}
+            {parseFinishingNote(o.customer_notes) && <p className="mt-3 text-sm" data-testid="orders-finishing">Finishing service: yes. We will contact you to confirm.</p>}
             <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-border pt-4 text-sm">
               <span className="text-muted-foreground">
                 {PAYMENT_STATUS_LABEL[o.payment_status] ?? o.payment_status}

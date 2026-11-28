@@ -7,7 +7,7 @@
  *    and the admin's coupons and gift cards are synced to the server tables. `shared()` says whether that worked.
  * Coupons and gift cards are never read back from the server by visitors: they are checked server-side only.
  */
-import type { SettingsAdapter } from "./price-store";
+import type { SettingsAdapter, WriteOptions } from "./price-store";
 
 export interface ServerAdapterOptions {
   fetchFn?: typeof fetch;
@@ -24,7 +24,7 @@ export interface ServerBackedAdapter extends SettingsAdapter {
   onSharedChange(cb: () => void): void;
 }
 
-const PRICE_KEYS = ["sizes", "covers", "delivery", "bulkTiers", "giftCardAmountsCents"] as const;
+const PRICE_KEYS = ["sizes", "covers", "delivery", "bulkTiers", "giftCardAmountsCents", "finishingCents"] as const;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Doc = { version?: number; settings?: any };
 
@@ -45,6 +45,8 @@ export function createServerBackedAdapter(local: SettingsAdapter, options: Serve
   let sharedNow = false;
   let lastCheck = -Infinity;
   let cache: Doc | undefined;
+  /** True when the last server check failed (down, refused, or too slow), as opposed to "answered: no prices published". */
+  let lastCheckFailed = false;
   const remoteCbs: Array<() => void> = [];
   const sharedCbs: Array<() => void> = [];
   const setShared = (v: boolean) => { if (sharedNow !== v) { sharedNow = v; sharedCbs.forEach((c) => c()); } };
@@ -59,12 +61,13 @@ export function createServerBackedAdapter(local: SettingsAdapter, options: Serve
   async function fetchRemote(localDoc: Doc | undefined): Promise<Doc | null> {
     try {
       const res = await doFetch("/api/shop/prices", { headers: { accept: "application/json" } });
-      if (!res.ok) { setShared(false); return null; }
+      if (!res.ok) { setShared(false); lastCheckFailed = true; return null; }
       const body = (await res.json()) as { settings: Record<string, unknown> | null };
+      lastCheckFailed = false;
       if (!body.settings) return null; // the admin has not published prices yet: keep the local copy
       setShared(true);
       return merge(localDoc, body.settings);
-    } catch { setShared(false); return null; }
+    } catch { setShared(false); lastCheckFailed = true; return null; }
   }
 
   async function revalidate(localDoc: Doc | undefined) {
@@ -107,15 +110,22 @@ export function createServerBackedAdapter(local: SettingsAdapter, options: Serve
       let localDoc: Doc | undefined;
       try { localDoc = (await local.read()) as Doc | undefined; } catch { localDoc = undefined; }
       if (cache) localDoc = { ...cache, settings: { ...cache.settings, coupons: localDoc?.settings?.["coupons"], giftCards: localDoc?.settings?.["giftCards"] } };
-      if (now() - lastCheck >= every) {
+      if (!localDoc?.settings || now() - lastCheck >= every) {
         const pending = revalidate(localDoc);
-        if (!localDoc?.settings) { await Promise.race([pending, new Promise((r) => setTimeout(r, firstWait))]); return cache ?? localDoc; }
+        if (!localDoc?.settings) {
+          // Nothing stored here yet: wait briefly for the server. If it cannot answer, say so; "no prices" would be a lie
+          // that the admin form could then save over the real prices.
+          const answered = await Promise.race([pending.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), firstWait))]);
+          if (cache ?? localDoc) return cache ?? localDoc;
+          if (!answered || lastCheckFailed) throw new Error("saved prices could not be loaded");
+          return undefined;
+        }
         void pending;
       }
       return localDoc;
     },
 
-    async write(value) {
+    async write(value, writeOptions?: WriteOptions) {
       let localError: unknown;
       try { await local.write(value); } catch (error) { localError = error; }
       const doc = value as Doc;
@@ -124,7 +134,7 @@ export function createServerBackedAdapter(local: SettingsAdapter, options: Serve
         const settings = doc.settings ?? {};
         const body: Record<string, unknown> = {};
         for (const k of PRICE_KEYS) body[k] = settings[k];
-        const res = await doFetch("/api/shop/prices", { method: "PUT", headers, body: JSON.stringify({ settings: body }) });
+        const res = await doFetch("/api/shop/prices", { method: "PUT", headers, body: JSON.stringify({ settings: body, ...(writeOptions?.allowEmpty ? { allowEmpty: true } : {}) }) });
         if (!res.ok) throw new Error(`save ${res.status}`);
         cache = merge(doc, body);
         setShared(true);

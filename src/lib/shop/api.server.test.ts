@@ -30,6 +30,38 @@ describe("prices", () => {
   });
 });
 
+describe("prices: accidental wipe guard", () => {
+  const empty = { sizes: {}, covers: {}, delivery: {}, bulkTiers: [], giftCardAmountsCents: [] };
+  it("refuses an empty document over saved prices unless the Reset action says allowEmpty", async () => {
+    const d = rig();
+    await handlePutPrices(req("PUT", { settings: prices }, true), d);
+    const refused = await handlePutPrices(req("PUT", { settings: empty }, true), d);
+    expect(refused.status).toBe(409);
+    expect((await refused.json()).error).toBe("would-clear-prices");
+    expect((await (await handleGetPrices(req("GET"), d)).json()).settings.sizes.a5.baseCents).toBe(45000);
+    expect((await handlePutPrices(req("PUT", { settings: empty, allowEmpty: true }, true), d)).status).toBe(200);
+    expect((await (await handleGetPrices(req("GET"), d)).json()).settings.sizes).toEqual({});
+  });
+  it("still accepts an empty document when nothing is saved yet, and any non-empty one", async () => {
+    const d = rig();
+    expect((await handlePutPrices(req("PUT", { settings: empty }, true), d)).status).toBe(200);
+    expect((await handlePutPrices(req("PUT", { settings: prices }, true), d)).status).toBe(200);
+    expect((await handlePutPrices(req("PUT", { settings: { ...prices, sizes: { a5: { baseCents: 1 } } } }, true), d)).status).toBe(200);
+  });
+});
+
+describe("finishing price", () => {
+  it("is saved by an admin, public to read, and bad amounts are dropped", async () => {
+    const d = rig();
+    await handlePutPrices(req("PUT", { settings: { ...prices, finishingCents: 25000 } }, true), d);
+    expect((await (await handleGetPrices(req("GET"), d)).json()).settings.finishingCents).toBe(25000);
+    await handlePutPrices(req("PUT", { settings: { ...prices, finishingCents: -5 } }, true), d);
+    expect((await (await handleGetPrices(req("GET"), d)).json()).settings).not.toHaveProperty("finishingCents");
+    await handlePutPrices(req("PUT", { settings: { ...prices, finishingCents: 99999999999 } }, true), d);
+    expect((await (await handleGetPrices(req("GET"), d)).json()).settings).not.toHaveProperty("finishingCents");
+  });
+});
+
 describe("coupon check", () => {
   const setup = async () => {
     const d = rig();

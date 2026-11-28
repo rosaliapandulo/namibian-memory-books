@@ -9,6 +9,7 @@ import { Pill, fieldCls, orderTone, primaryBtn, textBtn } from "./admin-ui";
 import { ProofsList } from "./ProofsList";
 import { stripTrackingNote } from "@/lib/order-proofs/tracking-note";
 import { stripDiscountNote } from "@/lib/shop/discount-note";
+import { finishingRow, parseFinishingNote, stripFinishingNote } from "@/lib/shop/finishing-note";
 
 /** The usual next step for an order, so the common action is one button. */
 export const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
@@ -72,7 +73,9 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
 
   const address = [o.address_line1, o.address_line2, o.town, o.region, o.postal_code].filter(Boolean).join(", ");
   const next = NEXT_STATUS[o.status as OrderStatus];
-  const customerWords = stripDiscountNote(stripTrackingNote(o.customer_notes));
+  const customerWords = stripFinishingNote(stripDiscountNote(stripTrackingNote(o.customer_notes)));
+  const finishing = parseFinishingNote(o.customer_notes);
+  const finishingFee = finishingRow(finishing);
 
   return (
     <div className="fixed inset-0 z-50" onKeyDown={onKey}>
@@ -82,7 +85,10 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
           <div>
             <p className="font-display text-2xl font-medium">{o.order_number}</p>
             <p className="mt-1 text-sm text-muted-foreground">Placed {new Date(o.created_at).toLocaleString("en-NA")}</p>
-            <div className="mt-2"><Pill tone={orderTone(statusTone(o.status))}>{statusLabel(o.status)}</Pill></div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <Pill tone={orderTone(statusTone(o.status))}>{statusLabel(o.status)}</Pill>
+              {finishing && <Pill tone="info">Finishing requested</Pill>}
+            </div>
           </div>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close order" className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-border hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]"><X className="h-5 w-5" aria-hidden /></button>
         </div>
@@ -95,6 +101,11 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
           <Section title="Delivery">
             <p>{o.delivery_method === "courier" ? `Courier to ${address}` : "Collect in Windhoek"}</p>
           </Section>
+          {finishing && (
+            <Section title="Finishing service">
+              <p data-testid="drawer-finishing">The customer asked us to finish {finishing.books === 1 ? "their book" : finishing.books ? `${finishing.books} books` : "their book"}: check the layout, fix spacing and photo placement, tidy the text. Contact them to confirm before you start.{finishingFee ? ` Fee charged: ${formatNAD(finishingFee.cents)}.` : " No fee was set when they ordered, so send them a quote."}</p>
+            </Section>
+          )}
           <Section title="Items">
             <ul className="space-y-3">
               {o.order_items.map((it) => (
@@ -112,6 +123,7 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
           <Section title="Totals">
             <dl className="space-y-1 tabular-nums">
               <div className="flex justify-between"><dt className="text-muted-foreground">Books</dt><dd>{money(o.subtotal_cents)}</dd></div>
+              {finishingFee && <div className="flex justify-between"><dt className="text-muted-foreground">{finishingFee.label}</dt><dd>{formatNAD(finishingFee.cents)}</dd></div>}
               <div className="flex justify-between"><dt className="text-muted-foreground">Delivery</dt><dd>{o.delivery_cents ? formatNAD(o.delivery_cents) : o.total_cents ? "Free" : "No prices set"}</dd></div>
               <div className="flex justify-between border-t border-border pt-2 text-base font-medium"><dt>Total</dt><dd>{money(o.total_cents)}</dd></div>
             </dl>

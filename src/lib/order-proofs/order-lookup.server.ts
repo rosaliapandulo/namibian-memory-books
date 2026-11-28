@@ -10,6 +10,7 @@
 import { previewModeOn } from "@/lib/shop/admin.server";
 import type { OrderLookup } from "./api.server";
 import { isOrderRef, isTrackingToken, parseTrackingToken, sameToken } from "./tracking-note";
+import { parseFinishingNote } from "@/lib/shop/finishing-note";
 
 export interface TrackedOrder {
   orderNumber: string;
@@ -18,6 +19,8 @@ export interface TrackedOrder {
   totalCents: number;
   deliveryMethod: string;
   createdAt: string;
+  /** The customer asked for the finishing service. */
+  finishing: boolean;
 }
 
 export const isPreviewRef = (ref: string) => /^PREVIEW-\d{3,12}$/.test(ref);
@@ -42,7 +45,7 @@ export async function loadTrackedOrder(orderRef: string, token: string): Promise
     .eq("order_number", orderRef)
     .maybeSingle();
   if (!data || !tokenMatches(data.customer_notes, token)) return null;
-  return { orderNumber: data.order_number, status: data.status, paymentStatus: data.payment_status, totalCents: data.total_cents, deliveryMethod: data.delivery_method, createdAt: data.created_at };
+  return { orderNumber: data.order_number, status: data.status, paymentStatus: data.payment_status, totalCents: data.total_cents, deliveryMethod: data.delivery_method, createdAt: data.created_at, finishing: parseFinishingNote(data.customer_notes) !== null };
 }
 
 export const orderLookup: OrderLookup = {

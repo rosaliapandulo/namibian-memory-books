@@ -5,6 +5,7 @@
 import { cartPricing, hasAnyPrice, lineUnitCents, type CartPricing, type PriceLine, type PriceSettings } from "@/lib/pricing/pricing-model";
 import { migratePriceSettings, SETTINGS_VERSION } from "@/lib/pricing/price-store";
 import { toCardForPricing, type ShopStore } from "./store.server";
+import { buildFinishingNote } from "./finishing-note";
 
 export interface PricedOrder {
   pricing: CartPricing;
@@ -13,6 +14,8 @@ export interface PricedOrder {
   giftCardCode: string | null;
   /** One line for the order notes so the discount is visible to whoever handles the order. */
   note: string;
+  /** The notes line for the finishing service: the fee when the shop has a price, a plain request when it has none, empty when nobody asked. */
+  finishingNote: string;
 }
 
 export class OrderPricingError extends Error {}
@@ -21,7 +24,7 @@ export async function priceOrder(
   store: ShopStore,
   lines: PriceLine[],
   deliveryId: string,
-  opts: { coupon?: string; giftCardCode?: string; now?: Date } = {},
+  opts: { coupon?: string; giftCardCode?: string; now?: Date; /** Books that asked for the finishing service; the fee is worked out here from the shared prices. */ finishingBooks?: number } = {},
 ): Promise<PricedOrder | null> {
   const row = await store.getPrices();
   if (!row) return null;
@@ -37,7 +40,7 @@ export async function priceOrder(
   if (cardInput && (!card || !card.active || card.balanceCents <= 0)) throw new OrderPricingError("That gift card is not valid.");
 
   const settings: PriceSettings = { ...base, coupons: stored ? [stored] : [] };
-  const pricing = cartPricing(settings, lines, deliveryId, { ...(couponInput ? { coupon: couponInput } : {}), ...(card ? { giftCard: toCardForPricing(card) } : {}) }, opts.now);
+  const pricing = cartPricing(settings, lines, deliveryId, { ...(couponInput ? { coupon: couponInput } : {}), ...(card ? { giftCard: toCardForPricing(card) } : {}), ...(opts.finishingBooks ? { finishingBooks: opts.finishingBooks } : {}) }, opts.now);
   if (!pricing.complete) return null; // some part has no price yet: same as no prices
   if (pricing.couponError) throw new OrderPricingError(pricing.couponError);
 
@@ -51,6 +54,7 @@ export async function priceOrder(
     couponCode: stored?.code ?? null,
     giftCardCode: card?.code ?? null,
     note: parts.length ? `[Discounts applied: ${parts.join("; ")}]` : "",
+    finishingNote: buildFinishingNote({ books: Math.min(opts.finishingBooks ?? 0, lines.length), cents: typeof settings.finishingCents === "number" ? pricing.finishingCents : null }),
   };
 }
 

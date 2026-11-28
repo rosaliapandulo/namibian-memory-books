@@ -53,3 +53,32 @@ describe("previewFor", () => {
     expect(p.totalCents).toBe(81000);
   });
 });
+
+describe("finishing service price in the form", () => {
+  it("is empty (not offered) until the admin types an amount", () => {
+    expect(toDraft(EMPTY_PRICE_SETTINGS).finishing).toBe("");
+    expect(fromDraft(toDraft(EMPTY_PRICE_SETTINGS), EMPTY_PRICE_SETTINGS)).not.toHaveProperty("finishingCents");
+  });
+  it("round trips an amount in rand", () => {
+    const d = { ...toDraft(EMPTY_PRICE_SETTINGS), finishing: "250" };
+    const s = fromDraft(d, EMPTY_PRICE_SETTINGS);
+    expect(s.finishingCents).toBe(25000);
+    expect(toDraft(s).finishing).toBe("250");
+  });
+  it("clearing the box removes the price", () => {
+    const d = { ...toDraft({ ...EMPTY_PRICE_SETTINGS, finishingCents: 25000 }), finishing: "" };
+    expect(fromDraft(d, { ...EMPTY_PRICE_SETTINGS, finishingCents: 25000 })).not.toHaveProperty("finishingCents");
+  });
+  it("flags a bad or too large amount and says it is ignored", () => {
+    const bad = validateDraft({ ...toDraft(EMPTY_PRICE_SETTINGS), finishing: "abc" });
+    expect(bad[0]).toMatchObject({ level: "error" });
+    expect(bad[0]!.message).toMatch(/Finishing service/);
+    const big = validateDraft({ ...toDraft(EMPTY_PRICE_SETTINGS), finishing: "999999" });
+    expect(big[0]).toMatchObject({ level: "error" });
+    expect(fromDraft({ ...toDraft(EMPTY_PRICE_SETTINGS), finishing: "999999" }, EMPTY_PRICE_SETTINGS)).not.toHaveProperty("finishingCents");
+  });
+  it("warns when it is set but no book has a price, since customers see nothing yet", () => {
+    const w = validateDraft({ ...toDraft(EMPTY_PRICE_SETTINGS), finishing: "250" });
+    expect(w.some((c) => c.level === "warning" && /Finishing service/.test(c.message))).toBe(true);
+  });
+});

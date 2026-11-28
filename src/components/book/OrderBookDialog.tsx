@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FINISHES, PRODUCT_CHOICE_KEY, type FinishId } from "@/lib/shop";
 import { DEFAULT_FINISH, parseStoredChoice, resolveChoice } from "@/lib/order-choice";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -30,6 +30,11 @@ import {
 import type { StudioDesign } from "@/lib/book/studio";
 import { usePriceSettings } from "@/lib/pricing/price-store";
 import { bookPriceLabel } from "@/lib/pricing/price-display";
+import { runPreflight } from "@/lib/book/preflight";
+import { studioUsedImageIds } from "@/lib/book/studio";
+import { useFileSizes } from "@/lib/photos/use-photo-sizes";
+import { PreflightBlock } from "./PreflightBlock";
+import { FinishingOption } from "./FinishingOption";
 
 type Props = {
   open: boolean;
@@ -87,6 +92,19 @@ export function OrderBookDialog({
   const [busy, setBusy] = useState(false);
   const pages = printedPageCount(design.pages.length);
   const blank = blankPagesNote(design.pages.length);
+  // Checks before ordering: run while the dialog is open. They warn but never stop the order; a block level problem needs one tick.
+  const used = useMemo(() => studioUsedImageIds(design), [design]);
+  const { sizes: photoSizes, pending: photosPending } = useFileSizes(photos, used, open);
+  const preflight = useMemo(() => runPreflight(design, photoSizes), [design, photoSizes]);
+  const [understood, setUnderstood] = useState(false);
+  useEffect(() => { if (!open) setUnderstood(false); }, [open]);
+  // Finishing service: a paid extra. Only offered as a tick box when the admin has set a price; remembered with the book.
+  const finishingPrice = priceSettings.finishingCents;
+  const [finishing, setFinishing] = useState(design.finishingService === true);
+  useEffect(() => { if (open) setFinishing(design.finishingService === true); }, [open, design.finishingService]);
+  const wantsFinishing = finishing && typeof finishingPrice === "number";
+  const mustTick = preflight.needsAcknowledge && !understood;
+  const goToPage = (pageId: string) => { onOpenChange(false); window.dispatchEvent(new CustomEvent("studio:go-to-page", { detail: { pageId } })); };
 
   const sizeObj = getSize(size);
   const priceText = bookPriceLabel(priceSettings, { size, cover, pages: pages ?? 0 }, quantity);
@@ -96,12 +114,13 @@ export function OrderBookDialog({
     `${FINISHES.find((f) => f.id === finish)?.name ?? finish} finish`,
     pages !== null ? `${pages} pages` : null,
     quantity > 1 ? `${quantity} copies` : null,
+    wantsFinishing ? "Finishing service" : null,
     pages !== null ? priceText : null,
   ].filter(Boolean).join(" · ");
 
   const submitting = useRef(false);
   const submit = async () => {
-    if (!user || pages === null || submitting.current) return;
+    if (!user || pages === null || submitting.current || mustTick) return;
     submitting.current = true;
     try { await submitOnce(); } finally { submitting.current = false; }
   };
@@ -109,7 +128,7 @@ export function OrderBookDialog({
     if (!user || pages === null) return;
     if (AUTH_BYPASS) {
       // Preview mode: keep the cart in this browser, upload nothing.
-      addPreviewCartItem({ title, size, cover, pages, quantity, finish, templateId: design.templateId ?? null, occasion: design.occasionId ?? null });
+      addPreviewCartItem({ title, size, cover, pages, quantity, finish, finishingService: wantsFinishing, templateId: design.templateId ?? null, occasion: design.occasionId ?? null });
       toast.success("Added to your preview cart (saved in this browser only)");
       onOpenChange(false);
       void navigate({ to: "/cart" });
@@ -121,7 +140,7 @@ export function OrderBookDialog({
         userId: user.id,
         existingId: cloudProjectId,
         title,
-        design: { ...design, finish },
+        design: { ...design, finish, finishingService: wantsFinishing ? true : undefined },
         photos,
         options: { size, cover, pages },
         onProgress: setProgress,
@@ -210,6 +229,8 @@ export function OrderBookDialog({
                 <Button type="button" size="icon-sm" variant="outline" aria-label="More copies" disabled={quantity >= MAX_QUANTITY} onClick={() => setQuantity(quantity + 1)}>+</Button>
               </div>
             </div>
+            <PreflightBlock result={preflight} pending={photosPending} acknowledged={understood} onAcknowledge={setUnderstood} onGoToPage={goToPage} />
+            <FinishingOption priceCents={finishingPrice} checked={finishing} onChange={setFinishing} problemCount={preflight.problemCount} bookTitle={title} />
             {blank ? (
               <div role="status" className="rounded-md border border-warning/50 bg-warning/10 p-3 text-sm">
                 <p>{blank.text}</p>
@@ -237,7 +258,7 @@ export function OrderBookDialog({
           ) : (
             <Button
               className="w-full"
-              disabled={busy || pages === null}
+              disabled={busy || pages === null || mustTick}
               onClick={() => void submit()}
             >
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -245,7 +266,7 @@ export function OrderBookDialog({
                 ? `Uploading photo ${Math.min(progress.done + 1, progress.total)} of ${progress.total}${progress.current ? ` (${progress.current.slice(0, 24)})` : ""}${progress.attempt ? `, try ${progress.attempt}` : ""}…`
                 : busy
                   ? "Saving…"
-                  : "Add to cart"}
+                  : preflight.problemCount > 0 ? "Order anyway" : "Add to cart"}
             </Button>
           )}
         </DialogFooter>
