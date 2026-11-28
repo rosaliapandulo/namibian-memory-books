@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router", async () => (await import("@/test/router-mock")).routerMock);
 vi.mock("./ThemeToggle", () => ({ ThemeToggle: () => <button type="button">Theme switch</button> }));
+vi.mock("./DisplayMenu", () => ({ DisplayMenu: () => <button type="button" aria-label="Display and accessibility" /> }));
 vi.mock("./ShopBits", () => ({ PromoBar: () => <div>Promo</div> }));
 const state = vi.hoisted(() => ({ user: null as null | { email: string }, count: 0 }));
 vi.mock("@/lib/auth", () => ({
@@ -56,9 +57,12 @@ describe("SiteHeader", () => {
     expect(screen.getAllByRole("link", { name: /namibian memory books home/i })[0]!.innerHTML).toContain("font-display");
   });
 
-  it("keeps the dark and light switch out of the header", () => {
+  it("has the Display menu button next to Cart and keeps the footer theme switch out of the header", () => {
     render(<SiteHeader />);
     expect(screen.queryByRole("button", { name: "Theme switch" })).toBeNull();
+    const menu = screen.getByRole("button", { name: "Display and accessibility" });
+    const cart = screen.getByRole("link", { name: "Cart" });
+    expect(menu.parentElement).toBe(cart.parentElement);
   });
 
   it("shows Cart with a count badge", () => {
@@ -80,8 +84,8 @@ describe("SiteHeader", () => {
     render(<SiteHeader />);
     const menu = screen.getByRole("button", { name: "Open menu" });
     expect(menu.className).toContain("lg:hidden");
-    expect(menu.className).toMatch(/h-11/);
-    expect(menu.className).toMatch(/w-11/);
+    expect(menu.className).toContain("h-[44px]");
+    expect(menu.className).toContain("w-[44px]");
     expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
   });
 

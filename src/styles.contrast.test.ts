@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 const css = readFileSync(path.resolve(__dirname, "styles.css"), "utf8");
 
 function block(selector: string): Record<string, string> {
-  const start = css.search(new RegExp(`^${selector.replace(".", "\\.")}\\s*\\{`, "m"));
+  const start = css.search(new RegExp(`^${selector.replace(/[.[\]()]/g, "\\$&")}\\s*\\{`, "m"));
   if (start < 0) throw new Error(`block ${selector} not found`);
   const end = css.indexOf("\n}", start);
   const body = css.slice(css.indexOf("{", start) + 1, end);
@@ -21,6 +21,9 @@ function block(selector: string): Record<string, string> {
 
 const light = block(":root");
 const dark = { ...light, ...block(".dark") };
+// High contrast sits on top of whichever theme is active (see the personal display settings block at the end of styles.css).
+const highLight = { ...light, ...block(':root[data-contrast="high"]') };
+const highDark = { ...dark, ...block(':root[data-contrast="high"]'), ...block(':root.dark[data-contrast="high"]') };
 
 type RGB = [number, number, number];
 
@@ -99,6 +102,49 @@ describe.each([
   ["dark", dark],
 ])("%s theme contrast", (_name, tokens) => {
   it.each(PAIRS)("%s on %s is at least %s:1 (%s)", (fg, bg, min) => {
+    const f = tokens[fg];
+    const b = tokens[bg];
+    if (!f || !b) throw new Error(`token missing: --${fg} or --${bg}`);
+    expect(ratio(f, b)).toBeGreaterThanOrEqual(min);
+  });
+});
+
+/** High contrast: every text pair reaches 7:1, field borders and focus rings 3:1. */
+const HIGH_PAIRS: Pair[] = [
+  ["foreground", "background", 7, "body text"],
+  ["foreground", "card", 7, "card text"],
+  ["card-foreground", "card", 7, "card text"],
+  ["popover-foreground", "popover", 7, "menu text"],
+  ["muted-foreground", "background", 7, "secondary text on page"],
+  ["muted-foreground", "card", 7, "secondary text on cards"],
+  ["muted-foreground", "muted", 7, "secondary text on quiet fills"],
+  ["primary-foreground", "primary", 7, "text on the accent button"],
+  ["primary-foreground", "primary-deep", 7, "text on the accent button, hover"],
+  ["primary", "background", 7, "accent used as text/link"],
+  ["primary", "card", 7, "accent text on cards"],
+  ["primary-deep", "background", 7, "accent hover text"],
+  ["success", "background", 7, "success text"],
+  ["success-foreground", "success", 7, "text on success fill"],
+  ["destructive", "background", 7, "error text"],
+  ["destructive-foreground", "destructive", 7, "text on destructive fill"],
+  ["secondary-foreground", "secondary", 7, "text on secondary button"],
+  ["accent-foreground", "accent", 7, "text on hover fill"],
+  ["gold-soft-foreground", "gold-soft", 7, "badge text"],
+  ["accent-on-ink", "ink", 7, "accent word on dark overlays"],
+  ["ink-foreground", "ink", 7, "text on ink surfaces"],
+  ["ring", "background", 3, "focus ring"],
+  ["ring", "card", 3, "focus ring on cards"],
+  ["input", "background", 3, "field border on page"],
+  ["input", "card", 3, "field border on cards"],
+  ["border", "background", 3, "dividers and card edges"],
+  ["border", "card", 3, "card edges"],
+];
+
+describe.each([
+  ["high contrast light", highLight],
+  ["high contrast dark", highDark],
+])("%s", (_name, tokens) => {
+  it.each(HIGH_PAIRS)("%s on %s is at least %s:1 (%s)", (fg, bg, min) => {
     const f = tokens[fg];
     const b = tokens[bg];
     if (!f || !b) throw new Error(`token missing: --${fg} or --${bg}`);

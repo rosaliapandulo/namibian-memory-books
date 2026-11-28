@@ -17,6 +17,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { NotFound } from "@/components/site/NotFound";
 import { THEME_INIT_SCRIPT } from "@/components/site/ThemeToggle";
+import { PrefsApplier } from "@/lib/prefs/PrefsApplier";
 import { Toaster } from "@/components/ui/sonner";
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -73,12 +74,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Dancing+Script:wght@500;600&family=Caveat:wght@500;600&display=swap",
-      },
+      // Self-hosted fonts: only the two files every page needs are preloaded (see docs/fonts.md).
+      { rel: "preload", href: "/fonts/cormorant-garamond/cormorant-garamond-latin-wght-normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: "/fonts/jost/jost-latin-wght-normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
@@ -129,6 +127,7 @@ function RootComponent() {
             <SiteFooter />
           </div>
         )}
+        <PrefsApplier />
         <Toaster />
       </AuthProvider>
     </QueryClientProvider>

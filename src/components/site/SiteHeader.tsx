@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { DisplayMenu } from "./DisplayMenu";
 import { Logo } from "./Logo";
 import { PromoBar } from "./ShopBits";
 import { PAGE_WIDTH } from "./layout";
@@ -39,7 +40,7 @@ export function SiteHeader() {
   return (
     <header className="site-header sticky top-0 z-40 border-b border-border bg-background">
       <PromoBar />
-      <div data-header-bar className={`${PAGE_WIDTH} flex h-[72px] items-center justify-between gap-6`}>
+      <div data-header-bar className={`${PAGE_WIDTH} flex h-[72px] items-center justify-between gap-3 sm:gap-6`}>
         <Logo />
 
         <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
@@ -54,10 +55,11 @@ export function SiteHeader() {
           <Button asChild variant="outline" className="hidden text-[15px] lg:inline-flex">
             <Link to="/themes" search={{}}>Create a book</Link>
           </Button>
+          <DisplayMenu />
           <Link
             to="/cart"
             aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}
-            className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-[15px] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="relative inline-flex h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md px-2 text-[15px] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <ShoppingBag className="h-5 w-5" aria-hidden="true" />
             <span className="hidden lg:inline" aria-hidden="true">Cart</span>
@@ -111,7 +113,7 @@ export function SiteHeader() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="-mr-2 h-11 w-11 lg:hidden" aria-label="Open menu">
+              <Button variant="ghost" size="icon" className="-mr-2 h-[44px] w-[44px] [@media(pointer:coarse)]:h-[44px] [@media(pointer:coarse)]:w-[44px] lg:hidden" aria-label="Open menu">
                 <Menu className="!size-6" />
               </Button>
             </SheetTrigger>

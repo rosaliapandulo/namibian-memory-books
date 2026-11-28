@@ -4,6 +4,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { PAGE_WIDTH } from "./layout";
 import { CONTACT } from "@/lib/business";
 import { OCCASIONS } from "@/lib/occasions";
+import { SuggestButton, useFlushSuggestOutbox } from "./SuggestButton";
 
 type FooterLink = { label: string; to: string; params?: { slug: string } };
 
@@ -38,6 +39,7 @@ export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
 const LINK = "inline-flex min-h-8 items-center text-[15px] text-foreground underline-offset-4 hover:underline [@media(pointer:coarse)]:min-h-11";
 
 export function SiteFooter() {
+  useFlushSuggestOutbox();
   const whatsappDigits = CONTACT.whatsapp.replace(/\D/g, "");
   return (
     <footer className="mt-8 border-t border-border bg-paper text-foreground md:mt-12">
@@ -67,6 +69,7 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              {col.title === "Help" && <li><SuggestButton label="Suggest something" panel="Site footer" variant="bare" className={LINK} /></li>}
             </ul>
           </div>
         ))}

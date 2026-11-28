@@ -7,7 +7,7 @@ export function Logo({ className, light }: { className?: string; light?: boolean
     <Link to="/" className={cn("group inline-flex items-center whitespace-nowrap", className)} aria-label="Namibian Memory Books home">
       <span
         className={cn(
-          "font-display text-[22px] font-medium leading-none tracking-[-0.01em]",
+          "font-display text-[19px] font-medium sm:text-[22px] leading-none tracking-[-0.01em]",
           light ? "text-ink-foreground" : "text-foreground",
         )}
       >

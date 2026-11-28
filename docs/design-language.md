@@ -201,3 +201,7 @@ Also worth doing soon: Select button on theme cards to the primary or secondary 
 - Do not rename existing CSS variables or Tailwind tokens (components use them everywhere); add, do not rename.
 - Do not make the whole site dark by default; keep dark mode as the existing toggle, extended to the studio later.
 - Do not touch `src/routes/admin.tsx`, `src/routes/cart.tsx` and pricing code in this pass, and do not edit generated files (`routeTree.gen.ts`) or Lovable-managed database files.
+
+## Fonts
+
+All fonts are self-hosted (public/fonts, rules in src/styles.css, registry in src/lib/book/fonts.ts). Only Cormorant Garamond (headings, 300 to 700 plus italic) and Jost (body, 100 to 900) load on every page, as two preloaded variable files of about 64 KB in total. Dancing Script and Caveat (script and playful captions) and the nine other families load only when text on the page uses them. Weights are real now, so bold text is no longer faked. Full notes, the family list and how to add a font: docs/fonts.md.
