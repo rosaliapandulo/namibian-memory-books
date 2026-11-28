@@ -1,6 +1,6 @@
 # Sample photo credits
 
-Free-to-use photographs from Unsplash (Unsplash License: https://unsplash.com/license). They are used only as sample pictures inside template previews, resized to 1400 px wide.
+Free-to-use photographs from Unsplash (Unsplash License: https://unsplash.com/license). They are used only as sample pictures inside template previews, resized to 1400 px wide. Each picture also has a 640 px wide WebP copy in `public/samples/thumb/` (same file names, quality 70) that the template previews use, so the gallery stays light.
 
 - `dunes.jpg`: photo by lineknipst. https://unsplash.com/photos/a-desert-landscape-with-sand-dunes-and-trees-q131pxQY8uI
 - `deadvlei.jpg`: photo by Bernd Dittrich (hdbernd). https://unsplash.com/photos/a-couple-of-dead-trees-in-the-middle-of-a-desert-e3rTQf9mtKw
@@ -11,11 +11,10 @@ Free-to-use photographs from Unsplash (Unsplash License: https://unsplash.com/li
 - `wedding-field.jpg`: photo by ISKRA Photography. https://unsplash.com/photos/a-bride-and-groom-embracing-in-a-field-at-sunset-aoAmSJKUL_M
 - `baby-foot.jpg`: photo by Rohit Dey. https://unsplash.com/photos/close-up-of-a-newborn-babys-tiny-foot-2KNiK5mXXxw
 - `baby-feet-held.jpg`: photo by Omar Lopez. https://unsplash.com/photos/person-holding-baby-feet-vTknj2OxDVg
-- `graduation-caps.jpg`: photo by RUT MIIT. https://unsplash.com/photos/graduates-throwing-caps-in-celebration-hpRGrfOIybc
 
 ## AI-generated sample pictures
 
-The pictures below were generated with an AI image tool (Gemini, 28 Nov 2026). They show invented scenes and invented people, not real customers and not real photographs. They are used only as sample pictures in template previews and the sample book. 1264 x 848 px (hero-album 1376 x 768 px) is too small for print, so they are for screens only.
+The pictures below were generated with an AI image tool (Gemini, 28 Nov 2026; the last eight, from adult-birthday-friends to zambezi-baobab, were added with the template line-up). They show invented scenes and invented people, not real customers and not real photographs. They are used only as sample pictures in template previews and the sample book. 1264 x 848 px (hero-album 1376 x 768 px) is too small for print, so they are for screens only.
 
 - `family.webp`: AI-generated. Two grandmothers, three children and a fire outside an old house.
 - `hero-album.webp`: AI-generated. A family looking at a photo album on a pickup tailgate in the dunes.
@@ -32,6 +31,14 @@ The pictures below were generated with an AI image tool (Gemini, 28 Nov 2026). T
 - `places/kolmanskop.webp`: AI-generated. A room filling with sand.
 - `places/skeleton-coast.webp`: AI-generated. Driftwood and bones on a foggy beach.
 - `places/swakopmund.webp`: AI-generated. People walking on a wooden jetty in fog.
+- `adult-birthday-friends.webp`: AI-generated. Friends laughing around a table with a birthday cake and fairy lights.
+- `graduation-cap-toss.webp`: AI-generated. Graduates in black gowns throwing their caps in the air outside a low stone building.
+- `older-couple.webp`: AI-generated. An older couple holding hands on a bench under a thatched veranda.
+- `toddler-first-steps.webp`: AI-generated. A toddler taking first steps towards a parent with open hands.
+- `red-dune-crest-sunrise.webp`: AI-generated. A red dune crest at sunrise.
+- `walvis-bay-coast.webp`: AI-generated. Flamingos in the shallows of a sunny coast lagoon.
+- `welwitschia.webp`: AI-generated. A welwitschia plant on a gravel plain with dry hills behind.
+- `zambezi-baobab.webp`: AI-generated. A baobab tree on open ground in evening light.
 
 - public/sounds/page-turn.mp3: page-turn sound effect from Pixabay (Pixabay Content License, free for commercial use, no attribution required), downloaded by the owner. Source file name: 49053354-page-turn-305789.mp3.
 

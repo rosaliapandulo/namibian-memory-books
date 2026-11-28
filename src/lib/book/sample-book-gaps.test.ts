@@ -120,7 +120,7 @@ describe("gap: design to template and back", () => {
   const images = { s1: { id: "s1", url: "/a.webp", width: 100, height: 50 }, s2: { id: "s2", url: "/b.webp", width: 100, height: 50 }, s3: { id: "s3", url: "/c.webp", width: 100, height: 50 } };
   it("serialises to plain data with sample ids s1..sN, no page or item ids, and the credit text", () => {
     const real = replaceStudioPhoto(replaceStudioPhoto(design(), "s1", "uuid-b"), "s2", "uuid-a");
-    const meta = { id: "t", name: "T", category: "Travel & Namibia" as const, images: { "uuid-b": { ...images.s1, id: "uuid-b" }, "uuid-a": { ...images.s2, id: "uuid-a" }, s3: images.s3 }, credit: "AI-generated" };
+    const meta = { id: "t", name: "T", category: "Travel and Namibia" as const, images: { "uuid-b": { ...images.s1, id: "uuid-b" }, "uuid-a": { ...images.s2, id: "uuid-a" }, s3: images.s3 }, credit: "AI-generated" };
     const t = designToTemplate(real, meta);
     expect(t.images.map((i) => i.id)).toEqual(["s1", "s2", "s3"]);
     expect(t.images[0]).toMatchObject({ src: "/a.webp", w: 100, h: 50, credit: "AI-generated" });
@@ -132,15 +132,15 @@ describe("gap: design to template and back", () => {
     expect(t.pageNumbers).toBeTruthy();
   });
   it("round trips and generates new ids on every load", () => {
-    const t = designToTemplate(design(), { id: "t", name: "T", category: "Travel & Namibia", images, credit: "x" });
+    const t = designToTemplate(design(), { id: "t", name: "T", category: "Travel and Namibia", images, credit: "x" });
     const a = templateToDesign(t), b = templateToDesign(t);
     expect(a.pages[1]!.id).not.toBe(b.pages[1]!.id);
     expect(a.pages[1]!.items![0]!.id).not.toBe(b.pages[1]!.items![0]!.id);
-    const strip = (d: StudioDesign) => JSON.stringify(designToTemplate(d, { id: "t", name: "T", category: "Travel & Namibia", images, credit: "x" }));
+    const strip = (d: StudioDesign) => JSON.stringify(designToTemplate(d, { id: "t", name: "T", category: "Travel and Namibia", images, credit: "x" }));
     expect(strip(a)).toBe(JSON.stringify(t));
   });
   it("replaces sample photos by the customer's photos when given", () => {
-    const t = designToTemplate(design(), { id: "t", name: "T", category: "Travel & Namibia", images, credit: "x" });
+    const t = designToTemplate(design(), { id: "t", name: "T", category: "Travel and Namibia", images, credit: "x" });
     const d = templateToDesign(t, { photos: ["p1", "p2"] });
     expect(d.front.imageId).toBe("p1");
     expect(d.pages[1]!.slots.map((s) => s.imageId)).toEqual(["p2", "s3"]);

@@ -24,6 +24,14 @@ export const SAMPLE_PICTURES = {
   kolmanskop: { url: "/samples/places/kolmanskop.webp", width: 1264, height: 848 },
   skeletonCoast: { url: "/samples/places/skeleton-coast.webp", width: 1264, height: 848 },
   swakopmund: { url: "/samples/places/swakopmund.webp", width: 1264, height: 848 },
+  toddler: { url: "/samples/toddler-first-steps.webp", width: 1264, height: 848 },
+  olderCouple: { url: "/samples/older-couple.webp", width: 1264, height: 848 },
+  birthdayFriends: { url: "/samples/adult-birthday-friends.webp", width: 1264, height: 848 },
+  capToss: { url: "/samples/graduation-cap-toss.webp", width: 1264, height: 848 },
+  redDune: { url: "/samples/red-dune-crest-sunrise.webp", width: 1264, height: 848 },
+  walvis: { url: "/samples/walvis-bay-coast.webp", width: 1264, height: 848 },
+  welwitschia: { url: "/samples/welwitschia.webp", width: 1264, height: 848 },
+  baobab: { url: "/samples/zambezi-baobab.webp", width: 1264, height: 848 },
 } as const;
 export type SamplePictureName = keyof typeof SAMPLE_PICTURES;
 
@@ -31,7 +39,7 @@ export const SAMPLE_CREDIT = "AI-generated sample picture";
 export const samplePictureImages = (): Record<string, RenderImage> =>
   Object.fromEntries(Object.entries(SAMPLE_PICTURES).map(([name, p]) => [name, { id: name, url: p.url, width: p.width, height: p.height }]));
 
-export type SampleBookId = "namibia-sample-magazine" | "magazine-coast" | "gallery-portraits";
+export type SampleBookId = "namibia-sample-magazine" | "travel-magazine" | "portrait-gallery" | "childrens-story-book" | "family-cookbook" | "school-yearbook";
 export type SampleBook = { id: SampleBookId; name: string; design: StudioDesign; images: Record<string, RenderImage> };
 
 /* ---------- small helpers shared by the builders ---------- */

@@ -9,9 +9,9 @@ const border = (colour: string, inset = 4.5, width = 0.25): PageBorder => ({ col
 const SANS = { font: "sans" } as const;
 const eyebrow = (t: string, o: Partial<CoverItem> = {}) => textItem(t, { ...SANS, size: 2.3, letterSpacing: 0.28, ...o });
 
-/* ---------- Book 2: Coast Magazine (based on the "Skeleton Coast Journal" design) ---------- */
+/* ---------- Book 2: Travel magazine, blue-grey and sand (template id travel-magazine; the colours of the former Skeleton Coast Journal) ---------- */
 export const SKELETON_BASE = {
-  backTitle: "The road is the destination",
+  backTitle: "Where we went",
   palette: { paper: "oklch(0.95 0.02 85)", ink: "oklch(0.3 0.03 240)", accent: "oklch(0.5 0.05 230)", cover: "oklch(0.42 0.04 235)", coverText: "oklch(0.95 0.02 85)", italic: false } satisfies StudioPalette,
 };
 
@@ -28,32 +28,32 @@ export function buildCoastMagazine(): SampleBook {
   const frame = "thin" as const;
   const c = caption;
   const pages: BookPageData[] = [
-    pageOf("title-page", [], { text: "The Long Road", textStyle: c({ size: "large" }) }, [
+    pageOf("title-page", [], { text: "Our trip", textStyle: c({ size: "large" }) }, [
       clip("line", { x: 42, y: 46, w: 16, h: 6, colour: "ink" }),
       eyebrow("A SAMPLE ROAD-TRIP MAGAZINE", { x: 12, y: 56, w: 76, h: 6, align: "center" }),
       textItem("The pictures in this book were made with AI, to show what a book can look like.", { ...SANS, x: 20, y: 80, w: 60, h: 12, size: 2.6, align: "center" }),
     ]),
-    stop("fishRiver", at(50, 55), "STOP 1", "Fish River Canyon", "The canyon after sunset, with the river a thin line far below."),
+    stop("fishRiver", at(50, 55), "STOP 1", "The canyon at dusk", "The river is a thin line far below."),
     pageOf("text", [], {}, [
       eyebrow("IN THIS ISSUE", { x: 12, y: 14, w: 76, h: 5 }),
       textItem("Along the road", { ...SANS, x: 12, y: 21, w: 76, h: 12, size: 6.6, weight: 600, lineHeight: 1.05 }),
       clip("line", { x: 12, y: 36, w: 14, h: 6, colour: "ink" }),
-      textItem("Fish River Canyon\nSpitzkoppe\nKolmanskop\nSwakopmund\nSkeleton Coast", { ...SANS, x: 12, y: 48, w: 56, h: 40, size: 3.6, lineHeight: 2.1 }),
+      textItem("The canyon\nThe rocks\nThe house of sand\nThe jetty\nThe beach", { ...SANS, x: 12, y: 48, w: 56, h: 40, size: 3.6, lineHeight: 2.1 }),
       textItem("2\n4\n5\n9\n10", { ...SANS, x: 70, y: 48, w: 18, h: 40, size: 3.6, lineHeight: 2.1, align: "right" }),
     ]),
-    pageOf("one-story", [["spitzkoppe", at(52, 55)]], { text: "Spitzkoppe. Granite domes and a rock arch, lit low and gold.", textStyle: c({ size: "medium", align: "left" }), photoBorder: frame, textRect: { x: 4, y: 60, w: 92, h: 30, align: "left" } }),
-    pageOf("full-caption", [["kolmanskop", at(50, 50)]], { text: "Kolmanskop. Sand across the floor and a bed frame by the window.", textStyle: c(), photoBorder: frame }),
-    pageOf("travel-collage", [["spitzkoppe", at(50, 60)], ["fishRiver", at(50, 55)], ["kolmanskop", at(50, 70)], ["skeletonCoast", at(55, 62)], ["swakopmund", at(50, 62)]], { text: "Five places on one road.", textStyle: c(), photoBorder: frame }),
+    pageOf("one-story", [["spitzkoppe", at(52, 55)]], { text: "Granite domes and a rock arch, lit low and gold.", textStyle: c({ size: "medium", align: "left" }), photoBorder: frame, textRect: { x: 4, y: 60, w: 92, h: 30, align: "left" } }),
+    pageOf("full-caption", [["kolmanskop", at(50, 50)]], { text: "Sand across the floor and a bed frame by the window.", textStyle: c(), photoBorder: frame }),
+    pageOf("travel-collage", [["spitzkoppe", at(50, 60)], ["fishRiver", at(50, 55)], ["kolmanskop", at(50, 70)], ["skeletonCoast", at(55, 62)], ["swakopmund", at(50, 62)]], { text: "Five stops on one road.", textStyle: c(), photoBorder: frame }),
     pageOf("text", [], { background: "cover" }, [
       eyebrow("THE ROAD", { x: 12, y: 14, w: 76, h: 5, colour: "ivory" }),
       textItem("The road out here is long and mostly empty. You stop when something is worth stopping for: a rock arch, a canyon, a house full of sand, a beach of bones, a pier in the fog.", { ...SANS, x: 12, y: 24, w: 76, h: 56, size: 4.3, lineHeight: 1.5, colour: "ivory", dropCap: true }),
     ]),
     withFrames(pageOf("grid-4", [["spitzkoppe", at(50, 55)], ["kolmanskop", at(50, 55)], ["fishRiver", at(50, 50)], ["skeletonCoast", at(55, 60)]], { text: "Four stops, side by side.", textStyle: c(), photoBorder: frame, textRect: { x: 6, y: 87, w: 88, h: 7 } }),
       [{ x: 6, y: 6, w: 43, h: 38 }, { x: 51, y: 6, w: 43, h: 38 }, { x: 6, y: 46, w: 43, h: 38 }, { x: 51, y: 46, w: 43, h: 38 }]),
-    stop("swakopmund", at(50, 50), "STOP 4", "Swakopmund", "A wooden jetty in the fog, with people walking back."),
+    stop("swakopmund", at(50, 50), "STOP 4", "The jetty", "A wooden jetty in the fog, with people walking back."),
     pageOf("memory-details", [["skeletonCoast", at(55, 55)]], { text: "Driftwood and bones on the sand, a grey sea and low cloud.", textStyle: c({ size: "medium", align: "left" }), textRect: { x: 68, y: 30, w: 27, h: 58, align: "left" }, photoBorder: frame }, [
       eyebrow("STOP 5", { x: 70, y: 10, w: 25, h: 5 }),
-      textItem("Skeleton Coast", { ...SANS, x: 70, y: 15, w: 26, h: 12, size: 3.8, weight: 600, lineHeight: 1.1 }),
+      textItem("The beach", { ...SANS, x: 70, y: 15, w: 26, h: 12, size: 3.8, weight: 600, lineHeight: 1.1 }),
     ]),
     pageOf("text", [], {}, [
       clip("line", { x: 12, y: 30, w: 14, h: 6, colour: "ink" }),
@@ -66,11 +66,11 @@ export function buildCoastMagazine(): SampleBook {
       textItem("A map on the bonnet.\nA pickup on a sand road.\nA box of prints.\nA calendar by the window.\nA fire, and someone at the grill.", { ...SANS, x: 12, y: 28, w: 76, h: 56, size: 4.4, lineHeight: 1.9 }),
     ]),
     pageOf("one-title", [["skeletonCoast", at(50, 60)]], { text: "Where the road meets the sea", textStyle: c({ size: "large" }), photoBorder: frame }),
-    stop("spitzkoppe", at(50, 50), "", "Spitzkoppe", "Low light on the rocks."),
+    stop("spitzkoppe", at(50, 50), "", "The rocks", "Low light on the rocks."),
     pageOf("full-caption", [["travel", at(52, 55)]], { text: "Stopping to read the map.", textStyle: c(), photoBorder: frame }),
     pageOf("text", [], { background: "ink", border: border("ivory") }, [
-      eyebrow("FIVE PLACES", { x: 14, y: 20, w: 72, h: 5, colour: "ivory", align: "center" }),
-      textItem("Fish River Canyon\nSpitzkoppe\nKolmanskop\nSwakopmund\nSkeleton Coast", { ...SANS, x: 14, y: 32, w: 72, h: 46, size: 4.4, lineHeight: 1.9, colour: "ivory", align: "center" }),
+      eyebrow("FIVE STOPS", { x: 14, y: 20, w: 72, h: 5, colour: "ivory", align: "center" }),
+      textItem("The canyon\nThe rocks\nThe house of sand\nThe jetty\nThe beach", { ...SANS, x: 14, y: 32, w: 72, h: 46, size: 4.4, lineHeight: 1.9, colour: "ivory", align: "center" }),
     ]),
     pageOf("text", [], {}, [
       eyebrow("ABOUT THESE PICTURES", { x: 14, y: 24, w: 72, h: 5, align: "center" }),
@@ -84,21 +84,21 @@ export function buildCoastMagazine(): SampleBook {
   ];
   const cover: StudioCover = {
     style: "editorial", colour: "template", textColour: "template", font: "sans", placement: "bottom",
-    title: "The Long Road", subtitle: "Five places on one road", date: "", dedication: "A sample book with AI-generated pictures",
+    title: "Our trip", subtitle: "Notes from the road", date: "", dedication: "A sample book with AI-generated pictures",
     imageId: "skeletonCoast", crop: at(50, 55),
   };
   const design: StudioDesign = {
     version: 1, binding: "hardcover", sizeId: "square-20", front: cover,
     back: { ...cover, style: "minimal", placement: "center", title: SKELETON_BASE.backTitle, subtitle: "", dedication: "", imageId: null, crop: studioCrop() },
     pages, pageNumbers: { position: "outside", style: "padded", skipFirst: true, skipFullBleed: true },
-    templateId: "magazine-coast", palette: SKELETON_BASE.palette,
+    templateId: "travel-magazine", palette: SKELETON_BASE.palette,
   };
-  return { id: "magazine-coast", name: "Coast Magazine", design, images: samplePictureImages() };
+  return { id: "travel-magazine", name: "Travel magazine, blue-grey and sand", design, images: samplePictureImages() };
 }
 
-/* ---------- Book 3: Charcoal Gallery Portraits (based on the "Charcoal Gallery" design) ---------- */
+/* ---------- Book 3: Portrait gallery, dark pages (template id portrait-gallery; the colours of the former Charcoal Gallery) ---------- */
 export const CHARCOAL_BASE = {
-  backTitle: "",
+  backTitle: "The people in this book",
   palette: { paper: "oklch(0.24 0.005 60)", ink: "oklch(0.95 0.005 80)", accent: "oklch(0.8 0.02 80)", cover: "oklch(0.2 0.005 60)", coverText: "oklch(0.95 0.005 80)", italic: false } satisfies StudioPalette,
 };
 
@@ -120,7 +120,7 @@ export function buildGalleryPortraits(): SampleBook {
   const pages: BookPageData[] = [
     pageOf("title-page", [], { text: "Portraits", textStyle: c({ size: "large" }) }, [
       clip("line", { x: 46, y: 46, w: 8, h: 6, colour: "gold" }),
-      eyebrow("A QUIET GALLERY OF PEOPLE", { x: 12, y: 56, w: 76, h: 5, colour: "gold", align: "center" }),
+      eyebrow("A GALLERY OF PEOPLE", { x: 12, y: 56, w: 76, h: 5, colour: "gold", align: "center" }),
       textItem("The pictures in this book were made with AI, to show what a book can look like.", { ...SANS, x: 20, y: 80, w: 60, h: 12, size: 2.5, colour: "ivory", align: "center" }),
     ]),
     divider("Together", "I"),
@@ -157,14 +157,14 @@ export function buildGalleryPortraits(): SampleBook {
   ];
   const cover: StudioCover = {
     style: "photo", colour: "template", textColour: "template", font: "sans", placement: "bottom",
-    title: "Portraits", subtitle: "A quiet gallery of people", date: "", dedication: "A sample book with AI-generated pictures",
+    title: "Portraits", subtitle: "A gallery of people", date: "", dedication: "A sample book with AI-generated pictures",
     imageId: "wedding", crop: at(55, 50),
   };
   const design: StudioDesign = {
     version: 1, binding: "hardcover", sizeId: "square-20", front: cover,
-    back: { ...cover, style: "minimal", placement: "center", title: "", subtitle: "", dedication: "", imageId: null, crop: studioCrop() },
+    back: { ...cover, style: "minimal", placement: "center", title: CHARCOAL_BASE.backTitle, subtitle: "", dedication: "", imageId: null, crop: studioCrop() },
     pages, pageNumbers: { position: "centre", style: "padded", skipFirst: true, skipFullBleed: true },
-    templateId: "gallery-portraits", palette: CHARCOAL_BASE.palette,
+    templateId: "portrait-gallery", palette: CHARCOAL_BASE.palette,
   };
-  return { id: "gallery-portraits", name: "Charcoal Gallery Portraits", design, images: samplePictureImages() };
+  return { id: "portrait-gallery", name: "Portrait gallery, dark pages", design, images: samplePictureImages() };
 }

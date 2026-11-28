@@ -1,12 +1,12 @@
 import type { StudioTemplateData } from "../template-data";
 
-// Made by designToTemplate from the sample book builder (src/lib/book/sample-book.ts).
+// Made by designToTemplate from the sample book builder (src/lib/book/sample-book.ts, sample-book-more.ts, sample-book-new.ts).
 // Regenerate with: WRITE_SAMPLE_TEMPLATES=1 npx vitest run src/lib/book/templates-data
-export const MAGAZINE_COAST: StudioTemplateData = {
+export const TRAVEL_MAGAZINE: StudioTemplateData = {
  "v": 1,
- "id": "magazine-coast",
- "name": "Coast Magazine",
- "category": "Travel & Namibia",
+ "id": "travel-magazine",
+ "name": "Travel magazine, blue-grey and sand",
+ "category": "Travel and Namibia",
  "palette": {
   "paper": "oklch(0.95 0.02 85)",
   "ink": "oklch(0.3 0.03 240)",
@@ -21,8 +21,8 @@ export const MAGAZINE_COAST: StudioTemplateData = {
   "textColour": "template",
   "font": "sans",
   "placement": "bottom",
-  "title": "The Long Road",
-  "subtitle": "Five places on one road",
+  "title": "Our trip",
+  "subtitle": "Notes from the road",
   "date": "",
   "dedication": "A sample book with AI-generated pictures",
   "imageId": "s1",
@@ -38,7 +38,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
   "textColour": "template",
   "font": "sans",
   "placement": "center",
-  "title": "The road is the destination",
+  "title": "Where we went",
   "subtitle": "",
   "date": "",
   "dedication": "",
@@ -61,7 +61,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
   {
    "layoutId": "title-page",
    "slots": [],
-   "text": "The Long Road",
+   "text": "Our trip",
    "textStyle": {
     "font": "sans",
     "size": "large",
@@ -159,7 +159,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      "w": 86,
      "h": 10,
      "rotation": 0,
-     "text": "Fish River Canyon",
+     "text": "The canyon at dusk",
      "font": "sans",
      "size": 6,
      "colour": "ivory",
@@ -174,7 +174,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      "w": 86,
      "h": 7,
      "rotation": 0,
-     "text": "The canyon after sunset, with the river a thin line far below.",
+     "text": "The river is a thin line far below.",
      "font": "sans",
      "size": 2.6,
      "colour": "ivory",
@@ -233,7 +233,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      "w": 56,
      "h": 40,
      "rotation": 0,
-     "text": "Fish River Canyon\nSpitzkoppe\nKolmanskop\nSwakopmund\nSkeleton Coast",
+     "text": "The canyon\nThe rocks\nThe house of sand\nThe jetty\nThe beach",
      "font": "sans",
      "size": 3.6,
      "colour": "ink",
@@ -268,7 +268,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      }
     }
    ],
-   "text": "Spitzkoppe. Granite domes and a rock arch, lit low and gold.",
+   "text": "Granite domes and a rock arch, lit low and gold.",
    "textStyle": {
     "font": "sans",
     "size": "medium",
@@ -296,7 +296,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      }
     }
    ],
-   "text": "Kolmanskop. Sand across the floor and a bed frame by the window.",
+   "text": "Sand across the floor and a bed frame by the window.",
    "textStyle": {
     "font": "sans",
     "size": "small",
@@ -349,7 +349,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      }
     }
    ],
-   "text": "Five places on one road.",
+   "text": "Five stops on one road.",
    "textStyle": {
     "font": "sans",
     "size": "small",
@@ -529,7 +529,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      "w": 86,
      "h": 10,
      "rotation": 0,
-     "text": "Swakopmund",
+     "text": "The jetty",
      "font": "sans",
      "size": 6,
      "colour": "ivory",
@@ -601,7 +601,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      "w": 26,
      "h": 12,
      "rotation": 0,
-     "text": "Skeleton Coast",
+     "text": "The beach",
      "font": "sans",
      "size": 3.8,
      "colour": "ink",
@@ -810,7 +810,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      "w": 86,
      "h": 10,
      "rotation": 0,
-     "text": "Spitzkoppe",
+     "text": "The rocks",
      "font": "sans",
      "size": 6,
      "colour": "ivory",
@@ -872,7 +872,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      "w": 72,
      "h": 6,
      "rotation": 0,
-     "text": "FIVE PLACES",
+     "text": "FIVE STOPS",
      "font": "sans",
      "size": 2.3,
      "colour": "ivory",
@@ -886,7 +886,7 @@ export const MAGAZINE_COAST: StudioTemplateData = {
      "w": 72,
      "h": 46,
      "rotation": 0,
-     "text": "Fish River Canyon\nSpitzkoppe\nKolmanskop\nSwakopmund\nSkeleton Coast",
+     "text": "The canyon\nThe rocks\nThe house of sand\nThe jetty\nThe beach",
      "font": "sans",
      "size": 4.4,
      "colour": "ivory",

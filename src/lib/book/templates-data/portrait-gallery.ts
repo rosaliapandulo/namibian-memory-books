@@ -1,12 +1,12 @@
 import type { StudioTemplateData } from "../template-data";
 
-// Made by designToTemplate from the sample book builder (src/lib/book/sample-book.ts).
+// Made by designToTemplate from the sample book builder (src/lib/book/sample-book.ts, sample-book-more.ts, sample-book-new.ts).
 // Regenerate with: WRITE_SAMPLE_TEMPLATES=1 npx vitest run src/lib/book/templates-data
-export const GALLERY_PORTRAITS: StudioTemplateData = {
+export const PORTRAIT_GALLERY: StudioTemplateData = {
  "v": 1,
- "id": "gallery-portraits",
- "name": "Charcoal Gallery Portraits",
- "category": "Minimalist & elegant",
+ "id": "portrait-gallery",
+ "name": "Portrait gallery, dark pages",
+ "category": "Friends, memorial and albums",
  "palette": {
   "paper": "oklch(0.24 0.005 60)",
   "ink": "oklch(0.95 0.005 80)",
@@ -22,7 +22,7 @@ export const GALLERY_PORTRAITS: StudioTemplateData = {
   "font": "sans",
   "placement": "bottom",
   "title": "Portraits",
-  "subtitle": "A quiet gallery of people",
+  "subtitle": "A gallery of people",
   "date": "",
   "dedication": "A sample book with AI-generated pictures",
   "imageId": "s1",
@@ -38,7 +38,7 @@ export const GALLERY_PORTRAITS: StudioTemplateData = {
   "textColour": "template",
   "font": "sans",
   "placement": "center",
-  "title": "",
+  "title": "The people in this book",
   "subtitle": "",
   "date": "",
   "dedication": "",
@@ -86,7 +86,7 @@ export const GALLERY_PORTRAITS: StudioTemplateData = {
      "w": 76,
      "h": 6,
      "rotation": 0,
-     "text": "A QUIET GALLERY OF PEOPLE",
+     "text": "A GALLERY OF PEOPLE",
      "font": "sans",
      "size": 2.3,
      "colour": "gold",

@@ -1,12 +1,12 @@
 import type { StudioTemplateData } from "../template-data";
 
-// Made by designToTemplate from the sample book builder (src/lib/book/sample-book.ts).
+// Made by designToTemplate from the sample book builder (src/lib/book/sample-book.ts, sample-book-more.ts, sample-book-new.ts).
 // Regenerate with: WRITE_SAMPLE_TEMPLATES=1 npx vitest run src/lib/book/templates-data
 export const NAMIBIA_SAMPLE_MAGAZINE: StudioTemplateData = {
  "v": 1,
  "id": "namibia-sample-magazine",
  "name": "Namibia Sample Magazine",
- "category": "Travel & Namibia",
+ "category": "Travel and Namibia",
  "palette": {
   "paper": "oklch(0.975 0.01 80)",
   "ink": "oklch(0.28 0.02 50)",

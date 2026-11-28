@@ -12,7 +12,7 @@ function sampleIdsInOrder(design: StudioDesign): string[] {
   const seen: string[] = [];
   const see = (id: string | null | undefined) => { if (isSampleImageId(id) && !seen.includes(id)) seen.push(id); };
   for (const c of [design.front, design.back]) { see(c.imageId); for (const i of c.items ?? []) see(i.imageId); }
-  for (const p of design.pages) { for (const s of p.slots) see(s.imageId); for (const i of p.items ?? []) see(i.imageId); }
+  for (const p of design.pages) { for (const s of p.slots) see(s.imageId); for (const i of p.items ?? []) see(i.imageId); for (const i of p.spread?.items ?? []) see(i.imageId); }
   return seen;
 }
 
@@ -22,7 +22,7 @@ function mapImageIds(design: StudioDesign, map: (id: string | null) => string | 
   const cover = <T extends { imageId: string | null; items?: CoverItem[] | undefined }>(c: T): T => ({ ...c, imageId: map(c.imageId), ...(c.items ? { items: c.items.map(item) } : {}) });
   return {
     ...design, front: cover(design.front), back: cover(design.back),
-    pages: design.pages.map((p) => ({ ...p, slots: p.slots.map((s) => ({ ...s, imageId: map(s.imageId) })), ...(p.items ? { items: p.items.map(item) } : {}) })),
+    pages: design.pages.map((p) => ({ ...p, slots: p.slots.map((s) => ({ ...s, imageId: map(s.imageId) })), ...(p.items ? { items: p.items.map(item) } : {}), ...(p.spread ? { spread: { items: p.spread.items.map(item) } } : {}) })),
   };
 }
 

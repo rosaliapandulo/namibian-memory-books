@@ -77,12 +77,11 @@ describe("watercolour, line art and sticker clip art", () => {
 
   it("uses a drawn piece on every Namibian destination cover", () => {
     const ids = new Set<string>(CLIPART_LIBRARY.map((c) => c.id));
-    const dest = DESIGN_TEMPLATES.filter((t) => t.id.startsWith("cover-"));
+    // The destination covers are cover art choices on the travel templates.
+    const dest = DESIGN_TEMPLATES.flatMap((t) => (t.coverArt ?? []).map((a) => ({ id: a.id, clip: a.clip })));
     expect(dest.length).toBeGreaterThanOrEqual(10);
-    for (const t of dest) {
-      const art = t.cover.items?.find((i) => i.kind === "decoration" && i.id.endsWith("-art"));
-      expect(art, t.id).toBeDefined();
-      expect(ids.has(String((art as { decoration: string }).decoration)), t.id).toBe(true);
+    for (const d of dest) {
+      expect(ids.has(String(d.clip)), d.id).toBe(true);
     }
   });
 });

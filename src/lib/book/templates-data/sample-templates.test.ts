@@ -8,14 +8,16 @@ import { SAMPLE_CREDIT } from "../sample-book";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CATEGORY: Record<string, StudioTemplateData["category"]> = {
-  "namibia-sample-magazine": "Travel & Namibia", "magazine-coast": "Travel & Namibia", "gallery-portraits": "Minimalist & elegant",
+  "namibia-sample-magazine": "Travel and Namibia", "travel-magazine": "Travel and Namibia", "portrait-gallery": "Friends, memorial and albums",
+  "childrens-story-book": "Babies and children", "family-cookbook": "Family and heritage", "school-yearbook": "School and graduation",
 };
 const CONST_NAME: Record<string, string> = {
-  "namibia-sample-magazine": "NAMIBIA_SAMPLE_MAGAZINE", "magazine-coast": "MAGAZINE_COAST", "gallery-portraits": "GALLERY_PORTRAITS",
+  "namibia-sample-magazine": "NAMIBIA_SAMPLE_MAGAZINE", "travel-magazine": "TRAVEL_MAGAZINE", "portrait-gallery": "PORTRAIT_GALLERY",
+  "childrens-story-book": "CHILDRENS_STORY_BOOK", "family-cookbook": "FAMILY_COOKBOOK", "school-yearbook": "SCHOOL_YEARBOOK",
 };
 const fileOf = (id: string) => join(here, `${id}.ts`);
 const render = (id: string, data: StudioTemplateData) =>
-  `import type { StudioTemplateData } from "../template-data";\n\n// Made by designToTemplate from the sample book builder (src/lib/book/sample-book.ts).\n// Regenerate with: WRITE_SAMPLE_TEMPLATES=1 npx vitest run src/lib/book/templates-data\nexport const ${CONST_NAME[id]}: StudioTemplateData = ${JSON.stringify(data, null, 1)};\n`;
+  `import type { StudioTemplateData } from "../template-data";\n\n// Made by designToTemplate from the sample book builder (src/lib/book/sample-book.ts, sample-book-more.ts, sample-book-new.ts).\n// Regenerate with: WRITE_SAMPLE_TEMPLATES=1 npx vitest run src/lib/book/templates-data\nexport const ${CONST_NAME[id]}: StudioTemplateData = ${JSON.stringify(data, null, 1)};\n`;
 
 describe("sample book templates (generated data)", () => {
   for (const id of SAMPLE_BOOK_IDS) {

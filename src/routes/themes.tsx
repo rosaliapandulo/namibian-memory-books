@@ -5,18 +5,19 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { loadLocalDraft, startNewDraft } from "@/lib/book/local-draft";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
-import { DESIGN_TEMPLATES, type DesignTemplate } from "@/lib/book/design-templates";
+import { DESIGN_TEMPLATES, withCoverArt, type DesignTemplate } from "@/lib/book/design-templates";
 import { BOOK_THEMES, getBookTheme, getThemeTemplates, themeForTemplate } from "@/lib/book/themes";
 import { sampleImages, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import { StudioPageView } from "@/components/book/StudioBook";
 import { LazyMount } from "@/components/site/LazyMount";
 import { TemplateFlipDialog } from "@/components/site/TemplateFlipDialog";
-import { sampleInteriorPages } from "@/components/site/sample-design";
+import { sampleCardPages } from "@/components/site/sample-design";
 import { STUDIO_ORDER_SIZES } from "@/lib/book/cloud-save";
 import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
 import { parseStoredChoice, resolveChoice } from "@/lib/order-choice";
 import { cn } from "@/lib/utils";
 import { BTN_FLAT, BTN_INK } from "@/components/site/layout";
+import { SuggestButton } from "@/components/site/SuggestButton";
 
 export const Route = createFileRoute("/themes")({
   validateSearch: (s: Record<string, unknown>): { occasion?: string; size?: string; finish?: string } => ({
@@ -33,10 +34,13 @@ export const Route = createFileRoute("/themes")({
   component: ThemePicker,
 });
 
-/** A small sample spread drawn with the real page renderer, the template's colours and placeholder art. */
+/** The id to link to for a template. A cover art choice links with the id that design had before, which opens the same cover. */
+const linkIdFor = (t: DesignTemplate) => (t.activeArt && t.coverArt?.find((a) => a.id === t.activeArt)?.linkId) || t.id;
+
+/** A small sample spread drawn with the real page renderer, the template's colours and its own sample pictures. */
 function SampleSpread({ template, flip }: { template: DesignTemplate; flip?: boolean }) {
   const images = sampleImages(template);
-  const pages = sampleInteriorPages(template, 2, flip ? 2 : 0);
+  const pages = sampleCardPages(template).slice(flip ? 2 : 0, flip ? 4 : 2);
   return (
     <div className="studio-open-book pointer-events-none">
       {pages.map((page) => <StudioPageView key={page.id} palette={template.palette} font={template.cover.font} page={page} images={images} />)}
@@ -52,6 +56,8 @@ function ThemePicker() {
   const [draft, setDraft] = useState<{ title: string } | null>(null);
   const [pending, setPending] = useState<{ label: string; go: () => void } | null>(null);
   const [flipTemplate, setFlipTemplate] = useState<DesignTemplate | null>(null);
+  // The cover art picked on a travel card (template id to art id). A card without a choice shows its own cover.
+  const [art, setArt] = useState<Record<string, string | undefined>>({});
   // Size and finish in the link win over the stored choice. Valid ones are kept so the order step shows them.
   useEffect(() => {
     if (!search.size && !search.finish) return;
@@ -69,12 +75,12 @@ function ThemePicker() {
   // A book in progress is put away in My books (never replaced) after asking, using an in-page dialog.
   const guard = (label: string, go: () => void) => (draft ? setPending({ label, go }) : go());
   const theme = getBookTheme(themeId);
-  const templates = theme ? getThemeTemplates(theme) : DESIGN_TEMPLATES;
+  const templates = (theme ? getThemeTemplates(theme) : DESIGN_TEMPLATES).map((t) => (art[t.id] && withCoverArt(t, art[t.id]!)) || t);
 
   function choose(t: DesignTemplate) {
     const owner = theme && theme.templateIds.includes(t.id) ? theme : themeForTemplate(t.id);
     if (!owner) return;
-    guard(t.name, () => void navigate({ to: "/create", search: { occasion: owner.id, template: t.id, fresh: true } }));
+    guard(t.name, () => void navigate({ to: "/create", search: { occasion: owner.id, template: linkIdFor(t), fresh: true } }));
   }
 
   const categories = [{ id: "all", name: "All" }, ...BOOK_THEMES.map((b) => ({ id: b.id, name: b.name }))];
@@ -128,8 +134,8 @@ function ThemePicker() {
             </article>
             {templates.map((t) => (
               <article key={t.id} className="flex flex-col rounded-[4px] border border-border bg-card p-4">
-                <LazyMount className="flex-1" minHeight={260}>
-                  <div className="grid min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-center gap-4">
+                <LazyMount className="aspect-[9/5] w-full" minHeight={0}>
+                  <div className="grid h-full min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-center gap-4">
                     <div role="img" aria-label={`${t.name} front cover`} className="theme-card-cover pointer-events-none"><StudioTemplatePreview template={t} /></div>
                     <div role="img" aria-label={`${t.name} sample inside pages`} className="space-y-3">
                       <SampleSpread template={t} />
@@ -137,8 +143,21 @@ function ThemePicker() {
                     </div>
                   </div>
                 </LazyMount>
-                <div className="mt-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0"><h2 className="truncate text-2xl">{t.name}</h2><p className="truncate text-sm text-muted-foreground">{t.description}</p></div>
+                <div className="mt-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
+                  <div className="min-w-0 flex-1 basis-56">
+                    <p className="text-xs uppercase tracking-wide text-primary">{t.category}</p>
+                    <h2 className="mt-0.5 text-2xl leading-tight">{t.name}</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                    {t.coverArt && (
+                      <div role="group" aria-label={`${t.name} cover art`} className="mt-3 flex flex-wrap items-center gap-1.5">
+                        <span className="mr-1 text-xs text-muted-foreground">Cover art</span>
+                        {[{ id: undefined, label: "Photo" }, ...t.coverArt].map((a) => (
+                          <button key={a.id ?? "photo"} type="button" aria-pressed={t.activeArt === a.id} onClick={() => setArt((s) => ({ ...s, [t.id]: a.id }))}
+                            className={cn("min-h-9 rounded-[4px] border px-2.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", t.activeArt === a.id ? "border-foreground bg-foreground text-background" : "border-border hover:bg-secondary")}>{a.label}</button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <div className="flex shrink-0 gap-2">
                     <Button variant="outline" className={BTN_FLAT} aria-label={`Flip through ${t.name}`} onClick={() => setFlipTemplate(t)}><BookOpen />Flip through</Button>
                     <Button className={`${BTN_FLAT} ${BTN_INK}`} onClick={() => choose(t)}>Select</Button>
@@ -147,6 +166,7 @@ function ThemePicker() {
               </article>
             ))}
           </div>
+          <div className="mt-8"><SuggestButton label="Missing a theme or style?" panel="Themes page" kind="template" /></div>
         </main>
       </div>
       <TemplateFlipDialog template={flipTemplate} onClose={() => setFlipTemplate(null)} onSelect={(t) => { setFlipTemplate(null); choose(t); }} />
