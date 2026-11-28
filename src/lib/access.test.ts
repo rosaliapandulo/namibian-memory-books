@@ -52,6 +52,15 @@ describe("describeAccess", () => {
     expect(get(list, "/admin").allowed).toBe(true);
     expect(get(list, "/admin").reason).toMatch(/preview mode only/i);
   });
+  it("preview mode on another host than the host computer: the admin page is blocked with the plain reason", () => {
+    const list = describeAccess([], true, true, false);
+    expect(get(list, "/books").allowed).toBe(true);
+    expect(get(list, "/admin").allowed).toBe(false);
+    expect(get(list, "/admin").reason).toBe("Preview mode: admin only on the host computer");
+  });
+  it("the host computer flag changes nothing when sign-in is on", () => {
+    expect(get(describeAccess(["admin"], false, true, false), "/admin").allowed).toBe(true);
+  });
 });
 
 describe("explainWhy", () => {
@@ -62,5 +71,6 @@ describe("explainWhy", () => {
     expect(explainWhy(find("/cart"), { signedIn: false, roles: [], authBypass: false })).toMatch(/sign in first/i);
     expect(explainWhy(find("/admin"), { signedIn: true, roles: [], authBypass: false })).toMatch(/admin role/i);
     expect(explainWhy(find("/admin"), { signedIn: true, roles: [], authBypass: true })).toBeNull();
+    expect(explainWhy(find("/admin"), { signedIn: true, roles: [], authBypass: true, hostIsLocal: false })).toBe("Preview mode: admin only on the host computer");
   });
 });

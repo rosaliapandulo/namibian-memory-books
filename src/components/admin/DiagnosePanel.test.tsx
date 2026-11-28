@@ -4,16 +4,17 @@ import DiagnosePanel from "./DiagnosePanel";
 import { priceStore } from "@/lib/pricing/price-store";
 import { EMPTY_PRICE_SETTINGS } from "@/lib/pricing/pricing-model";
 
-const h = vi.hoisted(() => ({ bypass: false, user: { email: "boss@example.com" } as { email: string } | null, isAdmin: true }));
+const h = vi.hoisted(() => ({ bypass: false, user: { email: "boss@example.com" } as { email: string } | null, isAdmin: true, hostIsLocal: true }));
 vi.mock("@/lib/dev-auth", () => ({ get AUTH_BYPASS() { return h.bypass; }, PREVIEW_USER: {} }));
 vi.mock("@/lib/auth", () => ({
   useAuth: () => ({ user: h.user, session: null, ready: true }),
   useIsAdmin: () => ({ isAdmin: h.isAdmin, loading: false }),
+  useHostIsLocal: () => h.hostIsLocal,
 }));
 
 describe("DiagnosePanel", () => {
   beforeEach(async () => {
-    h.bypass = false; h.user = { email: "boss@example.com" }; h.isAdmin = true;
+    h.bypass = false; h.user = { email: "boss@example.com" }; h.isAdmin = true; h.hostIsLocal = true;
     await priceStore.update(() => EMPTY_PRICE_SETTINGS);
   });
 
@@ -36,6 +37,13 @@ describe("DiagnosePanel", () => {
     render(<DiagnosePanel />);
     expect(screen.getByTestId("diagnose-signin-mode")).toHaveTextContent(/preview mode is on/i);
     expect(screen.getByText(/open in preview mode only/i)).toBeInTheDocument();
+  });
+  it("preview mode on a public link: the admin row is blocked with the host-computer reason", () => {
+    h.bypass = true; h.isAdmin = false; h.hostIsLocal = false;
+    render(<DiagnosePanel />);
+    const row = screen.getByRole("row", { name: /administration/i });
+    expect(within(row).getByText("Blocked")).toBeInTheDocument();
+    expect(within(row).getByText("Preview mode: admin only on the host computer")).toBeInTheDocument();
   });
   it("says when no prices are set", () => {
     render(<DiagnosePanel />);

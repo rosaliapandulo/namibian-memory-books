@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth, useIsAdmin } from "@/lib/auth";
+import { useAuth, useHostIsLocal, useIsAdmin } from "@/lib/auth";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { describeAccess } from "@/lib/access";
 import { launchChecklist } from "@/lib/launch-readiness";
@@ -33,6 +33,7 @@ async function readStorage(): Promise<StorageInfo> {
 export default function DiagnosePanel() {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
+  const hostIsLocal = useHostIsLocal();
   const pricesShown = usePricesShown();
   const [storage, setStorage] = useState<StorageInfo | null>(null);
   useEffect(() => {
@@ -46,7 +47,7 @@ export default function DiagnosePanel() {
   }, []);
 
   const roles = isAdmin ? ["admin"] : [];
-  const routes = describeAccess(roles, AUTH_BYPASS, !!user);
+  const routes = describeAccess(roles, AUTH_BYPASS, !!user, hostIsLocal);
   const checklist = launchChecklist();
   const mode = import.meta.env.MODE;
 
@@ -68,7 +69,7 @@ export default function DiagnosePanel() {
             <p className="font-display text-2xl font-medium">{AUTH_BYPASS ? "Preview mode" : "Sign-in on"}</p>
             <p data-testid="diagnose-signin-mode" className="mt-1 text-sm text-muted-foreground">
               {AUTH_BYPASS
-                ? "Preview mode is on: sign-in is switched off and a pretend visitor is signed in. Only for demos."
+                ? "Preview mode is on: sign-in is switched off and a pretend visitor is signed in. Only for demos. The admin opens only on the computer that runs the site."
                 : "Preview mode is off: sign-in is on and visitors must sign in for private pages."}
             </p>
           </>

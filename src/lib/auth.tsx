@@ -1,9 +1,10 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { AUTH_BYPASS, PREVIEW_USER } from "@/lib/dev-auth";
+import { browserHostIsLocal } from "@/lib/local-request";
 
 interface AuthState {
   user: User | null;
@@ -49,8 +50,26 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
+const noSubscribe = () => () => {};
+type HostKind = "unknown" | "local" | "remote";
+
+/** "unknown" while rendering on the server or hydrating; then "local" only for localhost, 127.0.0.1 or [::1]. */
+function useHostKind(): HostKind {
+  return useSyncExternalStore<HostKind>(
+    noSubscribe,
+    () => (browserHostIsLocal() ? "local" : "remote"),
+    () => "unknown",
+  );
+}
+
+/** True when this page was opened on the computer that runs the site (preview mode only allows the admin there). */
+export function useHostIsLocal(): boolean {
+  return useHostKind() === "local";
+}
+
 export function useIsAdmin() {
   const { user } = useAuth();
+  const host = useHostKind();
   const q = useQuery({
     queryKey: ["is-admin", user?.id],
     enabled: !!user && !AUTH_BYPASS,
@@ -64,8 +83,9 @@ export function useIsAdmin() {
       return !!data;
     },
   });
-  // Preview mode exists only in development, and has no database role to check: the preview user can open the admin pages.
-  if (AUTH_BYPASS) return { isAdmin: true, loading: false };
+  // Preview mode has no database role to check: the preview user is admin, but only on the computer that runs the site.
+  // The server enforces the same rule (src/lib/shop/admin.server.ts), so this only decides what the page shows.
+  if (AUTH_BYPASS) return { isAdmin: host === "local", loading: host === "unknown" };
   return { isAdmin: !!q.data, loading: q.isLoading };
 }
 
