@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/orders.tsx`
 - URL path: `/orders`
-- Size: 122 lines
+- Size: 131 lines
 
 **Purpose.** Page titled "My orders / Namibian Memory Books".
 
@@ -33,6 +33,7 @@ generated: true
 - [[Lib pricing price-store]]
 - [[Lib pricing price-display]]
 - [[Lib shop discount-note]]
+- [[Lib shop finishing-note]]
 - [[Lib order-proofs tracking-note]]
 - [[Lib order-status]]
 

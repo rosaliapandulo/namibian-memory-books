@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/PhotoFrameControls.tsx`
 - Folder: [[Components book]]
-- Size: 24 lines
+- Size: 26 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -26,6 +26,7 @@ generated: true
 
 ### Components
 - [[Components ui]]
+- [[Component book page-shape]]
 
 ### Lib modules
 - [[Lib book types]]

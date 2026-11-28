@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/pricing/pricing-model.ts`
 - Folder: [[Lib folder pricing]]
-- Size: 127 lines
+- Size: 173 lines
 
 **Purpose.** Admin-managed pricing: sizes, covers, delivery, bulk tiers, coupons and gift cards.
 
@@ -26,9 +26,14 @@ generated: true
 | `Coupon` | interface |  |
 | `GiftCard` | interface |  |
 | `PriceSettings` | interface |  |
+| `FINISHING_MAX_CENTS` | const | The largest finishing fee the shop accepts, N$ 10 000 in cents: a sanity limit against typing mistakes. |
+| `finishingFeeCents` | function | The fee for this many finishing requests (one per book), or null when the admin has set no finishing price. |
 | `EMPTY_PRICE_SETTINGS` | const |  |
 | `hasAnyPrice` | function |  |
 | `PriceLine` | interface |  |
+| `priceRowId` | function | The key of a price row in `PriceSettings.sizes`. |
+| `PriceRow` | interface |  |
+| `PRICE_ROWS` | const | Every price the admin can set, one row per size and kind. |
 | `lineUnitCents` | function | Unit price in cents, or null when the admin has not entered every part of it. |
 | `bulkDiscountPercent` | function |  |
 | `CouponResult` | type |  |
@@ -36,7 +41,7 @@ generated: true
 | `newGiftCardCode` | function | Gift cards are redeemable credit, so the codes come from the secure generator by default. |
 | `applyGiftCard` | function |  |
 | `CartPricing` | interface |  |
-| `cartPricing` | function | Order: subtotal, bulk discount, coupon on the discounted amount, delivery, then gift card on the total. |
+| `cartPricing` | function | Order: subtotal, bulk discount, coupon on the discounted amount, finishing service, delivery, then gift card on the total. |
 
 ## Imports
 
@@ -45,6 +50,7 @@ generated: true
 
 ### Lib modules
 - [[Lib catalog]]
+- [[Lib book trims]]
 - [[Lib random-code]]
 
 ## Imported by
@@ -66,6 +72,8 @@ generated: true
 
 ## Tests
 
+- [[Test components admin PriceSettingsPanel loading]]
 - [[Test lib pricing pricing-model]]
+- [[Test lib pricing pricing-trims]]
 
 Back to [[Lib index]].

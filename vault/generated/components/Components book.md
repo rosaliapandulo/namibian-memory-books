@@ -13,10 +13,11 @@ generated: true
 The book studio: editor, renderer, clip art, flip book and print sheets.
 
 - Folder: `src/components/book/`
-- Files: 45
+- Files: 55
 
 | File | Main exports | Purpose | Used by |
 | --- | --- | --- | --- |
+| [[Component book ArrangePanel]] | ArrangeAsk, ArrangeSummary | Exports ArrangeAsk, useArrange, ArrangeSummary | 1 |
 | [[Component book ArtClipart]] | WatercolourDefs | Exports WatercolourDefs, artClipart | 2 |
 | [[Component book BabyClipart]] |  | Exports babyArt | 2 |
 | [[Component book BirthdayClipart]] |  | Exports birthdayArt | 2 |
@@ -25,17 +26,20 @@ The book studio: editor, renderer, clip art, flip book and print sheets.
 | [[Component book BookStudio]] | BookStudio | Exports BookStudio | 2 |
 | [[Component book ClipartPicker]] | CLIPART_PAGE, ClipartPicker | Exports CLIPART_PAGE, ClipartPicker | 1 |
 | [[Component book CoachMarks]] | COACH_KEY, COACH_TIPS, CoachMarks | Exports COACH_KEY, COACH_TIPS, CoachMarks | 3 |
-| [[Component book CollapsibleSection]] | CollapsibleSection | Exports CollapsibleSection | 4 |
+| [[Component book CollapsibleSection]] | CollapsibleSection | Exports CollapsibleSection | 5 |
 | [[Component book DesignGallery]] | DesignGallery | Exports DesignGallery | 2 |
 | [[Component book DraftsButton]] | DraftsButton | Exports DraftsButton | 1 |
 | [[Component book EditorSkeleton]] | EditorSkeleton, PanelSkeleton | Shown straight away while the editor code and the saved draft load. | 2 |
 | [[Component book FamilyClipart]] |  | Exports familyArt | 2 |
+| [[Component book FinishingOption]] | FinishingOption | Exports FinishingOption | 2 |
 | [[Component book FlipBook]] | FlipBook | Exports FlipBook | 5 |
+| [[Component book FlowedFrame]] | FlowedFrame, OverflowBadge | Exports FlowedFrame, OverflowBadge | 1 |
 | [[Component book FrameClipart]] |  | Exports frameArt | 2 |
 | [[Component book FriendsClipart]] |  | Exports friendsArt | 2 |
 | [[Component book GraduationClipart]] |  | Exports graduationArt | 2 |
 | [[Component book Hint]] | Hint | Exports Hint | 3 |
 | [[Component book LayoutLibrary]] | LayoutThumbnail, LayoutLibrary | Exports LayoutThumbnail, LayoutLibrary | 1 |
+| [[Component book MagazineSection]] | MagazineSection | Exports MagazineSection | 1 |
 | [[Component book MemorialClipart]] |  | Exports memorialArt | 2 |
 | [[Component book MemoriesClipart]] |  | Exports memoriesArt | 2 |
 | [[Component book MoreClipart]] |  | Exports moreArt | 2 |
@@ -48,20 +52,26 @@ The book studio: editor, renderer, clip art, flip book and print sheets.
 | [[Component book PinStar]] | PinStar | Exports PinStar | 4 |
 | [[Component book PlantClipart]] |  | Exports plantArt | 1 |
 | [[Component book PreflightBlock]] | PreflightBlock | Exports PreflightBlock | 2 |
-| [[Component book PrintSheets]] | PrintSheets | Exports PrintSheets | 2 |
+| [[Component book PrintSheets]] | PrintSheets | Exports PrintSheets | 4 |
 | [[Component book QuickRow]] | QuickItem, QuickRow | Exports QuickItem, QuickRow | 5 |
+| [[Component book RailReorder]] | RailGrip | Exports useRailReorder, RailGrip | 2 |
 | [[Component book ReorganizePages]] | ReorganizePages | Exports ReorganizePages | 2 |
 | [[Component book SpineEditor]] | SpineEditor | Exports spineLabel, spineAppearance, SpineEditor | 1 |
 | [[Component book SpreadEditor]] | SpreadOverlay, SpreadPanel | Exports SpreadOverlay, SpreadPanel | 2 |
-| [[Component book StudioBook]] | CoverElement, CoverEditing, ItemGeometry, CoverItemsLayer, StudioCoverView, StudioCoverDisplay | Exports CoverElement, CoverEditing, coverItemColour, textBoxStyle, ... | 13 |
+| [[Component book StudioBook]] | CoverElement, CoverEditing, ItemGeometry, CoverItemsLayer, StudioCoverView, StudioCoverDisplay | Exports CoverElement, CoverEditing, coverItemColour, textBoxStyle, ... | 15 |
 | [[Component book StudioShell]] | StudioShell | Exports StudioShell | 2 |
 | [[Component book StyleLineArt]] |  | Exports styleLineArt | 1 |
 | [[Component book StyleStickers]] |  | Exports styleStickers | 1 |
 | [[Component book StyleWatercolours]] |  | Exports styleWatercolours | 1 |
+| [[Component book TaskOutline]] | TaskOutline | Exports TaskOutline | 10 |
 | [[Component book ThemeClipart]] | ACC, PAPER, HEART | Exports ACC, PAPER, HEART, themeArt | 12 |
 | [[Component book TravelClipart]] |  | Exports travelArt | 2 |
+| [[Component book TrimPicker]] | TrimOutline, TrimPicker | Exports TrimOutline, TrimPicker | 3 |
 | [[Component book WeddingClipart]] |  | Exports weddingArt | 2 |
 | [[Component book WildlifeStickers]] |  | Exports stickerArt | 2 |
+| [[Component book WordImportPanel]] | WordImportPanel | Exports WordImportPanel | 2 |
+| [[Component book page-shape]] | PageShape | Exports usePageAspect, PageShape | 9 |
+| [[Component book useBookFlow]] |  | Exports getBookFlow, useBookFlow | 6 |
 
 ## Tests
 
@@ -73,6 +83,7 @@ The book studio: editor, renderer, clip art, flip book and print sheets.
 - [[Test components book clipart-accent]]
 - [[Test components book coach-marks]]
 - [[Test components book family-clipart]]
+- [[Test components book finishing-option]]
 - [[Test components book flip-book]]
 - [[Test components book frame-clipart]]
 - [[Test components book friends-clipart]]
@@ -80,16 +91,20 @@ The book studio: editor, renderer, clip art, flip book and print sheets.
 - [[Test components book memorial-clipart]]
 - [[Test components book memories-clipart]]
 - [[Test components book more-clipart-render]]
+- [[Test components book page-shape]]
 - [[Test components book page-text-box]]
 - [[Test components book personal-ui]]
 - [[Test components book photo-quality-badge]]
 - [[Test components book places-redraw]]
 - [[Test components book preflight-block]]
+- [[Test components book rail-and-outline]]
 - [[Test components book sample-book-render]]
 - [[Test components book spread-render]]
+- [[Test components book text-frame-render]]
 - [[Test components book theme-clipart-render]]
 - [[Test components book travel-clipart]]
 - [[Test components book visual-build]]
 - [[Test components book wedding-clipart]]
+- [[Test components book word-import-panel]]
 
 Back to [[Components index]].

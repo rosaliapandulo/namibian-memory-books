@@ -39,6 +39,6 @@ TanStack Start file-based routes in `src/routes/` (26 pages). The tree file `rou
 | `/shop` | [[Route shop]] | Page titled "Shop photo books / Namibian Memory Books". | 0 |
 | `/terms` | [[Route terms]] | Page titled "Who we are". | 0 |
 | `/themes` | [[Route themes]] | Page titled "Choose a theme / Namibian Memory Books". | 0 |
-| `/track` | [[Route track]] | Page titled "Track your order / Namibian Memory Books". | 0 |
+| `/track` | [[Route track]] | Page titled "Track your order / Namibian Memory Books". | 1 |
 
 API routes are listed in [[API routes]]. Back to [[Generated index]].

@@ -53,6 +53,7 @@ generated: true
 - [[Component book ClipartPicker]]
 - [[Component book DesignGallery]]
 - [[Component book LayoutLibrary]]
+- [[Component book TaskOutline]]
 - [[Lib prefs personal-hooks]]
 
 ## Tests

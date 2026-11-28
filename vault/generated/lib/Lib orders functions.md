@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/orders.functions.ts`
 - Folder: [[Lib index]]
-- Size: 264 lines
+- Size: 278 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -31,9 +31,11 @@ generated: true
 
 ### Lib modules
 - [[Lib catalog]]
+- [[Lib book trims]]
 - [[Lib server-log]]
 - [[Lib payments methods]]
 - [[Lib shop discount-note]]
+- [[Lib shop finishing-note]]
 - [[Lib notifications templates]]
 - [[Lib order-proofs tracking-note]]
 - [[Lib shop runtime server]]

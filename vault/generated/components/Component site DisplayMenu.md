@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/site/DisplayMenu.tsx`
 - Folder: [[Components site]]
-- Size: 102 lines
+- Size: 106 lines
 
 **Purpose.** No file comment yet (see the exports below).
 

@@ -10,7 +10,7 @@ generated: true
 
 # Publication: children's book (phase B)
 
-- File: `docs/features/publication-childrens-book/README.md` (4.1 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/features/publication-childrens-book/README.md` (5.8 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** Publication: children's book (phase B): lets customers make a picture-led children's book in four trim sizes with 12, 16, 24 or 32 pages.
 

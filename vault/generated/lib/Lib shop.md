@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/shop.ts`
 - Folder: [[Lib index]]
-- Size: 166 lines
+- Size: 185 lines
 
 **Purpose.** Storefront product list: the shop grid, product pages and home-page popular books.
 
@@ -38,6 +38,7 @@ generated: true
 ### Lib modules
 - [[Lib site-images]]
 - [[Lib catalog]]
+- [[Lib book trims]]
 
 ### Other files
 - `src/assets/covers-stack.jpg`

@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/cart.tsx`
 - URL path: `/cart`
-- Size: 453 lines
+- Size: 465 lines
 
 **Purpose.** Page titled "Cart - Namibian Memory Books".
 
@@ -43,8 +43,10 @@ generated: true
 - [[Lib shop use-cart-codes]]
 - [[Lib shop discount-note]]
 - [[Lib order-proofs tracking-note]]
+- [[Lib shop finishing-note]]
 - [[Lib dev-auth]]
 - [[Lib book cloud-save]]
+- [[Lib book trims]]
 
 ### Other files
 - [[Src integrations supabase client]]

@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/pricing/price-display.ts`
 - Folder: [[Lib folder pricing]]
-- Size: 51 lines
+- Size: 53 lines
 
 **Purpose.** Turns price settings into the text the shop shows.
 
@@ -37,6 +37,7 @@ generated: true
 ### Lib modules
 - [[Lib catalog]]
 - [[Lib pricing pricing-model]]
+- [[Lib book trims]]
 
 ## Imported by
 
@@ -51,6 +52,7 @@ generated: true
 ### Other modules
 - [[Component admin CouponsPanel]]
 - [[Component admin PriceSettingsPanel]]
+- [[Component book FinishingOption]]
 - [[Component book OrderBookDialog]]
 - [[Component site CartCodes]]
 - [[Component site OrderPlaced]]
@@ -62,5 +64,6 @@ generated: true
 ## Tests
 
 - [[Test lib pricing price-display]]
+- [[Test lib pricing pricing-trims]]
 
 Back to [[Lib index]].

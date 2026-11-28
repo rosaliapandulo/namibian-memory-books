@@ -10,9 +10,9 @@ generated: true
 
 # Finishing service
 
-- File: `docs/features/finishing-service/README.md` (3.0 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/features/finishing-service/README.md` (6.5 KB), open it in the repo; this note is a map, not a copy.
 
-**Summary.** Finishing service: a paid extra where the shop finishes a customer's book for them, priced by the admin like any other product.
+**Summary.** Finishing service: a paid extra where the shop finishes a customer's book for them (checks the layout, fixes spacing and photo placement, tidies the text), priced by the admin.
 
 ## Outline
 
@@ -28,6 +28,7 @@ generated: true
 - How to verify
 - Print and performance notes
 - Known limits
+- Not doing
 - Open questions
 - Changelog
 

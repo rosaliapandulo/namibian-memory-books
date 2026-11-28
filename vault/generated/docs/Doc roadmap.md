@@ -10,7 +10,7 @@ generated: true
 
 # roadmap.md
 
-- File: `roadmap.md` (15.3 KB), open it in the repo; this note is a map, not a copy.
+- File: `roadmap.md` (16.3 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** - [x] Migrate existing local drafts without losing photos or layouts.
 
@@ -22,6 +22,7 @@ generated: true
 - Focused front-cover templates
 - Caption styling
 - Caption accessibility fix
+- Publication B1: page sizes and page counts
 - Stage 1 branding & stability
 - Master development brief (Nov 2026)
 - Photo transformation upgrade

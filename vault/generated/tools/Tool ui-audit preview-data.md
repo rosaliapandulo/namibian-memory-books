@@ -11,7 +11,7 @@ generated: true
 # preview-data.mjs
 
 - File: `tools/ui-audit/preview-data.mjs`
-- Size: 6.3 KB
+- Size: 6.5 KB
 
 **Purpose.** Test data for the preview site (prices, a coupon, a gift card), set up and removed through the shop API.
 

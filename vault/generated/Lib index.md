@@ -16,6 +16,7 @@ Every module in `src/lib/`. Grouped by folder; root files first.
 
 - [[Lib folder admin]]: Pure helpers for the admin panels.
 - [[Lib folder book]]: Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, print spec.
+- [[Lib folder import]]: 
 - [[Lib folder notifications]]: Order emails: wording and the mailer.
 - [[Lib folder order-proofs]]: 
 - [[Lib folder payments]]: Payment methods (manual EFT first).
@@ -26,6 +27,7 @@ Every module in `src/lib/`. Grouped by folder; root files first.
 - [[Lib folder print]]: 
 - [[Lib folder shop]]: Shop server: prices, coupons, gift cards (file store in dev, D1 on Cloudflare).
 - [[Lib folder suggestions]]: 
+- [[Lib folder typography]]: 
 
 ## Root modules
 
@@ -34,9 +36,9 @@ Every module in `src/lib/`. Grouped by folder; root files first.
 | [[Lib access]] | Who can open which page, in one plain table. | 1 |
 | [[Lib account-data]] | Exports useMyProjects, useMyOrders, useAllOrders, OrderRow, ... | 7 |
 | [[Lib auth]] | Exports AuthProvider, useAuth, useHostIsLocal, useIsAdmin, ... | 12 |
-| [[Lib business]] | Customer-service details shown on Contact, FAQ and Delivery pages. | 9 |
+| [[Lib business]] | Customer-service details shown on Contact, FAQ and Delivery pages. | 10 |
 | [[Lib cart]] | Exports useCart, useAddToCart | 4 |
-| [[Lib catalog]] | Product catalogue and pricing. | 26 |
+| [[Lib catalog]] | Product catalogue and pricing. | 23 |
 | [[Lib dev-auth]] | TEMPORARY DEV-ONLY SIGN-IN BYPASS. | 15 |
 | [[Lib error-capture]] | Captures the original Error out-of-band so server.ts can recover the stack when h3 has already swallowed the throw into a generic 500 Response. | 1 |
 | [[Lib error-page]] | Exports renderErrorPage | 2 |
@@ -54,6 +56,6 @@ Every module in `src/lib/`. Grouped by folder; root files first.
 | [[Lib shop]] | Storefront product list: the shop grid, product pages and home-page popular books. | 8 |
 | [[Lib site-images]] | Site picture set: the hero and one picture per occasion, calendars and prints-and-boxes. | 3 |
 | [[Lib size-outline]] | Exports SizeOutline, OUTLINE_SCALE_CM, sizeOutline | 1 |
-| [[Lib utils]] | Exports cn | 64 |
+| [[Lib utils]] | Exports cn | 66 |
 
 Back to [[Generated index]] and [[01 Architecture]].

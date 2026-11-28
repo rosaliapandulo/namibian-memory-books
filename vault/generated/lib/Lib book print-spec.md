@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/print-spec.ts`
 - Folder: [[Lib folder book]]
-- Size: 57 lines
+- Size: 60 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -21,8 +21,6 @@ generated: true
 | Name | Kind | Purpose |
 | --- | --- | --- |
 | `PRINT_SPEC_CONFIRMED` | const | Set to true once the print partner has confirmed the numbers in this file. |
-| `TRIM_MM` | const | Finished (trim) size in millimetres of each square book size we can print. |
-| `PrintSizeId` | type |  |
 | `BLEED_OPTIONS_MM` | const | Bleed choices offered on the print page (mm added on every side). |
 | `DEFAULT_BLEED_MM` | const |  |
 | `isPrintSize` | const |  |
@@ -40,6 +38,7 @@ generated: true
 
 ### Lib modules
 - [[Lib book studio]]
+- [[Lib book trims]]
 
 ## Imported by
 
@@ -54,6 +53,7 @@ generated: true
 ## Tests
 
 - [[Test lib book print-spec]]
+- [[Test lib book trim-migration]]
 - [[Test lib print print-contract]]
 
 Back to [[Lib index]].

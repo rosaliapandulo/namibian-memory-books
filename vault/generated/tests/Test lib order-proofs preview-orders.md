@@ -11,7 +11,7 @@ generated: true
 # preview-orders.test.ts
 
 - File: `src/lib/order-proofs/preview-orders.test.ts`
-- Test cases: 5
+- Test cases: 6
 
 ## Subject
 
@@ -26,5 +26,6 @@ generated: true
 - copes with broken storage
 - placePreviewOrder
 - writes a tracking line the tracking page can find, next to the discount line
+- records the finishing request in the notes and the tracking page can read it
 
 Back to [[Tests map]].

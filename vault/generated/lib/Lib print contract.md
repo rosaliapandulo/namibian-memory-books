@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/print/contract.ts`
 - Folder: [[Lib folder print]]
-- Size: 123 lines
+- Size: 124 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -24,8 +24,9 @@ generated: true
 | `PRINT_CONTRACT` | const |  |
 | `PrintBinding` | type |  |
 | `trimFor` | const |  |
+| `pageCountsOf` | function | The page counts the printer takes for a trim and kind (the kind falls back to what the trim carries). |
 | `isAllowedPageCount` | function | True when `interiorPages` is a count the printer takes as it is (no blank pages added). |
-| `printedPageCountFor` | function | The printed count a design of `interiorPages` becomes: rounded up to the next allowed step. |
+| `printedPageCountFor` | function | The printed count a design of `interiorPages` becomes: rounded up to the next allowed count. |
 | `spineWidthMm` | function | Spine width in mm for a printed page count. |
 | `coverWrapSize` | function | The flat size of the whole cover (back, spine, front) including bleed, and the wrap of a hardcover. |
 
@@ -36,8 +37,8 @@ generated: true
 
 ### Lib modules
 - [[Lib book fonts]]
-- [[Lib catalog]]
 - [[Lib book print-spec]]
+- [[Lib book trims]]
 
 ## Imported by
 
@@ -45,6 +46,7 @@ generated: true
 - none
 
 ### Other modules
+- [[Lib book auto-layout]]
 - [[Lib photos quality]]
 - [[Lib print geometry]]
 - [[Lib print issues]]

@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/site/ShopBits.tsx`
 - Folder: [[Components site]]
-- Size: 59 lines
+- Size: 61 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -31,6 +31,7 @@ generated: true
 
 ### Lib modules
 - [[Lib catalog]]
+- [[Lib book trims]]
 - [[Lib pricing price-store]]
 - [[Lib pricing pricing-model]]
 - [[Lib pricing price-display]]

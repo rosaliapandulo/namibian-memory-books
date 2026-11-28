@@ -11,7 +11,7 @@ generated: true
 # api.server.test.ts
 
 - File: `src/lib/shop/api.server.test.ts`
-- Test cases: 11
+- Test cases: 14
 
 ## Subject
 
@@ -22,17 +22,17 @@ generated: true
 - prices
 - is public to read, empty before the admin saves
 - only an admin can save, and the public read never shows coupons or gift cards
+- prices: accidental wipe guard
+- refuses an empty document over saved prices unless the Reset action says allowEmpty
+- still accepts an empty document when nothing is saved yet, and any non-empty one
+- finishing price
+- is saved by an admin, public to read, and bad amounts are dropped
 - coupon check
 - returns the discount, and a reason when it fails
 - rejects malformed input
 - allows 20 checks a minute per caller, then 429, and other callers are unaffected
 - gift card check
 - returns how much would be used, and a reason for a bad card
-- shares the 20 a minute limit so codes cannot be guessed
-- admin coupons and gift cards
-- refuse everything without an admin
-- create, list, edit and delete coupons
-- issue a gift card (random code when none is given), read its ledger, disable it
-- ...and 2 more
+- ...and 7 more
 
 Back to [[Tests map]].

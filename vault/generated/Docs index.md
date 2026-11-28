@@ -53,6 +53,7 @@ One line for each document in `docs/` plus the root files. Each links to a note 
 | [[Doc template-audit-root-causes]] | Method: looked at /themes in a live browser (All, Baby & newborn; scrolled about two thirds of "All"), /occasions (top of page), then read the data and renderer files that... |
 | [[Doc template-audit-words]] | Read-only audit. |
 | [[Doc template-lineup]] | The owner approved 17 templates on 28 Nov 2026. |
+| [[Doc typography]] | Code: src/lib/typography/. |
 | [[Doc ux-audit]] | Honest limits of this audit: the walk tool was unreliable (stale frames, screenshot timeouts, clicks that scroll the page), so passes 2 and 3 were partial. |
 | [[Doc ux-fix-plan]] | Source: docs/ux-audit.md. |
 | [[Doc ux-walk-memory]] | Window: resizewindow to 1440x900 gives a 1280x609 screenshot frame. |
@@ -79,7 +80,7 @@ One line for each document in `docs/` plus the root files. Each links to a note 
 | [[Doc features drafts-and-storage README]] | Drafts and storage: keeps the customer's book and original photos safe in their own browser while they edit, copes with a full device, and lets several books live side by side. |
 | [[Doc features editor-simple-mode-and-shell README]] | Editor simple mode and shell: the full-screen frame around the editor and the Simple mode that shows only the four main tools until the customer asks for more. |
 | [[Doc features editor-studio README]] | Editor studio: the visual book editor where a customer places photos, writes captions and text, picks layouts, clip art, borders and backgrounds, and designs the cover, with... |
-| [[Doc features finishing-service README]] | Finishing service: a paid extra where the shop finishes a customer's book for them, priced by the admin like any other product. |
+| [[Doc features finishing-service README]] | Finishing service: a paid extra where the shop finishes a customer's book for them (checks the layout, fixes spacing and photo placement, tidies the text), priced by the admin. |
 | [[Doc features flip-book-and-sound README]] | Flip book and sound: shows a book that turns pages with a drag, arrows or the keyboard, optionally with a page-turn sound, built on the same renderer as the editor. |
 | [[Doc features fonts-library README]] | Fonts library: a set of 12 to 16 free font families, served from this site, that customers can use in their books, with real bold weights and fast loading. |
 | [[Doc features index]] | One row per feature folder. |

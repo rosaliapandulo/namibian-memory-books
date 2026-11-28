@@ -55,6 +55,8 @@ Packages: `react`
 - none
 
 ### Other modules
+- [[Component book BookStudio]]
+- [[Component book TaskOutline]]
 - [[Component site DisplayMenu]]
 - [[Component site ThemeToggle]]
 - [[Lib prefs PrefsApplier]]
@@ -64,6 +66,7 @@ Packages: `react`
 ## Tests
 
 - [[Test components book personal-ui]]
+- [[Test components book rail-and-outline]]
 - [[Test lib prefs prefs]]
 
 Back to [[Lib index]].

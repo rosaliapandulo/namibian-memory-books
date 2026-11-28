@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/spread.ts`
 - Folder: [[Lib folder book]]
-- Size: 263 lines
+- Size: 269 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -39,7 +39,8 @@ generated: true
 | `clampSpreadFrame` | function | Keeps a rotated picture inside the pair (0 to 200 across, 0 to 100 down). |
 | `clampSpreadItem` | function | Same rules as the cover items, over the width of the pair. |
 | `resizeSpreadItem` | function | Handle drag for text and clip art: text resizes freely, clip art keeps its shape. |
-| `SPREAD_GEOMETRY` | const | Geometry rules the shared item layer uses; the page and cover use its defaults. |
+| `spreadGeometry` | const | Geometry rules the shared item layer uses; the page and cover use its defaults. |
+| `SPREAD_GEOMETRY` | const | The rules for a square page. |
 | `newSpreadPhoto` | function | A new picture across the pair, inset a little so its handles are easy to reach. |
 | `addSpreadItem` | function |  |
 | `updateSpreadItem` | function |  |
@@ -61,6 +62,7 @@ generated: true
 ### Lib modules
 - [[Lib book studio]]
 - [[Lib book types]]
+- [[Lib book trims]]
 
 ## Imported by
 
@@ -79,6 +81,7 @@ generated: true
 ## Tests
 
 - [[Test components book spread-render]]
+- [[Test components book text-frame-render]]
 - [[Test lib book spread]]
 
 Back to [[Lib index]].

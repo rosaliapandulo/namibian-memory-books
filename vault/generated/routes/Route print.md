@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/print.tsx`
 - URL path: `/print`
-- Size: 114 lines
+- Size: 116 lines
 
 **Purpose.** Page titled "Print file / Namibian Memory Books".
 
@@ -25,6 +25,7 @@ generated: true
 ### Components
 - [[Components ui]]
 - [[Component book PrintSheets]]
+- [[Component book TaskOutline]]
 - [[Component site layout]]
 
 ### Lib modules

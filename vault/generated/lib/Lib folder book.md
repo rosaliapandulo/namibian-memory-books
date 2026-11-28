@@ -16,13 +16,17 @@ Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, 
 
 | Module | Purpose | Used by | Tests |
 | --- | --- | --- | --- |
-| [[Lib book cloud-save]] | Saves the browser draft to the signed-in customer's account so it can be ordered: one `projects` row (design JSON) plus `project_images` rows and private files in the `photos` bucket. | 6 | 2 |
-| [[Lib book creation-draft]] | Exports CreationPhoto, CreationDraft, prepareCreationDraft | 4 | 1 |
-| [[Lib book design-templates]] | Exports DESIGN_CATEGORIES, DesignCategory, CoverArt, DesignTemplate, ... | 11 | 6 |
+| [[Lib book auto-arrange]] | Arrange (roadmap A3): the Autofill that picks layouts. | 1 | 2 |
+| [[Lib book auto-layout]] | Auto layout (roadmap A3): pure and deterministic. | 1 | 1 |
+| [[Lib book cloud-save]] | Saves the browser draft to the signed-in customer's account so it can be ordered: one `projects` row (design JSON) plus `project_images` rows and private files in the `photos` bucket. | 6 | 1 |
+| [[Lib book creation-draft]] | Exports CreationPhoto, CreationDraft, prepareCreationDraft | 5 | 1 |
+| [[Lib book design-templates]] | Exports DESIGN_CATEGORIES, DesignCategory, CoverArt, DesignTemplate, ... | 11 | 7 |
 | [[Lib book editor-panels]] | Loading state and navigation rules for the editor's heavy panels. | 2 | 1 |
 | [[Lib book flip-pages]] | Exports FlipSheet, flipSheets, visibleSheetIndexes, flipLabel, ... | 1 | 1 |
-| [[Lib book fonts]] | Registry of the self-hosted fonts (files in public/fonts, rules in src/styles.css). | 1 | 1 |
-| [[Lib book layouts]] | Exports LAYOUT_CATEGORIES, LayoutCategory, LAYOUTS, getLayoutCategories, ... | 9 | 1 |
+| [[Lib book fonts]] | Registry of the self-hosted fonts (files in public/fonts, rules in src/styles.css). | 2 | 1 |
+| [[Lib book justified-layout d]] |  | 0 | 0 |
+| [[Lib book layout-fit]] | Exports MIN_SLOT_MM, MAX_SLOT_RATIO, layoutFitProblems, layoutsForTrim | 1 | 0 |
+| [[Lib book layouts]] | Exports LAYOUT_CATEGORIES, LayoutCategory, LAYOUTS, getLayoutCategories, ... | 12 | 1 |
 | [[Lib book local-draft]] | Exports PageLayout, StoredPhoto, StoredDraft, buildPages, ... | 9 | 2 |
 | [[Lib book page-extras]] | Exports resolvePageBackground, pageNumberFor | 4 | 1 |
 | [[Lib book page-flip-loader]] | Loads the page-turn engine (StPageFlip 2.0.7, MIT, see public/vendor/page-flip.LICENSE.txt) the first time a flip book is shown. | 1 | 1 |
@@ -30,23 +34,24 @@ Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, 
 | [[Lib book photo-borders]] | Photo borders and shapes. | 5 | 1 |
 | [[Lib book placeholder-words]] | Exports PLACEHOLDER_WORDS, isSampleOnlyText, placeholderCaption, placeholderForItem | 1 | 1 |
 | [[Lib book preflight]] | Exports PreflightLocation, PreflightItem, PreflightResult, runPreflight | 2 | 2 |
-| [[Lib book print-spec]] | Exports PRINT_SPEC_CONFIRMED, TRIM_MM, PrintSizeId, BLEED_OPTIONS_MM, ... | 4 | 2 |
+| [[Lib book print-spec]] | Exports PRINT_SPEC_CONFIRMED, BLEED_OPTIONS_MM, DEFAULT_BLEED_MM, isPrintSize, ... | 4 | 3 |
 | [[Lib book readable-colour]] | Exports STUDIO_COLOUR_VALUES, STUDIO_PAPER, STUDIO_DARK, parseColour, ... | 3 | 1 |
 | [[Lib book sample-book-more]] | Exports SKELETON_BASE, buildCoastMagazine, CHARCOAL_BASE, buildGalleryPortraits | 1 | 0 |
 | [[Lib book sample-book-new]] | Exports STORY_BASE, buildStoryBook, COOKBOOK_BASE, buildCookbook, ... | 1 | 0 |
-| [[Lib book sample-book-registry]] | Exports SampleBookId, SAMPLE_BOOK_IDS, buildSampleBook | 1 | 3 |
+| [[Lib book sample-book-registry]] | Exports SampleBookId, SAMPLE_BOOK_IDS, buildSampleBook | 1 | 4 |
 | [[Lib book sample-book]] | Exports SAMPLE_PICTURES, SamplePictureName, SAMPLE_CREDIT, samplePictureImages, ... | 3 | 2 |
-| [[Lib book sample-images]] | Exports isSampleImageId, replaceStudioPhoto, replaceSamplesInOrder, stripSampleImages, ... | 5 | 3 |
+| [[Lib book sample-images]] | Exports isSampleImageId, replaceStudioPhoto, replaceSamplesInOrder, stripSampleImages, ... | 6 | 3 |
 | [[Lib book sample-photo-files]] | Pictures shipped with the site, offered to a customer who wants to see how a cover looks before choosing their own photo. | 1 | 1 |
 | [[Lib book sample-photos]] | The sample pictures that template previews use, and which six each template shows (the first is the cover). | 2 | 1 |
-| [[Lib book simple-mode]] | Rail tools for the full-screen editor, the Simple mode grouping, and what is remembered per browser. | 1 | 2 |
+| [[Lib book simple-mode]] | Rail tools for the full-screen editor, the Simple mode grouping, and what is remembered per browser. | 1 | 3 |
 | [[Lib book snap]] | Exports SNAP_DISTANCE, Guide, snapCoverItem | 1 | 0 |
-| [[Lib book spread]] | Exports SpreadSide, SpreadData, SpreadHalf, SPREAD_WIDTH, ... | 8 | 2 |
+| [[Lib book spread]] | Exports SpreadSide, SpreadData, SpreadHalf, SPREAD_WIDTH, ... | 8 | 3 |
 | [[Lib book storage-quota]] | Storage-full handling for the IndexedDB drafts and photos (browser-storage rules: handle QuotaExceededError, ask for persistent storage). | 2 | 1 |
 | [[Lib book studio-shell]] | Rules for the full-screen editor shell. | 2 | 1 |
-| [[Lib book studio]] | Exports defaultCaptionStyle, STUDIO_COLOURS, StudioColour, StudioPalette, ... | 57 | 38 |
+| [[Lib book studio]] | Exports defaultCaptionStyle, STUDIO_COLOURS, StudioColour, StudioPalette, ... | 66 | 42 |
+| [[Lib book task-outlines]] | Plain-language outlines for the heavy tasks (slice S4 of workstation personalisation). | 1 | 2 |
 | [[Lib book template-aliases]] | Old template ids that still work. | 2 | 1 |
-| [[Lib book template-data]] | Exports TemplateSlot, TemplatePage, TemplateImage, StudioTemplateData, ... | 10 | 3 |
+| [[Lib book template-data]] | Exports TemplateSlot, TemplatePage, TemplateImage, StudioTemplateData, ... | 10 | 4 |
 | [[Lib book templates-data childrens-story-book]] | Exports CHILDRENS_STORY_BOOK | 1 | 0 |
 | [[Lib book templates-data family-cookbook]] | Exports FAMILY_COOKBOOK | 1 | 0 |
 | [[Lib book templates-data namibia-sample-magazine]] | Exports NAMIBIA_SAMPLE_MAGAZINE | 1 | 0 |
@@ -54,10 +59,13 @@ Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, 
 | [[Lib book templates-data school-yearbook]] | Exports SCHOOL_YEARBOOK | 1 | 0 |
 | [[Lib book templates-data travel-magazine]] | Exports TRAVEL_MAGAZINE | 1 | 0 |
 | [[Lib book themes]] | Exports BookTheme, BOOK_THEMES, getThemeTemplates, themeForTemplate, ... | 3 | 4 |
-| [[Lib book types]] | Versioned photo-book design document stored in projects.design (jsonb). | 29 | 1 |
+| [[Lib book trims]] | Trims: the finished page shapes a book can have, and the page counts each kind of book can have. | 30 | 5 |
+| [[Lib book types]] | Versioned photo-book design document stored in projects.design (jsonb). | 35 | 3 |
 
 ## Tests in this folder
 
+- [[Test lib book auto-arrange]]
+- [[Test lib book auto-layout]]
 - [[Test lib book autofill-modes]]
 - [[Test lib book clipart-search]]
 - [[Test lib book cloud-save]]
@@ -88,10 +96,14 @@ Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, 
 - [[Test lib book storage-quota]]
 - [[Test lib book studio-shell]]
 - [[Test lib book studio]]
+- [[Test lib book task-outlines]]
 - [[Test lib book template-lineup]]
 - [[Test lib book templates-data sample-templates]]
 - [[Test lib book theme-clipart]]
 - [[Test lib book themes]]
+- [[Test lib book trim-migration]]
+- [[Test lib book trim-pages]]
+- [[Test lib book trims]]
 - [[Test lib book visual-build]]
 
 Back to [[Lib index]].

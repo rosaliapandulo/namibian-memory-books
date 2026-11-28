@@ -14,8 +14,8 @@ generated: true
 
 | Module | Purpose | Used by | Tests |
 | --- | --- | --- | --- |
-| [[Lib print contract]] | Exports TrimRow, PRINT_CONTRACT, PrintBinding, trimFor, ... | 3 | 1 |
-| [[Lib print geometry]] | Exports MM_PER_INCH, MM_PER_PT, PageMm, pageMm, ... | 2 | 1 |
+| [[Lib print contract]] | Exports TrimRow, PRINT_CONTRACT, PrintBinding, trimFor, ... | 4 | 1 |
+| [[Lib print geometry]] | Exports MM_PER_INCH, MM_PER_PT, PageMm, pageMm, ... | 5 | 1 |
 | [[Lib print issues]] | Exports PrintSeverity, PrintRule, PrintIssue, ImageSizes, ... | 1 | 2 |
 
 ## Tests in this folder

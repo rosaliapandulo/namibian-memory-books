@@ -11,16 +11,16 @@ generated: true
 # visual-build.test.ts
 
 - File: `src/lib/book/visual-build.test.ts`
-- Test cases: 16
+- Test cases: 17
 
 ## Subject
 
 - [[Lib book studio]]
 - [[Lib book local-draft]]
 - [[Lib dev-auth]]
+- [[Lib book trims]]
 - [[Lib shop]]
 - [[Lib catalog]]
-- [[Lib book cloud-save]]
 
 ## What it checks
 
@@ -33,11 +33,11 @@ generated: true
 - moves a picked-up page to the tapped position and keeps every page
 - Shop catalogue
 - only uses sizes and covers the editor, cart and order code understand
-- only lets square sizes be ordered from the square editor
+- only lets sizes with a page shape (a trim) be ordered from the editor
+- has a children's book product that offers only the shapes that carry one
 - Preview mode (sign-in off) cart and orders
 - keeps quantity and finish, edits and removes lines
 - places an order shaped like a real one and empties the cart
-- Starter pages
-- ...and 11 more
+- ...and 12 more
 
 Back to [[Tests map]].

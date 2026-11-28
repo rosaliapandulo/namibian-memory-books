@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/pricing/server-price-adapter.ts`
 - Folder: [[Lib folder pricing]]
-- Size: 139 lines
+- Size: 149 lines
 
 **Purpose.** Puts the shared server in front of a local settings adapter.
 

@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/admin/PriceSettingsPanel.tsx`
 - Folder: [[Components admin]]
-- Size: 201 lines
+- Size: 254 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -20,7 +20,7 @@ generated: true
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `PriceSettingsPanel` | function |  |
+| `PriceSettingsPanel` | function | The form only exists once the saved prices have been read. |
 
 ## Imports
 
@@ -29,6 +29,7 @@ generated: true
 
 ### Lib modules
 - [[Lib catalog]]
+- [[Lib book trims]]
 - [[Lib pricing price-store]]
 - [[Lib pricing pricing-model]]
 - [[Lib pricing price-display]]
@@ -47,6 +48,7 @@ Packages: `react`, `sonner`
 
 ## Tests
 
+- [[Test components admin PriceSettingsPanel loading]]
 - [[Test components admin PriceSettingsPanel]]
 
 Back to [[Components admin]] and [[Components index]].

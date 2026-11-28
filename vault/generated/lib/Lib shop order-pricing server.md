@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/shop/order-pricing.server.ts`
 - Folder: [[Lib folder shop]]
-- Size: 68 lines
+- Size: 72 lines
 - Runs on the server only (`.server.ts`), see [[Server modules]]
 
 **Purpose.** Prices an order from the shared server price document, and checks the coupon and gift card again on the server.
@@ -35,6 +35,7 @@ generated: true
 - [[Lib pricing pricing-model]]
 - [[Lib pricing price-store]]
 - [[Lib shop store server]]
+- [[Lib shop finishing-note]]
 
 ## Imported by
 

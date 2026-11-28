@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/studio.ts`
 - Folder: [[Lib folder book]]
-- Size: 747 lines
+- Size: 766 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -94,6 +94,9 @@ generated: true
 - [[Lib book sample-images]]
 - [[Lib book photo-borders]]
 - [[Lib book types]]
+- [[Lib typography styles]]
+- [[Lib typography hyphenate]]
+- [[Lib book trims]]
 
 ## Imported by
 
@@ -103,6 +106,7 @@ generated: true
 - [[Route sample-book]]
 
 ### Other modules
+- [[Component book ArrangePanel]]
 - [[Component book ArtClipart]]
 - [[Component book BabyClipart]]
 - [[Component book BirthdayClipart]]
@@ -111,9 +115,11 @@ generated: true
 - [[Component book DesignGallery]]
 - [[Component book FamilyClipart]]
 - [[Component book FlipBook]]
+- [[Component book FlowedFrame]]
 - [[Component book FrameClipart]]
 - [[Component book FriendsClipart]]
 - [[Component book GraduationClipart]]
+- [[Component book MagazineSection]]
 - [[Component book MemorialClipart]]
 - [[Component book MemoriesClipart]]
 - [[Component book MoreClipart]]
@@ -135,15 +141,12 @@ generated: true
 - [[Component book TravelClipart]]
 - [[Component book WeddingClipart]]
 - [[Component book WildlifeStickers]]
+- [[Component book WordImportPanel]]
+- [[Component book useBookFlow]]
 - [[Component site StudioTemplatePreview]]
 - [[Component site sample-design]]
-- [[Lib book cloud-save]]
-- [[Lib book design-templates]]
-- [[Lib book flip-pages]]
-- [[Lib book local-draft]]
-- [[Lib book page-extras]]
-- [[Lib book placeholder-words]]
-- ...and 14 more
+- [[Lib book auto-arrange]]
+- ...and 23 more
 
 ## Tests
 
@@ -165,8 +168,8 @@ generated: true
 - [[Test components book preflight-block]]
 - [[Test components book sample-book-render]]
 - [[Test components book spread-render]]
+- [[Test components book text-frame-render]]
 - [[Test components book theme-clipart-render]]
-- [[Test components book travel-clipart]]
-- ...and 18 more
+- ...and 22 more
 
 Back to [[Lib index]].

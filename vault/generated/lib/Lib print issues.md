@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/print/issues.ts`
 - Folder: [[Lib folder print]]
-- Size: 195 lines
+- Size: 200 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -37,6 +37,7 @@ generated: true
 - [[Lib book sample-images]]
 - [[Lib book studio]]
 - [[Lib book types]]
+- [[Lib book trims]]
 - [[Lib print contract]]
 - [[Lib print geometry]]
 
@@ -50,7 +51,7 @@ generated: true
 
 ## Tests
 
+- [[Test lib book trim-migration]]
 - [[Test lib print contract-invariants]]
-- [[Test lib print print-contract]]
 
 Back to [[Lib index]].

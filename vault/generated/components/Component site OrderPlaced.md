@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/site/OrderPlaced.tsx`
 - Folder: [[Components site]]
-- Size: 68 lines
+- Size: 76 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -32,6 +32,7 @@ generated: true
 - [[Lib pricing price-display]]
 - [[Lib shop discount-note]]
 - [[Lib order-proofs tracking-note]]
+- [[Lib shop finishing-note]]
 
 Packages: `@tanstack/react-router`
 

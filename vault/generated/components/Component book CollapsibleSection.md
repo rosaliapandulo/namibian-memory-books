@@ -41,6 +41,7 @@ Packages: `react`, `lucide-react`
 ### Other modules
 - [[Component book BookStudio]]
 - [[Component book ClipartPicker]]
+- [[Component book MagazineSection]]
 - [[Component book SpreadEditor]]
 
 ## Tests

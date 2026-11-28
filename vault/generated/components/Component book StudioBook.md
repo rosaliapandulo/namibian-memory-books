@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/StudioBook.tsx`
 - Folder: [[Components book]]
-- Size: 235 lines
+- Size: 248 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -35,8 +35,10 @@ generated: true
 
 ### Components
 - [[Component book BookPage]]
+- [[Component book page-shape]]
 - [[Component book PhotoElement]]
 - [[Component book NamibiaClipart]]
+- [[Component book FlowedFrame]]
 
 ### Lib modules
 - [[Lib book types]]
@@ -45,6 +47,9 @@ generated: true
 - [[Lib book readable-colour]]
 - [[Lib utils]]
 - [[Lib book snap]]
+- [[Lib typography book-flow]]
+- [[Lib typography hyphenate]]
+- [[Lib typography smart]]
 
 Packages: `react`, `lucide-react`
 
@@ -68,6 +73,7 @@ Packages: `react`, `lucide-react`
 - [[Test components book page-text-box]]
 - [[Test components book sample-book-render]]
 - [[Test components book spread-render]]
+- [[Test components book text-frame-render]]
 - [[Test components book visual-build]]
 
 Back to [[Components book]] and [[Components index]].

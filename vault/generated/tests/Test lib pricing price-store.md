@@ -11,7 +11,7 @@ generated: true
 # price-store.test.ts
 
 - File: `src/lib/pricing/price-store.test.ts`
-- Test cases: 4
+- Test cases: 10
 
 ## Subject
 
@@ -25,5 +25,13 @@ generated: true
 - price store
 - starts empty, loads what was saved, and tells subscribers about changes
 - keeps working in memory when the browser refuses to store it
+- finishing price migration
+- keeps a whole, non-negative amount within the limit
+- drops anything else, which means the service is not offered
+- price store load status
+- starts loading, becomes ready after a good read, and keeps the saved prices
+- a failed first read is 'failed', not 'ready with no prices', and a retry can recover
+- a later failed background read keeps the prices already loaded
+- passes the allowEmpty flag from an update to the adapter write
 
 Back to [[Tests map]].

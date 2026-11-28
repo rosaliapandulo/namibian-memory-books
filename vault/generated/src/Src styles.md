@@ -11,7 +11,7 @@ generated: true
 # styles.css
 
 - File: `src/styles.css`
-- Size: 664 lines
+- Size: 677 lines
 
 Global styles and design tokens. See [[05 Design system]].
 

@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/design-templates.ts`
 - Folder: [[Lib folder book]]
-- Size: 342 lines
+- Size: 343 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -39,6 +39,7 @@ generated: true
 - none
 
 ### Lib modules
+- [[Lib book trims]]
 - [[Lib book studio]]
 - [[Lib book types]]
 - [[Lib book template-data]]
@@ -78,6 +79,7 @@ generated: true
 - [[Test lib book design-templates]]
 - [[Test lib book sample-templates]]
 - [[Test lib book template-lineup]]
+- [[Test lib book trim-pages]]
 - [[Test lib print contract-invariants]]
 
 Back to [[Lib index]].

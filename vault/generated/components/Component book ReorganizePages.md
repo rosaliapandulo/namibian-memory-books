@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/ReorganizePages.tsx`
 - Folder: [[Components book]]
-- Size: 104 lines
+- Size: 106 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -29,6 +29,7 @@ generated: true
 ### Components
 - [[Components ui]]
 - [[Component book StudioBook]]
+- [[Component book useBookFlow]]
 
 ### Lib modules
 - [[Lib book local-draft]]

@@ -10,7 +10,7 @@ generated: true
 
 # Admin console
 
-- File: `docs/features/admin-console/README.md` (4.5 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/features/admin-console/README.md` (5.8 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** Admin console: the page where the owner sees what needs doing, manages orders, sets prices, coupons and gift cards, and checks launch readiness.
 

@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/sample-book.tsx`
 - URL path: `/sample-book`
-- Size: 103 lines
+- Size: 105 lines
 
 **Purpose.** Page titled "Sample book review / Namibian Memory Books".
 
@@ -24,6 +24,7 @@ generated: true
 
 ### Components
 - [[Component book StudioBook]]
+- [[Component book useBookFlow]]
 
 ### Lib modules
 - [[Lib book design-templates]]

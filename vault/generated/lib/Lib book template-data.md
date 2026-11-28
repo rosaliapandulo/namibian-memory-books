@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/template-data.ts`
 - Folder: [[Lib folder book]]
-- Size: 134 lines
+- Size: 147 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -40,6 +40,7 @@ generated: true
 - [[Lib book layouts]]
 - [[Lib book sample-images]]
 - [[Lib book spread]]
+- [[Lib book trims]]
 - [[Lib book studio]]
 - [[Lib book types]]
 
@@ -64,5 +65,6 @@ generated: true
 - [[Test lib book sample-book-gaps]]
 - [[Test lib book sample-templates]]
 - [[Test lib book templates-data sample-templates]]
+- [[Test lib book trim-migration]]
 
 Back to [[Lib index]].

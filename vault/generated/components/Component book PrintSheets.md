@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/PrintSheets.tsx`
 - Folder: [[Components book]]
-- Size: 37 lines
+- Size: 40 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -26,6 +26,8 @@ generated: true
 
 ### Components
 - [[Component book StudioBook]]
+- [[Component book page-shape]]
+- [[Component book useBookFlow]]
 
 ### Lib modules
 - [[Lib book page-extras]]
@@ -46,5 +48,6 @@ generated: true
 ## Tests
 
 - [[Test components book spread-render]]
+- [[Test components book text-frame-render]]
 
 Back to [[Components book]] and [[Components index]].

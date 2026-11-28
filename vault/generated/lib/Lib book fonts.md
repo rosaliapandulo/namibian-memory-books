@@ -46,6 +46,7 @@ generated: true
 
 ### Other modules
 - [[Lib print contract]]
+- [[Lib typography styles]]
 
 ## Tests
 

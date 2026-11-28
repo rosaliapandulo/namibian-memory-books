@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/photos/use-photo-sizes.ts`
 - Folder: [[Lib folder photos]]
-- Size: 93 lines
+- Size: 108 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -22,6 +22,7 @@ generated: true
 | --- | --- | --- |
 | `PhotoPixelSizes` | type |  |
 | `readPixelSize` | function | Reads a picture's real pixel size (as the browser shows it, so a turned phone photo is the right way round). |
+| `loadPhotoSizes` | function | True size of every listed photo, reading the ones not known yet one at a time. |
 | `usePhotoSizes` | function | The real pixel size of each photo, read one at a time after the editor has drawn (so a book of 100 large photos is never decoded all at once). |
 | `readFileSize` | function | Real pixel size of an original photo file (turned the right way round), or null when the browser cannot read it. |
 | `useFileSizes` | function | Pixel sizes of the photos that are actually used in the book, read from the original files, one at a time, only while `enabled` (the order dialog is open). |
@@ -32,7 +33,7 @@ generated: true
 - none
 
 ### Lib modules
-- none
+- [[Lib photos prepare]]
 
 Packages: `react`
 
@@ -42,6 +43,7 @@ Packages: `react`
 - none
 
 ### Other modules
+- [[Component book ArrangePanel]]
 - [[Component book BookStudio]]
 - [[Component book OrderBookDialog]]
 

@@ -11,7 +11,7 @@ generated: true
 # pricing-model.test.ts
 
 - File: `src/lib/pricing/pricing-model.test.ts`
-- Test cases: 9
+- Test cases: 15
 
 ## Subject
 
@@ -33,5 +33,6 @@ generated: true
 - pays up to the balance and reports what is left
 - cart pricing
 - adds bulk discount, coupon, delivery and gift card in a fixed order
+- ...and 7 more
 
 Back to [[Tests map]].

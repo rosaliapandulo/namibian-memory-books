@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/catalog.ts`
 - Folder: [[Lib index]]
-- Size: 220 lines
+- Size: 231 lines
 
 **Purpose.** Product catalogue and pricing.
 
@@ -25,7 +25,7 @@ generated: true
 | `DeliveryId` | type |  |
 | `BookSize` | interface |  |
 | `CoverType` | interface |  |
-| `MIN_PAGES` | const |  |
+| `MIN_PAGES` | const | Photo book page counts. |
 | `MAX_PAGES` | const |  |
 | `PAGE_STEP` | const |  |
 | `PAGE_OPTIONS` | const |  |
@@ -39,6 +39,7 @@ generated: true
 | `getDelivery` | function |  |
 | `printedPagesFor` | function | Printed page count for a design with `interiorPages` pages: rounded up to the next allowed step (unused pages print blank). |
 | `isValidPageCount` | function |  |
+| `printedPagesForDesign` | function | Printed page count for a design with this size and kind (the kind falls back to what the size allows). |
 | `bookPriceCents` | function | Price of a single book in NAD cents. |
 | `startingPriceCents` | function |  |
 | `PricedLine` | interface |  |
@@ -58,14 +59,13 @@ generated: true
 - none
 
 ### Lib modules
-- none
+- [[Lib book trims]]
 
 ## Imported by
 
 ### Routes
 - [[Route books]]
 - [[Route cart]]
-- [[Route create]]
 - [[Route delivery]]
 - [[Route faq]]
 - [[Route orders]]
@@ -76,7 +76,6 @@ generated: true
 - [[Component admin OrderDrawer]]
 - [[Component admin OrdersPanel]]
 - [[Component admin PriceSettingsPanel]]
-- [[Component book BookStudio]]
 - [[Component book OrderBookDialog]]
 - [[Component site SavedForLater]]
 - [[Component site ShopBits]]
@@ -88,7 +87,6 @@ generated: true
 - [[Lib orders functions]]
 - [[Lib pricing price-display]]
 - [[Lib pricing pricing-model]]
-- [[Lib print contract]]
 - [[Lib shop]]
 - [[Lib size-outline]]
 
@@ -96,6 +94,7 @@ generated: true
 
 - [[Test lib book visual-build]]
 - [[Test lib branding-pricing]]
+- [[Test lib catalog-trims]]
 - [[Test lib print print-contract]]
 - [[Test lib shop-choice]]
 - [[Test lib shop-copy]]

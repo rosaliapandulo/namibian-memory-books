@@ -11,7 +11,7 @@ generated: true
 # notifications.test.ts
 
 - File: `src/lib/notifications/notifications.test.ts`
-- Test cases: 20
+- Test cases: 23
 
 ## Subject
 
@@ -35,6 +35,6 @@ generated: true
 - only maps real order statuses, and never emails for 'awaiting payment'
 - sending email
 - does nothing, without error, until email is set up
-- ...and 10 more
+- ...and 14 more
 
 Back to [[Tests map]].

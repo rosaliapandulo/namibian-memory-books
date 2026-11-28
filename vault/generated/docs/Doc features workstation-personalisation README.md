@@ -10,7 +10,7 @@ generated: true
 
 # Workstation personalisation
 
-- File: `docs/features/workstation-personalisation/README.md` (6.5 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/features/workstation-personalisation/README.md` (10.4 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** Workstation personalisation: a Display menu that lets every visitor and editor user choose light, dark or device theme, text size, high contrast, reduced motion, a readable...
 
@@ -22,6 +22,8 @@ generated: true
 - Who uses it and where
 - How it works
 - Pins, recents, sections and hints (S2)
+- Tool rail order (S3)
+- Task outlines (S4)
 - Key files
 - Data and API
 - Design rules that apply

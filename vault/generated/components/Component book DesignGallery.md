@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/DesignGallery.tsx`
 - Folder: [[Components book]]
-- Size: 101 lines
+- Size: 103 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -31,6 +31,7 @@ generated: true
 - [[Component site SuggestButton]]
 - [[Component book PinStar]]
 - [[Component book QuickRow]]
+- [[Component book TaskOutline]]
 
 ### Lib modules
 - [[Lib book design-templates]]

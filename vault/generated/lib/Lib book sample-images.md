@@ -43,6 +43,7 @@ generated: true
 
 ### Other modules
 - [[Component book PrintSheets]]
+- [[Lib book auto-arrange]]
 - [[Lib book design-templates]]
 - [[Lib book studio]]
 - [[Lib book template-data]]

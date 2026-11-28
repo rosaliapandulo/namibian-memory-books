@@ -44,7 +44,7 @@ Feature folders are where each feature is planned and recorded before its code i
 | Print contract and print-ready PDF (phase D, last) | building | `/print` | `src/lib/print/contract.ts`, `src/lib/print/issues.ts`, `src/lib/book/print-spec.ts` | [print-contract-and-pdf](print-contract-and-pdf/README.md) |
 | Template line-up of 17 | building | `/themes`, `/occasions/$slug` | `src/lib/book/design-templates.ts`, `src/lib/book/themes.ts` | [template-lineup-17](template-lineup-17/README.md) |
 | Fonts library | planned | `/create` | `src/routes/__root.tsx`, `src/styles.css` | [fonts-library](fonts-library/README.md) |
-| Finishing service | planned | `/create` (order dialog), `/admin` | `src/components/book/OrderBookDialog.tsx`, `src/lib/pricing/pricing-model.ts` | [finishing-service](finishing-service/README.md) |
+| Finishing service | shipped | `/create` (order dialog), `/cart`, `/orders`, `/track`, `/admin` | `src/components/book/FinishingOption.tsx`, `src/lib/shop/finishing-note.ts`, `src/lib/pricing/pricing-model.ts` | [finishing-service](finishing-service/README.md) |
 | Preflight warnings | shipped | `/create` (order dialog) | `src/lib/book/preflight.ts`, `src/lib/photos/quality.ts`, `src/components/book/PreflightBlock.tsx` | [preflight-warnings](preflight-warnings/README.md) |
 | Production demo server | planned | none | `src/lib/dev-auth.ts`, `vite.config.ts` | [production-demo-server](production-demo-server/README.md) |
 | Suggest something | building | `/api/suggestions`, `/admin` | `src/components/site/SuggestDialog.tsx`, `src/lib/suggestions/api.server.ts`, `cloudflare/suggestions.sql` | [suggest-something](suggest-something/README.md) |
@@ -64,7 +64,7 @@ Index document: [[Doc features index]]
 - [[Doc features drafts-and-storage README]]: Drafts and storage: keeps the customer's book and original photos safe in their own browser while they edit, copes with a full device, and lets several books live side by side.
 - [[Doc features editor-simple-mode-and-shell README]]: Editor simple mode and shell: the full-screen frame around the editor and the Simple mode that shows only the four main tools until the customer asks for more.
 - [[Doc features editor-studio README]]: Editor studio: the visual book editor where a customer places photos, writes captions and text, picks layouts, clip art, borders and backgrounds, and designs the cover, with...
-- [[Doc features finishing-service README]]: Finishing service: a paid extra where the shop finishes a customer's book for them, priced by the admin like any other product.
+- [[Doc features finishing-service README]]: Finishing service: a paid extra where the shop finishes a customer's book for them (checks the layout, fixes spacing and photo placement, tidies the text), priced by the admin.
 - [[Doc features flip-book-and-sound README]]: Flip book and sound: shows a book that turns pages with a drag, arrows or the keyboard, optionally with a page-turn sound, built on the same renderer as the editor.
 - [[Doc features fonts-library README]]: Fonts library: a set of 12 to 16 free font families, served from this site, that customers can use in their books, with real bold weights and fast loading.
 - [[Doc features launch-readiness-and-business-config README]]: Launch readiness and business config: the switches and settings that say whether the shop may take real orders (prices, bank details, contact details, last-order dates, legal...

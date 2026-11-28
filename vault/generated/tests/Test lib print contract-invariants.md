@@ -29,7 +29,7 @@ generated: true
 - ${t.id} with the customer's photos: nothing blocks
 - ${t.id} with a few photos: only sample pictures may block
 - print contract invariants: sample books
-- ${id} at ${size}: no block except the sample pictures' own size
+- ${id} at ${size.id}: no block except the sample pictures' own size
 - print contract invariants: the guard itself
 - fails when a template is pushed outside the contract
 

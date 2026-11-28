@@ -46,6 +46,7 @@ generated: true
 
 - [[Test lib book sample-templates]]
 - [[Test lib book templates-data sample-templates]]
+- [[Test lib book trim-migration]]
 - [[Test lib print contract-invariants]]
 
 Back to [[Lib index]].

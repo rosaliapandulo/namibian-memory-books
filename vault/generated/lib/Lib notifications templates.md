@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/notifications/templates.ts`
 - Folder: [[Lib folder notifications]]
-- Size: 127 lines
+- Size: 134 lines
 
 **Purpose.** No file comment yet (see the exports below).
 

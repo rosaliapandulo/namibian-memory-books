@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/admin/price-draft.ts`
 - Folder: [[Lib folder admin]]
-- Size: 98 lines
+- Size: 111 lines
 
 **Purpose.** The editable price form (text boxes) and the pure checks around it.
 
@@ -36,6 +36,7 @@ generated: true
 ### Lib modules
 - [[Lib catalog]]
 - [[Lib pricing pricing-model]]
+- [[Lib book trims]]
 - [[Lib pricing price-display]]
 
 ## Imported by
@@ -49,5 +50,6 @@ generated: true
 ## Tests
 
 - [[Test lib admin price-draft]]
+- [[Test lib pricing pricing-trims]]
 
 Back to [[Lib index]].

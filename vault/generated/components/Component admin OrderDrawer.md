@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/admin/OrderDrawer.tsx`
 - Folder: [[Components admin]]
-- Size: 155 lines
+- Size: 167 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -36,6 +36,7 @@ generated: true
 - [[Lib order-status]]
 - [[Lib order-proofs tracking-note]]
 - [[Lib shop discount-note]]
+- [[Lib shop finishing-note]]
 
 Packages: `react`, `lucide-react`, `sonner`
 

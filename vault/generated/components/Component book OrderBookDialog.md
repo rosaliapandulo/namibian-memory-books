@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/OrderBookDialog.tsx`
 - Folder: [[Components book]]
-- Size: 295 lines
+- Size: 311 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -29,6 +29,8 @@ generated: true
 ### Components
 - [[Components ui]]
 - [[Component book PreflightBlock]]
+- [[Component book TaskOutline]]
+- [[Component book FinishingOption]]
 
 ### Lib modules
 - [[Lib shop]]
@@ -39,6 +41,7 @@ generated: true
 - [[Lib catalog]]
 - [[Lib book cloud-save]]
 - [[Lib book studio]]
+- [[Lib book trims]]
 - [[Lib pricing price-store]]
 - [[Lib pricing price-display]]
 - [[Lib book preflight]]

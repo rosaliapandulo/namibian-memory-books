@@ -41,6 +41,7 @@ generated: true
 
 ### Other modules
 - [[Component admin OverviewPanel]]
+- [[Component book FinishingOption]]
 - [[Component site DeliveryStrip]]
 - [[Component site LegalPage]]
 - [[Component site SiteFooter]]

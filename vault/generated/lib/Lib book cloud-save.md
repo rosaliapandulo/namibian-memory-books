@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/cloud-save.ts`
 - Folder: [[Lib folder book]]
-- Size: 237 lines
+- Size: 238 lines
 
 **Purpose.** Saves the browser draft to the signed-in customer's account so it can be ordered: one `projects` row (design JSON) plus `project_images` rows and private files in the `photos` bucket.
 
@@ -20,7 +20,7 @@ generated: true
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `STUDIO_ORDER_SIZES` | const | The editor lays out square pages, so only square sizes can be ordered from it. |
+| `STUDIO_ORDER_SIZES` | const | Every page shape the editor can lay out (the trims in trims.ts). |
 | `printedPageCount` | function | Printed page count for a design: interior pages rounded up to the next allowed step (unused pages print blank). |
 | `blankPagesNote` | function | Plain-language note when the printed book will have blank pages the customer didn't design. |
 | `OrderOptions` | type |  |
@@ -39,6 +39,7 @@ generated: true
 
 ### Lib modules
 - [[Lib catalog]]
+- [[Lib book trims]]
 - [[Lib photos]]
 - [[Lib book local-draft]]
 - [[Lib book studio]]
@@ -62,6 +63,5 @@ generated: true
 ## Tests
 
 - [[Test lib book cloud-save]]
-- [[Test lib book visual-build]]
 
 Back to [[Lib index]].

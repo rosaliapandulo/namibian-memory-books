@@ -10,7 +10,7 @@ generated: true
 
 # Publication: photo book and magazine (phase A)
 
-- File: `docs/features/publication-photo-book-and-magazine/README.md` (5.2 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/features/publication-photo-book-and-magazine/README.md` (9.2 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** Publication: photo book and magazine (phase A): lets customers make a magazine-quality photo book in the editor with free tools, with better fonts, photo preparation, auto...
 
@@ -27,6 +27,10 @@ generated: true
 - Tests
 - How to verify
 - Print and performance notes
+- A2b Photo preparation (built)
+- A3 Auto layout (built)
+- A5 Magazine text tools (built)
+- A6 Hyphenation and typography (built)
 - Known limits
 - Open questions
 - Changelog

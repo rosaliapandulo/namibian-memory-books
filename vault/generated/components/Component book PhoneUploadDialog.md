@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/PhoneUploadDialog.tsx`
 - Folder: [[Components book]]
-- Size: 101 lines
+- Size: 103 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -28,6 +28,7 @@ generated: true
 
 ### Components
 - [[Components ui]]
+- [[Component book TaskOutline]]
 
 ### Lib modules
 - [[Lib phone-upload relay]]

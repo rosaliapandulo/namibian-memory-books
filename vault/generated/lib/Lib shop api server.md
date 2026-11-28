@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/shop/api.server.ts`
 - Folder: [[Lib folder shop]]
-- Size: 150 lines
+- Size: 158 lines
 - Runs on the server only (`.server.ts`), see [[Server modules]]
 
 **Purpose.** Request handling for the shop routes, free of any router so it can be tested with plain Requests.

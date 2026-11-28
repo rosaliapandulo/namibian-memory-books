@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/BookStudio.tsx`
 - Folder: [[Components book]]
-- Size: 763 lines
+- Size: 805 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -32,12 +32,20 @@ generated: true
 - [[Component book Hint]]
 - [[Component book QuickRow]]
 - [[Component book CollapsibleSection]]
+- [[Component book RailReorder]]
+- [[Component book TaskOutline]]
 - [[Component book StudioBook]]
 - [[Component book SpineEditor]]
 - [[Component book PhotoFrameControls]]
 - [[Component book PhotoElement]]
 - [[Component book SpreadEditor]]
+- [[Component book useBookFlow]]
+- [[Component book MagazineSection]]
+- [[Component book WordImportPanel]]
+- [[Component book ArrangePanel]]
 - [[Component book EditorSkeleton]]
+- [[Component book page-shape]]
+- [[Component book TrimPicker]]
 - [[Component book PhotoQualityBadge]]
 - [[Component book LayoutLibrary]]
 - [[Component book ReorganizePages]]
@@ -50,6 +58,8 @@ generated: true
 ### Lib modules
 - [[Lib prefs personal-hooks]]
 - [[Lib prefs personal]]
+- [[Lib prefs prefs]]
+- [[Lib prefs rail]]
 - [[Lib book spread]]
 - [[Lib book layouts]]
 - [[Lib book page-extras]]
@@ -64,7 +74,7 @@ generated: true
 - [[Lib book creation-draft]]
 - [[Lib book types]]
 - [[Lib utils]]
-- [[Lib catalog]]
+- [[Lib book trims]]
 - [[Lib photos quality]]
 - [[Lib photos use-photo-sizes]]
 

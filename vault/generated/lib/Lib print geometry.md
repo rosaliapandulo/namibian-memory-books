@@ -28,6 +28,7 @@ generated: true
 | `PhotoPlacement` | type |  |
 | `effectiveDpi` | function | Pixels per inch of the picture as printed: how many pixels of the photo land on one inch of paper. |
 | `rectMm` | const | Size in mm of a percent rectangle on a page. |
+| `need` | function |  |
 | `listPhotoPlacements` | function | Every picture that will be drawn in the book, with its real placed size. |
 | `rotatedBounds` | function | Axis-aligned box (percent of the page) that contains a rectangle after it is rotated about its centre. |
 | `overshootMm` | function | How far (mm) a percent box reaches past the trim (positive) or sits inside it (negative), as the worst of the four edges. |
@@ -50,6 +51,9 @@ generated: true
 - none
 
 ### Other modules
+- [[Component book ArrangePanel]]
+- [[Lib book auto-arrange]]
+- [[Lib book auto-layout]]
 - [[Lib photos quality]]
 - [[Lib print issues]]
 

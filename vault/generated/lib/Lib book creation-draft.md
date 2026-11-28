@@ -38,6 +38,7 @@ generated: true
 - [[Route create]]
 
 ### Other modules
+- [[Component book ArrangePanel]]
 - [[Component book BookPhotoPicker]]
 - [[Component book BookStudio]]
 - [[Component book SpreadEditor]]

@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/product.$slug.tsx`
 - URL path: `/product/:slug`
-- Size: 213 lines
+- Size: 221 lines
 
 **Purpose.** Page titled "${loaderData?.product.name ?? ".
 
@@ -24,6 +24,7 @@ generated: true
 
 ### Components
 - [[Components ui]]
+- [[Component book TrimPicker]]
 - [[Component site ShopBits]]
 - [[Component site SuggestButton]]
 - [[Component site layout]]
@@ -32,6 +33,7 @@ generated: true
 - [[Lib shop]]
 - [[Lib order-choice]]
 - [[Lib catalog]]
+- [[Lib book trims]]
 - [[Lib pricing price-store]]
 - [[Lib pricing price-display]]
 - [[Lib book cloud-save]]

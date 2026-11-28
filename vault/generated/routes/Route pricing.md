@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/pricing.tsx`
 - URL path: `/pricing`
-- Size: 130 lines
+- Size: 133 lines
 
 **Purpose.** Page titled "Photo book sizes and prices in N$ / Namibian Memory Books".
 
@@ -31,6 +31,7 @@ generated: true
 - [[Lib pricing price-store]]
 - [[Lib pricing price-display]]
 - [[Lib size-outline]]
+- [[Lib book trims]]
 
 Packages: `@tanstack/react-router`
 

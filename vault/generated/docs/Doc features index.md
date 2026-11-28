@@ -10,7 +10,7 @@ generated: true
 
 # Feature index
 
-- File: `docs/features/index.md` (6.9 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/features/index.md` (7.0 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** One row per feature folder.
 

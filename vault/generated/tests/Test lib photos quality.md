@@ -11,7 +11,7 @@ generated: true
 # quality.test.ts
 
 - File: `src/lib/photos/quality.test.ts`
-- Test cases: 5
+- Test cases: 6
 
 ## Subject
 
@@ -24,6 +24,7 @@ generated: true
 - is the same dpi the print contract computes
 - returns null until the photo's size is known
 - judges an unplaced photo as a full page of the chosen book size
+- judges a photo against the real page of each new trim, bleed included
 - takes the worst place a photo is used and reports every page photo
 
 Back to [[Tests map]].

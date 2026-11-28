@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/create.tsx`
 - URL path: `/create`
-- Size: 381 lines
+- Size: 399 lines
 
 **Purpose.** Page titled "Start your book - Namibian Memory Books".
 
@@ -27,6 +27,7 @@ generated: true
 - [[Component book EditorSkeleton]]
 - [[Component book DraftsButton]]
 - [[Component book StudioShell]]
+- [[Component book TaskOutline]]
 - [[Component book BookStudio]]
 - [[Component book OrderBookDialog]]
 - [[Component book DesignGallery]]
@@ -36,7 +37,7 @@ generated: true
 - [[Lib book design-templates]]
 - [[Lib book themes]]
 - [[Lib book studio]]
-- [[Lib catalog]]
+- [[Lib book trims]]
 - [[Lib shop]]
 - [[Lib auth]]
 - [[Lib dev-auth]]

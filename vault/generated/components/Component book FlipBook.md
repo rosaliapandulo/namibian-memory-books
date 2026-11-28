@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/FlipBook.tsx`
 - Folder: [[Components book]]
-- Size: 306 lines
+- Size: 316 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -29,6 +29,8 @@ generated: true
 ### Components
 - [[Components ui]]
 - [[Component book StudioBook]]
+- [[Component book useBookFlow]]
+- [[Component book page-shape]]
 
 ### Lib modules
 - [[Lib book page-extras]]
@@ -39,6 +41,7 @@ generated: true
 - [[Lib book types]]
 - [[Lib utils]]
 - [[Lib book page-sound]]
+- [[Lib book trims]]
 
 Packages: `react`, `react-dom`, `lucide-react`
 

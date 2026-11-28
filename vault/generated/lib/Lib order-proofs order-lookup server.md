@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/order-proofs/order-lookup.server.ts`
 - Folder: [[Lib folder order-proofs]]
-- Size: 62 lines
+- Size: 65 lines
 - Runs on the server only (`.server.ts`), see [[Server modules]]
 
 **Purpose.** Finds an order from the order number and the tracking token in its notes (src/lib/order-proofs/tracking-note.ts).
@@ -37,6 +37,7 @@ generated: true
 - [[Lib shop admin server]]
 - [[Lib order-proofs api server]]
 - [[Lib order-proofs tracking-note]]
+- [[Lib shop finishing-note]]
 
 ### Other files
 - [[Src integrations supabase client server]]

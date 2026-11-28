@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/simple-mode.ts`
 - Folder: [[Lib folder book]]
-- Size: 63 lines
+- Size: 71 lines
 
 **Purpose.** Rail tools for the full-screen editor, the Simple mode grouping, and what is remembered per browser.
 
@@ -25,7 +25,8 @@ generated: true
 | `SIMPLE_MAIN_TOOLS` | const | Shown straight on the rail in Simple mode. |
 | `MORE_TOOLS` | const | Tucked under "More" in Simple mode. |
 | `TOOL_LABELS` | const |  |
-| `railGroups` | function |  |
+| `DEFAULT_RAIL_ORDER` | const |  |
+| `railGroups` | function | The saved tab order (from the Display settings) is applied inside each group; the grouping itself never changes. |
 | `KeyValueStore` | type |  |
 | `readSimpleMode` | function | Simple mode is on unless the visitor turned it off in this browser. |
 | `writeSimpleMode` | function |  |
@@ -39,7 +40,7 @@ generated: true
 - none
 
 ### Lib modules
-- none
+- [[Lib prefs rail]]
 
 ## Imported by
 
@@ -52,6 +53,7 @@ generated: true
 ## Tests
 
 - [[Test components book book-studio-shell]]
+- [[Test components book rail-and-outline]]
 - [[Test lib book simple-mode]]
 
 Back to [[Lib index]].

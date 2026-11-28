@@ -10,7 +10,7 @@ generated: true
 
 # Print contract
 
-- File: `docs/print-contract.md` (6.8 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/print-contract.md` (7.7 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** The print contract is the one list of rules a printed book must follow.
 

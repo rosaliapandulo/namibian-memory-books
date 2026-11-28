@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/dev-auth.ts`
 - Folder: [[Lib index]]
-- Size: 116 lines
+- Size: 119 lines
 
 **Purpose.** TEMPORARY DEV-ONLY SIGN-IN BYPASS.
 
@@ -38,6 +38,7 @@ generated: true
 
 ### Lib modules
 - [[Lib shop discount-note]]
+- [[Lib shop finishing-note]]
 - [[Lib order-proofs tracking-note]]
 
 Packages: `@supabase/supabase-js`

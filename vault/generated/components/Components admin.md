@@ -25,7 +25,7 @@ Admin dashboard panels and shell.
 | [[Component admin OrderDrawer]] | NEXT_STATUS, OrderDrawer | Exports NEXT_STATUS, OrderDrawer | 1 |
 | [[Component admin OrdersPanel]] | OrdersPanel | Exports OrdersPanel | 2 |
 | [[Component admin OverviewPanel]] | OverviewPanel | Exports OverviewPanel | 1 |
-| [[Component admin PriceSettingsPanel]] | PriceSettingsPanel | Exports PriceSettingsPanel | 2 |
+| [[Component admin PriceSettingsPanel]] | PriceSettingsPanel | Exports PriceSettingsPanel | 3 |
 | [[Component admin ProofsList]] | ProofsList | Exports ProofsList | 1 |
 | [[Component admin SuggestionsPanel]] | SuggestionsPanel, SuggestionsPanel | Exports SuggestionsPanel, SuggestionsPanel | 2 |
 | [[Component admin admin-ui]] | FOCUS_RING, AdminCard, Tone, Pill, UnitInput, SavedHere | Exports FOCUS_RING, AdminCard, Tone, orderTone, ... | 10 |
@@ -36,6 +36,7 @@ Admin dashboard panels and shell.
 - [[Test components admin CouponsPanel]]
 - [[Test components admin DiagnosePanel]]
 - [[Test components admin OrdersPanel]]
+- [[Test components admin PriceSettingsPanel loading]]
 - [[Test components admin PriceSettingsPanel]]
 - [[Test components admin SuggestionsPanel]]
 

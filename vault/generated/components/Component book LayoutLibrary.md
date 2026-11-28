@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/LayoutLibrary.tsx`
 - Folder: [[Components book]]
-- Size: 51 lines
+- Size: 56 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -29,6 +29,7 @@ generated: true
 - [[Components ui]]
 - [[Component site SuggestButton]]
 - [[Component book PinStar]]
+- [[Component book page-shape]]
 - [[Component book QuickRow]]
 - [[Component book Hint]]
 
@@ -36,6 +37,8 @@ generated: true
 - [[Lib book layouts]]
 - [[Lib book types]]
 - [[Lib utils]]
+- [[Lib book layout-fit]]
+- [[Lib book trims]]
 - [[Lib prefs personal-hooks]]
 - [[Lib prefs personal]]
 

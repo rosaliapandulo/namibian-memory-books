@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/track.tsx`
 - URL path: `/track`
-- Size: 151 lines
+- Size: 153 lines
 
 **Purpose.** Page titled "Track your order / Namibian Memory Books".
 
@@ -34,12 +34,13 @@ generated: true
 - [[Lib order-proofs preview-orders]]
 - [[Lib order-proofs track functions]]
 - [[Lib order-proofs tracking-note]]
+- [[Lib shop finishing-note]]
 - [[Lib order-proofs timeline]]
 
 Packages: `react`, `@tanstack/react-router`, `lucide-react`
 
 ## Tests
 
-- none mapped (no test file named after it or importing it)
+- [[Test routes track-finishing]]
 
 Back to [[Routes index]] and [[02 Routes map]].

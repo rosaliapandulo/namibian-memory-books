@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/SpreadEditor.tsx`
 - Folder: [[Components book]]
-- Size: 97 lines
+- Size: 103 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -29,7 +29,9 @@ generated: true
 - [[Components ui]]
 - [[Component book CollapsibleSection]]
 - [[Component book StudioBook]]
+- [[Component book page-shape]]
 - [[Component book PhotoElement]]
+- [[Component book TaskOutline]]
 
 ### Lib modules
 - [[Lib book creation-draft]]
@@ -37,6 +39,8 @@ generated: true
 - [[Lib book studio]]
 - [[Lib book types]]
 - [[Lib utils]]
+- [[Lib typography book-flow]]
+- [[Lib typography hyphenate]]
 
 Packages: `lucide-react`
 

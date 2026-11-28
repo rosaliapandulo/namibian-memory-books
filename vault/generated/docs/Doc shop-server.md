@@ -10,7 +10,7 @@ generated: true
 
 # Shared shop server (prices, coupons, gift cards)
 
-- File: `docs/shop-server.md` (5.1 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/shop-server.md` (5.2 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** Fixes TD-001 in docs/tech-debt-audit.md: prices, coupons and gift cards no longer live only in the admin's browser.
 

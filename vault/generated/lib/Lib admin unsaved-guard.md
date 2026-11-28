@@ -45,6 +45,7 @@ Packages: `react`
 
 ## Tests
 
+- [[Test components admin PriceSettingsPanel loading]]
 - [[Test lib admin unsaved-guard]]
 
 Back to [[Lib index]].

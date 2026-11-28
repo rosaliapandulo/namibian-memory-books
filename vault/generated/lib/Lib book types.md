@@ -55,6 +55,7 @@ generated: true
 - [[Route sample-book]]
 
 ### Other modules
+- [[Component book ArrangePanel]]
 - [[Component book BookPage]]
 - [[Component book BookStudio]]
 - [[Component book FlipBook]]
@@ -68,7 +69,10 @@ generated: true
 - [[Component book StudioBook]]
 - [[Component site StudioTemplatePreview]]
 - [[Component site sample-design]]
+- [[Lib book auto-arrange]]
+- [[Lib book auto-layout]]
 - [[Lib book design-templates]]
+- [[Lib book layout-fit]]
 - [[Lib book layouts]]
 - [[Lib book placeholder-words]]
 - [[Lib book readable-colour]]
@@ -79,12 +83,16 @@ generated: true
 - [[Lib book spread]]
 - [[Lib book studio]]
 - [[Lib book template-data]]
+- [[Lib import to-book]]
 - [[Lib photos quality]]
+- [[Lib photos smart-crop]]
 - [[Lib print geometry]]
 - [[Lib print issues]]
 
 ## Tests
 
 - [[Test components book spread-render]]
+- [[Test components book text-frame-render]]
+- [[Test components book word-import-panel]]
 
 Back to [[Lib index]].

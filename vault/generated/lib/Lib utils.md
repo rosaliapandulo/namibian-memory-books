@@ -55,6 +55,8 @@ Packages: `clsx`, `tailwind-merge`
 - [[Component book SpineEditor]]
 - [[Component book SpreadEditor]]
 - [[Component book StudioBook]]
+- [[Component book TaskOutline]]
+- [[Component book TrimPicker]]
 - [[Component site DisplayMenu]]
 - [[Component site LazyMount]]
 - [[Component site Logo]]

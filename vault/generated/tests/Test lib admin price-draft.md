@@ -11,7 +11,7 @@ generated: true
 # price-draft.test.ts
 
 - File: `src/lib/admin/price-draft.test.ts`
-- Test cases: 8
+- Test cases: 13
 
 ## Subject
 
@@ -29,5 +29,10 @@ generated: true
 - previewFor
 - is incomplete with no prices
 - uses the real pricing functions with a bulk discount
+- finishing service price in the form
+- is empty (not offered) until the admin types an amount
+- round trips an amount in rand
+- clearing the box removes the price
+- ...and 2 more
 
 Back to [[Tests map]].

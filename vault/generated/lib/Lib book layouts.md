@@ -40,10 +40,13 @@ generated: true
 - none
 
 ### Other modules
+- [[Component book ArrangePanel]]
 - [[Component book BookPage]]
 - [[Component book BookStudio]]
 - [[Component book LayoutLibrary]]
 - [[Component site sample-design]]
+- [[Lib book auto-arrange]]
+- [[Lib book auto-layout]]
 - [[Lib book placeholder-words]]
 - [[Lib book studio]]
 - [[Lib book template-data]]
