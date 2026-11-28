@@ -34,3 +34,18 @@ The pictures below were generated with an AI image tool (Gemini, 28 Nov 2026). T
 - `places/swakopmund.webp`: AI-generated. People walking on a wooden jetty in fog.
 
 - public/sounds/page-turn.mp3: page-turn sound effect from Pixabay (Pixabay Content License, free for commercial use, no attribution required), downloaded by the owner. Source file name: 49053354-page-turn-305789.mp3.
+
+## Site images (AI-generated with Gemini on 28 Nov 2026)
+
+These are the home page, occasion and shop pictures in `src/assets/site/`. They are AI-generated: invented scenes and invented people, not real customers and not real photographs. They were resized and re-encoded to WebP from the supplied 1264 x 848 px masters (hero 1376 x 768 px). Screens only, too small for print. Each is in the widths named: 480 and 800 px wide, the hero 768 and 1376 px wide.
+
+- `hero-768.webp`, `hero-1376.webp`: AI-generated. A family on the tailgate of a bakkie looking through a photo book in front of red dunes.
+- `wedding-480.webp`, `wedding-800.webp`: AI-generated. A couple walking away from an outdoor ceremony.
+- `birthday-480.webp`, `birthday-800.webp`: AI-generated. Children around a birthday cake in a backyard.
+- `graduation-480.webp`, `graduation-800.webp`: AI-generated. A mother and a graduate hugging.
+- `family-480.webp`, `family-800.webp`: AI-generated. Two grandmothers, three children and a fire outside an old house.
+- `baby-480.webp`, `baby-800.webp`: AI-generated. A baby's hand holding an adult finger.
+- `travel-480.webp`, `travel-800.webp`: AI-generated. Four friends reading a map on the bonnet of a 4x4.
+- `memorial-480.webp`, `memorial-800.webp`: AI-generated. A framed portrait, a candle and dried flowers on a shelf.
+- `calendars-480.webp`, `calendars-800.webp`: AI-generated. An older woman by a window with a wall calendar.
+- `prints-and-boxes-480.webp`, `prints-and-boxes-800.webp`: AI-generated. Loose prints and a keepsake box on a table.

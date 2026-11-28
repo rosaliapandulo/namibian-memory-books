@@ -76,17 +76,17 @@ function ProductPage() {
       <div className={`${PAGE_WIDTH} grid gap-8 py-6 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-12`}>
         <div>
           <div className="overflow-hidden rounded-[4px] bg-muted">
-            <img src={product.images[image]} alt={product.name} className="aspect-square w-full object-cover" />
+            <img src={product.images[image]!.src} srcSet={product.images[image]!.srcSet} sizes="(min-width: 768px) 55vw, 100vw" alt={product.name} style={{ objectPosition: product.images[image]!.position }} className="aspect-square w-full object-cover" />
           </div>
           <div className="mt-3 grid grid-cols-4 gap-3">
-            {product.images.map((src, i) => (
+            {product.images.map((img, i) => (
               <button
-                key={src + i}
+                key={img.src + i}
                 onClick={() => setImage(i)}
                 aria-label={`Show image ${i + 1}`}
                 className={cn("overflow-hidden rounded-[4px] border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", i === image ? "border-foreground" : "border-transparent opacity-70 hover:opacity-100")}
               >
-                <img src={src} alt="" className="aspect-square w-full object-cover" />
+                <img src={img.src} alt="" style={{ objectPosition: img.position }} className="aspect-square w-full object-cover" />
               </button>
             ))}
           </div>

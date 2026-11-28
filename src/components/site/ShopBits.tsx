@@ -15,18 +15,21 @@ export function fromPriceLabel(product: ShopProduct, settings: PriceSettings): s
 export function ProductCard({ product }: { product: ShopProduct }) {
   const settings = usePriceSettings();
   const pricesShown = usePricesShown();
+  const cardImage = product.cardImage ?? product.images[0]!;
   const fromPrice = pricesShown ? fromPriceLabel(product, settings) : null;
   return (
     <Link to="/product/$slug" params={{ slug: product.slug }} className="group block rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
       <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-paper">
         <img
-          src={product.cardImage ?? product.images[0]}
+          src={cardImage.src}
+          srcSet={cardImage.srcSet}
+          sizes={cardImage.srcSet ? "(min-width: 1264px) 282px, (min-width: 768px) 23vw, 45vw" : undefined}
           alt={product.name}
           width={800}
           height={1000}
           loading="lazy"
           decoding="async"
-          style={product.cardPosition ? { objectPosition: product.cardPosition } : undefined}
+          style={{ objectPosition: product.cardPosition ?? cardImage.position }}
           className="h-full w-full object-cover"
         />
         {product.badge && (

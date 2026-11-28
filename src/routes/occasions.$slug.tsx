@@ -59,11 +59,13 @@ function OccasionPage() {
     <>
       <section className={`${PAGE_WIDTH} pt-8 md:pt-12`}>
         <img
-          src={o.image}
+          src={o.image.src}
+          srcSet={o.image.srcSet}
+          sizes="(min-width: 1264px) 1200px, 100vw"
           alt={`${o.name} photo book`}
-          width={1024}
-          height={1280}
-          className="h-[40vh] min-h-64 w-full rounded-[4px] object-cover md:h-[48vh]"
+          width={o.image.width}
+          height={o.image.height}
+          className="h-[40vh] min-h-64 w-full rounded-[4px] object-cover object-[50%_28%] md:h-[48vh]"
         />
         <div className="mt-8 max-w-2xl md:mt-10">
           <p className="eyebrow text-xs! text-primary-deep">{o.tagline}</p>

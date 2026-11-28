@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import hero from "@/assets/hero-photobook.jpg";
+import { HERO_IMAGE } from "@/lib/site-images";
 import { OCCASIONS } from "@/lib/occasions";
 import { ProductCard } from "@/components/site/ShopBits";
 import { SampleBook } from "@/components/site/SampleBook";
@@ -11,6 +11,8 @@ import { POPULAR_BOOKS } from "@/lib/shop";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    // Fetch the right hero width before the page's scripts run; same widths and sizes as the <img> below.
+    links: [{ rel: "preload", as: "image", imageSrcSet: HERO_IMAGE.srcSet, imageSizes: "100vw", fetchPriority: "high" }],
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -47,19 +49,21 @@ const SECTION_LINK = "inline-flex h-11 items-center gap-1 text-[15px] text-prima
 function Home() {
   return (
     <>
-      {/* Hero: one photograph, text bottom-left on a dark gradient, one terracotta button. */}
+      {/* Hero: one photograph, text bottom-left; from tablet up the photo sits right and fades into the ink on the left so the headline never covers the family, one terracotta button. */}
       <section data-hero className="relative isolate h-[80dvh] min-h-[460px] max-h-[640px] overflow-hidden bg-ink text-ink-foreground">
         <img
-          src={hero}
-          alt="A family in sun hats smiling beside an open Namibian photo book of dunes"
-          width={1600}
-          height={1200}
+          src={HERO_IMAGE.src}
+          srcSet={HERO_IMAGE.srcSet}
+          sizes="100vw"
+          alt="A family sitting on the tailgate of a bakkie, looking through a photo book in front of red dunes"
+          width={HERO_IMAGE.width}
+          height={HERO_IMAGE.height}
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[78%_40%]"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[32%_50%] max-md:bottom-auto max-md:h-[62%] md:left-auto md:right-0 md:w-[74%] md:object-[40%_55%]"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 md:hidden" style={{ backgroundImage: "linear-gradient(to top, rgba(24,17,12,0.88) 0%, rgba(24,17,12,0.6) 50%, rgba(24,17,12,0) 85%)" }} />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 max-md:hidden" style={{ backgroundImage: "linear-gradient(45deg, rgba(24,17,12,0.78) 0%, rgba(24,17,12,0.45) 35%, rgba(24,17,12,0) 70%)" }} />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 md:hidden" style={{ backgroundImage: "linear-gradient(to top, rgb(24,17,12) 0%, rgb(24,17,12) 38%, rgba(24,17,12,0) 66%)" }} />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 max-md:hidden" style={{ backgroundImage: "linear-gradient(90deg, rgb(24,17,12) 0%, rgb(24,17,12) 25%, rgba(24,17,12,0.9) 31%, rgba(24,17,12,0.6) 38%, rgba(24,17,12,0.3) 46%, rgba(24,17,12,0.1) 54%, rgba(24,17,12,0) 62%)" }} />
         <div className={`${PAGE_WIDTH} flex h-full items-end pb-12 md:pb-16`}>
           <div className="max-w-xl">
             <p className="text-xs font-medium uppercase leading-[1.4] tracking-[0.14em] text-ink-foreground/75">Printed in Namibia</p>
@@ -103,7 +107,18 @@ function Home() {
                 className="group block rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
               >
                 <div className="aspect-[4/5] overflow-hidden rounded-[4px] bg-paper">
-                  <img src={o.image} alt={`${o.name} photo book`} width={1000} height={1250} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <img
+                    src={o.image.src}
+                    srcSet={o.image.srcSet}
+                    sizes="(min-width: 1264px) 282px, (min-width: 768px) 23vw, 45vw"
+                    alt={`${o.name} photo book`}
+                    width={o.image.width}
+                    height={o.image.height}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ objectPosition: o.image.position }}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
                 <p data-occasion-name className="mt-3 font-display text-[22px] font-medium leading-[1.25] underline-offset-4 group-hover:underline group-focus-visible:underline">{o.name}</p>
               </Link>

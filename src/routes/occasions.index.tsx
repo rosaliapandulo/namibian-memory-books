@@ -38,10 +38,12 @@ function OccasionsPage() {
             className={`${CARD} group overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
           >
             <img
-              src={o.image}
+              src={o.image.src}
+              srcSet={o.image.srcSet}
+              sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"
               alt={`${o.name} photo book`}
-              width={1024}
-              height={1280}
+              width={o.image.width}
+              height={o.image.height}
               loading="lazy"
               className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
