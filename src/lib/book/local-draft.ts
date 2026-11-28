@@ -1,4 +1,5 @@
 import type { StudioDesign } from "./studio";
+import { StorageFullError, isQuotaError } from "./storage-quota";
 
 // Browser-only draft storage (IndexedDB). Nothing here is uploaded to the cloud.
 export type PageLayout = 1 | 2 | 3;
@@ -78,8 +79,10 @@ function open(): Promise<IDBDatabase> {
 function done(tx: IDBTransaction, db: IDBDatabase): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => { db.close(); resolve(); };
-    tx.onerror = () => { db.close(); reject(tx.error); };
-    tx.onabort = () => { db.close(); reject(tx.error); };
+    // Every writer in this file ends here, so a full device is reported the same friendly way everywhere.
+    const fail = () => { db.close(); reject(isQuotaError(tx.error) ? new StorageFullError() : tx.error); };
+    tx.onerror = fail;
+    tx.onabort = fail;
   });
 }
 
@@ -93,7 +96,8 @@ export async function saveLocalDraft(d: StoredDraft): Promise<void> {
   const tx = db.transaction([STORE, PHOTOS], "readwrite");
   const photoStore = tx.objectStore(PHOTOS);
   const finished = done(tx, db);
-  const known = storedPhotoIds ?? new Set((await req(photoStore.getAllKeys())).map(String));
+  // Work on a copy: the cache only changes once the transaction has really committed.
+  const known = new Set(storedPhotoIds ?? (await req(photoStore.getAllKeys())).map(String));
   const { record, blobs } = splitDraft(d);
   // Photos that other saved drafts still use are kept; the book id stays the same across saves.
   const keep = referencedPhotoIds(await savedRecords(tx.objectStore(STORE)));
@@ -102,8 +106,8 @@ export async function saveLocalDraft(d: StoredDraft): Promise<void> {
   for (const [id, blob] of blobs) if (!known.has(id)) { photoStore.put(blob, id); known.add(id); }
   for (const id of [...known]) if (!blobs.has(id) && !keep.has(id)) { photoStore.delete(id); known.delete(id); }
   tx.objectStore(STORE).put({ ...record, draftId }, KEY);
-  storedPhotoIds = known;
   await finished;
+  storedPhotoIds = known;
 }
 
 export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
@@ -120,7 +124,8 @@ export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
   const draft = joinDraft(record, blobs);
   storedPhotoIds = new Set(keys);
   // Migration from v1: blobs were inside the record. Re-save once in the split format.
-  if (record.photos.some((p) => p.file)) await saveLocalDraft(draft);
+  // Best effort: a full device must not stop an already-readable draft from opening.
+  if (record.photos.some((p) => p.file)) await saveLocalDraft(draft).catch(() => {});
   return draft;
 }
 

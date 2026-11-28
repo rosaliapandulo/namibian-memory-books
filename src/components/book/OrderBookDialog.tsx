@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FINISHES, PRODUCT_CHOICE_KEY, type FinishId } from "@/lib/shop";
+import { DEFAULT_FINISH, parseStoredChoice, resolveChoice } from "@/lib/order-choice";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,9 +19,7 @@ import { useAddToCart } from "@/lib/cart";
 import {
   COVERS,
   MAX_PAGES,
-  bookPriceCents,
   getSize,
-  priceLabel,
   type CoverId,
   type SizeId, MAX_QUANTITY } from "@/lib/catalog";
 import {
@@ -29,6 +28,8 @@ import {
   saveDesignToAccount,
   type SaveProgress, blankPagesNote } from "@/lib/book/cloud-save";
 import type { StudioDesign } from "@/lib/book/studio";
+import { usePriceSettings } from "@/lib/pricing/price-store";
+import { bookPriceLabel } from "@/lib/pricing/price-display";
 
 type Props = {
   open: boolean;
@@ -54,31 +55,49 @@ export function OrderBookDialog({
   onFillPages,
 }: Props) {
   const { user, ready } = useAuth();
+  const priceSettings = usePriceSettings();
   const addToCart = useAddToCart();
   const navigate = useNavigate();
-  const [size, setSize] = useState<SizeId>(design.sizeId ?? STUDIO_ORDER_SIZES[0]!);
+  const [size, setSize] = useState<SizeId>(design.sizeId && STUDIO_ORDER_SIZES.includes(design.sizeId) ? design.sizeId : STUDIO_ORDER_SIZES[0]!);
   const [cover, setCover] = useState<CoverId>(
     design.binding === "softcover" ? "softcover" : "hardcover",
   );
-  // Pre-select what the customer picked on a product page, when the editor can print it.
+  const [finish, setFinish] = useState<FinishId>(design.finish ?? DEFAULT_FINISH);
+  // Options stay folded away unless a stored value is missing or invalid.
+  const [editing, setEditing] = useState(false);
+  // Take what the customer picked on the product page, falling back to the book itself, then to defaults.
   useEffect(() => {
     if (!open) return;
-    try {
-      const choice = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; cover?: string; finish?: string; quantity?: number } | null;
-      if (choice?.finish === "gloss" || choice?.finish === "matte") setFinish(choice.finish);
-      if (typeof choice?.quantity === "number" && choice.quantity >= 1) setQuantity(Math.min(MAX_QUANTITY, Math.floor(choice.quantity)));
-      if (choice?.size && (STUDIO_ORDER_SIZES as string[]).includes(choice.size)) setSize(choice.size as SizeId);
-      if (choice?.cover === "softcover" || choice?.cover === "hardcover" || choice?.cover === "linen") setCover(choice.cover);
-    } catch {
-      /* no saved choice */
-    }
-  }, [open]);
-  const [finish, setFinish] = useState<FinishId>(design.finish ?? "gloss");
+    let stored = null;
+    try { stored = parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY)); } catch { /* no saved choice */ }
+    const r = resolveChoice({
+      stored: { size: design.sizeId, finish: design.finish, cover: design.binding === "softcover" ? "softcover" : "hardcover", ...stored },
+      orderable: STUDIO_ORDER_SIZES,
+      fallbackCover: design.binding === "softcover" ? "softcover" : "hardcover",
+      maxQuantity: MAX_QUANTITY,
+    });
+    setSize(r.size);
+    setCover(r.cover);
+    setFinish(r.finish);
+    setQuantity(r.quantity);
+    setEditing(r.missing.length > 0);
+  }, [open, design.sizeId, design.finish, design.binding]);
   const [quantity, setQuantity] = useState(1);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [busy, setBusy] = useState(false);
   const pages = printedPageCount(design.pages.length);
   const blank = blankPagesNote(design.pages.length);
+
+  const sizeObj = getSize(size);
+  const priceText = bookPriceLabel(priceSettings, { size, cover, pages: pages ?? 0 }, quantity);
+  const summaryLine = [
+    sizeObj ? `${sizeObj.dimensions}` : size,
+    COVERS.find((c) => c.id === cover)?.name ?? cover,
+    `${FINISHES.find((f) => f.id === finish)?.name ?? finish} finish`,
+    pages !== null ? `${pages} pages` : null,
+    quantity > 1 ? `${quantity} copies` : null,
+    pages !== null ? priceText : null,
+  ].filter(Boolean).join(" · ");
 
   const submitting = useRef(false);
   const submit = async () => {
@@ -124,10 +143,9 @@ export function OrderBookDialog({
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Order this book</DialogTitle>
+          <DialogTitle>Add to cart</DialogTitle>
           <DialogDescription>
-            Choose how it should be printed. We save your design and photos to your account, then
-            add it to your cart.
+            We save your design and photos to your account, then add the book to your cart.
           </DialogDescription>
         </DialogHeader>
 
@@ -138,42 +156,52 @@ export function OrderBookDialog({
           </p>
         ) : (
           <div className="space-y-5">
-            <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-medium">Size</legend>
-              {STUDIO_ORDER_SIZES.map((id) => {
-                const s = getSize(id)!;
-                return (
+            <div className="rounded-[4px] border border-border bg-card p-4">
+              <p className="text-sm" data-testid="order-summary">{summaryLine}</p>
+              <button type="button" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+                {editing ? "Done" : "Change"}
+              </button>
+            </div>
+            {editing && (
+              <div className="space-y-5">
+              <fieldset className="space-y-2">
+                <legend className="mb-1 text-sm font-medium">Size</legend>
+                {STUDIO_ORDER_SIZES.map((id) => {
+                  const s = getSize(id)!;
+                  return (
+                    <Choice
+                      key={id}
+                      name="size"
+                      checked={size === id}
+                      onChange={() => setSize(id)}
+                      title={`${s.name} · ${s.dimensions}`}
+                      detail={s.description}
+                      {...(bookPriceLabel(priceSettings, { size: id, cover, pages }) ? { price: bookPriceLabel(priceSettings, { size: id, cover, pages })! } : {})}
+                    />
+                  );
+                })}
+              </fieldset>
+              <fieldset className="space-y-2">
+                <legend className="mb-1 text-sm font-medium">Cover</legend>
+                {COVERS.map((c) => (
                   <Choice
-                    key={id}
-                    name="size"
-                    checked={size === id}
-                    onChange={() => setSize(id)}
-                    title={`${s.name} · ${s.dimensions}`}
-                    detail={s.description}
-                    price={priceLabel(bookPriceCents({ size: id, cover, pages }))}
+                    key={c.id}
+                    name="cover"
+                    checked={cover === c.id}
+                    onChange={() => setCover(c.id)}
+                    title={c.name}
+                    detail={c.description}
                   />
-                );
-              })}
-            </fieldset>
-            <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-medium">Cover</legend>
-              {COVERS.map((c) => (
-                <Choice
-                  key={c.id}
-                  name="cover"
-                  checked={cover === c.id}
-                  onChange={() => setCover(c.id)}
-                  title={c.name}
-                  detail={c.description}
-                />
-              ))}
-            </fieldset>
-            <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-medium">Finish</legend>
-              {FINISHES.map((f) => (
-                <Choice key={f.id} name="finish" checked={finish === f.id} onChange={() => setFinish(f.id)} title={f.name} detail={f.description} />
-              ))}
-            </fieldset>
+                ))}
+              </fieldset>
+              <fieldset className="space-y-2">
+                <legend className="mb-1 text-sm font-medium">Finish</legend>
+                {FINISHES.map((f) => (
+                  <Choice key={f.id} name="finish" checked={finish === f.id} onChange={() => setFinish(f.id)} title={f.name} detail={f.description} />
+                ))}
+              </fieldset>
+              </div>
+            )}
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium">Copies</span>
               <div className="flex items-center gap-1">
@@ -217,7 +245,7 @@ export function OrderBookDialog({
                 ? `Uploading photo ${Math.min(progress.done + 1, progress.total)} of ${progress.total}${progress.current ? ` (${progress.current.slice(0, 24)})` : ""}${progress.attempt ? `, try ${progress.attempt}` : ""}…`
                 : busy
                   ? "Saving…"
-                  : "Save and add to cart"}
+                  : "Add to cart"}
             </Button>
           )}
         </DialogFooter>

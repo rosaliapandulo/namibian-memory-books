@@ -1,12 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Trash2 } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { ArrowRight, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BookStudio } from "@/components/book/BookStudio";
-import { OrderBookDialog } from "@/components/book/OrderBookDialog";
-import { DesignGallery } from "@/components/book/DesignGallery";
+import { EditorSkeleton, PanelSkeleton } from "@/components/book/EditorSkeleton";
+import { createPanelLoader } from "@/lib/book/editor-panels";
 import { getDesignTemplate, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
 import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
 import { migrateStudio, padStudioPages, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
@@ -17,7 +16,17 @@ import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { STUDIO_ORDER_SIZES, printedPageCount, saveDesignToAccount } from "@/lib/book/cloud-save";
 import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-draft";
 import { loadLocalDraft, saveLocalDraft, startNewDraft, type PageLayout, type StoredDraft } from "@/lib/book/local-draft";
+import { StorageFullError, requestPersistence } from "@/lib/book/storage-quota";
 import { DraftsButton } from "@/components/book/DraftsButton";
+
+// The editor, the order dialog and the theme gallery are separate downloads: the editor starts loading
+// at the same time as the saved draft is read, and the other two are fetched when the browser is idle.
+const loadStudio = createPanelLoader(() => import("@/components/book/BookStudio"));
+const loadOrder = createPanelLoader(() => import("@/components/book/OrderBookDialog"));
+const loadGallery = createPanelLoader(() => import("@/components/book/DesignGallery"));
+const BookStudio = lazy(() => loadStudio.load().then((m) => ({ default: m.BookStudio })));
+const OrderBookDialog = lazy(() => loadOrder.load().then((m) => ({ default: m.OrderBookDialog })));
+const DesignGallery = lazy(() => loadGallery.load().then((m) => ({ default: m.DesignGallery })));
 
 export const Route = createFileRoute("/create")({
   validateSearch: (search: Record<string, unknown>): { occasion?: string; template?: string; blank?: boolean; fresh?: boolean } => ({
@@ -55,9 +64,13 @@ function CreateBookPage() {
   const [validationError, setValidationError] = useState("");
   const [saveStatus, setSaveStatus] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const loadFailed = useRef(false);
   const [studio, setStudio] = useState<StudioDesign | null>(null);
   const [cloudProjectId, setCloudProjectId] = useState<string | undefined>();
   const [orderOpen, setOrderOpen] = useState(false);
+  const [orderSeen, setOrderSeen] = useState(false);
+  /** The theme gallery opens over the editor, so the page, tool and undo history stay exactly where they were. */
+  const [themesOpen, setThemesOpen] = useState(false);
   const urls = useRef(new Set<string>());
   const { user } = useAuth();
 
@@ -84,10 +97,15 @@ function CreateBookPage() {
 
   // Restore a draft saved in this browser.
   useEffect(() => {
+    void loadStudio.preload();
     const activeUrls = urls.current;
     loadLocalDraft()
       .then((d) => { if (d) applyDraft(d); })
-      .catch(() => setSaveStatus("Your saved draft could not be loaded in this browser."))
+      .catch(() => {
+        // Never autosave over a draft we could not read: the empty editor would replace the real book.
+        loadFailed.current = true;
+        setSaveStatus("Your saved draft could not be loaded in this browser. Autosave is off so it is not overwritten. Reload the page to try again.");
+      })
       .finally(() => setLoaded(true));
     return () => {
       activeUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -130,6 +148,7 @@ function CreateBookPage() {
   }, [loaded, search.occasion, search.template, search.blank]);
 
   const persist = async (manual: boolean) => {
+    if (!manual && loadFailed.current) return;
     try {
       await saveLocalDraft({
         title, step, order, layouts,
@@ -138,9 +157,12 @@ function CreateBookPage() {
         photos: photos.map((p) => ({ id: p.id, name: p.name, file: p.file })),
         savedAt: new Date().toISOString(),
       });
-      if (manual) setSaveStatus(`Draft saved in this browser at ${new Date().toLocaleTimeString()}.`);
-    } catch {
-      setSaveStatus("Could not save your draft. Your browser may be out of space or in private mode.");
+      if (manual) {
+        setSaveStatus(`Draft saved in this browser at ${new Date().toLocaleTimeString()}.`);
+        void requestPersistence(); // asked after a deliberate save, not on page load
+      }
+    } catch (e) {
+      setSaveStatus(e instanceof StorageFullError ? e.message : "Could not save your draft. Your browser may be out of space or in private mode.");
     }
   };
 
@@ -176,6 +198,21 @@ function CreateBookPage() {
       setSaveStatus(`Saved in this browser only. Account save failed: ${err instanceof Error ? err.message : "unknown error"}`);
     }
   };
+
+  useEffect(() => {
+    if (!loaded) return;
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const warm = () => { void loadOrder.preload(); void loadGallery.preload(); };
+    if (ric) { const id = ric(warm, { timeout: 3000 }); return () => window.cancelIdleCallback?.(id); }
+    const timer = setTimeout(warm, 800);
+    return () => clearTimeout(timer);
+  }, [loaded]);
+  useEffect(() => {
+    if (!themesOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector('[role="dialog"][aria-label$="preview"]')) setThemesOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [themesOpen]);
 
   // Autosave so refreshing keeps the work: debounced (400 ms) so typing or dragging writes once,
   // and flushed straight away when the tab is hidden or closed.
@@ -222,7 +259,7 @@ function CreateBookPage() {
     setStudio((current) => current ? removeStudioPhoto(current, photo.id) : null);
   };
 
-  if (!loaded) return <section className="container-page py-16"><p role="status">Loading your draft…</p></section>;
+  if (!loaded) return <EditorSkeleton />;
 
   const useDesign = (t: DesignTemplate) => {
     if (!studio) return;
@@ -230,22 +267,36 @@ function CreateBookPage() {
       !window.confirm(`Apply "${t.name}"? Cover styling will change. Your title, photos, captions and interior pages are kept.`)) return;
     setStudio(selectCoverDesign(studio, t, themeId ?? studio.occasionId ?? "general", order));
     setStep("editor");
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (themesOpen) setThemesOpen(false);
+    else window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   if (step === "designs" && studio) {
-    return <DesignGallery currentId={studio.templateId} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} />;
+    return <Suspense fallback={<EditorSkeleton />}><DesignGallery currentId={studio.templateId} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} /></Suspense>;
   }
 
   if (step === "editor" && studio) {
     return <>
+      <Suspense fallback={<EditorSkeleton />}>
       <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
-      onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setStep("designs")} onAddPhotos={addPhotos} onOrder={() => setOrderOpen(true)}
+      onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setThemesOpen(true)} onAddPhotos={addPhotos} onOrder={() => { setOrderSeen(true); setOrderOpen(true); }}
       draftsSlot={<DraftsButton beforeSwitch={saveNow} onOpened={(d) => { applyDraft(d); setSaveStatus(`Opened "${d.studio?.front.title || d.title || "Untitled book"}".`); }} onNew={async () => { await saveNow(); await startNewDraft(); void navigate({ to: "/themes" }); }} />} />
+      </Suspense>
+      {themesOpen && <div role="dialog" aria-modal="true" aria-label="Choose a theme" className="fixed inset-0 z-[60] overflow-y-auto bg-background">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-2">
+          <p className="text-sm text-muted-foreground">Your book is kept. Close this to return to the same page.</p>
+          <Button variant="ghost" size="sm" onClick={() => setThemesOpen(false)}><X />Back to editor</Button>
+        </div>
+        <Suspense fallback={<div className="container-page py-8"><PanelSkeleton label="Opening themes" /></div>}>
+          <DesignGallery currentId={studio.templateId} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setThemesOpen(false)} />
+        </Suspense>
+      </div>}
+      {orderSeen && <Suspense fallback={null}>
       <OrderBookDialog open={orderOpen} onOpenChange={setOrderOpen} title={title} design={studio}
         photos={photos.map((p) => ({ id: p.id, file: p.file }))} cloudProjectId={cloudProjectId} onSaved={setCloudProjectId}
         onFillPages={(target) => setStudio((s) => s ? { ...s, pages: padStudioPages(s.pages, target) } : s)} />
+      </Suspense>}
     </>;
   }
 
@@ -288,7 +339,7 @@ function CreateBookPage() {
           <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {photos.map((photo) => (
               <li key={photo.id} className="min-w-0 overflow-hidden rounded-md border border-border bg-card">
-                <img src={photo.url} alt={photo.name} className="aspect-square w-full object-contain bg-muted" />
+                <img src={photo.url} alt={`Photo ${photos.indexOf(photo) + 1}`} width={320} height={320} loading="lazy" decoding="async" className="aspect-square w-full object-contain bg-muted" />
                 <div className="flex items-center gap-2 p-3">
                   <span className="min-w-0 flex-1 break-all text-sm">{photo.name}</span>
                   <Button variant="ghost" size="icon" aria-label={`Remove ${photo.name}`} title={`Remove ${photo.name}`} onClick={() => removePhoto(photo)}><Trash2 /></Button>

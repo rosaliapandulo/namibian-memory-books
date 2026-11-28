@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { autofillStudio, migrateStudio, newStudioPage, studioUsedImageIds } from "./studio";
 import { moveItem } from "./local-draft";
 import { addPreviewCartItem, placePreviewOrder, readPreviewCart, readPreviewOrders, removePreviewItem, setPreviewQuantity } from "@/lib/dev-auth";
-import { SHOP_PRODUCTS, BEST_SELLERS, getShopProduct } from "@/lib/shop";
+import { SHOP_PRODUCTS, POPULAR_BOOKS, getShopProduct } from "@/lib/shop";
 import { COVERS, SIZES } from "@/lib/catalog";
 import { STUDIO_ORDER_SIZES } from "./cloud-save";
 
@@ -46,7 +46,7 @@ describe("Reorganize pages", () => {
 describe("Shop catalogue", () => {
   it("only uses sizes and covers the editor, cart and order code understand", () => {
     for (const p of SHOP_PRODUCTS) expect(COVERS.map((c) => c.id)).toContain(p.cover);
-    expect(BEST_SELLERS.length).toBeGreaterThan(0);
+    expect(POPULAR_BOOKS.length).toBeGreaterThan(0);
     expect(getShopProduct("photo-hardcover-book")?.cover).toBe("hardcover");
     expect(getShopProduct("nope")).toBeUndefined();
   });

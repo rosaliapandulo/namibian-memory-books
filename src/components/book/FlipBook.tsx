@@ -49,6 +49,8 @@ type Props = {
   fallback?: ReactNode;
   /** Turn a few pages by itself while the book is on screen (home page). Stops at the first touch. */
   autoplay?: boolean;
+  /** With autoplay on, start the tour by itself (default). Set false to show the Play tour control but wait for the visitor. */
+  autoStart?: boolean;
   label?: string;
   className?: string;
   /** Sheet the book opens on (0 is the front cover). */
@@ -64,7 +66,7 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, fallback, autoplay = false, label = "Book preview", className, initialPosition = 0, onPositionChange, jump }: Props) {
+export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const pf = useRef<PageFlipApi | null>(null);
   const drawRef = useRef<((centre: number) => void) | null>(null);
@@ -180,7 +182,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
 
   /* The optional tour: a few pages turn by themselves while the book is on screen, then it waits. */
   useEffect(() => {
-    if (!autoplay || state !== "ready" || prefersReducedMotion() || !("IntersectionObserver" in window) || !hostRef.current) return;
+    if (!autoplay || !autoStart || state !== "ready" || prefersReducedMotion() || !("IntersectionObserver" in window) || !hostRef.current) return;
     const t = tour.current;
     t.on = true; t.step = 0; setTourOn(true);
     const tick = () => {
@@ -197,7 +199,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, label = "
     const onHide = () => { if (document.hidden) stopTour(); };
     document.addEventListener("visibilitychange", onHide);
     return () => { io.disconnect(); document.removeEventListener("visibilitychange", onHide); if (t.timer) clearTimeout(t.timer); t.on = false; };
-  }, [autoplay, state, stopTour]);
+  }, [autoplay, autoStart, state, stopTour]);
 
   const next = () => { stopTour(); pf.current?.flipNext(); };
   const prev = () => { stopTour(); pf.current?.flipPrev(); };

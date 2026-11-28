@@ -67,4 +67,13 @@ describe("FlipBook", () => {
     unmount();
     expect(engine.destroyed).toBe(true);
   });
+  it("autoplay with autoStart off shows a Play control and does not start the tour", async () => {
+    loader.loadPageFlip.mockResolvedValue(FakeEngine);
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} unobserve() {} });
+    window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as never;
+    render(<FlipBook design={design(4)} images={{}} autoplay autoStart={false} />);
+    const btn = await screen.findByRole("button", { name: /play tour/i });
+    expect(btn.getAttribute("aria-pressed")).toBe("false");
+    vi.unstubAllGlobals();
+  });
 });

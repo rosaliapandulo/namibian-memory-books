@@ -9,7 +9,7 @@ describe("clip art search", () => {
   });
 
   it("finds a place by a word in its name or tags, ignoring case", () => {
-    expect(searchClipart("ELEPHANT").namibia.map((c) => c.id)).toEqual(["elephant"]);
+    expect(searchClipart("ELEPHANT").namibia.map((c) => c.id)).toEqual(["elephant", "open-african-safari"]);
     expect(searchClipart("luderitz").namibia.map((c) => c.id)).toEqual(["ghost-house"]);
     expect(searchClipart("desert").namibia.map((c) => c.id)).toEqual(expect.arrayContaining(["dunes", "dead-tree", "welwitschia"]));
   });
@@ -25,7 +25,7 @@ describe("clip art search", () => {
   });
 
   it("limits to a category", () => {
-    expect(searchClipart("", "wildlife").namibia.map((c) => c.id)).toEqual(["elephant", "oryx", "flamingo", "ostrich", "meerkat", "cheetah", "giraffe", "zebra", "fish-eagle", "kudu", "lion", "rhino", "line-oryx"]);
+    expect(searchClipart("", "wildlife").namibia.map((c) => c.id)).toEqual(["elephant", "oryx", "flamingo", "ostrich", "meerkat", "cheetah", "giraffe", "zebra", "fish-eagle", "kudu", "lion", "rhino", "open-african-safari", "line-oryx"]);
     expect(searchClipart("national animal").namibia.map((c) => c.id)).toEqual(["oryx"]);
     expect(searchClipart("", "wildlife").shapes).toHaveLength(0);
     expect(searchClipart("", "shapes").namibia).toHaveLength(0);

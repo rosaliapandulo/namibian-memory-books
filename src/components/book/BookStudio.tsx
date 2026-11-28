@@ -4,20 +4,31 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { StudioCoverDisplay, StudioCoverView, StudioPageView, type CoverElement } from "./StudioBook";
-import { LayoutLibrary } from "./LayoutLibrary";
-import { ReorganizePages } from "./ReorganizePages";
-import { CoachMarks } from "./CoachMarks";
 import { SpineEditor, spineAppearance } from "./SpineEditor";
 import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
-import { BookPhotoPicker } from "./BookPhotoPicker";
 import { addStudioPhotoAt, autofillStudio, AUTOFILL_STYLES, studioUsedImageIds, type AutofillStyle } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
-import { NamibiaClipart } from "./NamibiaClipart";
-import { CLIPART_CATEGORIES, clipartCategoryForTheme, isNamibiaClipart, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
+import { isNamibiaClipart, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
+import { createPanelLoader } from "@/lib/book/editor-panels";
+import { PanelSkeleton } from "./EditorSkeleton";
+import { newTextColourFor } from "@/lib/book/readable-colour";
+// Heavy panels load the first time they are opened, not with the editor.
+const loadLayoutLibrary = createPanelLoader(() => import("./LayoutLibrary"));
+const loadReorganize = createPanelLoader(() => import("./ReorganizePages"));
+const loadCoachMarks = createPanelLoader(() => import("./CoachMarks"));
+const loadPhotoPicker = createPanelLoader(() => import("./BookPhotoPicker"));
+const loadPhoneUpload = createPanelLoader(() => import("./PhoneUploadDialog"));
+const loadClipartPicker = createPanelLoader(() => import("./ClipartPicker"));
+const LayoutLibrary = lazy(() => loadLayoutLibrary.load().then((m) => ({ default: m.LayoutLibrary })));
+const ReorganizePages = lazy(() => loadReorganize.load().then((m) => ({ default: m.ReorganizePages })));
+const CoachMarks = lazy(() => loadCoachMarks.load().then((m) => ({ default: m.CoachMarks })));
+const BookPhotoPicker = lazy(() => loadPhotoPicker.load().then((m) => ({ default: m.BookPhotoPicker })));
+const PhoneUploadDialog = lazy(() => loadPhoneUpload.load().then((m) => ({ default: m.PhoneUploadDialog })));
+const ClipartPicker = lazy(() => loadClipartPicker.load().then((m) => ({ default: m.ClipartPicker })));
 const FlipBook = lazy(() => import("./FlipBook").then((m) => ({ default: m.FlipBook })));
 import { PHOTO_BORDERS } from "@/lib/book/photo-borders";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
@@ -59,44 +70,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return <div className="space-y-2"><Label className="text-xs text-muted-foreground">{label}{children}</Label></div>;
 }
 
-/** Art style of a clip art piece, read from its id prefix. */
-const CLIPART_STYLES = [{ id: "all", name: "All styles" }, { id: "two", name: "Two-tone" }, { id: "sticker", name: "Sticker" }, { id: "watercolour", name: "Watercolour" }, { id: "line", name: "Line art" }, { id: "open", name: "Open source" }] as const;
-type ClipartStyleFilter = (typeof CLIPART_STYLES)[number]["id"];
-const clipartStyleOf = (id: string): Exclude<ClipartStyleFilter, "all"> => id.startsWith("open-") ? "open" : id.startsWith("st-") ? "sticker" : id.startsWith("wc-") ? "watercolour" : id.startsWith("line-") ? "line" : "two";
-
-/** Clip-art chooser shared by the cover and interior-page panels. */
-function ClipartPicker({ current, onPick, themeId }: { current?: string | undefined; onPick: (d: CoverDecoration) => void; themeId?: string | undefined }) {
-  const [query, setQuery] = useState("");
-  // Opens on the category that matches the book's theme (baby, wedding, travel...); "All" is one tap away.
-  const [category, setCategory] = useState<ClipartCategory>(clipartCategoryForTheme(themeId));
-  const [artStyle, setArtStyle] = useState<ClipartStyleFilter>("all");
-  // Typing a search looks in every category, so a chip left selected never hides what the customer asked for.
-  const searching = query.trim().length > 0;
-  // Open-source work is a separate library across themes, so its filter should find it from any category.
-  const searched = searchClipart(query, searching || artStyle === "open" ? "all" : category);
-  const found = { ...searched, namibia: searched.namibia.filter((c) => artStyle === "all" || clipartStyleOf(c.id) === artStyle) };
-  const empty = !found.namibia.length && !found.shapes.length;
-  return <div className="space-y-3">
-    <input type="search" aria-label="Search clip art" placeholder="Search: elephant, dunes, heart…" value={query} onChange={(e) => setQuery(e.target.value)}
-      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground" />
-    <div role="group" aria-label="Clip art categories" className="flex flex-wrap gap-1.5">
-      {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={!searching && category === c.id} onClick={() => { setQuery(""); setCategory(c.id); }}
-        className={cn("rounded-full border px-3 py-1 text-xs", category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
-    </div>
-    <div role="group" aria-label="Clip art styles" className="flex flex-wrap gap-1.5">
-      {CLIPART_STYLES.map((st) => <button key={st.id} type="button" aria-pressed={artStyle === st.id} onClick={() => { setArtStyle(st.id); if (st.id === "open") setCategory("all"); }}
-        className={cn("rounded-md border px-2.5 py-1 text-[11px]", artStyle === st.id ? "border-foreground bg-secondary font-medium text-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{st.name}</button>)}
-    </div>
-    {!!found.namibia.length && <div className="grid grid-cols-2 gap-2">{found.namibia.map((c) => <button key={c.id} type="button" aria-label={`${c.name} clip art`} aria-pressed={current === c.id} title={c.name}
-      className={cn("flex min-w-0 flex-col items-center gap-1 rounded-md border bg-card p-1.5 transition-colors hover:border-foreground/40", current === c.id ? "border-primary ring-2 ring-primary" : "border-border")} onClick={() => onPick(c.id)}>
-      <span className="flex aspect-square w-full items-center justify-center rounded bg-[#f8f2e8]"><NamibiaClipart id={c.id} className="size-[76px]" style={{ color: "var(--studio-terracotta)" }} /></span>
-      <span className="line-clamp-2 w-full whitespace-normal text-center text-[9px] leading-tight text-muted-foreground">{c.name}</span></button>)}</div>}
-    {!!found.shapes.length && <div className="flex flex-wrap gap-2">{found.shapes.map((d) => <Button key={d} size="sm" variant={current === d ? "secondary" : "outline"} aria-pressed={current === d} onClick={() => onPick(d)} className="capitalize">{d}</Button>)}</div>}
-    {searching && !empty && <p role="status" className="text-xs text-muted-foreground">Showing matches from every category. Tap a category to browse it.</p>}
-    {empty && <p role="status" className="text-sm text-muted-foreground">Nothing matches “{query}”. Try a place such as Etosha, or a word like tree or heart.</p>}
-  </div>;
-}
-
 /** Flip and opacity for a selected clip art item (shared by the cover and interior panels). */
 function ClipartLook({ item, patch }: { item: CoverItem; patch: (p: Partial<CoverItem>) => void }) {
   const opacity = Math.round((item.opacity ?? 1) * 100);
@@ -130,8 +103,18 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const thumbnailGesture = useRef<{ x: number; y: number; scroll: number; moved: boolean } | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
   const [photoTarget, setPhotoTarget] = useState<{ cover?: "front" | "back"; itemId?: string; pageId?: string; slot?: number; point?: { x: number; y: number } } | null>(null);
+  const [phoneUploadOpen, setPhoneUploadOpen] = useState(false);
   const [tool, setTool] = useState<"product" | "design" | "text" | "background" | "border" | "clipart" | "photos" | "layouts">("design");
   const [preview, setPreview] = useState(false);
+  // Work that is not needed for the first paint (tips, photo picker, panels) waits until the browser is idle.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const warm = () => { setIdle(true); for (const l of [loadPhotoPicker, loadLayoutLibrary, loadClipartPicker, loadReorganize, loadCoachMarks]) void l.preload(); };
+    if (ric) { const id = ric(warm, { timeout: 1500 }); return () => window.cancelIdleCallback?.(id); }
+    const t = setTimeout(warm, 300);
+    return () => clearTimeout(t);
+  }, []);
   // Book view: the same book as a page-turning flip book. Editing is paused there so dragging can never turn a page.
   const [bookView, setBookView] = useState(false);
   const [jump, setJump] = useState({ to: 0, id: 0 });
@@ -215,7 +198,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     else if (selectedItem?.kind === "photo") patchItem({ crop });
     else if (coverEl === "photo") updateCover({ crop });
   };
-  const addItem = (kind: CoverItem["kind"], extra: Partial<CoverItem> = {}) => { const item = newCoverItem(kind, extra); setCover(addCoverItem(cover, item)); setCoverEl(`item:${item.id}`); setTool("design"); };
+  const addItem = (kind: CoverItem["kind"], extra: Partial<CoverItem> = {}) => { const item = newCoverItem(kind, kind === "text" ? { colour: newTextColourFor(design, coverKey), ...extra } : extra); setCover(addCoverItem(cover, item)); setCoverEl(`item:${item.id}`); setTool("design"); };
   const updatePage = (patch: Partial<BookPageData>) => {
     if (!page) return;
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
@@ -231,7 +214,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   };
   const addPageText = () => {
     if (!page) return;
-    const item = newCoverItem("text", { x: 15, y: 72, w: 70, h: 14 });
+    const item = newCoverItem("text", { x: 15, y: 72, w: 70, h: 14, colour: newTextColourFor(design, "page", page) });
     setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool("design");
   };
   const applyLayout = (id: LayoutId) => {
@@ -332,9 +315,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   };
 
   return <section className="studio border-t border-border bg-background">
-    <CoachMarks />
-    {reorganize && <ReorganizePages design={design} images={images} onChange={(pages) => commit({ ...design, pages })} onOpenPage={(i) => { setReorganize(false); selectSection("pages", i); }} onClose={() => setReorganize(false)} />}
-    <BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} />
+    {idle && <Suspense fallback={null}><CoachMarks /></Suspense>}
+    {reorganize && <Suspense fallback={<PanelSkeleton label="Opening your pages" overlay />}><ReorganizePages design={design} images={images} onChange={(pages) => commit({ ...design, pages })} onOpenPage={(i) => { setReorganize(false); selectSection("pages", i); }} onClose={() => setReorganize(false)} /></Suspense>}
+    {idle && <Suspense fallback={null}><BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} /></Suspense>}
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-3 md:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <Button variant="ghost" size="icon" aria-label="Back to photos" title="Back to photos" onClick={onBack}><ArrowLeft /></Button>
@@ -400,7 +383,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             </dl>
             <Button variant="outline" className="w-full" onClick={onDesigns}><Shapes />Change theme</Button>
             {onOrder && <Button className="w-full" onClick={() => { if (needsNetwork("Ordering")) return; onOrder(); }}><ShoppingBag />Add to cart</Button>}
-          </div> : tool === "layouts" && section === "pages" && page ? <LayoutLibrary selectedId={page.layoutId} pageNumber={currentIndex + 1} onApply={applyLayout} /> : tool === "photos" ? <div className="space-y-4">
+          </div> : tool === "layouts" && section === "pages" && page ? <Suspense fallback={<PanelSkeleton label="Opening layouts" />}><LayoutLibrary selectedId={page.layoutId} pageNumber={currentIndex + 1} onApply={applyLayout} /></Suspense> : tool === "photos" ? <div className="space-y-4">
             <h2 className="text-2xl">Your photographs</h2>
             <div className="flex items-center gap-2">
               <div className="flex flex-1 rounded-md border border-border p-0.5 text-xs" role="tablist" aria-label="Show photos">
@@ -417,7 +400,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               <Button size="sm" variant="ghost" className="w-full" disabled={!order.length || !design.pages.length} title="Take every photo off the pages and lay them out again in photo order. Captions, layouts and clip art stay." onClick={() => runAutofill("rearrange")}>Re-arrange all photos</Button>
               <p className="text-[11px] text-muted-foreground">Autofill keeps your photos where they are. Re-arrange lays them all out again in order, and Undo brings your pages back.</p>
             </div>
-            <p className="text-xs text-muted-foreground">{photos.length} photos · {section === "pages" ? slot !== null ? `Page ${currentIndex + 1}, photo ${slot + 1}` : "No photo slot selected" : section === "front" ? "Front cover photograph" : "Back cover photograph"}</p>
+            {onAddPhotos && <Button size="sm" variant="outline" className="w-full" onClick={() => setPhoneUploadOpen(true)}>From your phone</Button>}
+            {onAddPhotos && phoneUploadOpen && <Suspense fallback={null}><PhoneUploadDialog open={phoneUploadOpen} onOpenChange={setPhoneUploadOpen} onAddPhotos={onAddPhotos} /></Suspense>}
+            <p className="text-xs text-muted-foreground">{photos.length} photos ·{section === "pages" ? slot !== null ? `Page ${currentIndex + 1}, photo ${slot + 1}` : "No photo slot selected" : section === "front" ? "Front cover photograph" : "Back cover photograph"}</p>
             <div className="grid grid-cols-3 gap-2">
               {order.filter((id) => photoFilter === "all" || (photoFilter === "used") === usedIds.has(id)).map((id) => {
                 const index = order.indexOf(id);
@@ -429,7 +414,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                     disabled={section === "pages" && slot === null} onClick={() => {
                       if (section === "pages" && page && slot !== null) commit(placeStudioPhoto(design, id, page.id, slot));
                       else { updateCover({ imageId: id, style: cover.style === "minimal" ? "editorial" : cover.style }); }
-                    }}><img src={photo.url} alt={photo.name} className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}</Button>
+                    }}><img src={photo.url} alt={`Photo ${photos.indexOf(photo) + 1}`} width={160} height={160} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}</Button>
                   <div className="mt-1 flex justify-center">
                     <Button size="icon-sm" variant="ghost" aria-label={`Move ${photo.name} up`} title="Earlier in photo strip" disabled={index === 0} onClick={() => { onOrderChange(moveItem(order, index, index - 1)); }}><ChevronLeft /></Button>
                     <Button size="icon-sm" variant="ghost" aria-label={`Move ${photo.name} down`} title="Later in photo strip" disabled={index === order.length - 1} onClick={() => { onOrderChange(moveItem(order, index, index + 1)); }}><ChevronRight /></Button>
@@ -466,7 +451,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 </>}
                 {it.kind === "photo" && <>
                   <div className="grid grid-cols-3 gap-2">{order.map((id) => { const photo = photos.find((p) => p.id === id); if (!photo) return null; const active = it.imageId === id;
-                    return <Button key={id} variant="ghost" className={cn("relative h-auto w-full overflow-hidden rounded p-0", active && "ring-2 ring-primary")} aria-label={`Put ${photo.name} in this frame`} aria-pressed={active} onClick={() => patchItem({ imageId: id, crop: { x: 50, y: 50, zoom: 1 } })}><img src={photo.url} alt={photo.name} className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}</Button>; })}</div>
+                    return <Button key={id} variant="ghost" className={cn("relative h-auto w-full overflow-hidden rounded p-0", active && "ring-2 ring-primary")} aria-label={`Put ${photo.name} in this frame`} aria-pressed={active} onClick={() => patchItem({ imageId: id, crop: { x: 50, y: 50, zoom: 1 } })}><img src={photo.url} alt={`Photo ${photos.indexOf(photo) + 1}`} width={160} height={160} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}</Button>; })}</div>
                   {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload a photo<input type="file" accept="image/*" className="sr-only" aria-label="Upload a photo into this frame" onChange={(e) => { const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/")); e.target.value = ""; const [id] = onAddPhotos(files); if (id) patchItem({ imageId: id, crop: { x: 50, y: 50, zoom: 1 } }); else setNotice("Please choose an image file."); }} /></Label>}
                   {it.imageId && <PhotoAdjustments onStart={() => setPhotoMode("crop")} />}
                   <PhotoFrameControls frame={it} onChange={frame => patchItem(frame)} onReset={() => patchItem({ x: 30, y: 35, w: 40, h: 30, rotation: 0, crop: { x: 50, y: 50, zoom: 1 } })} />
@@ -474,7 +459,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   {it.imageId && <Button variant="ghost" size="sm" onClick={() => patchItem({ imageId: null })}><X />Clear photo</Button>}
                 </>}
                 {it.kind === "decoration" && <>
-                  <div><Label className="text-xs text-muted-foreground">Shape or Namibian clip art</Label><div className="mt-2"><ClipartPicker current={it.decoration} themeId={design.occasionId} onPick={(d) => patchItem({ decoration: d })} /></div></div>
+                  <div><Label className="text-xs text-muted-foreground">Shape or Namibian clip art</Label><div className="mt-2"><Suspense fallback={<PanelSkeleton label="Opening clip art" />}><ClipartPicker current={it.decoration} themeId={design.occasionId} onPick={(d) => patchItem({ decoration: d })} /></Suspense></div></div>
                   <div><Label className="text-xs text-muted-foreground">Colour</Label>{colours}</div>
                   <ClipartLook item={it} patch={patchItem} />
                 </>}
@@ -501,7 +486,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 {heading("Cover photograph")}
                 <p className="text-xs text-muted-foreground">Choose one of your photos, or upload a new one.</p>
                 <div className="grid grid-cols-3 gap-2">{order.map((id) => { const photo = photos.find((p) => p.id === id); if (!photo) return null; const active = cover.imageId === id;
-                  return <Button key={id} variant="ghost" className={cn("relative h-auto w-full overflow-hidden rounded p-0", active && "ring-2 ring-primary")} aria-label={`Use ${photo.name} on cover`} aria-pressed={active} onClick={() => updateCover({ imageId: id, style: cover.style === "minimal" ? "editorial" : cover.style })}><img src={photo.url} alt={photo.name} className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}</Button>; })}</div>
+                  return <Button key={id} variant="ghost" className={cn("relative h-auto w-full overflow-hidden rounded p-0", active && "ring-2 ring-primary")} aria-label={`Use ${photo.name} on cover`} aria-pressed={active} onClick={() => updateCover({ imageId: id, style: cover.style === "minimal" ? "editorial" : cover.style })}><img src={photo.url} alt={`Photo ${photos.indexOf(photo) + 1}`} width={160} height={160} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}</Button>; })}</div>
                 {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload a new photo
                   <input type="file" accept="image/*" className="sr-only" aria-label="Upload a new cover photo" onChange={(e) => { const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/")); e.target.value = ""; const [id] = onAddPhotos(files); if (id) updateCover({ imageId: id, style: cover.style === "minimal" ? "editorial" : cover.style }); else setNotice("Please choose an image file."); }} /></Label>}
                 {cover.style === "minimal" && <p className="text-[11px] text-muted-foreground">Choosing a photo switches the Minimal cover to Editorial so the photo can show.</p>}
@@ -560,7 +545,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 </div>
               </> : pageItem ? <>
                 <p className="text-xs text-muted-foreground">Drag it on the page to move it, and drag the round corner handle to resize. Choose another picture below to exchange it.</p>
-                <ClipartPicker current={pageItem.decoration} onPick={(d) => patchPageItem({ decoration: d })} />
+                <Suspense fallback={<PanelSkeleton label="Opening clip art" />}><ClipartPicker current={pageItem.decoration} onPick={(d) => patchPageItem({ decoration: d })} /></Suspense>
                 <div><Label className="text-xs text-muted-foreground">Colour</Label><div className="mt-2 flex flex-wrap gap-2">{CAPTION_COLOUR_SWATCHES.map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} clip art colour`} aria-pressed={pageItem.colour === c.id} className={cn("studio-swatch border border-border", pageItem.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => patchPageItem({ colour: c.id })} />)}</div></div>
                 <ClipartLook item={pageItem} patch={patchPageItem} />
                 <Field label={`Size (${Math.round(pageItem.w)}%)`}><input aria-label="Clip art size" type="range" min={6} max={90} step={1} value={pageItem.w} className="mt-2 w-full accent-primary" onChange={(e) => patchPageItem({ w: Number(e.target.value), h: Number(e.target.value) })} /></Field>
@@ -573,7 +558,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 </div>
               </> : <>
                 <Button variant="outline" size="sm" className="w-full" onClick={addPageText}><Type />Add a text box</Button>
-                <ClipartPicker themeId={design.occasionId} onPick={addPageClip} />
+                <Suspense fallback={<PanelSkeleton label="Opening clip art" />}><ClipartPicker themeId={design.occasionId} onPick={addPageClip} /></Suspense>
                 {!!page.items?.length && <p className="text-[11px] text-muted-foreground">Tap any text box or clip art on the page to move, resize, change or remove it.</p>}
               </>}
             </div>

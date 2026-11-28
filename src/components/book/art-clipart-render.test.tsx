@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { NamibiaClipart } from "./NamibiaClipart";
@@ -22,12 +24,25 @@ describe("watercolour, line art and sticker clip art", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("draws every piece as an svg with several shapes", () => {
-    for (const c of ART_CLIPART) {
+  it("draws every drawn piece as an svg with several shapes", () => {
+    for (const c of ART_CLIPART.filter((p) => !p.id.startsWith("open-"))) {
       const { container, unmount } = render(<NamibiaClipart id={c.id} />);
       const svg = container.querySelector("svg");
       expect(svg, c.id).not.toBeNull();
       expect(svg!.querySelectorAll("path, circle, ellipse, rect, polygon, line").length, c.id).toBeGreaterThan(1);
+      unmount();
+    }
+  });
+
+  it("shows each imported open-licence piece as one image whose file exists", () => {
+    const imported = ART_CLIPART.filter((p) => p.id.startsWith("open-"));
+    expect(imported.length).toBeGreaterThan(0);
+    for (const c of imported) {
+      const { container, unmount } = render(<NamibiaClipart id={c.id} />);
+      const images = container.querySelectorAll("svg image");
+      expect(images.length, c.id).toBe(1);
+      const href = images[0]!.getAttribute("href") ?? "";
+      expect(existsSync(join(process.cwd(), "public", href)), `${c.id} file ${href}`).toBe(true);
       unmount();
     }
   });
