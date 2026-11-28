@@ -20,10 +20,15 @@ import {
   getSize,
 } from "@/lib/catalog";
 import { usePriceSettings } from "@/lib/pricing/price-store";
-import { cartPricing, lineUnitCents, type GiftCard } from "@/lib/pricing/pricing-model";
+import { cartPricing, lineUnitCents } from "@/lib/pricing/pricing-model";
 import { bookPriceLabel, deliveryPriceLabel, moneyLabel } from "@/lib/pricing/price-display";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import { placeOrder } from "@/lib/orders.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { CodeField } from "@/components/site/CartCodes";
+import { OrderPlaced, type PlacedOrder } from "@/components/site/OrderPlaced";
+import { useCartCodes } from "@/lib/shop/use-cart-codes";
+import { buildDiscountNote, parseDiscountNote } from "@/lib/shop/discount-note";
 import { AUTH_BYPASS, placePreviewOrder, restorePreviewCartItem, type PreviewCartItem } from "@/lib/dev-auth";
 import { blankPagesNote, loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
 
@@ -60,11 +65,7 @@ function CartPage() {
   const saved = useSavedForLater(user?.id);
   const [savedBusy, setSavedBusy] = useState<string | null>(null);
   const priceSettings = usePriceSettings();
-  const [couponInput, setCouponInput] = useState("");
-  const [couponCode, setCouponCode] = useState("");
-  const [giftInput, setGiftInput] = useState("");
-  const [giftCard, setGiftCard] = useState<GiftCard | undefined>(undefined);
-  const [giftError, setGiftError] = useState("");
+  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
 
   /** Takes a book out of the order but keeps it in this list; it stays in My books. */
   const saveForLater = async (item: NonNullable<typeof cart.data>[number]) => {
@@ -102,6 +103,23 @@ function CartPage() {
   };
   const savedList = <SavedForLater items={saved.items} busyId={savedBusy} onMove={(i) => void moveToCart(i)} onDrop={(i) => saved.drop(i.projectId)} />;
 
+  const items = (cart.data ?? []).filter((i) => i.projects);
+  const priceLines = items.map((i) => ({
+    size: i.projects!.size,
+    cover: i.projects!.cover_type,
+    pages: i.projects!.page_count,
+    quantity: i.quantity,
+  }));
+  // Prices come only from the admin's settings; with none set the order is a quote request and shows no amounts.
+  const pricing = cartPricing(priceSettings, priceLines, delivery);
+  // Coupon and gift card amounts always come from the shop server checks, never from this browser's copy.
+  const codes = useCartCodes(pricing.subtotalCents - pricing.bulkDiscountCents, pricing.deliveryCents, pricing.complete && items.length > 0);
+  const couponCents = pricing.complete ? codes.coupon.cents : 0;
+  const giftCents = pricing.complete ? codes.gift.cents : 0;
+  const totalCents = pricing.totalCents - couponCents - giftCents;
+
+  if (placed) return <OrderPlaced order={placed} />;
+
   if (cart.isLoading) {
     return (
       <div className="container-page flex justify-center py-24">
@@ -109,7 +127,6 @@ function CartPage() {
       </div>
     );
   }
-  const items = (cart.data ?? []).filter((i) => i.projects);
   if (items.length === 0) {
     return (
       <section className="container-page py-16">
@@ -130,23 +147,6 @@ function CartPage() {
     );
   }
 
-  const priceLines = items.map((i) => ({
-    size: i.projects!.size,
-    cover: i.projects!.cover_type,
-    pages: i.projects!.page_count,
-    quantity: i.quantity,
-  }));
-  // Prices come only from the admin's settings; with none set the order is a quote request and shows no amounts.
-  const pricing = cartPricing(priceSettings, priceLines, delivery, { ...(couponCode ? { coupon: couponCode } : {}), ...(giftCard ? { giftCard } : {}) });
-  const applyGiftCode = () => {
-    const code = giftInput.trim().toUpperCase();
-    const found = (priceSettings.giftCards ?? []).find((g) => g.code === code);
-    if (!code) { setGiftCard(undefined); setGiftError(""); return; }
-    if (!found) { setGiftCard(undefined); setGiftError("That gift card code is not recognised."); return; }
-    setGiftCard(found);
-    setGiftError("");
-  };
-
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -156,12 +156,14 @@ function CartPage() {
       if (AUTH_BYPASS) {
         const preview = placePreviewOrder({
           deliveryMethod: delivery, recipientName: get("recipientName"), phone: get("phone"),
-          subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents: pricing.totalCents,
+          subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents,
+          discounts: { bulkCents: pricing.bulkDiscountCents, ...(couponCents > 0 ? { coupon: { code: codes.coupon.code, cents: couponCents } } : {}), ...(giftCents > 0 ? { giftCard: { code: codes.gift.code, cents: giftCents } } : {}) },
           lines: items.map((i, n) => ({ title: i.projects!.title, size: i.projects!.size, cover: i.projects!.cover_type, pages: i.projects!.page_count, quantity: i.quantity, lineTotalCents: pricing.complete ? (lineUnitCents(priceSettings, priceLines[n]!) ?? 0) * i.quantity : 0 })),
         });
-        toast.success(`Preview order ${preview.orderNumber} placed. Nothing was charged. A real order would now wait for payment by transfer.`);
+        // Preview keeps the amounts in this browser only: no coupon use or gift card balance is taken.
+        const noteDiscounts = parseDiscountNote(buildDiscountNote({ bulkCents: pricing.bulkDiscountCents, ...(couponCents > 0 ? { coupon: { code: codes.coupon.code, cents: couponCents } } : {}), ...(giftCents > 0 ? { giftCard: { code: codes.gift.code, cents: giftCents } } : {}) }));
+        setPlaced({ orderNumber: preview.orderNumber, preview: true, quote: !pricing.complete, amounts: pricing.complete ? { subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents, discounts: noteDiscounts } : null });
         await cart.refetch();
-        navigate({ to: "/orders" });
         return;
       }
       const result = await placeOrder({
@@ -176,10 +178,18 @@ function CartPage() {
           region: get("region"),
           postalCode: get("postalCode"),
           notes: get("notes"),
+          ...(pricing.complete && codes.coupon.code ? { coupon: codes.coupon.code } : {}),
+          ...(pricing.complete && codes.gift.code ? { giftCardCode: codes.gift.code } : {}),
         },
       });
-      toast.success(`Order ${result.orderNumber} placed. We will send you our bank details to pay by transfer.`);
-      navigate({ to: "/orders" });
+      // The shop worked out the final amounts when it placed the order: read them back rather than trusting this screen.
+      const { data: stored } = await supabase.from("orders").select("subtotal_cents, delivery_cents, total_cents, customer_notes").eq("id", result.orderId).maybeSingle();
+      const quote = !!stored && stored.subtotal_cents === 0 && stored.total_cents === 0;
+      setPlaced({
+        orderNumber: result.orderNumber, preview: false, quote,
+        amounts: stored && !quote ? { subtotalCents: stored.subtotal_cents, deliveryCents: stored.delivery_cents, totalCents: stored.total_cents, discounts: parseDiscountNote(stored.customer_notes) } : null,
+      });
+      await cart.refetch();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not place the order");
     } finally {
@@ -367,30 +377,16 @@ function CartPage() {
               <dl className="mt-4 space-y-2 text-sm">
                 <Row label="Subtotal" value={moneyLabel(pricing.subtotalCents)} />
                 {pricing.bulkDiscountCents > 0 && <Row label="Bulk discount" value={`- ${moneyLabel(pricing.bulkDiscountCents)}`} />}
-                {pricing.couponDiscountCents > 0 && <Row label={`Coupon ${couponCode.toUpperCase()}`} value={`- ${moneyLabel(pricing.couponDiscountCents)}`} />}
+                {couponCents > 0 && <Row label={`Coupon ${codes.coupon.code}`} value={`- ${moneyLabel(couponCents)}`} />}
                 <Row label="Delivery" value={pricing.deliveryCents ? moneyLabel(pricing.deliveryCents) : "Free"} />
-                {pricing.giftCardCents > 0 && <Row label="Gift card" value={`- ${moneyLabel(pricing.giftCardCents)}`} />}
+                {giftCents > 0 && <Row label={`Gift card ${codes.gift.code}`} value={`- ${moneyLabel(giftCents)}`} />}
                 <div className="border-t border-border pt-2">
-                  <Row label="Total" value={moneyLabel(pricing.totalCents)} strong />
+                  <Row label={giftCents > 0 ? "Still to pay" : "Total"} value={moneyLabel(totalCents)} strong />
                 </div>
               </dl>
-              <div className="mt-4 space-y-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="couponCode">Coupon code</Label>
-                  <div className="flex gap-2">
-                    <Input id="couponCode" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} autoComplete="off" />
-                    <Button type="button" variant="outline" onClick={() => setCouponCode(couponInput.trim())}>Apply coupon</Button>
-                  </div>
-                  {pricing.couponError && <p role="alert" className="text-sm text-destructive">{pricing.couponError}</p>}
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="giftCardCode">Gift card code</Label>
-                  <div className="flex gap-2">
-                    <Input id="giftCardCode" value={giftInput} onChange={(e) => setGiftInput(e.target.value)} autoComplete="off" />
-                    <Button type="button" variant="outline" onClick={applyGiftCode}>Apply gift card</Button>
-                  </div>
-                  {giftError && <p role="alert" className="text-sm text-destructive">{giftError}</p>}
-                </div>
+              <div className="mt-6 space-y-4">
+                <CodeField id="couponCode" label="Coupon code" applyLabel="Apply" state={codes.coupon} onApply={(c) => void codes.applyCoupon(c)} onRemove={codes.removeCoupon} />
+                <CodeField id="giftCardCode" label="Gift card code" applyLabel="Apply" state={codes.gift} onApply={(c) => void codes.applyGift(c)} onRemove={codes.removeGift} />
               </div>
             </>
           ) : (

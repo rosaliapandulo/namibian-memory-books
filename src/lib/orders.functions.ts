@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PRICES_CONFIRMED, orderTotals, DELIVERY_OPTIONS, NAMIBIA_REGIONS, printedPagesFor } from "@/lib/catalog";
 import { logServerError } from "@/lib/server-log";
 import { isAvailablePaymentMethod } from "@/lib/payments/methods";
+import { discountRows, parseDiscountNote } from "@/lib/shop/discount-note";
 import type { OrderEmailKind } from "@/lib/notifications/templates";
 
 const placeOrderInput = z
@@ -231,7 +232,7 @@ async function emailOrder(kind: OrderEmailKind, orderId: string): Promise<{ sent
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin
       .from("orders")
-      .select("order_number, email, recipient_name, total_cents, delivery_method, order_items(title, size, cover_type, page_count, quantity)")
+      .select("order_number, email, recipient_name, total_cents, delivery_method, customer_notes, order_items(title, size, cover_type, page_count, quantity)")
       .eq("id", orderId)
       .maybeSingle();
     if (!order) return { sent: false, reason: "Order not found." };
@@ -245,6 +246,7 @@ async function emailOrder(kind: OrderEmailKind, orderId: string): Promise<{ sent
       orderNumber: order.order_number,
       recipientName: order.recipient_name,
       totalCents: PRICES_CONFIRMED ? order.total_cents : null,
+      discounts: discountRows(parseDiscountNote(order.customer_notes)),
       deliveryMethod: order.delivery_method,
       items: order.order_items.map((i) => ({ title: i.title, size: i.size, cover: i.cover_type, pages: i.page_count, quantity: i.quantity })),
       ordersUrl: site ? `${site}/orders` : undefined,

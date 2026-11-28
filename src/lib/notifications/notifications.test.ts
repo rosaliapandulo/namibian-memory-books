@@ -157,3 +157,21 @@ describe("email failures are visible and bounded", () => {
     expect(r).toMatchObject({ sent: false });
   });
 });
+
+describe("order email discounts", () => {
+  const discounts = [{ label: "Coupon SPRING", cents: 1000 }, { label: "Gift card NMB-AAAA-BBBB-CCCC", cents: 2000 }];
+
+  it("lists the discounts the shop stored, above the total", () => {
+    const e = renderOrderEmail("order_placed", { ...data, discounts });
+    expect(e.text).toContain("Coupon SPRING: - ");
+    expect(e.html).toContain("Gift card NMB-AAAA-BBBB-CCCC: - ");
+    expect(e.text.indexOf("Coupon SPRING")).toBeLessThan(e.text.indexOf("Total:"));
+  });
+
+  it("shows no discounts when none were stored, or when no total is shown", () => {
+    expect(renderOrderEmail("order_placed", data).text).not.toContain("Coupon");
+    expect(renderOrderEmail("order_placed", { ...data, discounts: [] }).text).not.toContain(" - ");
+    expect(renderOrderEmail("order_placed", { ...data, totalCents: null, discounts }).text).not.toContain("Coupon SPRING");
+    expect(renderOrderEmail("paid", { ...data, discounts }).text).not.toContain("Coupon SPRING");
+  });
+});

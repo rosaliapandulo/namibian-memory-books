@@ -7,6 +7,7 @@ import { useMyOrders } from "@/lib/account-data";
 import { getCover, getSize } from "@/lib/catalog";
 import { usePricesShown } from "@/lib/pricing/price-store";
 import { moneyLabel } from "@/lib/pricing/price-display";
+import { discountRows, parseDiscountNote } from "@/lib/shop/discount-note";
 import { PAYMENT_STATUS_LABEL, statusLabel, statusTone } from "@/lib/order-status";
 
 export const Route = createFileRoute("/orders")({
@@ -82,6 +83,19 @@ function OrdersPage() {
                 </li>
               ))}
             </ul>
+            {pricesShown && (() => {
+              const rows = discountRows(parseDiscountNote(o.customer_notes));
+              return rows.length > 0 ? (
+                <dl className="mt-2 space-y-1 border-t border-border pt-3 text-sm">
+                  {rows.map((r) => (
+                    <div key={r.label} className="flex justify-between gap-4">
+                      <dt className="min-w-0 break-words text-muted-foreground">{r.label}</dt>
+                      <dd className="shrink-0">- {moneyLabel(r.cents)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null;
+            })()}
             <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-border pt-4 text-sm">
               <span className="text-muted-foreground">
                 {PAYMENT_STATUS_LABEL[o.payment_status] ?? o.payment_status}

@@ -8,6 +8,7 @@
 // While on, the app acts as if a local "preview" visitor is signed in, and the cart is kept in
 // this browser's localStorage. Nothing is written to Supabase; auth code and policies are untouched.
 import type { User } from "@supabase/supabase-js";
+import { buildDiscountNote, type OrderDiscounts } from "@/lib/shop/discount-note";
 
 export const AUTH_BYPASS: boolean =
   (import.meta.env.DEV || import.meta.env.MODE === "demo") && import.meta.env["VITE_DISABLE_AUTH"] === "true";
@@ -89,6 +90,8 @@ export function readPreviewOrders(): unknown[] {
 
 export function placePreviewOrder(o: {
   deliveryMethod: string; recipientName: string; phone: string; subtotalCents: number; deliveryCents: number; totalCents: number;
+  /** Recorded as the same notes line the server writes, so the orders list reads preview and real orders alike. Nothing is redeemed. */
+  discounts?: OrderDiscounts;
   lines: { title: string; size: string; cover: string; pages: number; quantity: number; lineTotalCents: number }[];
 }) {
   const id = crypto.randomUUID();
@@ -97,6 +100,7 @@ export function placePreviewOrder(o: {
     id, order_number: orderNumber, status: "awaiting_payment", payment_status: "pending", payment_method: "eft",
     total_cents: o.totalCents, subtotal_cents: o.subtotalCents, delivery_cents: o.deliveryCents, delivery_method: o.deliveryMethod,
     recipient_name: o.recipientName, email: PREVIEW_USER.email ?? "", phone: o.phone, created_at: new Date().toISOString(),
+    customer_notes: (o.discounts ? buildDiscountNote(o.discounts) : "") || null,
     order_items: o.lines.map((l) => ({ id: crypto.randomUUID(), title: l.title, size: l.size, cover_type: l.cover, page_count: l.pages, quantity: l.quantity, line_total_cents: l.lineTotalCents })),
   };
   try {
