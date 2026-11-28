@@ -3,6 +3,7 @@ import type { DesignTemplate } from "@/lib/book/design-templates";
 import { addCoverItem, newCoverItem, newStudioPage, type CoverDecoration, type CoverItemColour, type StudioDesign } from "@/lib/book/studio";
 import type { PhotoBorderId } from "@/lib/book/photo-borders";
 import type { BookPageData, RenderImage } from "@/lib/book/types";
+import { templateToDesign } from "@/lib/book/template-data";
 
 /** What a theme's sample interior is made of: its own clip art, captions, ink colour for the art and photo border. */
 type Flavour = { clips: CoverDecoration[]; captions: string[]; colour: CoverItemColour; border?: PhotoBorderId };
@@ -25,6 +26,9 @@ const FLAVOURS: Record<string, Flavour> = {
   "photo-golden-hour": { clips: ["line-flourish"], captions: ["The first dance", "Just the two of us", "Forever starts here"], colour: "gold", border: "thin" },
   "photo-tiny-beginnings": { clips: ["line-flourish"], captions: ["First hello", "Tiny toes, big love", "Sleepy little one"], colour: "rose", border: "thin" },
   "photo-big-day": { clips: ["line-flourish"], captions: ["Cap in the air", "Years of work, one day", "Proud of you"], colour: "gold", border: "thin" },
+  "namibia-sample-magazine": { clips: ["line-flourish"], captions: ["Looking through the album", "Spitzkoppe in the late light", "A walk on the jetty"], colour: "terracotta", border: "thin" },
+  "magazine-coast": { clips: ["line-flourish"], captions: ["Five places on one road", "Fish River Canyon", "Swakopmund"], colour: "ink", border: "thin" },
+  "gallery-portraits": { clips: ["line-flourish"], captions: ["At home", "A hug on graduation day", "A candle by the window"], colour: "gold", border: "thin" },
   "ocean-block": { clips: ["wc-swakopmund", "st-trv-suitcase", "wc-trv-compass"], captions: ["Waves at Walvis Bay", "Salt on our skin", "Sea breeze, no plans"], colour: "sage", border: "rounded" },
 };
 
@@ -41,6 +45,8 @@ const flavourOf = (template: DesignTemplate): Flavour =>
  * with placeholder pictures tinted in the theme's colours. `from` starts later in the sequence for a second spread.
  */
 export function sampleInteriorPages(template: DesignTemplate, count: number, from = 0): BookPageData[] {
+  // A template with stored pages shows its own: the opening spread, or (from = 2) the spread of pages 5 and 6.
+  if (template.interior) return templateToDesign(template.interior).pages.slice(from * 2, from * 2 + count);
   const layouts = template.layouts.length ? template.layouts : (["full", "two-rows"] as const);
   const f = flavourOf(template);
   return Array.from({ length: count }, (_, n) => {
@@ -63,6 +69,7 @@ export function sampleInteriorPages(template: DesignTemplate, count: number, fro
  * captions and tinted placeholder pictures. Drawn by the real renderer, so it matches what a customer would get.
  */
 export function buildSampleDesign(template: DesignTemplate): { design: StudioDesign; images: Record<string, RenderImage> } {
+  if (template.interior) return { design: templateToDesign(template.interior), images: sampleImages(template) };
   return {
     design: { version: 1, binding: "hardcover", front: sampleCover(template), back: sampleCover(template, true), pages: sampleInteriorPages(template, 8), palette: template.palette },
     images: sampleImages(template),

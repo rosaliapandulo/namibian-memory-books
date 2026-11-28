@@ -10,11 +10,11 @@ export const BOOK_THEMES: BookTheme[] = [
   { id: "wedding", name: "Weddings & engagements", description: "From the proposal to the last dance.", sample: "wedding", templateIds: ["photo-golden-hour", "golden-vows", "silver-years", "quiet-ivory", "charcoal-gallery"] },
   { id: "anniversary", name: "Anniversaries & couples", description: "Your story together, year after year.", sample: "wedding", templateIds: ["photo-golden-hour", "silver-years", "golden-vows"] },
   { id: "graduation", name: "Graduation", description: "Celebrate the hard work and the big day.", sample: "graduation", templateIds: ["photo-big-day", "honour-roll", "electric-kalahari"] },
-  { id: "family", name: "Family memories", description: "Braais, reunions and stories to pass on.", sample: "family", templateIds: ["sunday-table", "ocean-block"] },
-  { id: "travel", name: "Travel & holidays", description: "From the Namib to the world.", sample: "travel", templateIds: ["photo-deadvlei", "photo-dune-walk", "photo-etosha", "red-dunes", "skeleton-coast", "ocean-block", "cover-sossusvlei", "cover-deadvlei", "cover-etosha", "cover-fish-river", "cover-skeleton-coast", "cover-swakopmund", "cover-spitzkoppe", "cover-kolmanskop", "cover-damaraland", "cover-zambezi"] },
+  { id: "family", name: "Family memories", description: "Braais, reunions and stories to pass on.", sample: "family", templateIds: ["sunday-table", "ocean-block", "namibia-sample-magazine"] },
+  { id: "travel", name: "Travel & holidays", description: "From the Namib to the world.", sample: "travel", templateIds: ["photo-deadvlei", "photo-dune-walk", "photo-etosha", "red-dunes", "skeleton-coast", "ocean-block", "cover-sossusvlei", "cover-deadvlei", "cover-etosha", "cover-fish-river", "cover-skeleton-coast", "cover-swakopmund", "cover-spitzkoppe", "cover-kolmanskop", "cover-damaraland", "cover-zambezi", "namibia-sample-magazine", "magazine-coast"] },
   { id: "friendship", name: "Friendship", description: "The people who make life fun.", sample: "birthday", templateIds: ["confetti-pop", "ocean-block", "electric-kalahari"] },
-  { id: "memorial", name: "Memorial & remembrance", description: "A gentle tribute to someone dear.", sample: "covers", templateIds: ["quiet-ivory", "silver-years", "charcoal-gallery"] },
-  { id: "general", name: "General photo album", description: "Any collection of favourite photos.", sample: "covers", templateIds: ["quiet-ivory", "charcoal-gallery", "sunday-table"] },
+  { id: "memorial", name: "Memorial & remembrance", description: "A gentle tribute to someone dear.", sample: "covers", templateIds: ["quiet-ivory", "silver-years", "charcoal-gallery", "gallery-portraits"] },
+  { id: "general", name: "General photo album", description: "Any collection of favourite photos.", sample: "covers", templateIds: ["quiet-ivory", "charcoal-gallery", "sunday-table", "gallery-portraits"] },
   { id: "other", name: "Other special occasions", description: "Whatever you are celebrating.", sample: "family", templateIds: ["electric-kalahari", "ocean-block", "quiet-ivory"] },
 ];
 

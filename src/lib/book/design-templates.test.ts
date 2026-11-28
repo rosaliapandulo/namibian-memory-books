@@ -9,7 +9,9 @@ describe("Design gallery templates", () => {
   it("offers at least 12 distinct designs covering all 8 categories", () => {
     expect(DESIGN_TEMPLATES.length).toBeGreaterThanOrEqual(12);
     // Photo-cover designs share a cover colour, so distinctness is judged on the whole palette.
-    expect(new Set(DESIGN_TEMPLATES.map((t) => JSON.stringify(t.palette))).size).toBe(DESIGN_TEMPLATES.length);
+    // Templates with stored pages are variants of an existing design and share its palette on purpose.
+    const plain = DESIGN_TEMPLATES.filter((t) => !t.interior);
+    expect(new Set(plain.map((t) => JSON.stringify(t.palette))).size).toBe(plain.length);
     for (const c of DESIGN_CATEGORIES) expect(DESIGN_TEMPLATES.some((t) => t.category === c)).toBe(true);
   });
   it("applying a design saves its id and keeps the title and every photo", () => {

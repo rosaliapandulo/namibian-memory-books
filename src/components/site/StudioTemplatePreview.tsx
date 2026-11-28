@@ -2,6 +2,7 @@ import { StudioCoverDisplay } from "@/components/book/StudioBook";
 import type { DesignTemplate } from "@/lib/book/design-templates";
 import type { StudioCover } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
+import { templateImages, templateToDesign } from "@/lib/book/template-data";
 import wedding from "@/assets/occasion-wedding.jpg";
 import family from "@/assets/occasion-family.jpg";
 import baby from "@/assets/occasion-baby.jpg";
@@ -43,7 +44,11 @@ export const sampleTint = (template: DesignTemplate): string => template.id.star
 const SAMPLE_PHOTOS = {
   dunes: [1400, 933], deadvlei: [1400, 933], "etosha-elephants": [1400, 935], "zebra-waterhole": [1400, 837], "dune-hikers": [1400, 933],
   "wedding-sunset": [1400, 933], "wedding-field": [1400, 933], "baby-foot": [1400, 934], "baby-feet-held": [1400, 933], "graduation-caps": [1400, 933],
+  // AI-generated place pictures (WebP, in public/samples/places/, credited in public/samples/CREDITS.md).
+  spitzkoppe: [1264, 848], "fish-river-canyon": [1264, 848], kolmanskop: [1264, 848], "skeleton-coast": [1264, 848], swakopmund: [1264, 848],
 } as const;
+const PLACE_PHOTOS: readonly string[] = ["spitzkoppe", "fish-river-canyon", "kolmanskop", "skeleton-coast", "swakopmund"];
+const photoUrl = (key: string) => PLACE_PHOTOS.includes(key) ? `/samples/places/${key}.webp` : `/samples/${key}.jpg`;
 type SamplePhoto = keyof typeof SAMPLE_PHOTOS;
 /** The four photographs a template's cover and pages use (s1 is the cover). Destination covers lead with their own place. */
 const PHOTOS_BY_SAMPLE: Record<DesignTemplate["sample"], readonly SamplePhoto[]> = {
@@ -57,8 +62,8 @@ const PHOTOS_BY_SAMPLE: Record<DesignTemplate["sample"], readonly SamplePhoto[]>
 };
 const LEAD_BY_TEMPLATE: Record<string, SamplePhoto> = {
   "photo-deadvlei": "deadvlei", "photo-dune-walk": "dune-hikers", "photo-etosha": "etosha-elephants", "photo-golden-hour": "wedding-sunset", "photo-tiny-beginnings": "baby-feet-held", "photo-big-day": "graduation-caps",
-  "cover-sossusvlei": "dunes", "cover-deadvlei": "deadvlei", "cover-etosha": "etosha-elephants", "cover-fish-river": "dune-hikers",
-  "cover-skeleton-coast": "dunes", "cover-swakopmund": "dune-hikers", "cover-spitzkoppe": "deadvlei", "cover-kolmanskop": "dunes",
+  "cover-sossusvlei": "dunes", "cover-deadvlei": "deadvlei", "cover-etosha": "etosha-elephants", "cover-fish-river": "fish-river-canyon",
+  "cover-skeleton-coast": "skeleton-coast", "cover-swakopmund": "swakopmund", "cover-spitzkoppe": "spitzkoppe", "cover-kolmanskop": "kolmanskop",
   "cover-damaraland": "etosha-elephants", "cover-zambezi": "zebra-waterhole",
 };
 export const samplePhotoKeys = (template: DesignTemplate): SamplePhoto[] => {
@@ -67,10 +72,10 @@ export const samplePhotoKeys = (template: DesignTemplate): SamplePhoto[] => {
   if (lead) set[0] = lead;
   return set;
 };
-export const sampleImages = (template: DesignTemplate): Record<string, RenderImage> => Object.fromEntries(
-  samplePhotoKeys(template).map((key, n) => [`s${n + 1}`, { id: `s${n + 1}`, url: `/samples/${key}.jpg`, width: SAMPLE_PHOTOS[key][0], height: SAMPLE_PHOTOS[key][1] } as RenderImage]),
+export const sampleImages = (template: DesignTemplate): Record<string, RenderImage> => template.interior ? templateImages(template.interior) : Object.fromEntries(
+  samplePhotoKeys(template).map((key, n) => [`s${n + 1}`, { id: `s${n + 1}`, url: photoUrl(key), width: SAMPLE_PHOTOS[key][0], height: SAMPLE_PHOTOS[key][1] } as RenderImage]),
 );
-export const sampleCover = (template: DesignTemplate, back = false): StudioCover => ({
+export const sampleCover = (template: DesignTemplate, back = false): StudioCover => template.interior ? { ...(back ? templateToDesign(template.interior).back : templateToDesign(template.interior).front) } : ({
   ...template.cover, colour: "template", textColour: "template", date: back ? "" : "2026", dedication: "",
   title: back ? template.backTitle : template.name, subtitle: back ? "" : template.cover.subtitle, imageId: back ? null : "s1",
   ...(back ? { style: "minimal" as const, placement: "center" as const } : {}),

@@ -26,6 +26,7 @@ import { Route as PrintRouteImport } from './routes/print'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReturnsRouteImport } from './routes/returns'
+import { Route as SampleBookRouteImport } from './routes/sample-book'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThemesRouteImport } from './routes/themes'
@@ -126,6 +127,11 @@ const ReturnsRoute = ReturnsRouteImport.update({
   path: '/returns',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SampleBookRoute = SampleBookRouteImport.update({
+  id: '/sample-book',
+  path: '/sample-book',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
@@ -217,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/returns': typeof ReturnsRoute
+  '/sample-book': typeof SampleBookRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
@@ -250,6 +257,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/returns': typeof ReturnsRoute
+  '/sample-book': typeof SampleBookRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
@@ -284,6 +292,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/returns': typeof ReturnsRoute
+  '/sample-book': typeof SampleBookRoute
   '/shop': typeof ShopRoute
   '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
@@ -319,6 +328,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/returns'
+    | '/sample-book'
     | '/shop'
     | '/terms'
     | '/themes'
@@ -352,6 +362,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/returns'
+    | '/sample-book'
     | '/shop'
     | '/terms'
     | '/themes'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/returns'
+    | '/sample-book'
     | '/shop'
     | '/terms'
     | '/themes'
@@ -419,6 +431,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReturnsRoute: typeof ReturnsRoute
+  SampleBookRoute: typeof SampleBookRoute
   ShopRoute: typeof ShopRoute
   TermsRoute: typeof TermsRoute
   ThemesRoute: typeof ThemesRoute
@@ -555,6 +568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReturnsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sample-book': {
+      id: '/sample-book'
+      path: '/sample-book'
+      fullPath: '/sample-book'
+      preLoaderRoute: typeof SampleBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop': {
       id: '/shop'
       path: '/shop'
@@ -688,6 +708,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReturnsRoute: ReturnsRoute,
+  SampleBookRoute: SampleBookRoute,
   ShopRoute: ShopRoute,
   TermsRoute: TermsRoute,
   ThemesRoute: ThemesRoute,
