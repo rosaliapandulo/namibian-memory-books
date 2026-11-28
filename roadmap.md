@@ -87,3 +87,19 @@
 - [x] Spine title and colour: set in the cover panel with a preview strip, saved with the draft (the cover title is used when left empty). Preview only; the real spine width and its print file wait for the printer specification. Not yet looked at in the browser.
 - [ ] Still open in the editor upgrade: non-square pages (blocked on printer specs), print-ready export (blocked on printer specs), Himba/Herero heritage motifs (needs review by a Namibian designer).
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.
+
+## UX programme (approved 2026-11-28)
+Order: audit the live UI first, then apply the design language (docs/design-language.md), then build in this order.
+- [ ] Simple mode by default in the editor (photos, text, layouts first; clip art, borders and backgrounds under "More").
+- [ ] Story prompts per theme and spellcheck in the editor.
+- [ ] Share a book with family so relatives add photos (builds on phone upload; docs/photo-import-research.md).
+- [ ] "We design it for you" request (upload photos and a note, proof back; may be a paid extra, price set by the admin).
+- [ ] "Arrives by" date per delivery choice, tied to the last-order dates.
+- [ ] Proof preview before paying: full flip-through plus a check for low-resolution photos, blank pages and typos.
+- [ ] Order without an account (guest), account offered on the confirmation page. Needs sign-in settled.
+- [ ] Order tracking in plain words.
+- [ ] Images: responsive sizes, blur-up placeholders, lazy loading with reserved space, adaptive quality for the connection, max two font files (the way video sites stay sharp on weak connections).
+- [ ] Offline-friendly editor with clear sync status.
+- [ ] Tablet-first touch sizes (44px) and no swipe-fighting tabs.
+- [ ] Data-saver switch (small previews only).
+- [ ] Editorial "Ideas" pages, real customer books gallery, printed-sample promise, gift flow.
