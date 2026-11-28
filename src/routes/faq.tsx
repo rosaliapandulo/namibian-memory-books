@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/accordion";
 import { MAX_PAGES, MIN_PAGES } from "@/lib/catalog";
 import { PAGE_NARROW, PAGE_PAD } from "@/components/site/layout";
+import { SuggestButton } from "@/components/site/SuggestButton";
 import { usePricesShown } from "@/lib/pricing/price-store";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 
@@ -162,6 +163,9 @@ function FaqPage() {
           </Accordion>
         </div>
       ))}
+      <div className="mt-12 border-t border-border pt-6">
+        <SuggestButton label="Looking for something we do not have? Tell us" panel="FAQ page" className="text-base" />
+      </div>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { CONTACT } from "@/lib/business";
 import { CARD, LINK_HIT, PAGE_NARROW, PAGE_PAD } from "@/components/site/layout";
+import { SuggestButton } from "@/components/site/SuggestButton";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -85,6 +86,7 @@ function ContactPage() {
           <li><Link to="/delivery" className={`${LINK_HIT} underline underline-offset-4`}>Delivery and order dates</Link></li>
           <li><Link to="/returns" className={`${LINK_HIT} underline underline-offset-4`}>Returns and refunds</Link></li>
           <li><Link to="/orders" className={`${LINK_HIT} underline underline-offset-4`}>My orders</Link></li>
+          <li><SuggestButton label="Suggest something we are missing" panel="Contact page" className="text-base text-muted-foreground" /></li>
         </ul>
       </div>
     </section>

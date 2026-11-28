@@ -11,6 +11,7 @@ import { bookPriceLabel } from "@/lib/pricing/price-display";
 import { ProductCard } from "@/components/site/ShopBits";
 import { STUDIO_ORDER_SIZES } from "@/lib/book/cloud-save";
 import { cn } from "@/lib/utils";
+import { SuggestButton } from "@/components/site/SuggestButton";
 import { BTN_FLAT, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -123,7 +124,7 @@ function ProductPage() {
                 </button>
               ))}
             </div>
-            {hiddenCount > 0 && <p className="mt-3 text-sm text-muted-foreground">More sizes coming.</p>}
+            {hiddenCount > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">More sizes coming. <SuggestButton label="Need another size?" panel="Product page" kind="size" template={product.name} /></p>}
           </div>
 
           <div className="mt-5 border-b border-border pb-5">

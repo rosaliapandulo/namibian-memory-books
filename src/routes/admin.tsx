@@ -4,6 +4,8 @@ import { Loader2 } from "lucide-react";
 import { AccountGate } from "@/components/site/AccountGate";
 import { useAllOrders } from "@/lib/account-data";
 import { useIsAdmin } from "@/lib/auth";
+import { AUTH_BYPASS } from "@/lib/dev-auth";
+import { AdminLocked } from "@/components/admin/AdminLocked";
 import type { StatusFilter } from "@/lib/admin/orders-view";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CouponsPanel } from "@/components/admin/CouponsPanel";
@@ -14,6 +16,7 @@ import { PriceSettingsPanel } from "@/components/admin/PriceSettingsPanel";
 const OverviewPanel = lazy(() => import("@/components/admin/OverviewPanel"));
 const LaunchPanel = lazy(() => import("@/components/admin/LaunchPanel"));
 const DiagnosePanel = lazy(() => import("@/components/admin/DiagnosePanel"));
+const SuggestionsPanel = lazy(() => import("@/components/admin/SuggestionsPanel"));
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -45,6 +48,7 @@ function AdminPage() {
 
   if (loading)
     return <Loader2 className="container-page my-24 h-6 w-6 animate-spin motion-reduce:animate-none" aria-label="Loading" />;
+  if (!isAdmin && AUTH_BYPASS) return <AdminLocked />;
   if (!isAdmin) {
     return (
       <section className="container-page py-16">
@@ -79,6 +83,12 @@ function AdminPage() {
             return (
               <Suspense fallback={<SectionFallback />}>
                 <LaunchPanel />
+              </Suspense>
+            );
+          case "suggestions":
+            return (
+              <Suspense fallback={<SectionFallback />}>
+                <SuggestionsPanel />
               </Suspense>
             );
           case "diagnose":

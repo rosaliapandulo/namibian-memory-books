@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Boxes, ClipboardList, LayoutDashboard, ListChecks, Stethoscope, Tag } from "lucide-react";
+import { Boxes, ClipboardList, LayoutDashboard, Lightbulb, ListChecks, Stethoscope, Tag } from "lucide-react";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { unsavedGuard, useUnsaved } from "@/lib/admin/unsaved-guard";
 import { Pill, focusRing, outlineBtn, primaryBtn } from "./admin-ui";
@@ -10,6 +10,7 @@ export const SECTIONS = [
   { id: "prices", label: "Prices", icon: Tag },
   { id: "coupons", label: "Coupons and gift cards", icon: Boxes },
   { id: "launch", label: "Launch checklist", icon: ListChecks },
+  { id: "suggestions", label: "Suggestions", icon: Lightbulb },
   { id: "diagnose", label: "Diagnose", icon: Stethoscope },
 ] as const;
 export type SectionId = (typeof SECTIONS)[number]["id"];

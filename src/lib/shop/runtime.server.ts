@@ -14,6 +14,9 @@ export function setShopEnv(next: unknown): void {
   env = next && typeof next === "object" ? (next as ShopEnv) : null;
 }
 
+/** The env the Cloudflare entry handed over (null on the dev server). Also read by the suggestions store. */
+export function getShopEnv(): ShopEnv | null { return env; }
+
 export function getShopStore(): ShopStore {
   const binding = env?.nmb_shop ?? null;
   if (!store || storeFor !== binding) { store = createRuntimeShopStore(env); storeFor = binding; }

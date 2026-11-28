@@ -3,6 +3,7 @@ import type { OrderRow } from "@/lib/account-data";
 import { ORDER_DEADLINES } from "@/lib/business";
 import { launchChecklist } from "@/lib/launch-readiness";
 import { usePricesShown } from "@/lib/pricing/price-store";
+import { useNewSuggestionCount } from "@/lib/suggestions/admin-client";
 import { summariseOrders, type StatusFilter } from "@/lib/admin/orders-view";
 import { EmptyState, PanelHeader, focusRing } from "./admin-ui";
 
@@ -10,7 +11,7 @@ interface Props {
   orders: OrderRow[] | undefined;
   loading: boolean;
   failed: boolean;
-  onGo: (section: "orders" | "prices" | "launch", status?: StatusFilter) => void;
+  onGo: (section: "orders" | "prices" | "launch" | "suggestions", status?: StatusFilter) => void;
 }
 
 interface Todo { id: string; text: string; action: string; go: () => void }
@@ -29,6 +30,7 @@ function Stat({ label, value, note, onClick }: { label: string; value: string; n
 
 export default function OverviewPanel({ orders, loading, failed, onGo }: Props) {
   const shown = usePricesShown();
+  const newSuggestions = useNewSuggestionCount();
   const items = launchChecklist();
   const done = items.filter((i) => i.done).length;
   const s = summariseOrders(orders ?? []);
@@ -52,6 +54,7 @@ export default function OverviewPanel({ orders, loading, failed, onGo }: Props) 
         <Stat label="Proof received" value={n(s.proofReceived)} note={have ? "Ready for you to check" : "Orders not loaded"} onClick={() => onGo("orders", "payment_submitted")} />
         <Stat label="In print" value={n(s.inPrint)} note={have ? "At the print partner" : "Orders not loaded"} onClick={() => onGo("orders", "in_production")} />
         <Stat label="On their way" value={n(s.onItsWay)} note={have ? "Shipped, not yet delivered" : "Orders not loaded"} onClick={() => onGo("orders", "shipped")} />
+        <Stat label="New suggestions" value={newSuggestions === null ? "–" : String(newSuggestions)} note="Customers say what is missing" onClick={() => onGo("suggestions")} />
         <Stat label="Prices set" value={shown ? "Yes" : "No"} note={shown ? "Customers see prices" : "Customers see no prices"} onClick={() => onGo("prices")} />
         <div className="min-h-[7.5rem] rounded-[4px] border border-border bg-card p-4">
           <span className="block text-xs font-medium uppercase tracking-wide text-muted-foreground">Launch checklist</span>

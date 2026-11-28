@@ -1,11 +1,11 @@
-// Customer-service details shown on Contact, FAQ and Delivery pages.
+﻿// Customer-service details shown on Contact, FAQ and Delivery pages.
 // Left empty until the business supplies real details; pages must show a
 // "coming soon" state rather than invent a phone number, email or deadline.
 export const CONTACT = {
   configured: true,
   email: "rosaliapandulo@gmail.com",
   phone: "+264 81 834 8371",
-  whatsapp: "",
+  whatsapp: "+264 81 834 8371",
   hours: "",
 };
 
