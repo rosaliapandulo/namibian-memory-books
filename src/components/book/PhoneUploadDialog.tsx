@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TaskOutline } from "./TaskOutline";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getRelay, type UploadRelay } from "@/lib/phone-upload/relay";
 import { newSessionCode, phoneUploadUrl, SESSION_TTL_MS } from "@/lib/phone-upload/session";
@@ -71,6 +72,7 @@ export function PhoneUploadDialog({ open, onOpenChange, onAddPhotos, relay }: Pr
           <DialogTitle className="flex items-center gap-2"><Smartphone className="size-5" />Add photos from your phone</DialogTitle>
           <DialogDescription>Point your phone camera at this square, then choose the photos you want. They appear here and in your book.</DialogDescription>
         </DialogHeader>
+        <TaskOutline id="phone-upload" current={arrived.length > 0 ? 3 : 0} />
         {session && !expired && (
           <div className="space-y-3 text-center">
             {qr ? <img src={qr} alt="QR code to open the photo page on your phone" width={240} height={240} className="mx-auto rounded-md border border-border" /> : <div className="mx-auto size-60 animate-pulse rounded-md bg-secondary" />}

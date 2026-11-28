@@ -1,5 +1,7 @@
 /** Rail tools for the full-screen editor, the Simple mode grouping, and what is remembered per browser. */
 
+import { applyOrder, inOrder } from "@/lib/prefs/rail";
+
 export const SIMPLE_MODE_KEY = "nmb-editor-simple-mode";
 
 export type RailTool = "photos" | "text" | "layouts" | "cover" | "clipart" | "border" | "background" | "themes" | "product";
@@ -14,8 +16,14 @@ export const TOOL_LABELS: Record<RailTool, string> = {
   clipart: "Clip art", border: "Borders", background: "Backgrounds", themes: "Themes", product: "Product",
 };
 
-export function railGroups(simple: boolean): { main: RailTool[]; more: RailTool[] } {
-  return simple ? { main: [...SIMPLE_MAIN_TOOLS], more: [...MORE_TOOLS] } : { main: [...SIMPLE_MAIN_TOOLS, ...MORE_TOOLS], more: [] };
+export const DEFAULT_RAIL_ORDER: readonly RailTool[] = [...SIMPLE_MAIN_TOOLS, ...MORE_TOOLS];
+
+/** The saved tab order (from the Display settings) is applied inside each group; the grouping itself never changes. */
+export function railGroups(simple: boolean, saved?: unknown): { main: RailTool[]; more: RailTool[] } {
+  const order = applyOrder(DEFAULT_RAIL_ORDER, saved) as RailTool[];
+  return simple
+    ? { main: inOrder(order, SIMPLE_MAIN_TOOLS) as RailTool[], more: inOrder(order, MORE_TOOLS) as RailTool[] }
+    : { main: order, more: [] };
 }
 
 export type KeyValueStore = { getItem(key: string): string | null; setItem(key: string, value: string): void };

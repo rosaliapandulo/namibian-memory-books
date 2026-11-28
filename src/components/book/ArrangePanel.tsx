@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Hint } from "./Hint";
+import { TaskOutline } from "./TaskOutline";
 import { getLayout } from "@/lib/book/layouts";
 import { updateStudioSlot, type AutofillStyle, type StudioDesign } from "@/lib/book/studio";
 import type { ArrangeMode } from "@/lib/book/auto-arrange";
@@ -8,9 +8,9 @@ import type { CreationPhoto } from "@/lib/book/creation-draft";
 import type { Crop } from "@/lib/book/types";
 import { loadPhotoSizes } from "@/lib/photos/use-photo-sizes";
 import { pageMm } from "@/lib/print/geometry";
-import { MAX_PAGES } from "@/lib/catalog";
+import { bookLimits } from "@/lib/book/trims";
 
-export type ArrangeAsk = { mode: ArrangeMode; photos: number; pages: number; added: number; unplaced: number };
+export type ArrangeAsk = { mode: ArrangeMode; photos: number; pages: number; added: number; unplaced: number; /** Most pages this book can have. */ max: number };
 type Phase = { kind: "reading" } | { kind: "ask"; ask: ArrangeAsk } | { kind: "working" } | null;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -41,7 +41,7 @@ export function useArrange(p: {
       const { arrangeDesign } = await import("@/lib/book/auto-arrange");
       const r = arrangeDesign(p.getDesign(), p.order, sizes.current, { mode, style: p.style });
       if (!r.placed && !r.unplaced) { setPhase(null); p.say("Every photo is already in your book."); return; }
-      setPhase({ kind: "ask", ask: { mode, photos: r.placed, pages: r.pages, added: r.added, unplaced: r.unplaced } });
+      setPhase({ kind: "ask", ask: { mode, photos: r.placed, pages: r.pages, added: r.added, unplaced: r.unplaced, max: bookLimits(p.getDesign()).max } });
     } catch {
       setPhase(null); p.say("The photos could not be arranged. Nothing was changed.");
     }
@@ -69,7 +69,7 @@ export function useArrange(p: {
       }
       const final = arrangeDesign(p.getDesign(), p.order, sizes.current, { mode, style: p.style, focus: (id, aspect) => found.get(`${id}|${bucket(aspect)}`) });
       latest.current.commit(final.design);
-      p.say(`${mode === "rearrange" ? "Re-arranged" : "Arranged"} ${plural(final.placed, "photo")} on ${plural(final.pages, "page")}${final.added ? ` (${final.added} new)` : ""}.${final.unplaced ? ` The book is full at ${MAX_PAGES} pages, so ${plural(final.unplaced, "photo")} could not be placed.` : ""} Press Undo at the top to reverse.`);
+      p.say(`${mode === "rearrange" ? "Re-arranged" : "Arranged"} ${plural(final.placed, "photo")} on ${plural(final.pages, "page")}${final.added ? ` (${final.added} new)` : ""}.${final.unplaced ? ` The book is full at ${bookLimits(p.getDesign()).max} pages, so ${plural(final.unplaced, "photo")} could not be placed.` : ""} Press Undo at the top to reverse.`);
     } catch {
       p.say("The photos could not be arranged. Nothing was changed.");
     } finally {
@@ -128,10 +128,10 @@ export function ArrangeSummary({ phase, onArrange, onCancel }: { phase: NonNulla
   const a = phase.ask;
   return (
     <div className="space-y-3 rounded-md border border-border p-3" role="group" aria-label="Arrange photos">
-      <Hint id="arrange-photos">Arranging picks a layout for each page from how many photos you have and whether they are tall or wide. Your words stay. You can undo it.</Hint>
+      <TaskOutline id="autofill" current={2} />
       <p className="text-sm font-medium">{a.mode === "rearrange" ? "Re-arrange" : "Arrange"} {plural(a.photos, "photo")} onto {plural(a.pages, "page")}? You can undo this.</p>
       {a.added > 0 && <p className="text-xs text-muted-foreground">{plural(a.added, "page")} will be added, two at a time, so spreads stay together.</p>}
-      {a.unplaced > 0 && <p className="text-xs text-muted-foreground">The book holds {MAX_PAGES} pages, so {plural(a.unplaced, "photo")} will not fit.</p>}
+      {a.unplaced > 0 && <p className="text-xs text-muted-foreground">The book holds {a.max} pages, so {plural(a.unplaced, "photo")} will not fit.</p>}
       <div className="flex gap-2">
         <Button size="sm" onClick={onArrange}>Arrange</Button>
         <Button size="sm" variant="outline" onClick={onCancel}>Cancel</Button>

@@ -1,4 +1,4 @@
-import { RotateCcw, SunMoon } from "lucide-react";
+import { ListOrdered, RotateCcw, SunMoon } from "lucide-react";
 import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -90,6 +90,10 @@ export function DisplayMenu({ className }: { className?: string }) {
             <SwitchRow id={`${uid}-links`} label="Underline links" checked={prefs.underlineLinks} onChange={(v) => setPrefs({ underlineLinks: v })} />
             <SwitchRow id={`${uid}-hints`} label="Show hints" checked={!prefs.hintsOff} onChange={(v) => setPrefs({ hintsOff: !v })} />
           </div>
+
+          <Button type="button" variant="outline" className="h-11 w-full" disabled={prefs.railOrder.length === 0} onClick={() => setPrefs({ railOrder: [] })}>
+            <ListOrdered /> Reset tab order
+          </Button>
 
           <Button type="button" variant="outline" className="h-11 w-full" onClick={resetPrefs}>
             <RotateCcw /> Reset my workspace

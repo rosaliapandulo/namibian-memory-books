@@ -661,3 +661,16 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/* Tool rail reordering (S3): a grip on each tab, seen on hover and focus, always on touch screens. */
+.studio-rail-btn[data-rail-id] { position: relative; }
+.rail-grip { position: absolute; top: 2px; right: 0; display: flex; align-items: center; justify-content: center; width: 16px; height: 24px; opacity: 0; color: var(--muted-foreground); touch-action: none; cursor: grab; pointer-events: none; transition: opacity .15s; }
+.rail-grip svg { width: 14px; height: 14px; }
+.studio-rail-btn:hover .rail-grip, .studio-rail-btn:focus-visible .rail-grip { opacity: 1; }
+.studio-rail-btn[aria-pressed="true"] .rail-grip { color: var(--primary-foreground); }
+@media (hover: hover) and (pointer: fine) { .studio-rail-btn[data-rail-id] { cursor: grab; } }
+@media (pointer: coarse) {
+  .rail-grip { opacity: 0.8; pointer-events: auto; top: 0; bottom: 0; height: auto; width: 20px; }
+}
+.studio-rail-btn[data-rail-dragging="true"] { z-index: 5; cursor: grabbing; background: var(--secondary); color: var(--foreground); box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); transition: none; will-change: transform; user-select: none; }
+.studio-rail-btn[data-rail-dragging="true"] .rail-grip { opacity: 1; }

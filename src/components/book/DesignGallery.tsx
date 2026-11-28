@@ -12,6 +12,7 @@ import { PinStar } from "./PinStar";
 import { QuickRow, type QuickItem } from "./QuickRow";
 import { usePinsAndRecents } from "@/lib/prefs/personal-hooks";
 import { recentsShown } from "@/lib/prefs/personal";
+import { TaskOutline } from "./TaskOutline";
 
 function Spine({ t }: { t: DesignTemplate }) {
   return <div className={cn("flex aspect-[1/9] w-full items-center justify-center rounded-sm", t.cover.font === "serif" ? "font-display" : "font-sans")}
@@ -56,6 +57,7 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
     <p className="mt-4 text-[11px] uppercase text-primary">{theme.name}</p>
     <h1 className="mt-1 text-4xl sm:text-5xl">Choose a cover design</h1>
     <p className="mt-2 text-sm text-muted-foreground">Your photos, title and captions are kept. Page layouts switch to this design's style.</p>
+    <TaskOutline id="apply-template" current={0} className="mt-3 max-w-xl" />
     <div className="mt-6 max-w-xl"><QuickRow pinned={templateItems(templatePrefs.pins)} recent={templateItems(recentsShown(templatePrefs.recents, (id) => allTemplates.has(id)))} /></div>
     <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {shown.map((t) => <li key={t.id} className={cn("relative flex flex-col overflow-hidden rounded-md border bg-card", currentId === t.id ? "border-primary shadow-soft ring-2 ring-primary/40" : "border-border")}>
