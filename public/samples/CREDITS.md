@@ -12,3 +12,25 @@ Free-to-use photographs from Unsplash (Unsplash License: https://unsplash.com/li
 - `baby-foot.jpg`: photo by Rohit Dey. https://unsplash.com/photos/close-up-of-a-newborn-babys-tiny-foot-2KNiK5mXXxw
 - `baby-feet-held.jpg`: photo by Omar Lopez. https://unsplash.com/photos/person-holding-baby-feet-vTknj2OxDVg
 - `graduation-caps.jpg`: photo by RUT MIIT. https://unsplash.com/photos/graduates-throwing-caps-in-celebration-hpRGrfOIybc
+
+## AI-generated sample pictures
+
+The pictures below were generated with an AI image tool (Gemini, 28 Nov 2026). They show invented scenes and invented people, not real customers and not real photographs. They are used only as sample pictures in template previews and the sample book. 1264 x 848 px (hero-album 1376 x 768 px) is too small for print, so they are for screens only.
+
+- `family.webp`: AI-generated. Two grandmothers, three children and a fire outside an old house.
+- `hero-album.webp`: AI-generated. A family looking at a photo album on a pickup tailgate in the dunes.
+- `wedding.webp`: AI-generated. A couple walking away from an outdoor ceremony.
+- `birthday.webp`: AI-generated. Children around a birthday cake in a backyard.
+- `graduation.webp`: AI-generated. A mother and a graduate hugging.
+- `baby.webp`: AI-generated. A baby's hand holding an adult finger.
+- `travel.webp`: AI-generated. Four friends reading a map on the bonnet of a 4x4.
+- `memorial.webp`: AI-generated. A framed portrait, a candle and dried flowers on a shelf.
+- `calendars.webp`: AI-generated. An older woman by a window with a wall calendar.
+- `prints-and-boxes.webp`: AI-generated. Loose prints and a keepsake box on a table.
+- `places/spitzkoppe.webp`: AI-generated. Granite peaks and a rock arch.
+- `places/fish-river-canyon.webp`: AI-generated. A deep canyon and a river at dusk.
+- `places/kolmanskop.webp`: AI-generated. A room filling with sand.
+- `places/skeleton-coast.webp`: AI-generated. Driftwood and bones on a foggy beach.
+- `places/swakopmund.webp`: AI-generated. People walking on a wooden jetty in fog.
+
+- public/sounds/page-turn.mp3: page-turn sound effect from Pixabay (Pixabay Content License, free for commercial use, no attribution required), downloaded by the owner. Source file name: 49053354-page-turn-305789.mp3.
