@@ -2,9 +2,9 @@
 // Left empty until the business supplies real details; pages must show a
 // "coming soon" state rather than invent a phone number, email or deadline.
 export const CONTACT = {
-  configured: false,
-  email: "",
-  phone: "",
+  configured: true,
+  email: "rosaliapandulo@gmail.com",
+  phone: "+264 81 834 8371",
   whatsapp: "",
   hours: "",
 };

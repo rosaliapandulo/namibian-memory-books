@@ -64,6 +64,8 @@ export function useIsAdmin() {
       return !!data;
     },
   });
+  // Preview mode exists only in development, and has no database role to check: the preview user can open the admin pages.
+  if (AUTH_BYPASS) return { isAdmin: true, loading: false };
   return { isAdmin: !!q.data, loading: q.isLoading };
 }
 

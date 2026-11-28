@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { PriceSettingsPanel } from "./PriceSettingsPanel";
+import { priceStore } from "@/lib/pricing/price-store";
+import { EMPTY_PRICE_SETTINGS } from "@/lib/pricing/pricing-model";
+import { unsavedGuard } from "@/lib/admin/unsaved-guard";
+
+describe("PriceSettingsPanel", () => {
+  it("says prices are saved in this browser only", async () => {
+    await priceStore.update(() => EMPTY_PRICE_SETTINGS);
+    render(<PriceSettingsPanel />);
+    expect(screen.getByText(/saved in this browser only for now/i)).toBeInTheDocument();
+  });
+  it("loads test prices, then clears them only after a confirm step", async () => {
+    await priceStore.update(() => EMPTY_PRICE_SETTINGS);
+    render(<PriceSettingsPanel />);
+    fireEvent.click(screen.getByRole("button", { name: /load the current test prices/i }));
+    await waitFor(() => expect(priceStore.getSnapshot().sizes["square-20"]?.baseCents).toBe(45000));
+    fireEvent.click(screen.getByRole("button", { name: /clear all prices/i }));
+    expect(priceStore.getSnapshot().sizes["square-20"]?.baseCents).toBe(45000);
+    fireEvent.click(screen.getByRole("button", { name: /yes, remove every price/i }));
+    await waitFor(() => expect(priceStore.getSnapshot().sizes).toEqual({}));
+  });
+  it("saves a typed size price", async () => {
+    await priceStore.update(() => EMPTY_PRICE_SETTINGS);
+    render(<PriceSettingsPanel />);
+    fireEvent.change(screen.getByLabelText("Classic Square base price (N$)"), { target: { value: "500" } });
+    fireEvent.click(screen.getByRole("button", { name: /save prices/i }));
+    await waitFor(() => expect(priceStore.getSnapshot().sizes["square-20"]?.baseCents).toBe(50000));
+  });
+  it("uses real row headers, flags unsaved changes, warns, and undoes", async () => {
+    await priceStore.update(() => EMPTY_PRICE_SETTINGS);
+    render(<PriceSettingsPanel />);
+    expect(screen.getByRole("rowheader", { name: /classic square/i })).toBeInTheDocument();
+    expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Classic Square extra per 10 pages (N$)"), { target: { value: "60" } });
+    expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
+    expect(unsavedGuard.has("prices")).toBe(true);
+    expect(screen.getByText(/does not count until a base price is set/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /undo last change/i }));
+    expect(screen.getByLabelText("Classic Square extra per 10 pages (N$)")).toHaveValue("");
+    expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
+  });
+  it("previews what a customer sees, using the typed numbers", async () => {
+    await priceStore.update(() => EMPTY_PRICE_SETTINGS);
+    render(<PriceSettingsPanel />);
+    const preview = screen.getByRole("complementary", { name: /what a customer sees/i });
+    expect(within(preview).getByText(/no price shown to customers yet/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Classic Square base price (N$)"), { target: { value: "450" } });
+    fireEvent.change(screen.getByLabelText("Softcover extra charge (N$)"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText(/Courier delivery .* price/), { target: { value: "0" } });
+    expect(within(preview).getByText("Sample total")).toBeInTheDocument();
+    expect(within(preview).queryByText(/no price shown/i)).not.toBeInTheDocument();
+  });
+});

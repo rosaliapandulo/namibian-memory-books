@@ -11,9 +11,10 @@ describe("launch checklist", () => {
     }
   });
 
-  it("is honest today: prices, bank, contact, legal and print spec are all still open", () => {
+  it("is honest today: prices, bank, legal and print spec are still open, and contact details are done", () => {
     const open = launchChecklist().filter((i) => !i.done).map((i) => i.id);
-    expect(open).toEqual(expect.arrayContaining(["prices", "bank", "contact", "legal", "print"]));
+    expect(open).toEqual(expect.arrayContaining(["prices", "bank", "legal", "print"]));
+    expect(open).not.toContain("contact");
     expect(launchRemaining()).toBe(open.length);
   });
 
