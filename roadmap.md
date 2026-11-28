@@ -99,6 +99,7 @@ Order: audit the live UI first, then apply the design language (docs/design-lang
 - [x] Print contract (A1), photo sharpness badge (A2a) and the checks before you order (N1): src/lib/print, src/lib/photos/quality.ts, src/lib/book/preflight.ts. Printer values are unconfirmed: docs/print-contract.md.
 - [ ] Order without an account (guest), account offered on the confirmation page. Needs sign-in settled.
 - [x] Order tracking in plain words, and payment proof upload: the public page /track (no sign-in) shows the steps and takes the proof; the admin sees it in the order drawer (docs/features/payment-proof-and-tracking). Needs the R2 bucket and the order_proofs table on Cloudflare to run live.
+- [x] Finishing service (N2): a paid extra, one flat fee per book set by the admin in Prices; with no price the order dialog offers a quote request instead (docs/features/finishing-service/README.md).
 - [ ] Images: responsive sizes, blur-up placeholders, lazy loading with reserved space, adaptive quality for the connection, max two font files (the way video sites stay sharp on weak connections).
 - [ ] Offline-friendly editor with clear sync status.
 - [ ] Tablet-first touch sizes (44px) and no swipe-fighting tabs.

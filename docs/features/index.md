@@ -41,7 +41,7 @@ Build order for the publication phases: A, then B, then C, then D last. The prin
 | Print contract and print-ready PDF (phase D, last) | building | `/print` | `src/lib/print/contract.ts`, `src/lib/print/issues.ts`, `src/lib/book/print-spec.ts` | [print-contract-and-pdf](print-contract-and-pdf/README.md) |
 | Template line-up of 17 | building | `/themes`, `/occasions/$slug` | `src/lib/book/design-templates.ts`, `src/lib/book/themes.ts` | [template-lineup-17](template-lineup-17/README.md) |
 | Fonts library | planned | `/create` | `src/routes/__root.tsx`, `src/styles.css` | [fonts-library](fonts-library/README.md) |
-| Finishing service | planned | `/create` (order dialog), `/admin` | `src/components/book/OrderBookDialog.tsx`, `src/lib/pricing/pricing-model.ts` | [finishing-service](finishing-service/README.md) |
+| Finishing service | shipped | `/create` (order dialog), `/cart`, `/orders`, `/track`, `/admin` | `src/components/book/FinishingOption.tsx`, `src/lib/shop/finishing-note.ts`, `src/lib/pricing/pricing-model.ts` | [finishing-service](finishing-service/README.md) |
 | Preflight warnings | shipped | `/create` (order dialog) | `src/lib/book/preflight.ts`, `src/lib/photos/quality.ts`, `src/components/book/PreflightBlock.tsx` | [preflight-warnings](preflight-warnings/README.md) |
 | Production demo server | planned | none | `src/lib/dev-auth.ts`, `vite.config.ts` | [production-demo-server](production-demo-server/README.md) |
 | Suggest something | building | `/api/suggestions`, `/admin` | `src/components/site/SuggestDialog.tsx`, `src/lib/suggestions/api.server.ts`, `cloudflare/suggestions.sql` | [suggest-something](suggest-something/README.md) |

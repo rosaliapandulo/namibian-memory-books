@@ -9,8 +9,8 @@ Status: RUNNING (agent working), QUEUED (waits for the named trigger), WAITING (
 |---|---|---|---|---|
 | A1 | Print contract tests (trim, bleed, safe zone, min resolution, page counts, spine, fonts) | DONE | src/lib/print/*, tests | now |
 | A2a | Photo quality: DPI badge, low-resolution detection, warnings data | DONE | src/lib/photos/quality*, badge in photo panels | now |
-| A2b | Photo preparation: orientation fix and smart crop | QUEUED | src/lib/photos/prepare* | owner approves exifr and smartcrop |
-| A3 | Auto layout for photo pages | QUEUED | src/lib/book/auto-layout* | owner approves justified-layout |
+| A2b | Photo preparation: orientation fix and smart crop | DONE | src/lib/photos/prepare* | owner approves exifr and smartcrop |
+| A3 | Auto layout for photo pages | DONE | src/lib/book/auto-layout* | owner approves justified-layout |
 | A4 | Spreads: a picture across the fold, spread editing view | DONE | studio model and renderer: types.ts, studio.ts, StudioBook.tsx, BookPage.tsx, FlipBook props, PrintSheets | now |
 | A5 | Magazine tools: linked text frames and columns, masthead, cover lines, kicker, pull quote, running head, contents page | QUEUED | text frame model and tools | A4 lands |
 | A6 | Hyphenation and typography | QUEUED | src/lib/typography/* | owner approves hyphenopoly |
@@ -21,7 +21,7 @@ Status: RUNNING (agent working), QUEUED (waits for the named trigger), WAITING (
 | C2 | Text flow across pages, styles, contents page, footnotes | QUEUED | text flow engine | A5 and C1 land |
 | D1 | Print-ready PDF (page boxes, crop marks, cover wrap with spine, embedded fonts) | QUEUED (last) | src/lib/print/pdf*, print.tsx | A, B, C done; needs @cantoo/pdf-lib approved |
 | N1 | Pre-flight check before ordering (warn but allow) | DONE | src/lib/book/preflight*, order dialog | now |
-| N2 | Finishing service: paid extra priced by the admin | QUEUED | pricing model, admin price field, order dialog | N1 and admin lock land |
+| N2 | Finishing service: paid extra priced by the admin | DONE | pricing model, admin price field, order dialog, order notes line | now |
 | N3 | Workstation S1 Display menu | RUNNING | src/lib/prefs/*, DisplayMenu | now |
 | N3b | Workstation S2 DONE (recents, pins, collapsible sections, hints); S3 to S5 still queued (rail reorder, task outlines, sync) | RUNNING | panels | N3 and the suggest feature land |
 | N4 | Payment proof upload and order tracking page | DONE | src/lib/order-proofs/*, /track route | R2 bucket and cloudflare/order-proofs.sql at deploy |
