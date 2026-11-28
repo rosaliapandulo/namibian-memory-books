@@ -30,6 +30,7 @@ The shell has a section menu. Overview shows "What needs you today" (orders wait
 - `src/lib/admin/price-draft.ts`: draft handling for the price form.
 - `src/lib/admin/coupon-check.ts`: coupon form checks.
 - `src/lib/admin/unsaved-guard.ts`: warns about unsaved changes.
+- `src/lib/pricing/price-store.ts` and `server-price-adapter.ts`: the price store and its load status (loading, ready, failed).
 - `src/lib/access.ts`: the table of which route needs which role, and the plain reasons.
 - `src/lib/auth.tsx`: sign-in state, `useIsAdmin`, `useHostIsLocal`.
 
@@ -42,6 +43,7 @@ Reads and updates `orders` and `order_items` in Supabase (admin policies). Price
 ## Tests
 - `src/components/admin/OrdersPanel.test.tsx`
 - `src/components/admin/PriceSettingsPanel.test.tsx`
+- `src/components/admin/PriceSettingsPanel.loading.test.tsx` (direct load, slow load, failed load)
 - `src/components/admin/CouponsPanel.test.tsx`
 - `src/components/admin/DiagnosePanel.test.tsx`
 - `src/lib/admin/orders-view.test.ts`
@@ -65,9 +67,12 @@ Overview, Launch and Diagnose panels are loaded on demand. The order list reads 
 - No pagination or search: after 200 orders the oldest are not listed (tech-debt item TD-032).
 - The admin sign-in path (non-preview) has no automated end to end test since it needs a real Supabase.
 - Admin can set any status regardless of payment status.
+- The Prices form only opens once the saved prices have been read. While they load it shows "Loading saved prices" with a disabled Save; if the first read fails it shows a retry message and no Save. A server refuses an empty price document over saved prices (409) unless the request carries `allowEmpty: true`, which only "Clear all prices" and `tools/ui-audit/preview-data.mjs clean-all` send.
+- If this browser already holds an older copy of the prices, the form opens with that copy and is replaced by the server's prices a moment later, but only for boxes not yet edited. Saving in that short window can still publish the older numbers; wait for the page to settle after a hard load.
 
 ## Open questions
 - None recorded.
 
 ## Changelog
 - 2026-11-28: folder written from the code and docs as they stand.
+- 2026-11-28: fixed opening `/admin#prices` directly showing an empty, "unsaved" form before the saved prices loaded (Save could then wipe them). The form now waits for the load, retries on failure, resyncs untouched boxes, and the server refuses accidental empty saves.

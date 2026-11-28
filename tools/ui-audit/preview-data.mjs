@@ -89,7 +89,7 @@ async function main() {
     console.log("gift cards:", (g.data?.giftCards ?? []).map((x) => `${x.code}(${x.active ? "on" : "off"},${x.balanceCents})`).join(", ") || "none");
   } else if (cmd === "clean-all") {
     const keep = (code) => everything || /^AUDIT/i.test(code);
-    const put = await call("PUT", "/api/shop/prices", { settings: EMPTY });
+    const put = await call("PUT", "/api/shop/prices", { settings: EMPTY, allowEmpty: true });
     console.log("prices reset to empty:", put.status);
     const c = await call("GET", "/api/shop/coupons");
     for (const x of c.data?.coupons ?? []) {
