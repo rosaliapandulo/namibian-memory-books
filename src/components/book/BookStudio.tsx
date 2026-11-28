@@ -18,7 +18,8 @@ import { spreadHalf, spreadItemsOf, updateSpreadItem } from "@/lib/book/spread";
 import { getLayout } from "@/lib/book/layouts";
 import { pageNumberFor } from "@/lib/book/page-extras";
 import { designSampleImages } from "@/lib/book/design-templates";
-import { addStudioPhotoAt, autofillStudio, AUTOFILL_STYLES, studioUsedImageIds, type AutofillStyle } from "@/lib/book/studio";
+import { ArrangeSummary, useArrange } from "./ArrangePanel";
+import { addStudioPhotoAt, AUTOFILL_STYLES, studioUsedImageIds, type AutofillStyle } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { isNamibiaClipart, type CoverDecoration } from "@/lib/book/studio";
@@ -197,7 +198,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     if (target.pageId) {
       const p = design.pages.find(p => p.id === target.pageId); if (!p) { setPhotoTarget(null); return; }
       if (target.point) { commit(addStudioPhotoAt(design, p.id, id, target.point)); setSlot(p.slots.length); }
-      else if (target.slot !== undefined) commit(updateStudioSlot(design, p.id, target.slot, { imageId: id, crop: { x: 50, y: 50, zoom: 1 } }));
+      else if (target.slot !== undefined) { commit(updateStudioSlot(design, p.id, target.slot, { imageId: id, crop: { x: 50, y: 50, zoom: 1 } })); void arrange.autoFit(p.id, target.slot, id); }
     } else if (target.cover) {
       const c = design[target.cover];
       if (target.point) { const item = newCoverItem("photo", { x: target.point.x - 20, y: target.point.y - 15, imageId: id }); commit({ ...design, [target.cover]: addCoverItem(c, item) }); setCoverEl(`item:${item.id}`); }
@@ -285,11 +286,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       else selectSection("front");
     }
   };
-  const runAutofill = (mode: "fill" | "rearrange") => {
-    const r = autofillStudio(design, order, { mode, style: autofillStyle });
-    commit(r.design);
-    setNotice(r.placed ? `${mode === "rearrange" ? "Re-arranged" : "Placed"} ${r.placed} photo${r.placed === 1 ? "" : "s"} on ${r.pages} page${r.pages === 1 ? "" : "s"}${r.added ? ` (${r.added} new)` : ""}.${r.unplaced ? ` The book is full at ${MAX_PAGES} pages, so ${r.unplaced} photo${r.unplaced === 1 ? " was" : "s were"} not placed.` : ""} Press Undo at the top to reverse.` : r.unplaced ? `The book is full at ${MAX_PAGES} pages, so ${r.unplaced} photo${r.unplaced === 1 ? " was" : "s were"} not placed.` : "Every photo is already in your book.");
-  };
+  // Autofill and Re-arrange: a short summary first, then one change (one Undo). Also the smart-crop helpers.
+  const arrange = useArrange({ getDesign: () => designRef.current, photos, order, style: autofillStyle, commit, say: setNotice });
   /** Adds one page, or a spread (two facing pages), after the current page. Unused photos go on the new pages first. */
   /** Preview and ordering need the network; say so instead of doing nothing when the device is offline. */
   const needsNetwork = (what: string) => {
@@ -471,6 +469,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <h2 className="text-2xl">Adjust crop</h2>
             <Field label="Zoom"><input aria-label="Zoom" type="range" min={1} max={3} step={0.05} value={cropTarget.zoom} className="mt-2 w-full accent-primary" onChange={e => changeCrop({ ...cropTarget, zoom: Number(e.target.value) })} /></Field>
             <div className="flex gap-2"><Button variant="outline" onClick={() => changeCrop({ x: 50, y: 50, zoom: 1 })}>Reset crop</Button><Button onClick={() => setPhotoMode("frame")}><Check />Done</Button></div>
+            {section === "pages" && page && slot !== null && <div className="space-y-1"><Button variant="secondary" className="w-full" disabled={arrange.fitting} onClick={() => void arrange.fitBest(page.id, slot).then((o) => setNotice(o === "done" ? "Moved the photo so the best part shows. Undo puts it back." : "This photo already fits the frame well."))}>{arrange.fitting ? "Looking..." : "Fit the best part"}</Button><p className="text-xs text-muted-foreground">Finds the most interesting part of the photo and keeps it in view. The frame size and zoom stay the same.</p></div>}
           </div> : <>
           {tool === "border" ? <div className="space-y-5" aria-label="Photo borders">
             <div><p className="text-xs uppercase text-primary">Borders</p><h2 className="mt-1 text-2xl">Photo borders</h2></div>
@@ -504,15 +503,16 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               <div className="flex flex-1 rounded-md border border-border p-0.5 text-xs" role="tablist" aria-label="Show photos">
                 {(["all", "unused", "used"] as const).map((f) => <button key={f} type="button" role="tab" aria-selected={photoFilter === f} onClick={() => setPhotoFilter(f)} className={cn("flex-1 rounded px-2 py-1 capitalize", photoFilter === f ? "bg-secondary font-medium" : "text-muted-foreground")}>{f}</button>)}
               </div>
-              <Button size="sm" variant="outline" disabled={!order.length} title="Place every unused photo, adding pages if needed" onClick={() => runAutofill("fill")}>Autofill</Button>
+              <Button size="sm" variant="outline" disabled={!order.length} title="Place every unused photo, adding pages if needed" onClick={() => void arrange.ask("fill")}>Autofill</Button>
             </div>
+            {arrange.phase && <ArrangeSummary phase={arrange.phase} onArrange={() => void arrange.run()} onCancel={arrange.cancel} />}
             <div className="space-y-2 rounded-md border border-border p-3">
               <Label className="text-xs text-muted-foreground" htmlFor="autofill-style">Layout style for new pages</Label>
               <select id="autofill-style" aria-label="Autofill style" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={autofillStyle} onChange={(e) => setAutofillStyle(e.target.value as AutofillStyle)}>
                 {AUTOFILL_STYLES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
               <p className="text-xs text-muted-foreground">{AUTOFILL_STYLES.find((s) => s.id === autofillStyle)?.hint}.</p>
-              <Button size="sm" variant="ghost" className="w-full" disabled={!order.length || !design.pages.length} title="Take every photo off the pages and lay them out again in photo order. Captions, layouts and clip art stay." onClick={() => runAutofill("rearrange")}>Re-arrange all photos</Button>
+              <Button size="sm" variant="ghost" className="w-full" disabled={!order.length || !design.pages.length} title="Take every photo off the pages and lay them out again in photo order. Captions, layouts and clip art stay." onClick={() => void arrange.ask("rearrange")}>Re-arrange all photos</Button>
               <p className="text-xs text-muted-foreground">Autofill keeps your photos where they are. Re-arrange lays them all out again in order, and Undo brings your pages back.</p>
             </div>
             {onAddPhotos && <Button size="sm" variant="outline" className="w-full" onClick={() => setPhoneUploadOpen(true)}>From your phone</Button>}

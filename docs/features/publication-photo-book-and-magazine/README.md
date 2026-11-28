@@ -59,7 +59,16 @@ Acceptance checks (to run when built):
 ## Print and performance notes
 Fonts, hyphenation dictionaries and photo preparation load on demand (by language where possible) so slow connections are not penalised; measure bytes on first load. Everything must keep the print contract passing.
 
+## A2b Photo preparation (built)
+- `src/lib/photos/prepare.ts`: reads the EXIF turn note with exifr (loaded only when a photo is read), gives the TRUE width and height (swapped for turns 5 to 8) and whether the browser already turned the picture. A one-time tiny test picture shows that Chrome turns pictures itself, so nothing is rotated twice. `use-photo-sizes.ts` now has one path: it reads the file through `prepare.ts` (the picture URL is only a fallback), and `loadPhotoSizes` gives the layout code the same sizes the quality badges use.
+- `src/lib/photos/smart-crop.ts`: smartcrop (loaded on demand) on a copy of at most 256 px, remembered per photo and frame shape, abortable. It returns the existing crop format ({ x, y, zoom: 1 }); frame size and zoom never change. "Fit the best part" button in the crop panel; a photo placed into a slot whose shape is very different gets a first-time best part as its own Undo step.
+
+## A3 Auto layout (built)
+- `src/lib/book/auto-layout.ts`: pure, deterministic. Keeps the owner order, splits photos into pages of 1 to 6, 9 or 12, and picks a layout per page from photo shapes: crop over 35 percent and pictures below the print contract resolution cost a lot, portraits prefer portrait slots. Pages of 5, 6, 9 or 12 may use justified-layout rows (frame overrides with the registry margin of 6 and gap of 3 percent) when they crop less.
+- `src/lib/book/auto-arrange.ts` and `src/components/book/ArrangePanel.tsx`: Autofill and Re-arrange all photos now show a short summary first ("Arrange 20 photos onto 5 pages? You can undo this.", with a one-time hint), then make one change (one Undo). Empty pages are given a suited layout (their words, colours and clip art stay; a page with words gets a layout with a caption area), partly filled pages only get their empty spots filled, extra pages are added two at a time up to MAX_PAGES. The older `autofillStudio` in `studio.ts` is kept (its tests still pass) but the editor no longer calls it.
+
 ## Known limits
+- Auto layout and smart crop work on page photos only (not the cover photo or free photo items). Orientation is read for JPEG; a browser that does not turn pictures itself gets corrected sizes but the pixels are not rotated (none of the current browsers needs this). Smart crop runs on the main thread (about 256 px, short). Valid print page counts are still 20 to 100 in tens: the order flow handles padding, Arrange only keeps pages even.
 - Nothing in this list is built except the items named as already built.
 - Assumptions still to prove (from the ideas note): the printer accepts a standard PDF with 3 mm bleed in RGB; free tools are enough for linked text frames; a picture across the fold can be added without breaking the flip book and print; fonts and hyphenation stay small enough.
 
@@ -68,5 +77,6 @@ Fonts, hyphenation dictionaries and photo preparation load on demand (by languag
 - Will the printer accept RGB PDF with 3 mm bleed? Send one sample file early.
 
 ## Changelog
+- 2026-11-28: A2b photo preparation and A3 auto layout built (files above; tests prepare, smart-crop, auto-layout, auto-arrange).
 - 2026-11-28: spreads built (`src/lib/book/spread.ts`, `src/components/book/SpreadEditor.tsx`, tests `src/lib/book/spread.test.ts`, `src/components/book/spread-render.test.tsx`).
 - 2026-11-28: folder written as planned from `docs/ideas/publication-capabilities.md`.
