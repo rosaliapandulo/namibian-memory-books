@@ -1,17 +1,20 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { AccountGate, StatusPill } from "@/components/site/AccountGate";
+import { EmptyState } from "@/components/site/BooksList";
+import { CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 import { useMyOrders } from "@/lib/account-data";
-import { getCover, getSize, priceLabel } from "@/lib/catalog";
+import { getCover, getSize } from "@/lib/catalog";
+import { usePricesShown } from "@/lib/pricing/price-store";
+import { moneyLabel } from "@/lib/pricing/price-display";
 import { PAYMENT_STATUS_LABEL, statusLabel, statusTone } from "@/lib/order-status";
 
 export const Route = createFileRoute("/orders")({
   head: () => ({
     meta: [
-      { title: "My orders — Namibian Memory Books" },
+      { title: "My orders | Namibian Memory Books" },
       { name: "description", content: "Your photo-book orders." },
-      { property: "og:title", content: "My orders — Namibian Memory Books" },
+      { property: "og:title", content: "My orders | Namibian Memory Books" },
       { property: "og:description", content: "Your photo-book orders." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -26,10 +29,12 @@ export const Route = createFileRoute("/orders")({
 });
 
 function OrdersPage() {
+  const pricesShown = usePricesShown();
   const orders = useMyOrders();
   return (
-    <section className="container-page py-12 md:py-16">
+    <section className={`${PAGE_WIDTH} ${PAGE_PAD}`}>
       <h1 className="text-4xl md:text-5xl">My orders</h1>
+      <p className="mt-3 max-w-xl text-muted-foreground">Follow each book from payment to delivery.</p>
       {orders.isLoading && (
         <Loader2
           className="mt-10 h-6 w-6 animate-spin text-muted-foreground"
@@ -38,16 +43,17 @@ function OrdersPage() {
       )}
       {orders.error && <p className="mt-6 text-destructive">Could not load your orders.</p>}
       {orders.data?.length === 0 && (
-        <div className="mt-6">
-          <p className="text-muted-foreground">You haven't placed an order yet.</p>
-          <Button asChild className="mt-6">
-            <Link to="/occasions">Start your book</Link>
-          </Button>
+        <div className="mt-10">
+          <EmptyState
+            title="No orders yet"
+            body="When you order a book you can follow it here, from payment to delivery."
+            action={{ to: "/occasions", label: "Start your book" }}
+          />
         </div>
       )}
-      <ul className="mt-10 space-y-5">
+      <ul className="mt-10 space-y-4">
         {orders.data?.map((o) => (
-          <li key={o.id} className="rounded-lg border border-border bg-card p-6">
+          <li key={o.id} className={`${CARD} p-6`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-display text-2xl">{o.order_number}</p>
@@ -72,7 +78,7 @@ function OrdersPage() {
                       {getCover(it.cover_type)?.name ?? it.cover_type} · {it.page_count} pages
                     </span>
                   </span>
-                  <span>{priceLabel(it.line_total_cents)}</span>
+                  {pricesShown && <span>{moneyLabel(it.line_total_cents)}</span>}
                 </li>
               ))}
             </ul>
@@ -80,7 +86,7 @@ function OrdersPage() {
               <span className="text-muted-foreground">
                 {PAYMENT_STATUS_LABEL[o.payment_status] ?? o.payment_status}
               </span>
-              <span className="font-medium">Total {priceLabel(o.total_cents)}</span>
+              {pricesShown && <span className="font-medium">Total {moneyLabel(o.total_cents)}</span>}
             </div>
           </li>
         ))}

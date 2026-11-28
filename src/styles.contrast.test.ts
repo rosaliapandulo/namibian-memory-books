@@ -1,0 +1,114 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Reads the real colour tokens out of src/styles.css (the :root and .dark blocks)
+ * and checks WCAG 2.x contrast for the pairs the site actually uses.
+ */
+
+const css = readFileSync(path.resolve(__dirname, "styles.css"), "utf8");
+
+function block(selector: string): Record<string, string> {
+  const start = css.search(new RegExp(`^${selector.replace(".", "\\.")}\\s*\\{`, "m"));
+  if (start < 0) throw new Error(`block ${selector} not found`);
+  const end = css.indexOf("\n}", start);
+  const body = css.slice(css.indexOf("{", start) + 1, end);
+  const out: Record<string, string> = {};
+  for (const m of body.matchAll(/^\s*--([\w-]+)\s*:\s*([^;]+);/gm)) out[m[1] as string] = (m[2] as string).trim();
+  return out;
+}
+
+const light = block(":root");
+const dark = { ...light, ...block(".dark") };
+
+type RGB = [number, number, number];
+
+function oklchToRgb(l: number, c: number, hDeg: number): RGB {
+  const h = (hDeg * Math.PI) / 180;
+  const a = c * Math.cos(h);
+  const b = c * Math.sin(h);
+  const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const lin = [
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+  ];
+  // Return linear-light channels clamped to gamut.
+  return lin.map((v) => Math.min(1, Math.max(0, v))) as RGB;
+}
+
+function toLinear(value: string): RGB {
+  const v = value.trim();
+  const hex = v.match(/^#([0-9a-f]{6})$/i);
+  if (hex) {
+    const n = parseInt(hex[1] as string, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+      const s = c / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    }) as RGB;
+  }
+  const ok = v.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
+  if (ok) return oklchToRgb(Number(ok[1]), Number(ok[2]), Number(ok[3]));
+  throw new Error(`cannot parse colour "${value}"`);
+}
+
+function luminance(value: string): number {
+  const [r, g, b] = toLinear(value);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function ratio(fg: string, bg: string): number {
+  const a = luminance(fg);
+  const b = luminance(bg);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+type Pair = [fg: string, bg: string, min: number, why: string];
+
+const PAIRS: Pair[] = [
+  ["foreground", "background", 7, "body text on page"],
+  ["foreground", "card", 7, "text on cards"],
+  ["card-foreground", "card", 7, "card text"],
+  ["muted-foreground", "background", 4.5, "secondary text on page"],
+  ["muted-foreground", "card", 4.5, "secondary text on cards"],
+  ["muted-foreground", "muted", 4.5, "secondary text on quiet fills"],
+  ["primary-foreground", "primary", 4.5, "text on the accent button"],
+  ["primary-foreground", "primary-deep", 4.5, "text on the accent button, hover"],
+  ["primary", "background", 4.5, "accent used as text/link"],
+  ["primary-deep", "background", 4.5, "accent hover text"],
+  ["ring", "background", 3, "focus ring"],
+  ["ring", "card", 3, "focus ring on cards"],
+  ["input", "background", 3, "field border on page"],
+  ["input", "card", 3, "field border on cards"],
+  ["success", "background", 4.5, "success text"],
+  ["success-foreground", "success", 4.5, "text on success fill"],
+  ["destructive", "background", 4.5, "error text"],
+  ["destructive-foreground", "destructive", 4.5, "text on destructive fill"],
+  ["secondary-foreground", "secondary", 4.5, "text on secondary button"],
+  ["accent-foreground", "accent", 4.5, "text on hover fill"],
+  ["gold-soft-foreground", "gold-soft", 4.5, "badge text"],
+  ["accent-on-ink", "ink", 4.5, "accent word on dark overlays"],
+  ["ink-foreground", "ink", 7, "text on ink surfaces"],
+];
+
+describe.each([
+  ["light", light],
+  ["dark", dark],
+])("%s theme contrast", (_name, tokens) => {
+  it.each(PAIRS)("%s on %s is at least %s:1 (%s)", (fg, bg, min) => {
+    const f = tokens[fg];
+    const b = tokens[bg];
+    if (!f || !b) throw new Error(`token missing: --${fg} or --${bg}`);
+    expect(ratio(f, b)).toBeGreaterThanOrEqual(min);
+  });
+});
+
+describe("token set", () => {
+  it("keeps the teal ring and exposes teal", () => {
+    expect(light["ring"]).toBe(light["teal"]);
+    expect(dark["ring"]).toBe(dark["teal"]);
+  });
+});

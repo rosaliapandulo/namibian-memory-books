@@ -1,14 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { bookPriceCents, getCover, getSize, priceLabel } from "@/lib/catalog";
+import { getCover, getSize } from "@/lib/catalog";
+import { usePriceSettings } from "@/lib/pricing/price-store";
+import { bookPriceLabel } from "@/lib/pricing/price-display";
 import type { SavedItem } from "@/lib/saved-for-later";
-
-function lineTotal(item: SavedItem): string {
-  try {
-    return priceLabel(bookPriceCents({ size: item.size, cover: item.cover, pages: item.pages }) * item.quantity);
-  } catch {
-    return "—";
-  }
-}
 
 /** Books the visitor set aside from the cart. They stay in My books; moving one back puts it in the cart. */
 export function SavedForLater({ items, busyId, onMove, onDrop }: {
@@ -17,6 +11,7 @@ export function SavedForLater({ items, busyId, onMove, onDrop }: {
   onMove: (item: SavedItem) => void;
   onDrop: (item: SavedItem) => void;
 }) {
+  const settings = usePriceSettings();
   if (items.length === 0) return null;
   return (
     <section aria-label="Saved for later" className="mt-10">
@@ -31,7 +26,7 @@ export function SavedForLater({ items, busyId, onMove, onDrop }: {
                 {getSize(item.size)?.name ?? item.size} · {getCover(item.cover)?.name ?? item.cover} · {item.pages} pages · {item.quantity} {item.quantity === 1 ? "copy" : "copies"}
               </p>
             </div>
-            <span className="font-display text-lg">{lineTotal(item)}</span>
+            {(() => { const label = bookPriceLabel(settings, { size: item.size, cover: item.cover, pages: item.pages }, item.quantity); return label ? <span className="font-display text-lg">{label}</span> : null; })()}
             <Button size="sm" disabled={busyId === item.projectId} onClick={() => onMove(item)}>Move to cart</Button>
             <Button size="sm" variant="ghost" disabled={busyId === item.projectId} aria-label={`Remove ${item.title} from saved`} onClick={() => onDrop(item)}>Remove</Button>
           </li>

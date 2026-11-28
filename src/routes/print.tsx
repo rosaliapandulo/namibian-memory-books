@@ -9,13 +9,14 @@ import { migrateStudio, type StudioDesign } from "@/lib/book/studio";
 import { BLEED_OPTIONS_MM, clampBleed, DEFAULT_BLEED_MM, printSequence, sheetSize } from "@/lib/book/print-spec";
 import type { RenderImage } from "@/lib/book/types";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
+import { BTN_FLAT, PAGE_NARROW, PAGE_PAD } from "@/components/site/layout";
 
 export const Route = createFileRoute("/print")({
   validateSearch: (search: Record<string, unknown>): { order?: string; bleed?: number } => ({
     ...(typeof search["order"] === "string" ? { order: search["order"] } : {}),
     ...(search["bleed"] !== undefined ? { bleed: clampBleed(search["bleed"]) } : {}),
   }),
-  head: () => ({ meta: [{ title: "Print file — Namibian Memory Books" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Print file | Namibian Memory Books" }, { name: "robots", content: "noindex" }] }),
   component: PrintPage,
 });
 
@@ -81,7 +82,7 @@ function PrintPage() {
 
   if (state.status === "loading") return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" aria-label="Loading" /></div>;
   if (state.status === "error") {
-    return <div className="container-page py-16"><h1 className="text-3xl">Print file</h1><p role="alert" className="mt-4 text-muted-foreground">{state.message}</p><Button asChild className="mt-6"><Link to="/">Back to the shop</Link></Button></div>;
+    return <div className={`${PAGE_NARROW} ${PAGE_PAD}`}><h1 className="text-4xl">Print file</h1><p role="alert" className="mt-4 text-muted-foreground">{state.message}</p><Button asChild className={`mt-6 ${BTN_FLAT}`}><Link to="/create" search={{}}>Back to the editor</Link></Button></div>;
   }
   const { trimMm, sheetMm } = sheetSize(state.design.sizeId, bleed);
   const sheets = printSequence(state.design).length;
@@ -92,18 +93,18 @@ function PrintPage() {
       <div className="print-toolbar sticky top-0 z-10 border-b border-border bg-background px-4 py-3">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-display text-xl">{state.title}</h1>
-            <p className="text-sm text-muted-foreground">{sheets} sheets (front cover, {state.design.pages.length} pages, back cover) · finished size {trimMm} × {trimMm} mm · sheet {sheetMm} × {sheetMm} mm with bleed</p>
+            <h1 className="font-display text-2xl">Print file</h1>
+            <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{state.title}</span> · {sheets} sheets (front cover, {state.design.pages.length} pages, back cover) · finished size {trimMm} × {trimMm} mm · sheet {sheetMm} × {sheetMm} mm with bleed</p>
           </div>
           <label className="text-sm">Bleed{" "}
-            <select aria-label="Bleed" value={bleed} onChange={(e) => setBleed(Number(e.target.value))} className="ml-1 h-9 rounded-md border border-input bg-background px-2">
+            <select aria-label="Bleed" value={bleed} onChange={(e) => setBleed(Number(e.target.value))} className="ml-1 h-11 rounded-[4px] border border-input bg-background px-2">
               {BLEED_OPTIONS_MM.map((b) => <option key={b} value={b}>{b === 0 ? "None" : `${b} mm`}</option>)}
             </select>
           </label>
-          <Button onClick={() => window.print()}><Printer />Print / Save as PDF</Button>
+          <Button className={BTN_FLAT} onClick={() => window.print()}><Printer />Print / Save as PDF</Button>
         </div>
         {emptySpaces > 0 && <p role="status" className="mx-auto mt-2 max-w-5xl text-sm text-warning-foreground">{emptySpaces} empty photo {emptySpaces === 1 ? "space" : "spaces"} will print as plain paper{blankPages > 0 ? `, including ${blankPages} blank ${blankPages === 1 ? "page" : "pages"}` : ""}.</p>}
-        <p className="mx-auto mt-2 max-w-5xl text-xs text-muted-foreground">In the print window choose &quot;Save as PDF&quot;, margins &quot;None&quot;, scale 100% and turn on &quot;Background graphics&quot;. Sizes and bleed follow an assumed specification until the print partner confirms its own. The dashed red line (on screen only) marks the trim.</p>
+        <p className="mx-auto mt-2 max-w-5xl text-sm text-muted-foreground">In the print window choose &quot;Save as PDF&quot;, margins &quot;None&quot;, scale 100% and turn on &quot;Background graphics&quot;. Sizes and bleed follow an assumed specification until the print partner confirms its own. The dashed red line (on screen only) marks the trim.</p>
       </div>
       <div className="p-4"><PrintSheets design={state.design} images={state.images} bleedMm={bleed} showGuides /></div>
     </div>

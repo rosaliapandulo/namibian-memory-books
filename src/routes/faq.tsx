@@ -6,18 +6,20 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { IS_TEST_PRICING, MAX_PAGES, MIN_PAGES, PRICES_SHOWN } from "@/lib/catalog";
+import { MAX_PAGES, MIN_PAGES } from "@/lib/catalog";
+import { PAGE_NARROW, PAGE_PAD } from "@/components/site/layout";
+import { usePricesShown } from "@/lib/pricing/price-store";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Questions & answers — Namibian Memory Books" },
+      { title: "Questions & answers | Namibian Memory Books" },
       {
         name: "description",
         content: "Answers about designing, ordering, paying for and receiving your photo book.",
       },
-      { property: "og:title", content: "Questions & answers — Namibian Memory Books" },
+      { property: "og:title", content: "Questions & answers | Namibian Memory Books" },
       {
         property: "og:description",
         content: "Designing, ordering, payment and delivery questions answered.",
@@ -31,7 +33,7 @@ export const Route = createFileRoute("/faq")({
 
 type Qa = { q: string; a: ReactNode };
 
-function sections(): { title: string; items: Qa[] }[] {
+function sections(pricesShown: boolean): { title: string; items: Qa[] }[] {
   const payments = PAYMENT_METHODS.filter((m) => m.available);
   return [
     {
@@ -77,17 +79,16 @@ function sections(): { title: string; items: Qa[] }[] {
         },
         {
           q: "How much does a book cost?",
-          a: PRICES_SHOWN ? (
+          a: pricesShown ? (
             <>
               See{" "}
               <Link to="/pricing" className="underline">
                 sizes and pricing
               </Link>
               . Prices are in Namibian dollars.
-              {IS_TEST_PRICING ? " The prices shown at the moment are test prices and are not final." : ""}
             </>
           ) : (
-            "Prices are being finalised and will be shown in Namibian dollars (N$) before ordering opens."
+            "Send us your book details and we will reply with a quote in Namibian dollars (N$)."
           ),
         },
         {
@@ -136,9 +137,11 @@ function sections(): { title: string; items: Qa[] }[] {
 }
 
 function FaqPage() {
+  const pricesShown = usePricesShown();
   return (
-    <section className="container-page max-w-3xl py-12 md:py-16">
-      <h1 className="text-4xl md:text-5xl">Questions & answers</h1>
+    <section className={`${PAGE_NARROW} ${PAGE_PAD}`}>
+      <p className="eyebrow text-xs! text-primary-deep">Help</p>
+      <h1 className="mt-3 text-4xl md:text-5xl">Questions and answers</h1>
       <p className="mt-4 text-muted-foreground">
         Can&apos;t find what you need?{" "}
         <Link to="/contact" className="underline">
@@ -146,14 +149,14 @@ function FaqPage() {
         </Link>
         .
       </p>
-      {sections().map((s) => (
-        <div key={s.title} className="mt-10">
-          <h2 className="text-2xl">{s.title}</h2>
-          <Accordion type="multiple" className="mt-3">
+      {sections(pricesShown).map((s) => (
+        <div key={s.title} className="mt-12">
+          <h2 className="text-2xl md:text-3xl">{s.title}</h2>
+          <Accordion type="multiple" className="mt-4">
             {s.items.map((item) => (
               <AccordionItem key={item.q} value={item.q}>
-                <AccordionTrigger className="text-left">{item.q}</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">{item.a}</AccordionContent>
+                <AccordionTrigger className="min-h-14 py-5 text-left font-sans text-base font-medium">{item.q}</AccordionTrigger>
+                <AccordionContent className="pb-6 text-base leading-relaxed text-muted-foreground">{item.a}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>

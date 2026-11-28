@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   useRouterState,
@@ -16,30 +15,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/auth";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { NotFound } from "@/components/site/NotFound";
 import { THEME_INIT_SCRIPT } from "@/components/site/ThemeToggle";
 import { Toaster } from "@/components/ui/sonner";
-
-function NotFoundComponent() {
-  return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <p className="eyebrow text-primary-deep">404</p>
-        <h1 className="mt-3 text-5xl text-foreground">This page is missing</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-deep"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
@@ -107,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   shellComponent: RootShell,
   component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  notFoundComponent: NotFound,
   errorComponent: ErrorComponent,
 });
 
@@ -129,7 +107,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const fullscreen = pathname.startsWith("/editor/") || pathname.startsWith("/print");
+  const fullscreen = pathname.startsWith("/editor/") || pathname.startsWith("/print") || pathname.startsWith("/phone-upload");
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -138,14 +116,20 @@ function RootComponent() {
           <Outlet />
         ) : (
           <div className="flex min-h-screen flex-col">
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
+            >
+              Skip to content
+            </a>
             <SiteHeader />
-            <main className="flex-1">
+            <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
               <Outlet />
             </main>
             <SiteFooter />
           </div>
         )}
-        <Toaster position="top-center" />
+        <Toaster />
       </AuthProvider>
     </QueryClientProvider>
   );

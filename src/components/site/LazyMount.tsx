@@ -18,5 +18,5 @@ export function LazyMount({ children, className, minHeight = 240, rootMargin = "
     observer.observe(el);
     return () => observer.disconnect();
   }, [shown, rootMargin]);
-  return <div ref={box} className={cn(className)} style={shown ? undefined : { minHeight }}>{shown ? children : null}</div>;
+  return <div ref={box} className={cn(className, !shown && "rounded-[4px] bg-muted")} style={shown ? undefined : { minHeight }}>{shown ? children : null}</div>;
 }

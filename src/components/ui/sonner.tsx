@@ -1,11 +1,16 @@
 import { Toaster as Sonner } from "sonner";
 
+import { useIsMobile } from "@/hooks/use-mobile";
+
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  // Bottom of the screen so a toast never covers the header: centred on phones, right on desktop.
+  const isPhone = useIsMobile();
   return (
     <Sonner
       className="toaster group"
+      position={isPhone ? "bottom-center" : "bottom-right"}
       toastOptions={{
         classNames: {
           toast:

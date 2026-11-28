@@ -7,23 +7,24 @@ import {
   MIN_PAGES,
   PAGE_STEP,
   SIZES,
-  priceLabel,
-  PRICES_SHOWN,
-  IS_TEST_PRICING,
 } from "@/lib/catalog";
+import { usePriceSettings, usePricesShown } from "@/lib/pricing/price-store";
+import { coverSurchargeLabel, deliveryPriceLabel, moneyLabel } from "@/lib/pricing/price-display";
+import { sizeOutline } from "@/lib/size-outline";
+import { BLOCK_GAP, BTN_FLAT, CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Photo book sizes & prices in N$ — Namibian Memory Books" },
+      { title: "Photo book sizes and prices in N$ | Namibian Memory Books" },
       {
         name: "description",
         content:
-          "Transparent Namibian dollar pricing for every photo book size, cover and page count, plus nationwide courier delivery.",
+          "Prices in Namibian dollars for every photo book size, cover and page count, plus nationwide courier delivery.",
       },
-      { property: "og:title", content: "Photo book sizes & prices — Namibian Memory Books" },
+      { property: "og:title", content: "Photo book sizes and prices | Namibian Memory Books" },
       { property: "og:description", content: "Book sizes, cover types, page counts and delivery options." },
     ],
   }),
@@ -31,66 +32,80 @@ export const Route = createFileRoute("/pricing")({
 });
 
 function PricingPage() {
+  const settings = usePriceSettings();
+  const pricesShown = usePricesShown();
   return (
-    <div className="container-page py-12 md:py-20">
-      <p className="eyebrow text-primary-deep">Sizes & pricing</p>
-      <h1 className="mt-3 text-5xl md:text-6xl">Sizes & prices, in N$</h1>
+    <div className={`${PAGE_WIDTH} ${PAGE_PAD}`}>
+      <p className="eyebrow text-xs! text-primary-deep">Sizes and pricing</p>
+      <h1 className="mt-3 text-5xl md:text-6xl">Sizes and prices, in N$</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
         Every book starts with {MIN_PAGES} pages. Add pages in blocks of {PAGE_STEP}, up to {MAX_PAGES}.
-        {" "}{IS_TEST_PRICING ? "These are test prices while final prices are confirmed with our printing partner. They are not final." : PRICES_SHOWN ? "Prices include VAT." : "Final prices are being confirmed with our printing partner and will be shown here soon."}
+        {pricesShown ? "" : " Prices are not set yet."}
       </p>
 
-      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {SIZES.map((s) => (
-          <div key={s.id} className="flex flex-col rounded-lg border border-border bg-card p-6 shadow-soft">
-            <div className="flex h-28 items-end justify-center">
+      {!pricesShown && (
+        <p className="mt-2 max-w-xl text-muted-foreground">
+          <Link to="/contact" className="underline underline-offset-4">Ask us for a quote</Link> and we will reply with the price for your book.
+        </p>
+      )}
+
+      <p className="mt-12 text-sm text-muted-foreground">Every outline below is drawn to the same scale, so you can compare the sizes.</p>
+      <div className="mt-4 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        {SIZES.map((s) => {
+          const o = sizeOutline(s);
+          return (
+          <div key={s.id} className={`${CARD} flex flex-col p-4 md:p-6`}>
+            <div role="img" aria-label={`${s.name} drawn to scale, ${s.dimensions}`} className="flex aspect-square w-full items-center justify-center bg-background">
               <div
-                className="bg-dune rounded-r-sm shadow-book"
-                style={{ aspectRatio: String(s.aspect), height: s.id === "square-30" ? "100%" : "78%" }}
+                className="border border-foreground bg-card"
+                style={{ width: `${o.widthPct * 0.82}%`, height: `${o.heightPct * 0.82}%` }}
               />
             </div>
-            <h2 className="mt-6 text-3xl">{s.name}</h2>
+            <h2 className="mt-6 text-2xl md:text-3xl">{s.name}</h2>
             <p className="text-sm text-muted-foreground">{s.dimensions}</p>
             <p className="mt-3 flex-1 text-sm text-muted-foreground">{s.description}</p>
             <div className="mt-5 border-t border-border pt-4">
-              <p className="font-display text-3xl">{priceLabel(s.basePriceCents)}</p>
+              {typeof settings.sizes[s.id]?.baseCents === "number" && (
+                <p className="font-display text-3xl">{moneyLabel(settings.sizes[s.id]!.baseCents!)}</p>
+              )}
               <p className="text-xs text-muted-foreground">
-                {MIN_PAGES} pages{PRICES_SHOWN ? ` · + ${priceLabel(s.extraPer10PagesCents)} per extra ${PAGE_STEP} pages` : ""}
+                {MIN_PAGES} pages{typeof settings.sizes[s.id]?.baseCents === "number" && typeof settings.sizes[s.id]?.extraPer10PagesCents === "number" ? ` · + ${moneyLabel(settings.sizes[s.id]!.extraPer10PagesCents!)} per extra ${PAGE_STEP} pages` : ""}
               </p>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
-      <div className="mt-16 grid gap-10 md:grid-cols-2">
+      <div className={`${BLOCK_GAP} grid gap-12 md:grid-cols-2`}>
         <section>
-          <h2 className="text-3xl">Covers</h2>
-          <ul className="mt-5 divide-y divide-border rounded-lg border border-border bg-card">
+          <h2 className="text-2xl md:text-3xl">Covers</h2>
+          <ul className={`${CARD} mt-5 divide-y divide-border`}>
             {COVERS.map((c) => (
               <li key={c.id} className="flex items-start justify-between gap-4 p-5">
                 <div>
                   <p className="font-medium">{c.name}</p>
                   <p className="text-sm text-muted-foreground">{c.description}</p>
                 </div>
-                <span className="shrink-0 font-display text-xl">
-                  {PRICES_SHOWN ? (c.surchargeCents ? `+ ${priceLabel(c.surchargeCents)}` : "Included") : "To be confirmed"}
-                </span>
+                {coverSurchargeLabel(settings, c.id) && (
+                  <span className="shrink-0 font-display text-xl">{coverSurchargeLabel(settings, c.id)}</span>
+                )}
               </li>
             ))}
           </ul>
         </section>
         <section>
-          <h2 className="text-3xl">Delivery</h2>
-          <ul className="mt-5 divide-y divide-border rounded-lg border border-border bg-card">
+          <h2 className="text-2xl md:text-3xl">Delivery</h2>
+          <ul className={`${CARD} mt-5 divide-y divide-border`}>
             {DELIVERY_OPTIONS.map((d) => (
               <li key={d.id} className="flex items-start justify-between gap-4 p-5">
                 <div>
                   <p className="font-medium">{d.name}</p>
                   <p className="text-sm text-muted-foreground">{d.description}</p>
                 </div>
-                <span className="shrink-0 font-display text-xl">
-                  {PRICES_SHOWN ? (d.priceCents ? priceLabel(d.priceCents) : "Free") : "To be confirmed"}
-                </span>
+                {deliveryPriceLabel(settings, d.id) && (
+                  <span className="shrink-0 font-display text-xl">{deliveryPriceLabel(settings, d.id)}</span>
+                )}
               </li>
             ))}
           </ul>
@@ -100,12 +115,12 @@ function PricingPage() {
         </section>
       </div>
 
-      <div className="mt-16 rounded-lg bg-ink-grad p-8 text-center text-ink-foreground md:p-12">
-        <h2 className="text-4xl">Ready when you are</h2>
-        <p className="mx-auto mt-3 max-w-md text-ink-muted">
+      <div className={`${BLOCK_GAP} border-t border-border pt-12 text-center`}>
+        <h2 className="text-3xl md:text-4xl">Start your book</h2>
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">
           Your design saves automatically in this browser, so you can come back and keep editing on the same device.
         </p>
-        <Button asChild variant="hero" size="lg" className="mt-6">
+        <Button asChild size="lg" className={`mt-6 ${BTN_FLAT}`}>
           <Link to="/occasions">Start your book</Link>
         </Button>
       </div>

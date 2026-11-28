@@ -1,0 +1,93 @@
+import { render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@tanstack/react-router", async () => (await import("@/test/router-mock")).routerMock);
+vi.mock("./ThemeToggle", () => ({ ThemeToggle: () => <button type="button">Theme switch</button> }));
+vi.mock("./ShopBits", () => ({ PromoBar: () => <div>Promo</div> }));
+const state = vi.hoisted(() => ({ user: null as null | { email: string }, count: 0 }));
+vi.mock("@/lib/auth", () => ({
+  useAuth: () => ({ user: state.user, ready: true }),
+  useIsAdmin: () => ({ isAdmin: false }),
+  useSignOut: () => () => {},
+}));
+vi.mock("@/lib/cart", () => ({
+  useCart: () => ({ data: state.count ? [{ quantity: state.count }] : [] }),
+}));
+
+import { NAV_LINKS, SiteHeader } from "./SiteHeader";
+
+describe("SiteHeader", () => {
+  beforeEach(() => {
+    state.user = null;
+    state.count = 0;
+  });
+
+  it("is a solid 72px bar with a hairline and no blur", () => {
+    render(<SiteHeader />);
+    const header = screen.getByRole("banner");
+    expect(header.className).toContain("bg-background");
+    expect(header.className).not.toMatch(/backdrop-blur|bg-background\//);
+    expect(header.className).toContain("border-b");
+    const bar = header.querySelector("[data-header-bar]")!;
+    expect(bar.className).toContain("h-[72px]");
+  });
+
+  it("lists the nav in sentence case, in Jost 15px", () => {
+    render(<SiteHeader />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    for (const n of NAV_LINKS) {
+      const link = within(nav).getByRole("link", { name: n.label });
+      if (n.label !== "FAQ") expect(n.label).not.toBe(n.label.toUpperCase());
+      expect(link.className).toContain("text-[15px]");
+      expect(link.className).not.toContain("uppercase");
+    }
+  });
+
+  it("gives the active link a 1px terracotta underline offset 6px", () => {
+    render(<SiteHeader />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).getAllByRole("link")[0]!.className).toMatch(/underline-offset-\[6px\]/);
+  });
+
+  it("has an outline Create a book button and the wordmark in the display face", () => {
+    render(<SiteHeader />);
+    const create = screen.getAllByRole("link", { name: "Create a book" })[0]!;
+    expect(create.className).toContain("border-input");
+    expect(screen.getAllByRole("link", { name: /namibian memory books home/i })[0]!.innerHTML).toContain("font-display");
+  });
+
+  it("keeps the dark and light switch out of the header", () => {
+    render(<SiteHeader />);
+    expect(screen.queryByRole("button", { name: "Theme switch" })).toBeNull();
+  });
+
+  it("shows Cart with a count badge", () => {
+    state.user = { email: "a@b.c" };
+    state.count = 3;
+    render(<SiteHeader />);
+    const cart = screen.getByRole("link", { name: /cart, 3 items/i });
+    expect(cart.getAttribute("href")).toBe("/cart");
+    expect(within(cart).getByText("3")).toBeTruthy();
+  });
+
+  it("shows Cart without a badge when empty", () => {
+    render(<SiteHeader />);
+    const cart = screen.getByRole("link", { name: /cart/i });
+    expect(cart.textContent).not.toMatch(/[0-9]/);
+  });
+
+  it("offers a 44px menu button on phones and Sign in when signed out", () => {
+    render(<SiteHeader />);
+    const menu = screen.getByRole("button", { name: "Open menu" });
+    expect(menu.className).toContain("lg:hidden");
+    expect(menu.className).toMatch(/h-11/);
+    expect(menu.className).toMatch(/w-11/);
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+  });
+
+  it("shows the account menu when signed in", () => {
+    state.user = { email: "a@b.c" };
+    render(<SiteHeader />);
+    expect(screen.getByRole("button", { name: "Account menu" })).toBeTruthy();
+  });
+});

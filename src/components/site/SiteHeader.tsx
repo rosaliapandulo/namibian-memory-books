@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, LogOut, Menu, Package, Shield, ShoppingBag, User } from "lucide-react";
+import { BookOpen, LogOut, Menu, Package, Shield, ShoppingBag, User, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,20 +10,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "./Logo";
-import { ThemeToggle } from "./ThemeToggle";
 import { PromoBar } from "./ShopBits";
+import { PAGE_WIDTH } from "./layout";
 import { useAuth, useIsAdmin, useSignOut } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import { OCCASIONS } from "@/lib/occasions";
 
-const NAV = [
+export const NAV_LINKS = [
   { to: "/shop", label: "Shop" },
   { to: "/occasions", label: "Occasions" },
-  { to: "/pricing", label: "Sizes & pricing" },
+  { to: "/pricing", label: "Pricing" },
   { to: "/how-it-works", label: "How it works" },
+  { to: "/faq", label: "FAQ" },
 ] as const;
+
+const NAV_LINK =
+  "inline-flex h-11 items-center text-[15px] text-foreground decoration-primary decoration-1 underline-offset-[6px] transition-colors hover:text-primary-deep";
 
 export function SiteHeader() {
   const { user, ready } = useAuth();
@@ -34,89 +37,45 @@ export function SiteHeader() {
   const count = cart.data?.reduce((n, i) => n + i.quantity, 0) ?? 0;
 
   return (
-    <header className="site-header sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+    <header className="site-header sticky top-0 z-40 border-b border-border bg-background">
       <PromoBar />
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="-ml-2 md:hidden" aria-label="Open menu">
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[86vw] max-w-sm bg-background">
-              <SheetHeader>
-                <SheetTitle asChild>
-                  <div>
-                    <Logo />
-                  </div>
-                </SheetTitle>
-              </SheetHeader>
-              <nav className="mt-6 flex flex-col gap-1 px-4" onClick={() => setOpen(false)}>
-                {NAV.map((n) => (
-                  <Link key={n.to} to={n.to} className="rounded-md px-2 py-3 text-lg font-display hover:bg-secondary">
-                    {n.label}
-                  </Link>
-                ))}
-                <div className="eyebrow mt-6 px-2 text-muted-foreground">Occasions</div>
-                {OCCASIONS.map((o) => (
-                  <Link
-                    key={o.id}
-                    to="/occasions/$slug"
-                    params={{ slug: o.id }}
-                    className="rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  >
-                    {o.name}
-                  </Link>
-                ))}
-                <Button asChild variant="hero" className="mt-6">
-                  <Link to="/occasions">Start your book</Link>
-                </Button>
-              </nav>
-            </SheetContent>
-          </Sheet>
-          <Logo />
-        </div>
+      <div data-header-bar className={`${PAGE_WIDTH} flex h-[72px] items-center justify-between gap-6`}>
+        <Logo />
 
-        <nav className="hidden items-center gap-7 md:flex">
-          {NAV.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-              activeProps={{ className: "text-foreground" }}
-            >
+        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+          {NAV_LINKS.map((n) => (
+            <Link key={n.to} to={n.to} className={NAV_LINK} activeProps={{ className: "underline" }}>
               {n.label}
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
-          <ThemeToggle />
-          <Button asChild variant="default" size="sm" className="hidden bg-[#2f7d4f] text-white hover:bg-[#276a43] sm:inline-flex">
+          <Button asChild variant="outline" className="hidden text-[15px] lg:inline-flex">
             <Link to="/themes" search={{}}>Create a book</Link>
           </Button>
-          {user && (
-            <Button asChild variant="ghost" size="icon" aria-label={`Cart, ${count} items`} className="relative">
-              <Link to="/cart">
-                <ShoppingBag />
-                {count > 0 && (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                    {count}
-                  </span>
-                )}
-              </Link>
-            </Button>
-          )}
+          <Link
+            to="/cart"
+            aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}
+            className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-[15px] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+            <span className="hidden lg:inline" aria-hidden="true">Cart</span>
+            {count > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium tabular-nums text-primary-foreground">
+                {count}
+              </span>
+            )}
+          </Link>
           {ready && !user && (
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="ghost" className="hidden text-[15px] lg:inline-flex">
               <Link to="/auth" search={{}}>Sign in</Link>
             </Button>
           )}
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Account menu">
+                <Button variant="ghost" size="icon" aria-label="Account menu" className="hidden lg:inline-flex">
                   <User />
                 </Button>
               </DropdownMenuTrigger>
@@ -149,6 +108,59 @@ export function SiteHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="-mr-2 h-11 w-11 lg:hidden" aria-label="Open menu">
+                <Menu className="!size-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              className="w-full max-w-none overflow-y-auto bg-background p-0 sm:max-w-none [&>button[class*='absolute']]:hidden"
+            >
+              <SheetHeader className="flex-row items-center justify-between border-b border-border px-5 py-3">
+                <SheetTitle asChild>
+                  <div>
+                    <Logo />
+                  </div>
+                </SheetTitle>
+                <SheetClose asChild>
+                  <Button variant="ghost" size="icon" className="-mr-2 h-11 w-11" aria-label="Close menu">
+                    <X className="!size-6" />
+                  </Button>
+                </SheetClose>
+              </SheetHeader>
+              <nav aria-label="Menu" className="px-5 py-6" onClick={() => setOpen(false)}>
+                <ul className="divide-y divide-border border-y border-border">
+                  {NAV_LINKS.map((n) => (
+                    <li key={n.to}>
+                      <Link to={n.to} className="flex min-h-14 items-center font-display text-[28px] leading-none">
+                        {n.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Button asChild variant="outline" size="lg" className="mt-8 w-full">
+                  <Link to="/themes" search={{}}>Create a book</Link>
+                </Button>
+                <ul className="mt-6 space-y-1 text-base">
+                  {user ? (
+                    <>
+                      <li><Link to="/books" className="flex min-h-11 items-center">My books</Link></li>
+                      <li><Link to="/orders" className="flex min-h-11 items-center">My orders</Link></li>
+                      {isAdmin && <li><Link to="/admin" search={{}} className="flex min-h-11 items-center">Admin dashboard</Link></li>}
+                      <li>
+                        <button type="button" onClick={signOut} className="flex min-h-11 w-full items-center text-left">Sign out</button>
+                      </li>
+                    </>
+                  ) : (
+                    ready && <li><Link to="/auth" search={{}} className="flex min-h-11 items-center">Sign in</Link></li>
+                  )}
+                </ul>
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>

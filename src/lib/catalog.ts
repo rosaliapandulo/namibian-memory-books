@@ -40,7 +40,7 @@ export const SIZES: BookSize[] = [
     aspect: 1,
     basePriceCents: 450_00,
     extraPer10PagesCents: 60_00,
-    description: "Our most-loved gift size. Perfect for coffee tables and shelves.",
+    description: "A gift size that fits on a coffee table or shelf.",
   },
   {
     id: "landscape-a4",
@@ -49,7 +49,7 @@ export const SIZES: BookSize[] = [
     aspect: 29.7 / 21,
     basePriceCents: 620_00,
     extraPer10PagesCents: 80_00,
-    description: "Wide pages made for landscapes, road trips and panoramas.",
+    description: "Wide pages. Good for landscape photos.",
   },
   {
     id: "portrait-a4",
@@ -58,7 +58,7 @@ export const SIZES: BookSize[] = [
     aspect: 21 / 29.7,
     basePriceCents: 620_00,
     extraPer10PagesCents: 80_00,
-    description: "Tall, elegant pages for portraits and wedding stories.",
+    description: "Tall pages that suit portraits and wedding photos.",
   },
   {
     id: "square-30",
@@ -67,7 +67,7 @@ export const SIZES: BookSize[] = [
     aspect: 1,
     basePriceCents: 890_00,
     extraPer10PagesCents: 120_00,
-    description: "A statement heirloom with generous, gallery-sized pages.",
+    description: "Our biggest square book. Big pages for big photos.",
   },
 ];
 

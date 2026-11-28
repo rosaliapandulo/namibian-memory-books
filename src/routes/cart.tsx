@@ -18,12 +18,10 @@ import {
   NAMIBIA_REGIONS,
   getCover,
   getSize,
-  orderTotals,
-  priceLabel,
-  PRICES_SHOWN,
-  IS_TEST_PRICING,
-  TEST_PRICE_NOTE,
 } from "@/lib/catalog";
+import { usePriceSettings } from "@/lib/pricing/price-store";
+import { cartPricing, lineUnitCents, type GiftCard } from "@/lib/pricing/pricing-model";
+import { bookPriceLabel, deliveryPriceLabel, moneyLabel } from "@/lib/pricing/price-display";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import { placeOrder } from "@/lib/orders.functions";
 import { AUTH_BYPASS, placePreviewOrder, restorePreviewCartItem, type PreviewCartItem } from "@/lib/dev-auth";
@@ -61,6 +59,12 @@ function CartPage() {
   const addToCart = useAddToCart();
   const saved = useSavedForLater(user?.id);
   const [savedBusy, setSavedBusy] = useState<string | null>(null);
+  const priceSettings = usePriceSettings();
+  const [couponInput, setCouponInput] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [giftInput, setGiftInput] = useState("");
+  const [giftCard, setGiftCard] = useState<GiftCard | undefined>(undefined);
+  const [giftError, setGiftError] = useState("");
 
   /** Takes a book out of the order but keeps it in this list; it stays in My books. */
   const saveForLater = async (item: NonNullable<typeof cart.data>[number]) => {
@@ -126,20 +130,22 @@ function CartPage() {
     );
   }
 
-  let totals: ReturnType<typeof orderTotals> | null = null;
-  try {
-    totals = orderTotals(
-      items.map((i) => ({
-        size: i.projects!.size,
-        cover: i.projects!.cover_type,
-        pages: i.projects!.page_count,
-        quantity: i.quantity,
-      })),
-      delivery,
-    );
-  } catch {
-    totals = null;
-  }
+  const priceLines = items.map((i) => ({
+    size: i.projects!.size,
+    cover: i.projects!.cover_type,
+    pages: i.projects!.page_count,
+    quantity: i.quantity,
+  }));
+  // Prices come only from the admin's settings; with none set the order is a quote request and shows no amounts.
+  const pricing = cartPricing(priceSettings, priceLines, delivery, { ...(couponCode ? { coupon: couponCode } : {}), ...(giftCard ? { giftCard } : {}) });
+  const applyGiftCode = () => {
+    const code = giftInput.trim().toUpperCase();
+    const found = (priceSettings.giftCards ?? []).find((g) => g.code === code);
+    if (!code) { setGiftCard(undefined); setGiftError(""); return; }
+    if (!found) { setGiftCard(undefined); setGiftError("That gift card code is not recognised."); return; }
+    setGiftCard(found);
+    setGiftError("");
+  };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -148,11 +154,10 @@ function CartPage() {
     setBusy(true);
     try {
       if (AUTH_BYPASS) {
-        if (!totals) throw new Error("Prices are not available.");
         const preview = placePreviewOrder({
           deliveryMethod: delivery, recipientName: get("recipientName"), phone: get("phone"),
-          subtotalCents: totals.subtotalCents, deliveryCents: totals.deliveryCents, totalCents: totals.totalCents,
-          lines: items.map((i, n) => ({ title: i.projects!.title, size: i.projects!.size, cover: i.projects!.cover_type, pages: i.projects!.page_count, quantity: i.quantity, lineTotalCents: totals!.items[n]?.lineTotalCents ?? 0 })),
+          subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents: pricing.totalCents,
+          lines: items.map((i, n) => ({ title: i.projects!.title, size: i.projects!.size, cover: i.projects!.cover_type, pages: i.projects!.page_count, quantity: i.quantity, lineTotalCents: pricing.complete ? (lineUnitCents(priceSettings, priceLines[n]!) ?? 0) * i.quantity : 0 })),
         });
         toast.success(`Preview order ${preview.orderNumber} placed. Nothing was charged. A real order would now wait for payment by transfer.`);
         await cart.refetch();
@@ -230,9 +235,11 @@ function CartPage() {
                       <Plus className="h-4 w-4" />
                     </Button>
                   </div>
-                  <span className="w-32 text-right font-display text-lg">
-                    {totals ? priceLabel(totals.items[idx]!.lineTotalCents) : "—"}
-                  </span>
+                  {bookPriceLabel(priceSettings, priceLines[idx]!, item.quantity) && (
+                    <span className="w-32 text-right font-display text-lg">
+                      {bookPriceLabel(priceSettings, priceLines[idx]!, item.quantity)}
+                    </span>
+                  )}
                   <Button size="sm" variant="outline" disabled={savedBusy === item.project_id} onClick={() => void saveForLater(item)}>Save for later</Button>
                   <Button
                     size="icon"
@@ -268,9 +275,9 @@ function CartPage() {
                     <span className="block font-medium">{d.name}</span>
                     <span className="block text-sm text-muted-foreground">{d.description}</span>
                   </span>
-                  <span className="text-sm">
-                    {PRICES_SHOWN ? (d.priceCents ? priceLabel(d.priceCents) : "Free") : ""}
-                  </span>
+                  {deliveryPriceLabel(priceSettings, d.id) && (
+                    <span className="text-sm">{deliveryPriceLabel(priceSettings, d.id)}</span>
+                  )}
                 </label>
               ))}
             </fieldset>
@@ -355,21 +362,40 @@ function CartPage() {
 
         <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
           <h2 className="text-2xl">Order summary</h2>
-          <dl className="mt-4 space-y-2 text-sm">
-            <Row label="Subtotal" value={totals ? priceLabel(totals.subtotalCents) : "—"} />
-            <Row
-              label="Delivery"
-              value={
-                totals ? (totals.deliveryCents ? priceLabel(totals.deliveryCents) : "Free") : "—"
-              }
-            />
-            <div className="border-t border-border pt-2">
-              <Row label="Total" value={totals ? priceLabel(totals.totalCents) : "—"} strong />
-            </div>
-          </dl>
-          {IS_TEST_PRICING && (
-            <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-              {TEST_PRICE_NOTE}. These amounts are placeholders while final prices are confirmed.
+          {pricing.complete ? (
+            <>
+              <dl className="mt-4 space-y-2 text-sm">
+                <Row label="Subtotal" value={moneyLabel(pricing.subtotalCents)} />
+                {pricing.bulkDiscountCents > 0 && <Row label="Bulk discount" value={`- ${moneyLabel(pricing.bulkDiscountCents)}`} />}
+                {pricing.couponDiscountCents > 0 && <Row label={`Coupon ${couponCode.toUpperCase()}`} value={`- ${moneyLabel(pricing.couponDiscountCents)}`} />}
+                <Row label="Delivery" value={pricing.deliveryCents ? moneyLabel(pricing.deliveryCents) : "Free"} />
+                {pricing.giftCardCents > 0 && <Row label="Gift card" value={`- ${moneyLabel(pricing.giftCardCents)}`} />}
+                <div className="border-t border-border pt-2">
+                  <Row label="Total" value={moneyLabel(pricing.totalCents)} strong />
+                </div>
+              </dl>
+              <div className="mt-4 space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="couponCode">Coupon code</Label>
+                  <div className="flex gap-2">
+                    <Input id="couponCode" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} autoComplete="off" />
+                    <Button type="button" variant="outline" onClick={() => setCouponCode(couponInput.trim())}>Apply coupon</Button>
+                  </div>
+                  {pricing.couponError && <p role="alert" className="text-sm text-destructive">{pricing.couponError}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="giftCardCode">Gift card code</Label>
+                  <div className="flex gap-2">
+                    <Input id="giftCardCode" value={giftInput} onChange={(e) => setGiftInput(e.target.value)} autoComplete="off" />
+                    <Button type="button" variant="outline" onClick={applyGiftCode}>Apply gift card</Button>
+                  </div>
+                  {giftError && <p role="alert" className="text-sm text-destructive">{giftError}</p>}
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Place your order and we will reply with a quote.
             </p>
           )}
           <Button

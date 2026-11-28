@@ -1,6 +1,8 @@
+import { useEffect, useRef } from "react";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { getOccasion } from "@/lib/occasions";
 import { DesignGallery } from "@/components/book/DesignGallery";
+import { PAGE_WIDTH } from "@/components/site/layout";
 
 export const Route = createFileRoute("/occasions/$slug")({
   loader: ({ params }) => {
@@ -11,9 +13,9 @@ export const Route = createFileRoute("/occasions/$slug")({
   head: ({ loaderData }) => {
     const o = loaderData ? getOccasion(loaderData.occasionId) : undefined;
     if (!o) return { meta: [
-      { title: "Occasion not found — Namibian Memory Books" },
+      { title: "Occasion not found | Namibian Memory Books" },
       { name: "description", content: "This photo-book occasion is unavailable." },
-      { property: "og:title", content: "Occasion not found — Namibian Memory Books" },
+      { property: "og:title", content: "Occasion not found | Namibian Memory Books" },
       { property: "og:description", content: "This photo-book occasion is unavailable." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -23,9 +25,9 @@ export const Route = createFileRoute("/occasions/$slug")({
       meta: [
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        { title: `${o.name} photo books — Namibian Memory Books` },
+        { title: `${o.name} photo books | Namibian Memory Books` },
         { name: "description", content: o.description },
-        { property: "og:title", content: `${o.name} photo books — Namibian Memory Books` },
+        { property: "og:title", content: `${o.name} photo books | Namibian Memory Books` },
         { property: "og:description", content: o.tagline },
       ],
     };
@@ -36,30 +38,45 @@ export const Route = createFileRoute("/occasions/$slug")({
 function OccasionPage() {
   const { occasionId } = Route.useLoaderData();
   const navigate = useNavigate();
+  const gallery = useRef<HTMLDivElement>(null);
   const o = getOccasion(occasionId);
+
+  // The cover gallery brings its own H1. This page's H1 is the occasion name, so the gallery's headings read as H2 to
+  // keep one H1 per page without changing the shared gallery.
+  useEffect(() => {
+    const box = gallery.current;
+    if (!box) return;
+    const demote = () => box.querySelectorAll("h1").forEach((h) => { h.setAttribute("role", "heading"); h.setAttribute("aria-level", "2"); });
+    demote();
+    const watch = new MutationObserver(demote);
+    watch.observe(box, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, [occasionId]);
+
   if (!o) return null;
 
   return (
     <>
-      <section className="relative">
+      <section className={`${PAGE_WIDTH} pt-8 md:pt-12`}>
         <img
           src={o.image}
           alt={`${o.name} photo book`}
           width={1024}
           height={1280}
-          className="h-[52vh] min-h-80 w-full object-cover md:h-[60vh]"
+          className="h-[40vh] min-h-64 w-full rounded-[4px] object-cover md:h-[48vh]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-transparent" />
-        <div className="container-page absolute inset-x-0 bottom-0 pb-10">
-          <p className="eyebrow text-gold">{o.tagline}</p>
-          <h1 className="mt-3 text-5xl text-ink-foreground md:text-7xl">{o.name}</h1>
-          <p className="mt-3 max-w-lg text-ink-foreground/85">{o.description}</p>
+        <div className="mt-8 max-w-2xl md:mt-10">
+          <p className="eyebrow text-xs! text-primary-deep">{o.tagline}</p>
+          <h1 className="mt-3 text-5xl md:text-6xl">{o.name}</h1>
+          <p className="mt-4 text-muted-foreground">{o.description}</p>
         </div>
       </section>
 
-      <DesignGallery key={o.id} initialThemeId={o.id} fixedOccasion
-        onBack={() => void navigate({ to: "/occasions" })}
-        onUse={(template) => void navigate({ to: "/create", search: { occasion: o.id, template: template.id } })} />
+      <div ref={gallery}>
+        <DesignGallery key={o.id} initialThemeId={o.id} fixedOccasion
+          onBack={() => void navigate({ to: "/occasions" })}
+          onUse={(template) => void navigate({ to: "/create", search: { occasion: o.id, template: template.id } })} />
+      </div>
     </>
   );
 }

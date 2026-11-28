@@ -43,6 +43,10 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-soft-foreground: var(--gold-soft-foreground);
+  --color-teal: var(--teal);
+  --color-accent-on-ink: var(--accent-on-ink);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
@@ -82,39 +86,39 @@
 :root {
   --radius: 0.5rem;
 
-  --background: oklch(0.975 0.011 80);
-  --foreground: oklch(0.25 0.025 50);
-  --paper: oklch(0.993 0.005 85);
-  --card: oklch(0.99 0.007 82);
-  --card-foreground: oklch(0.25 0.025 50);
-  --popover: oklch(0.99 0.007 82);
-  --popover-foreground: oklch(0.25 0.025 50);
+  --background: #FAF5EC;
+  --foreground: #2B211B;
+  --paper: #FFFCF6;
+  --card: #FFFCF6;
+  --card-foreground: #2B211B;
+  --popover: #FFFCF6;
+  --popover-foreground: #2B211B;
 
-  --primary: oklch(0.56 0.125 42);
-  --primary-deep: oklch(0.45 0.11 40);
-  --primary-foreground: oklch(0.985 0.008 80);
-  --secondary: oklch(0.935 0.024 76);
+  --primary: #A8482A;
+  --primary-deep: #8A3A20;
+  --primary-foreground: #FFF9F0;
+  --secondary: #EFE4D3;
   --secondary-foreground: oklch(0.3 0.03 50);
-  --muted: oklch(0.945 0.016 78);
-  --muted-foreground: oklch(0.5 0.025 55);
-  --accent: oklch(0.92 0.035 72);
+  --muted: #F1E8DA;
+  --muted-foreground: #6B5B4E;
+  --accent: #EAD9C2;
   --accent-foreground: oklch(0.3 0.04 50);
   --gold: oklch(0.74 0.11 75);
 
-  --ink: oklch(0.22 0.02 48);
+  --ink: #2B211B;
   --ink-foreground: oklch(0.95 0.015 80);
   --ink-muted: oklch(0.72 0.025 70);
 
-  --success: oklch(0.55 0.09 150);
+  --success: #3F6B4A;
   --success-foreground: oklch(0.985 0.008 80);
   --warning: oklch(0.8 0.12 80);
   --warning-foreground: oklch(0.28 0.04 60);
-  --destructive: oklch(0.55 0.19 27);
+  --destructive: #B3261E;
   --destructive-foreground: oklch(0.985 0.008 80);
 
-  --border: oklch(0.885 0.02 75);
-  --input: oklch(0.86 0.022 75);
-  --ring: oklch(0.56 0.125 42);
+  --border: #E3D6C3;
+  --input: #8F7F70;
+  --ring: #1F6F78;
 
   --chart-1: oklch(0.56 0.125 42);
   --chart-2: oklch(0.74 0.11 75);
@@ -124,12 +128,12 @@
 
   --sidebar: oklch(0.96 0.014 78);
   --sidebar-foreground: oklch(0.25 0.025 50);
-  --sidebar-primary: oklch(0.56 0.125 42);
+  --sidebar-primary: #A8482A;
   --sidebar-primary-foreground: oklch(0.985 0.008 80);
   --sidebar-accent: oklch(0.92 0.035 72);
   --sidebar-accent-foreground: oklch(0.3 0.04 50);
   --sidebar-border: oklch(0.885 0.02 75);
-  --sidebar-ring: oklch(0.56 0.125 42);
+  --sidebar-ring: #1F6F78;
 
   --gradient-dune: linear-gradient(135deg, oklch(0.6 0.13 42), oklch(0.74 0.11 70));
   --gradient-paper: linear-gradient(180deg, oklch(0.985 0.009 82), oklch(0.955 0.018 78));
@@ -149,32 +153,45 @@
   --studio-book-shadow: 0 3px 5px color-mix(in oklab, var(--studio-dark) 10%, transparent), 0 25px 42px -15px color-mix(in oklab, var(--studio-dark) 28%, transparent);
   --studio-gutter: linear-gradient(90deg, transparent, color-mix(in oklab, var(--studio-dark) 14%, transparent) 45%, color-mix(in oklab, var(--studio-dark) 22%, transparent) 50%, color-mix(in oklab, var(--studio-dark) 7%, transparent) 65%, transparent);
   --studio-linen: repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in oklab, var(--studio-dark) 5%, transparent) 2px 3px), repeating-linear-gradient(0deg, transparent 0 2px, color-mix(in oklab, var(--studio-paper) 20%, transparent) 2px 3px);
+  --teal: #1F6F78;
+  --accent-on-ink: #E58A62;
+  --gold-soft: #F2D79A;
+  --gold-soft-foreground: #5C3F00;
 }
 
 /* Dark theme: only applied to the landing page and sign-in screen (see ThemeToggle). */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.2 0.015 50);
-  --foreground: oklch(0.94 0.014 80);
-  --paper: oklch(0.24 0.016 50);
-  --card: oklch(0.24 0.016 50);
-  --card-foreground: oklch(0.94 0.014 80);
-  --popover: oklch(0.24 0.016 50);
-  --popover-foreground: oklch(0.94 0.014 80);
-  --primary: oklch(0.68 0.125 45);
-  --primary-deep: oklch(0.74 0.12 50);
-  --primary-foreground: oklch(0.18 0.015 50);
-  --secondary: oklch(0.29 0.02 50);
+  --background: #1E1815;
+  --foreground: #F3EBDD;
+  --paper: #2A221D;
+  --card: #2A221D;
+  --card-foreground: #F3EBDD;
+  --popover: #2A221D;
+  --popover-foreground: #F3EBDD;
+  --primary: #E58A62;
+  --primary-deep: #F0A07C;
+  --primary-foreground: #1E1815;
+  --secondary: #352C26;
   --secondary-foreground: oklch(0.92 0.015 80);
-  --muted: oklch(0.28 0.018 50);
-  --muted-foreground: oklch(0.75 0.02 70);
-  --accent: oklch(0.32 0.03 55);
+  --muted: #352C26;
+  --muted-foreground: #BBAE9F;
+  --accent: #3D332C;
   --accent-foreground: oklch(0.94 0.014 80);
-  --border: oklch(0.36 0.02 55);
-  --input: oklch(0.4 0.022 55);
-  --ring: oklch(0.7 0.125 45);
+  --border: #3D332C;
+  --input: #8A7B6D;
+  --ring: #5FB6BE;
   --gradient-paper: linear-gradient(180deg, oklch(0.22 0.015 50), oklch(0.19 0.014 48));
   --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px -12px oklch(0 0 0 / 0.5);
+  --teal: #5FB6BE;
+  --sidebar-ring: #5FB6BE;
+  --accent-on-ink: #E58A62;
+  --gold-soft: #4A3A1A;
+  --gold-soft-foreground: #F2D79A;
+  --success: #8FC79B;
+  --success-foreground: #1E1815;
+  --destructive: #F08A80;
+  --destructive-foreground: #1E1815;
 }
 
 @layer base {
@@ -481,3 +498,33 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
 /* Theme card cover wrapper and the long promo strip text (rewritten; the originals were lost with the uncommitted stylesheet). */
 .theme-card-cover { min-width: 0; }
 @media (max-width: 640px) { .promo-long { display: none; } }
+
+
+/* Keyboard focus: one teal ring everywhere. Components that draw their own ring (utilities) still win. */
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="link"]:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion: nothing animates for people who ask for that. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
