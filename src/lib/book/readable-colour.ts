@@ -75,9 +75,28 @@ export function coverBackgroundColour(cover: Pick<StudioCover, "colour">, palett
   return STUDIO_COLOUR_VALUES[cover.colour];
 }
 
-/** The colour an interior page is painted with: its own swatch, else the design's paper. */
+export const isSafeCssColour = (v: string): boolean => SAFE_CSS_COLOUR.test(v.trim());
+const SAFE_CSS_COLOUR = /^(#[0-9a-f]{3,8}|(oklch|rgb|rgba|hsl)\([0-9a-z .,%/+-]+\))$/i;
+/**
+ * The CSS colour for a page background: a studio swatch name (as a CSS variable), a palette role
+ * (paper, ink, accent, cover) or a hex / oklch / rgb / hsl colour. Anything else is refused (undefined), so a saved design can never inject CSS.
+ */
+export function resolvePageBackground(background: string | undefined | null, palette?: StudioPalette): string | undefined {
+  if (!background) return undefined;
+  if (background in STUDIO_COLOUR_VALUES) return `var(--studio-${background})`;
+  if (background === "paper") return palette?.paper ?? "var(--studio-paper)";
+  if (background === "ink") return palette?.ink;
+  if (background === "accent") return palette?.accent;
+  if (background === "cover") return palette?.cover;
+  return SAFE_CSS_COLOUR.test(background.trim()) ? background.trim() : undefined;
+}
+
+/** The colour an interior page is painted with, as a value luminance can be computed from: its own background, else the design's paper. */
 export function pageBackgroundColour(page: Pick<BookPageData, "background">, palette?: StudioPalette): string {
-  return page.background ? STUDIO_COLOUR_VALUES[page.background] : palette?.paper ?? STUDIO_PAPER;
+  const named = page.background ? STUDIO_COLOUR_VALUES[page.background as StudioColour] : undefined;
+  if (named) return named;
+  const role = page.background === "paper" ? palette?.paper : page.background === "ink" ? palette?.ink : page.background === "accent" ? palette?.accent : page.background === "cover" ? palette?.cover : page.background;
+  return (parseColour(role) ? role : undefined) ?? palette?.paper ?? STUDIO_PAPER;
 }
 
 /** Default colour for a text box just added to the cover ("front" or "back") or to an interior page. */

@@ -16,6 +16,7 @@ const CAPTION_COLOURS: Record<CaptionColour, string> = {
   sage: "var(--studio-sage)",
   rose: "var(--studio-rose)",
   gold: "var(--gold)",
+  ivory: "var(--studio-paper)",
 };
 /** Caption size as a multiplier of the layout's base caption size. */
 const CAPTION_SIZES = { small: 0.8, medium: 1, large: 1.35 } as const;
@@ -61,6 +62,7 @@ export function BookPage({
   const layout = getLayout(page.layoutId);
   const t = template.theme;
   const isTextPage = layout.slots.length === 0;
+  const textBox = page.textRect ? { ...page.textRect, align: page.textRect.align ?? ("center" as const) } : layout.text;
   return (
     <div
       className={cn("book-page w-full", className)}
@@ -89,14 +91,14 @@ export function BookPage({
           />
         );
       })}
-      {layout.text && (
+      {textBox && (
         <div
           onClick={interactive ? e => { e.stopPropagation(); onTextClick?.(); } : undefined}
           className={cn(
             "absolute flex items-center justify-center overflow-hidden px-[2cqw]",
             interactive && "cursor-text",
           )}
-          style={{ ...rectStyle(layout.text), textAlign: page.textStyle?.align ?? layout.text.align }}
+          style={{ ...rectStyle(textBox), textAlign: page.textStyle?.align ?? textBox.align }}
         >
           {page.text ? (
             <p

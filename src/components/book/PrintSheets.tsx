@@ -1,5 +1,7 @@
 import { StudioCoverView, StudioPageView } from "./StudioBook";
+import { pageNumberFor } from "@/lib/book/page-extras";
 import { printSequence, sheetLabel, sheetSize } from "@/lib/book/print-spec";
+import { stripSampleImages } from "@/lib/book/sample-images";
 import type { StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 
@@ -8,9 +10,11 @@ import type { RenderImage } from "@/lib/book/types";
  * by the same renderer as the editor and scaled to fill trim plus bleed, so what prints matches the preview.
  * Sizes are in millimetres; the page's @page rule makes the browser's Save as PDF produce one sheet per page.
  */
-export function PrintSheets({ design, images, bleedMm, showGuides = false }: {
+export function PrintSheets({ design: source, images, bleedMm, showGuides = false }: {
   design: StudioDesign; images: Record<string, RenderImage>; bleedMm: number; showGuides?: boolean;
 }) {
+  // Sample pictures from a template are for screens only; they never print.
+  const design = stripSampleImages(source);
   const { sheetMm, bleedMm: bleed } = sheetSize(design.sizeId, bleedMm);
   const font = design.front.font;
   return (
@@ -20,7 +24,7 @@ export function PrintSheets({ design, images, bleedMm, showGuides = false }: {
         {printSequence(design).map((sheet, i) => (
           <section key={i} className="print-sheet" aria-label={sheetLabel(sheet)} style={{ width: `${sheetMm}mm`, height: `${sheetMm}mm` }}>
             {sheet.kind === "page"
-              ? <StudioPageView palette={design.palette} font={font} page={design.pages[sheet.index]!} images={images} />
+              ? <StudioPageView palette={design.palette} font={font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} />
               : <StudioCoverView palette={design.palette} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />}
             {showGuides && bleed > 0 && <div className="print-trim-guide" aria-hidden="true" style={{ inset: `${bleed}mm` }} />}
           </section>

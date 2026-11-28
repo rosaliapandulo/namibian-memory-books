@@ -46,7 +46,7 @@ export interface PhotoFrame extends Rect {
 
 export type CaptionFont = "serif" | "sans" | "script" | "playful";
 export type CaptionSize = "small" | "medium" | "large";
-export type CaptionColour = "ink" | "terracotta" | "sage" | "rose" | "gold";
+export type CaptionColour = "ink" | "terracotta" | "sage" | "rose" | "gold" | "ivory";
 export type CaptionAlign = "left" | "center" | "right";
 
 /** Optional styling for a page caption; absent means the template default. */
@@ -63,11 +63,23 @@ export interface BookPageData {
   slots: Slot[];
   text: string;
   textStyle?: CaptionStyle | undefined;
-  background?: "ivory" | "terracotta" | "sage" | "ink" | "rose" | undefined;
+  /** A named swatch (ivory, terracotta, sage, ink, rose), a palette role (paper, accent, cover) or a hex / oklch / rgb colour. */
+  background?: string | undefined;
+  /** Moves the caption box (percent of the page) so any layout can carry a caption. Missing = the layout's own caption box, if it has one. */
+  textRect?: (Rect & { align?: "left" | "center" }) | undefined;
+  /** A thin line drawn round the page, inside the trim. */
+  border?: PageBorder | undefined;
   /** Border for every photo on the page; a photo's own frame border wins when set. */
   photoBorder?: PhotoFrame["border"];
   /** Free-form clip art placed on the page (percent geometry; array order = stacking). */
   items?: import("./studio").CoverItem[] | undefined;
+}
+
+/** Page border: colour is a studio swatch name or any CSS colour; width and inset are percent of the page width. */
+export interface PageBorder {
+  colour: string;
+  width: number;
+  inset: number;
 }
 
 export interface CoverData {

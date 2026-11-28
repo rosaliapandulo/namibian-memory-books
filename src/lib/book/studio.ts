@@ -1,5 +1,6 @@
 import { buildPages, type StoredDraft } from "./local-draft";
 import { getLayout } from "./layouts";
+import { isSampleImageId } from "./sample-images";
 import type { PhotoBorderId } from "./photo-borders";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, PhotoFrame } from "./types";
 
@@ -39,6 +40,14 @@ export type StudioCover = {
 export function selectStudioCoverStyle(cover: StudioCover, style: StudioCoverStyle): StudioCover {
   return { ...cover, style, placement: style === "minimal" ? "center" : "bottom" };
 }
+/** Book-level page numbers, drawn by the page renderer. Page 1 is the first interior page and sits on the left of its spread. */
+export type PageNumberSettings = {
+  position: "outside" | "centre";
+  style: "plain" | "dash" | "padded";
+  skipFirst: boolean;
+  /** Leave the number off pages whose photo runs edge to edge (layout "full"). */
+  skipFullBleed?: boolean | undefined;
+};
 export type StudioDesign = {
   version: 1;
   binding: "hardcover" | "softcover";
@@ -51,6 +60,7 @@ export type StudioDesign = {
   /** Spine wording and colour (preview only until the print partner confirms the spine width). Missing = cover title, cover colour. */
   spine?: { text?: string | undefined; colour?: StudioColour | "cover" | undefined } | undefined;
   pages: BookPageData[];
+  pageNumbers?: PageNumberSettings | undefined;
   templateId?: string;
   occasionId?: string;
   palette?: StudioPalette;
@@ -476,11 +486,11 @@ export type PlantClipartId = (typeof PLANT_CLIPART)[number]["id"];
 export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MEMORIES_CLIPART, ...STYLE_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART, ...PLANT_CLIPART] as const;
 export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MemoriesClipartId | StyleClipartId | MoreClipartId | ArtClipartId | FrameClipartId | PlantClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
-export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line"] as const;
+export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line", "rect"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
   heart: "love romance wedding valentine", star: "favourite night sparkle celebrate", flower: "bloom garden spring floral",
   sun: "sunshine day summer warm", compass: "travel direction adventure map explore", leaf: "nature green plant tree",
-  circle: "round dot frame", line: "divider rule stroke separator",
+  circle: "round dot frame", line: "divider rule stroke separator", rect: "rectangle block panel band box scrim backing",
 };
 export const CLIPART_CATEGORIES = [
   { id: "all", name: "All" }, { id: "places", name: "Places" }, { id: "wildlife", name: "Wildlife" }, { id: "plants", name: "Plants" },
@@ -522,17 +532,34 @@ export type CoverItem = {
   opacity?: number;
   /** Second colour for the faded layers of clip art; missing = same as `colour`. */
   accent?: CoverItemColour | undefined;
+  /** Text styling for editorial pages. All optional; missing = the old look. */
+  italic?: boolean | undefined;
+  /** CSS font weight, 300 to 800. */
+  weight?: number | undefined;
+  /** Letter spacing in em (0.12 is a wide caps line). */
+  letterSpacing?: number | undefined;
+  /** Line height as a multiple of the size (default 1.25). */
+  lineHeight?: number | undefined;
+  /** Where the text sits in its box; missing = top. */
+  valign?: "top" | "middle" | "bottom" | undefined;
+  /** Large first letter on the first line of a text box. */
+  dropCap?: boolean | undefined;
+  /** Backing behind text so it reads over a photo: a swatch name or CSS colour, 0 to 1 opacity, optionally fading to clear at the top. */
+  fill?: { colour: string; opacity: number; gradient?: boolean | undefined } | undefined;
+  /** May touch or cross the trim (0 to 100 percent) instead of staying inside the 5 to 95 safe area. */
+  bleed?: boolean | undefined;
 };
 /** Print-safe area, in percent of the cover. */
 export const COVER_SAFE = { min: 5, max: 95 } as const;
 const MIN_ITEM = 6;
 
 export function clampCoverItem(item: CoverItem): CoverItem {
-  const w = Math.min(COVER_SAFE.max - COVER_SAFE.min, Math.max(MIN_ITEM, item.w));
-  const h = Math.min(COVER_SAFE.max - COVER_SAFE.min, Math.max(MIN_ITEM, item.h));
+  const lo = item.bleed ? 0 : COVER_SAFE.min, hi = item.bleed ? 100 : COVER_SAFE.max;
+  const w = Math.min(hi - lo, Math.max(MIN_ITEM, item.w));
+  const h = Math.min(hi - lo, Math.max(MIN_ITEM, item.h));
   return { ...item, w, h,
-    x: Math.min(COVER_SAFE.max - w, Math.max(COVER_SAFE.min, item.x)),
-    y: Math.min(COVER_SAFE.max - h, Math.max(COVER_SAFE.min, item.y)) };
+    x: Math.min(hi - w, Math.max(lo, item.x)),
+    y: Math.min(hi - h, Math.max(lo, item.y)) };
 }
 /** Photos and decorations scale proportionally; text boxes resize freely. */
 export function resizeCoverItem(item: CoverItem, dx: number, dy: number): CoverItem {
@@ -625,14 +652,30 @@ export function addStudioPhotoAt(design: StudioDesign, pageId: string, imageId: 
   return { ...design, pages: design.pages.map(p => p.id !== pageId ? p : { ...p, slots: [...p.slots, { free: true, imageId, crop: studioCrop(), frame: clampPhotoFrame({ x: point.x - 20, y: point.y - 15, w: 40, h: 30, rotation: 0, layer: p.slots.length }) }] }) };
 }
 
-/** Every photo id placed anywhere in the book (covers, cover elements, page slots). */
+/** A copy of a page placed right after it, with new page and item ids. */
+export function duplicateStudioPage(design: StudioDesign, pageId: string): { design: StudioDesign; id: string | null } {
+  const index = design.pages.findIndex((p) => p.id === pageId);
+  const source = design.pages[index];
+  if (!source) return { design, id: null };
+  const copy: BookPageData = { ...structuredClone(source), id: crypto.randomUUID() };
+  if (copy.items) copy.items = copy.items.map((i) => ({ ...i, id: crypto.randomUUID() }));
+  const pages = [...design.pages];
+  pages.splice(index + 1, 0, copy);
+  return { design: { ...design, pages }, id: copy.id };
+}
+
+/** Every customer photo id placed anywhere in the book (covers, cover elements, page slots). Sample pictures (s1, s2, ...) are not photos. */
 export function studioUsedImageIds(design: StudioDesign): Set<string> {
   const ids = new Set<string>();
+  const add = (id: string | null | undefined) => { if (id && !isSampleImageId(id)) ids.add(id); };
   for (const c of [design.front, design.back]) {
-    if (c.imageId) ids.add(c.imageId);
-    for (const it of c.items ?? []) if (it.imageId) ids.add(it.imageId);
+    add(c.imageId);
+    for (const it of c.items ?? []) add(it.imageId);
   }
-  for (const p of design.pages) for (const s of p.slots) if (s.imageId) ids.add(s.imageId);
+  for (const p of design.pages) {
+    for (const s of p.slots) add(s.imageId);
+    for (const it of p.items ?? []) add(it.imageId);
+  }
   return ids;
 }
 
@@ -668,8 +711,10 @@ export function autofillStudio(
   const start = queue.length;
   const next = base;
   const touched = new Set<string>();
-  if (!next.front.imageId && queue.length) next.front.imageId = queue.shift() ?? null;
-  for (const page of next.pages) for (const slot of page.slots) if (!slot.imageId && queue.length) { slot.imageId = queue.shift() ?? null; touched.add(page.id); }
+  // A sample picture counts as an empty spot: the customer's photo takes its place.
+  const open = (id: string | null) => !id || isSampleImageId(id);
+  if (open(next.front.imageId) && queue.length) next.front.imageId = queue.shift() ?? null;
+  for (const page of next.pages) for (const slot of page.slots) if (open(slot.imageId) && queue.length) { slot.imageId = queue.shift() ?? null; touched.add(page.id); }
   let added = 0;
   while (queue.length && next.pages.length < AUTOFILL_MAX_PAGES) {
     const n = Math.min(queue.length, rhythm[added % rhythm.length]!);

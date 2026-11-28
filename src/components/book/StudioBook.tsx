@@ -5,6 +5,7 @@ import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from 
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
 import { NamibiaClipart } from "./NamibiaClipart";
 import { clampCoverItem, resizeCoverItem, coverPhotoFrame, isNamibiaClipart, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
+import { isSafeCssColour, pageBackgroundColour, readableItemColour, resolvePageBackground, STUDIO_PAPER } from "@/lib/book/readable-colour";
 import { cn } from "@/lib/utils";
 import { snapCoverItem, type Guide } from "@/lib/book/snap";
 
@@ -36,6 +37,29 @@ export type CoverEditing = {
 const DECORATION_ICONS = { heart: Heart, star: Star, flower: Flower2, sun: Sun, compass: Compass, leaf: Leaf, circle: Circle } as const;
 const ITEM_FONTS = { serif: "font-display", sans: "font-sans", script: "font-script", playful: "font-playful" } as const;
 export const coverItemColour = (c: CoverItem["colour"]) => c === "ivory" ? "var(--studio-paper)" : c === "gold" ? "var(--gold)" : c === "ink" || !c ? "var(--studio-dark)" : `var(--studio-${c})`;
+
+/** A swatch name or a safe CSS colour, as a CSS value; anything else is not drawn. */
+const fillColour = (c: string): string | undefined => c === "ivory" || c === "gold" || c === "ink" || /^(terracotta|sage|rose)$/.test(c) ? coverItemColour(c as CoverItem["colour"]) : isSafeCssColour(c) ? c : undefined;
+/** Backing, spacing and weight for a text box; every field is optional and missing means the plain look. */
+export function textBoxStyle(item: CoverItem): React.CSSProperties {
+  const fill = item.fill ? fillColour(item.fill.colour) : undefined;
+  const alpha = item.fill ? Math.max(0, Math.min(1, item.fill.opacity)) : 0;
+  const tint = fill ? `color-mix(in srgb, ${fill} ${Math.round(alpha * 100)}%, transparent)` : undefined;
+  return {
+    ...(item.italic ? { fontStyle: "italic" } : {}),
+    ...(item.weight ? { fontWeight: item.weight } : {}),
+    ...(item.letterSpacing !== undefined ? { letterSpacing: `${item.letterSpacing}em` } : {}),
+    ...(item.lineHeight !== undefined ? { lineHeight: item.lineHeight } : {}),
+    ...(tint ? { background: item.fill?.gradient ? `linear-gradient(to bottom, transparent, ${tint} 55%)` : tint, padding: "2.2cqw", boxSizing: "border-box" } : {}),
+    ...(item.valign && item.valign !== "top" ? { display: "flex", flexDirection: "column", justifyContent: item.valign === "bottom" ? "flex-end" : "center" } : {}),
+  };
+}
+/** The words of a text box, with the first letter set large when the box has a drop cap. */
+function TextBoxWords({ item, children }: { item: CoverItem; children: string }) {
+  if (!item.dropCap || !children) return <>{children}</>;
+  const [first = "", ...rest] = Array.from(children);
+  return <><span data-drop-cap="true" className="font-display" style={{ float: "left", fontSize: "3.3em", lineHeight: 0.82, paddingRight: "0.06em", paddingTop: "0.04em" }}>{first}</span>{rest.join("")}</>;
+}
 
 export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { items: CoverItem[]; images: Record<string, RenderImage>; editing?: CoverEditing | undefined; scope?: "Cover" | "Page" }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -83,7 +107,7 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { i
       let body: React.ReactNode = null;
       if (item.kind === "text") body = typing === item.id && selected
         ? <textarea autoFocus aria-label={`${scope} text box`} className="studio-inline-edit size-full resize-none" style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center" }} value={item.text ?? ""} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onChange={(e) => editing?.onItemChange?.({ ...raw, text: e.target.value })} onBlur={() => setTyping(null)} />
-        : <div className={cn("size-full overflow-hidden whitespace-pre-line leading-tight", ITEM_FONTS[item.font ?? "serif"])} style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center", overflowWrap: "anywhere" }}>{item.text || (editing ? "Your text" : "")}</div>;
+        : <div data-text-box className={cn("size-full overflow-hidden whitespace-pre-line leading-tight", ITEM_FONTS[item.font ?? "serif"])} style={{ fontSize: `${item.size ?? 6}cqw`, color: colour, textAlign: item.align ?? "center", overflowWrap: "anywhere", ...textBoxStyle(item), ...(!item.text && !editing ? { background: undefined } : {}) }}><div><TextBoxWords item={item}>{item.text || (editing ? "Your text" : "")}</TextBoxWords></div></div>;
       else if (item.kind === "photo") {
         const img = item.imageId ? images[item.imageId] : undefined;
         const crop = item.crop ?? { x: 50, y: 50, zoom: 1 };
@@ -91,8 +115,8 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover" }: { i
           ? <img src={img.url} alt="Cover photograph" draggable={false} className="size-full object-cover" style={{ objectPosition: `${crop.x}% ${crop.y}%`, transform: `scale(${crop.zoom})`, transformOrigin: `${crop.x}% ${crop.y}%` }} />
           : editing ? <div className="studio-item-empty grid size-full place-items-center text-[2.6cqw]">Choose a photo</div> : null}</div>;
       } else {
-        const Icon = item.decoration && item.decoration !== "line" && !isNamibiaClipart(item.decoration) ? DECORATION_ICONS[item.decoration] : undefined;
-        body = isNamibiaClipart(item.decoration) ? <NamibiaClipart id={item.decoration} className="size-full" style={{ color: colour, ...(item.accent ? { "--clip-accent": coverItemColour(item.accent) } : {}) } as React.CSSProperties} /> : Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
+        const Icon = item.decoration && item.decoration !== "line" && item.decoration !== "rect" && !isNamibiaClipart(item.decoration) ? DECORATION_ICONS[item.decoration] : undefined;
+        body = item.decoration === "rect" ? <div data-rect className="size-full" style={{ background: textBoxStyle(item).background ?? colour }} /> : isNamibiaClipart(item.decoration) ? <NamibiaClipart id={item.decoration} className="size-full" style={{ color: colour, ...(item.accent ? { "--clip-accent": coverItemColour(item.accent) } : {}) } as React.CSSProperties} /> : Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
       }
       return <div key={item.id} role={editing ? "button" : undefined} tabIndex={editing ? 0 : undefined}
         aria-label={editing ? `${scope} ${item.kind}${item.kind === "text" && item.text ? `: ${item.text}` : ""}` : undefined}
@@ -164,7 +188,12 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
   );
 }
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing }: {
+const PAGE_COLOURS = /^(ivory|terracotta|sage|ink|rose)$/;
+export const pageLineColour = (c: string): string => c === "gold" ? "var(--gold)" : PAGE_COLOURS.test(c) ? `var(--studio-${c})` : isSafeCssColour(c) ? c : "currentColor";
+
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber }: {
+  /** Printed page number for this page (see pageNumberFor), or none. */
+  pageNumber?: { label: string; side: "left" | "right" | "centre" } | null | undefined;
   palette?: StudioPalette | undefined; font?: "serif" | "sans";
   /** Selection and change handlers for clip art on this page. */
   itemEditing?: CoverEditing | undefined;
@@ -175,9 +204,16 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   onEmptyClick?: (point: { x: number; y: number }) => void;
 }) {
   const template = palette ? paletteTemplate(palette, font) : studioTemplate;
-  const themed = page.background ? { ...template, theme: { ...template.theme, paper: `var(--studio-${page.background})` } } : template;
+  const paper = resolvePageBackground(page.background, palette);
+  // Default text turns light on a dark page, so a caption never disappears into its background.
+  const lightText = paper && readableItemColour(pageBackgroundColour(page, palette)) === "ivory";
+  const themed = paper ? { ...template, theme: { ...template.theme, paper, ...(lightText ? { ink: "var(--studio-paper)" } : {}) } } : template;
   const book = <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
-  if (!page.items?.length) return book;
+  if (!page.items?.length && !pageNumber && !page.border) return book;
   // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
-  return <div className="relative" style={{ containerType: "inline-size" }}>{book}<CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" /></div>;
+  return <div className="relative" style={{ containerType: "inline-size", color: themed.theme.ink }}>{book}
+    {!!page.items?.length && <CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" />}
+    {page.border && <div data-page-border aria-hidden="true" className="pointer-events-none absolute z-10" style={{ inset: `${page.border.inset}%`, border: `${page.border.width}cqw solid ${pageLineColour(page.border.colour)}` }} />}
+    {pageNumber && <span data-page-number={pageNumber.side} aria-hidden="true" className="pointer-events-none absolute z-10 font-sans tabular-nums" style={{ bottom: "1.7cqw", fontSize: "2.3cqw", letterSpacing: "0.12em", opacity: 0.6, ...(pageNumber.side === "left" ? { left: "7cqw" } : pageNumber.side === "right" ? { right: "7cqw" } : { left: "50%", transform: "translateX(-50%)" }) }}>{pageNumber.label}</span>}
+  </div>;
 }
