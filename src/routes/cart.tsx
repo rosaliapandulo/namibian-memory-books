@@ -29,6 +29,7 @@ import { CodeField } from "@/components/site/CartCodes";
 import { OrderPlaced, type PlacedOrder } from "@/components/site/OrderPlaced";
 import { useCartCodes } from "@/lib/shop/use-cart-codes";
 import { buildDiscountNote, parseDiscountNote } from "@/lib/shop/discount-note";
+import { parseTrackingToken } from "@/lib/order-proofs/tracking-note";
 import { AUTH_BYPASS, placePreviewOrder, restorePreviewCartItem, type PreviewCartItem } from "@/lib/dev-auth";
 import { blankPagesNote, loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
 
@@ -162,7 +163,7 @@ function CartPage() {
         });
         // Preview keeps the amounts in this browser only: no coupon use or gift card balance is taken.
         const noteDiscounts = parseDiscountNote(buildDiscountNote({ bulkCents: pricing.bulkDiscountCents, ...(couponCents > 0 ? { coupon: { code: codes.coupon.code, cents: couponCents } } : {}), ...(giftCents > 0 ? { giftCard: { code: codes.gift.code, cents: giftCents } } : {}) }));
-        setPlaced({ orderNumber: preview.orderNumber, preview: true, quote: !pricing.complete, amounts: pricing.complete ? { subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents, discounts: noteDiscounts } : null });
+        setPlaced({ orderNumber: preview.orderNumber, trackingToken: preview.trackingToken, preview: true, quote: !pricing.complete, amounts: pricing.complete ? { subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents, discounts: noteDiscounts } : null });
         await cart.refetch();
         return;
       }
@@ -186,7 +187,7 @@ function CartPage() {
       const { data: stored } = await supabase.from("orders").select("subtotal_cents, delivery_cents, total_cents, customer_notes").eq("id", result.orderId).maybeSingle();
       const quote = !!stored && stored.subtotal_cents === 0 && stored.total_cents === 0;
       setPlaced({
-        orderNumber: result.orderNumber, preview: false, quote,
+        orderNumber: result.orderNumber, trackingToken: parseTrackingToken(stored?.customer_notes), preview: false, quote,
         amounts: stored && !quote ? { subtotalCents: stored.subtotal_cents, deliveryCents: stored.delivery_cents, totalCents: stored.total_cents, discounts: parseDiscountNote(stored.customer_notes) } : null,
       });
       await cart.refetch();

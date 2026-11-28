@@ -6,6 +6,9 @@ import { notifyOrderStatus } from "@/lib/orders.functions";
 import { formatNAD } from "@/lib/catalog";
 import { ORDER_STATUSES, PAYMENT_STATUS_LABEL, statusLabel, statusTone, type OrderStatus } from "@/lib/order-status";
 import { Pill, fieldCls, orderTone, primaryBtn, textBtn } from "./admin-ui";
+import { ProofsList } from "./ProofsList";
+import { stripTrackingNote } from "@/lib/order-proofs/tracking-note";
+import { stripDiscountNote } from "@/lib/shop/discount-note";
 
 /** The usual next step for an order, so the common action is one button. */
 export const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
@@ -69,6 +72,7 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
 
   const address = [o.address_line1, o.address_line2, o.town, o.region, o.postal_code].filter(Boolean).join(", ");
   const next = NEXT_STATUS[o.status as OrderStatus];
+  const customerWords = stripDiscountNote(stripTrackingNote(o.customer_notes));
 
   return (
     <div className="fixed inset-0 z-50" onKeyDown={onKey}>
@@ -112,9 +116,10 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
               <div className="flex justify-between border-t border-border pt-2 text-base font-medium"><dt>Total</dt><dd>{money(o.total_cents)}</dd></div>
             </dl>
           </Section>
-          {(o.customer_notes || o.admin_notes) && (
+          <Section title="Proof of payment"><ProofsList orderRef={o.order_number} /></Section>
+          {(customerWords || o.admin_notes) && (
             <Section title="Notes">
-              {o.customer_notes && <p className="italic">From the customer: “{o.customer_notes}”</p>}
+              {customerWords && <p className="italic">From the customer: “{customerWords}”</p>}
               {o.admin_notes && <p className="mt-1">Yours: {o.admin_notes}</p>}
             </Section>
           )}

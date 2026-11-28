@@ -8,6 +8,7 @@ import { getCover, getSize } from "@/lib/catalog";
 import { usePricesShown } from "@/lib/pricing/price-store";
 import { moneyLabel } from "@/lib/pricing/price-display";
 import { discountRows, parseDiscountNote } from "@/lib/shop/discount-note";
+import { parseTrackingToken, trackingPath } from "@/lib/order-proofs/tracking-note";
 import { PAYMENT_STATUS_LABEL, statusLabel, statusTone } from "@/lib/order-status";
 
 export const Route = createFileRoute("/orders")({
@@ -102,6 +103,16 @@ function OrdersPage() {
               </span>
               {pricesShown && <span className="font-medium">Total {moneyLabel(o.total_cents)}</span>}
             </div>
+            {(() => {
+              const token = parseTrackingToken(o.customer_notes);
+              if (!token) return null;
+              const needsProof = o.status === "awaiting_payment" || o.status === "payment_submitted";
+              return (
+                <a href={trackingPath(o.order_number, token)} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]">
+                  {needsProof ? "Track this order and send proof of payment" : "Track this order"}
+                </a>
+              );
+            })()}
           </li>
         ))}
       </ul>

@@ -24,8 +24,12 @@ export type OrderEmailData = {
   contactLine?: string | undefined;
   /** Discounts the shop stored with the order (positive cents). Shown only when there are some. */
   discounts?: { label: string; cents: number }[] | undefined;
+  /** The finishing service request stored with the order, or null/omitted when the customer did not ask. Shown on the confirmation only. */
+  finishing?: { books: number | null; cents: number | null } | null | undefined;
   /** Absolute link to the customer's orders page, when known. */
   ordersUrl?: string | undefined;
+  /** Absolute link to the public tracking page for this order (order number and secret token). */
+  trackingUrl?: string | undefined;
 };
 
 export type RenderedEmail = { subject: string; text: string; html: string };
@@ -71,7 +75,7 @@ function body(kind: OrderEmailKind, data: OrderEmailData): Body {
       return {
         subject: `We have your order ${n}`,
         lead: `Thank you, ${firstName(data.recipientName)}. We have received your order ${n}.`,
-        extra: [...bankLines().map((l) => l.replace("{ORDER}", n)), "Your book goes to print once your payment is confirmed. After you pay, please reply to this email to tell us, and we will check it."],
+        extra: [...bankLines().map((l) => l.replace("{ORDER}", n)), "Your book goes to print once your payment is confirmed.", ...(data.trackingUrl ? [`After you pay, send us your proof of payment here: ${data.trackingUrl}`, "You can also reply to this email with your proof."] : ["After you pay, please reply to this email to tell us, and we will check it."])],
       };
     case "payment_proof_received":
       return { subject: `Proof of payment received for ${n}`, lead: `Thank you. We have received your proof of payment for order ${n}.`, extra: ["We will check it and email you as soon as your payment is confirmed."] };
@@ -92,6 +96,11 @@ export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): Re
   const b = body(kind, data);
   const items = itemLines(data);
   const discountText = typeof data.totalCents === "number" ? (data.discounts ?? []).map((d) => `${d.label}: - ${priceLabel(d.cents)}`) : [];
+  const finishingText = data.finishing
+    ? typeof data.finishing.cents === "number" && typeof data.totalCents === "number"
+      ? `Finishing service: ${priceLabel(data.finishing.cents)}`
+      : "Finishing service: requested, we will send you a quote"
+    : null;
   const total = typeof data.totalCents === "number" ? `Total: ${priceLabel(data.totalCents)}` : null;
   const includeSummary = kind === "order_placed";
   const footer = data.contactLine ?? "";
@@ -100,7 +109,7 @@ export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): Re
     "",
     b.lead,
     ...(b.extra ? ["", ...b.extra] : []),
-    ...(includeSummary ? ["", "Your order:", ...items.map((i) => `  ${i}`), ...discountText.map((d) => `  ${d}`), ...(total ? [`  ${total}`] : [])] : []),
+    ...(includeSummary ? ["", "Your order:", ...items.map((i) => `  ${i}`), ...(finishingText ? [`  ${finishingText}`] : []), ...discountText.map((d) => `  ${d}`), ...(total ? [`  ${total}`] : [])] : []),
     ...(data.ordersUrl ? ["", `See your order: ${data.ordersUrl}`] : []),
     ...(footer ? ["", footer] : []),
     "",
@@ -111,7 +120,8 @@ export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): Re
     p(`Hello ${firstName(data.recipientName)},`),
     p(b.lead),
     ...(b.extra ?? []).map(p),
-    ...(includeSummary ? [`<p style="margin:16px 0 6px"><strong>Your order</strong></p><ul style="margin:0 0 12px;padding-left:20px">${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`, ...discountText.map(p), ...(total ? [p(total)] : [])] : []),
+    ...(kind === "order_placed" && data.finishing ? [p("You asked us to finish your book for you. We will contact you to confirm what we will do before we start.")] : []),
+    ...(includeSummary ? [`<p style="margin:16px 0 6px"><strong>Your order</strong></p><ul style="margin:0 0 12px;padding-left:20px">${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`, ...(finishingText ? [p(finishingText)] : []), ...discountText.map(p), ...(total ? [p(total)] : [])] : []),
     ...(data.ordersUrl ? [`<p style="margin:0 0 12px"><a href="${escapeHtml(data.ordersUrl)}">See your order</a></p>`] : []),
     ...(footer ? [`<p style="margin:16px 0 0;color:#666;font-size:13px">${escapeHtml(footer)}</p>`] : []),
     `<p style="margin:16px 0 0;color:#666;font-size:13px">Namibian Memory Books</p>`,

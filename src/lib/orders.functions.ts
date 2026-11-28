@@ -5,7 +5,9 @@ import { PRICES_CONFIRMED, orderTotals, DELIVERY_OPTIONS, NAMIBIA_REGIONS, print
 import { logServerError } from "@/lib/server-log";
 import { isAvailablePaymentMethod } from "@/lib/payments/methods";
 import { discountRows, parseDiscountNote } from "@/lib/shop/discount-note";
+import { buildFinishingNote, countFinishingBooks, parseFinishingNote } from "@/lib/shop/finishing-note";
 import type { OrderEmailKind } from "@/lib/notifications/templates";
+import { buildTrackingNote, newTrackingToken, parseTrackingToken, trackingUrl } from "@/lib/order-proofs/tracking-note";
 
 const placeOrderInput = z
   .object({
@@ -76,19 +78,24 @@ export const placeOrder = createServerFn({ method: "POST" })
     const { getShopStore } = await import("@/lib/shop/runtime.server");
     const { priceOrder, redeemOrderDiscounts, OrderPricingError } = await import("@/lib/shop/order-pricing.server");
     const shop = getShopStore();
+    // Books that asked for the finishing service (saved with the book by the order dialog). The fee is never taken from the browser.
+    const finishingBooks = countFinishingBooks(projects.map(({ project }) => project.design));
     let priced: Awaited<ReturnType<typeof priceOrder>> = null;
     try {
       priced = await priceOrder(
         shop,
         projects.map(({ project, quantity }) => ({ size: project.size, cover: project.cover_type, pages: project.page_count, quantity })),
         data.deliveryMethod,
-        { coupon: data.coupon, giftCardCode: data.giftCardCode },
+        { coupon: data.coupon, giftCardCode: data.giftCardCode, finishingBooks },
       );
     } catch (error) {
       if (error instanceof OrderPricingError) throw new Error(error.message);
       throw error;
     }
-    const orderNotes = [data.notes, priced?.note].filter(Boolean).join("\n");
+    // The tracking token is the secret behind the public /track link (src/lib/order-proofs/tracking-note.ts).
+    // With no prices set the request is still recorded, as a plain "yes", so the shop can send a quote.
+    const finishingNote = priced ? priced.finishingNote : buildFinishingNote({ books: finishingBooks, cents: null });
+    const orderNotes = [data.notes, priced?.note, finishingNote, buildTrackingNote(newTrackingToken())].filter(Boolean).join("\n");
 
     const projectIds = projects.map((p) => p.project.id);
     const { data: images, error: imgError } = await supabase
@@ -247,9 +254,11 @@ async function emailOrder(kind: OrderEmailKind, orderId: string): Promise<{ sent
       recipientName: order.recipient_name,
       totalCents: PRICES_CONFIRMED ? order.total_cents : null,
       discounts: discountRows(parseDiscountNote(order.customer_notes)),
+      finishing: parseFinishingNote(order.customer_notes),
       deliveryMethod: order.delivery_method,
       items: order.order_items.map((i) => ({ title: i.title, size: i.size, cover: i.cover_type, pages: i.page_count, quantity: i.quantity })),
       ordersUrl: site ? `${site}/orders` : undefined,
+      trackingUrl: trackingUrl(site, order.order_number, parseTrackingToken(order.customer_notes)),
       contactLine: CONTACT.configured ? ["Contact us:", CONTACT.email, CONTACT.phone, CONTACT.whatsapp && `WhatsApp ${CONTACT.whatsapp}`].filter(Boolean).join(" ") : undefined,
     });
     return await sendEmail(order.email, email, process.env, { context: `order ${order.order_number}` });

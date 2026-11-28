@@ -70,6 +70,16 @@ describe("order emails", () => {
     expect(e.text).toMatch(/reply to this email/i);
   });
 
+  it("carries the tracking link in the order email and keeps a reply line", () => {
+    const link = "https://example.test/track?order=NMB-1042&t=ABCDEFGH2345";
+    const e = renderOrderEmail("order_placed", { ...data, trackingUrl: link });
+    expect(e.text).toContain(link);
+    expect(e.text).toMatch(/proof of payment here/i);
+    expect(e.text).toMatch(/reply to this email/i);
+    expect(e.html).toContain("t=ABCDEFGH2345");
+    expect(renderOrderEmail("paid", { ...data, trackingUrl: link }).text).not.toContain(link);
+  });
+
   it("leaves the total out when there is no real total to show", () => {
     const e = renderOrderEmail("order_placed", { ...data, totalCents: null });
     expect(e.text).not.toContain("Total:");
@@ -173,5 +183,22 @@ describe("order email discounts", () => {
     expect(renderOrderEmail("order_placed", { ...data, discounts: [] }).text).not.toContain(" - ");
     expect(renderOrderEmail("order_placed", { ...data, totalCents: null, discounts }).text).not.toContain("Coupon SPRING");
     expect(renderOrderEmail("paid", { ...data, discounts }).text).not.toContain("Coupon SPRING");
+  });
+});
+
+describe("finishing service in the order email", () => {
+  it("lists the fee and says we will be in touch, on the confirmation only", () => {
+    const e = renderOrderEmail("order_placed", { ...data, totalCents: 160000, finishing: { books: 1, cents: 25000 } });
+    expect(e.text).toContain("Finishing service: N$ 250");
+    expect(e.text).toMatch(/contact you to confirm/i);
+    expect(e.html).toContain("Finishing service");
+    expect(renderOrderEmail("paid", { ...data, finishing: { books: 1, cents: 25000 } }).text).not.toContain("Finishing service");
+  });
+  it("shows a request without an amount while the shop has no price", () => {
+    const e = renderOrderEmail("order_placed", { ...data, finishing: { books: null, cents: null } });
+    expect(e.text).toContain("Finishing service: requested, we will send you a quote");
+  });
+  it("says nothing when the customer did not ask", () => {
+    expect(renderOrderEmail("order_placed", data).text).not.toContain("Finishing");
   });
 });

@@ -9,6 +9,7 @@
 // this browser's localStorage. Nothing is written to Supabase; auth code and policies are untouched.
 import type { User } from "@supabase/supabase-js";
 import { buildDiscountNote, type OrderDiscounts } from "@/lib/shop/discount-note";
+import { buildTrackingNote, newTrackingToken } from "@/lib/order-proofs/tracking-note";
 
 export const AUTH_BYPASS: boolean =
   (import.meta.env.DEV || import.meta.env.MODE === "demo") && import.meta.env["VITE_DISABLE_AUTH"] === "true";
@@ -96,11 +97,12 @@ export function placePreviewOrder(o: {
 }) {
   const id = crypto.randomUUID();
   const orderNumber = `PREVIEW-${String(Date.now()).slice(-6)}`;
+  const trackingToken = newTrackingToken();
   const order = {
     id, order_number: orderNumber, status: "awaiting_payment", payment_status: "pending", payment_method: "eft",
     total_cents: o.totalCents, subtotal_cents: o.subtotalCents, delivery_cents: o.deliveryCents, delivery_method: o.deliveryMethod,
     recipient_name: o.recipientName, email: PREVIEW_USER.email ?? "", phone: o.phone, created_at: new Date().toISOString(),
-    customer_notes: (o.discounts ? buildDiscountNote(o.discounts) : "") || null,
+    customer_notes: [o.discounts ? buildDiscountNote(o.discounts) : "", buildTrackingNote(trackingToken)].filter(Boolean).join("\n") || null,
     order_items: o.lines.map((l) => ({ id: crypto.randomUUID(), title: l.title, size: l.size, cover_type: l.cover, page_count: l.pages, quantity: l.quantity, line_total_cents: l.lineTotalCents })),
   };
   try {
@@ -109,5 +111,5 @@ export function placePreviewOrder(o: {
   } catch {
     /* storage blocked */
   }
-  return { orderId: id, orderNumber };
+  return { orderId: id, orderNumber, trackingToken };
 }

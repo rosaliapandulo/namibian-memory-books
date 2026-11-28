@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { moneyLabel } from "@/lib/pricing/price-display";
 import { discountRows, type OrderDiscounts } from "@/lib/shop/discount-note";
+import { trackingPath } from "@/lib/order-proofs/tracking-note";
 
 export interface PlacedOrder {
   orderNumber: string;
@@ -10,6 +11,8 @@ export interface PlacedOrder {
   /** No prices are set, so the shop will reply with a quote. */
   quote: boolean;
   preview: boolean;
+  /** The secret in the order notes; with the order number it makes the link to the tracking page. */
+  trackingToken?: string | null | undefined;
 }
 
 /** Shown after an order is placed: what was taken off and what is still to pay by bank transfer (EFT). */
@@ -32,7 +35,7 @@ export function OrderPlaced({ order }: { order: PlacedOrder }) {
             </dl>
             <p className="mt-4 text-muted-foreground">
               {a.totalCents > 0
-                ? "We will email you our bank details. Your book goes to print once your payment is confirmed."
+                ? "Our bank details are on your tracking page or in your email. Your book goes to print once your payment is confirmed."
                 : "Your gift card covers the whole order. Nothing more to pay."}
             </p>
           </>
@@ -45,7 +48,8 @@ export function OrderPlaced({ order }: { order: PlacedOrder }) {
           <p className="mt-4 text-sm text-muted-foreground">Preview mode: this order is saved in this browser only. Nothing was charged, and no gift card or coupon was used up.</p>
         )}
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild size="lg"><Link to="/orders">See my orders</Link></Button>
+          {order.trackingToken && <Button asChild size="lg"><a href={trackingPath(order.orderNumber, order.trackingToken)}>Track this order and send proof of payment</a></Button>}
+          <Button asChild size="lg" variant={order.trackingToken ? "outline" : "default"}><Link to="/orders">See my orders</Link></Button>
           <Button asChild size="lg" variant="outline"><Link to="/occasions">Start another book</Link></Button>
         </div>
       </div>

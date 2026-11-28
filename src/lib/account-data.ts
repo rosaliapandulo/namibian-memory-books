@@ -49,6 +49,7 @@ export function useAllOrders(enabled: boolean) {
     queryKey: ["admin-orders"],
     enabled,
     queryFn: async () => {
+      if (AUTH_BYPASS) return readPreviewOrders() as never[]; // preview mode: the orders of this browser
       const { data, error } = await supabase
         .from("orders")
         .select(ORDER_COLUMNS)
@@ -68,8 +69,13 @@ export function useUpdateOrder() {
     id: string,
     patch: { status?: OrderStatus; payment_status?: string; admin_notes?: string | null },
   ) => {
-    const { error } = await supabase.from("orders").update(patch).eq("id", id);
-    if (error) throw error;
+    if (AUTH_BYPASS) {
+      const { updatePreviewOrder } = await import("@/lib/order-proofs/preview-orders");
+      updatePreviewOrder(id, patch);
+    } else {
+      const { error } = await supabase.from("orders").update(patch).eq("id", id);
+      if (error) throw error;
+    }
     await qc.invalidateQueries({ queryKey: ["admin-orders"] });
   };
 }
