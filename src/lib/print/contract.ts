@@ -1,6 +1,6 @@
 import { FONT_LIBRARY } from "@/lib/book/fonts";
-import { MAX_PAGES, MIN_PAGES, PAGE_STEP } from "@/lib/catalog";
-import { DEFAULT_BLEED_MM, TRIM_MM } from "@/lib/book/print-spec";
+import { DEFAULT_BLEED_MM } from "@/lib/book/print-spec";
+import { PAGE_COUNTS, TRIMS, isAllowedCount, printedCountFor, resolveKind, trimById, type BookKind } from "@/lib/book/trims";
 
 /**
  * THE PRINT CONTRACT. Every number a printed book must respect lives in this file, and nowhere else.
@@ -17,11 +17,11 @@ export interface TrimRow {
   name: string;
   widthMm: number;
   heightMm: number;
-  /** Interior page counts the printer accepts: from `min` to `max` in steps of `step`. */
-  pageCounts: { min: number; max: number; step: number };
+  /** Kinds of book this trim can carry. */
+  kinds: readonly BookKind[];
+  /** Interior page counts the printer accepts, per kind of book. A kind the trim cannot carry has no entry. */
+  pageCounts: Partial<Record<BookKind, readonly number[]>>;
 }
-
-const DEFAULT_COUNTS = { min: MIN_PAGES, max: MAX_PAGES, step: PAGE_STEP } as const;
 
 export const PRINT_CONTRACT = {
   /** Bump when any value changes, so a saved check result can be told apart. */
@@ -47,12 +47,11 @@ export const PRINT_CONTRACT = {
   minTextPt: 7,
   /** A spine this thin (mm) cannot carry readable wording. */
   minSpineTextMm: 6,
-  trims: [
-    ...(["square-20", "square-30"] as const).map((id): TrimRow => ({
-      id, name: id === "square-20" ? "Classic Square 20 x 20 cm" : "Grand Square 30 x 30 cm",
-      widthMm: TRIM_MM[id], heightMm: TRIM_MM[id], pageCounts: { ...DEFAULT_COUNTS },
-    })),
-  ] as TrimRow[],
+  /** One row per trim, built from the trim data (src/lib/book/trims.ts). ALL values are unconfirmed until the printer agrees. */
+  trims: TRIMS.map((t): TrimRow => ({
+    id: t.id, name: `${t.name} ${t.widthMm / 10} x ${t.heightMm / 10} cm`, widthMm: t.widthMm, heightMm: t.heightMm, kinds: t.kinds,
+    pageCounts: Object.fromEntries(t.kinds.map((k) => [k, PAGE_COUNTS[k]])),
+  })) as TrimRow[],
   /**
    * ASSUMPTION, printer to confirm: spine width = leaves x thickness of one leaf + the board allowance.
    * A leaf is one sheet, so two pages. 0.13 mm is a typical 150 gsm silk photo paper.
@@ -84,21 +83,23 @@ export type PrintBinding = "hardcover" | "softcover";
 
 export const trimFor = (sizeId: string | undefined): TrimRow => {
   const rows = PRINT_CONTRACT.trims;
-  return rows.find((r) => r.id === sizeId) ?? rows[0]!;
+  return rows.find((r) => r.id === sizeId) ?? rows.find((r) => r.id === trimById(undefined).id) ?? rows[0]!;
 };
 
-/** True when `interiorPages` is a count the printer takes as it is (no blank pages added). */
-export function isAllowedPageCount(sizeId: string | undefined, interiorPages: number): boolean {
-  const { min, max, step } = trimFor(sizeId).pageCounts;
-  return Number.isInteger(interiorPages) && interiorPages >= min && interiorPages <= max && (interiorPages - min) % step === 0;
+/** The page counts the printer takes for a trim and kind (the kind falls back to what the trim carries). */
+export function pageCountsOf(sizeId: string | undefined, kind?: BookKind): readonly number[] {
+  const t = trimFor(sizeId);
+  return t.pageCounts[resolveKind(t.id, kind)] ?? PAGE_COUNTS.photo;
 }
 
-/** The printed count a design of `interiorPages` becomes: rounded up to the next allowed step. Null above the maximum. */
-export function printedPageCountFor(sizeId: string | undefined, interiorPages: number): number | null {
-  const { min, max, step } = trimFor(sizeId).pageCounts;
-  const pages = Math.max(min, Math.ceil(interiorPages));
-  const printed = min + Math.ceil((pages - min) / step) * step;
-  return printed > max ? null : printed;
+/** True when `interiorPages` is a count the printer takes as it is (no blank pages added). */
+export function isAllowedPageCount(sizeId: string | undefined, interiorPages: number, kind?: BookKind): boolean {
+  return isAllowedCount(pageCountsOf(sizeId, kind), interiorPages);
+}
+
+/** The printed count a design of `interiorPages` becomes: rounded up to the next allowed count. Null above the largest. */
+export function printedPageCountFor(sizeId: string | undefined, interiorPages: number, kind?: BookKind): number | null {
+  return printedCountFor(pageCountsOf(sizeId, kind), interiorPages);
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;

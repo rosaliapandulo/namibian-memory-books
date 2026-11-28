@@ -1,5 +1,6 @@
 import { COVER_DECORATIONS, isNamibiaClipart, studioCrop, type CoverItem, type StudioDesign } from "./studio";
 import type { BookPageData, PhotoFrame } from "./types";
+import { trimAspect } from "./trims";
 
 /**
  * Spreads: a picture (or clip art, or a text box) that runs across the fold between two facing pages.
@@ -63,13 +64,13 @@ export const halfItem = (item: CoverItem, side: SpreadSide): CoverItem => (side 
 const isPlainFrame = (i: CoverItem) => i.rotation === 0 && (i.kind === "photo" || (i.kind === "decoration" && i.decoration === "rect"));
 
 /** Print: a picture that reaches an outer edge of the pair grows by the bleed there (the same growth for both halves, so the fold still lines up). */
-function growForBleed(item: CoverItem, bleedPct: number): CoverItem {
-  if (!isPlainFrame(item) || bleedPct <= 0) return item;
+function growForBleed(item: CoverItem, bleedX: number, bleedY: number): CoverItem {
+  if (!isPlainFrame(item) || bleedX <= 0) return item;
   let { x, y, w, h } = item;
-  if (x <= EPS) { x -= bleedPct; w += bleedPct; }
-  if (x + w >= SPREAD_WIDTH - EPS) w += bleedPct;
-  if (y <= EPS) { y -= bleedPct; h += bleedPct; }
-  if (y + h >= 100 - EPS) h += bleedPct;
+  if (x <= EPS) { x -= bleedX; w += bleedX; }
+  if (x + w >= SPREAD_WIDTH - EPS) w += bleedX;
+  if (y <= EPS) { y -= bleedY; h += bleedY; }
+  if (y + h >= 100 - EPS) h += bleedY;
   return { ...item, x, y, w, h };
 }
 
@@ -79,22 +80,25 @@ function growForBleed(item: CoverItem, bleedPct: number): CoverItem {
  * With `print`, geometry is expressed in percent of the whole sheet (trim plus bleed on every side), so
  * the same page renderer can draw it, and pictures that reach the outer edges grow into the bleed.
  */
-export function spreadHalf(design: Pick<StudioDesign, "pages">, pageIndex: number, print?: { trimMm: number; bleedMm: number }): SpreadHalf | undefined {
+export function spreadHalf(design: Pick<StudioDesign, "pages"> & { sizeId?: StudioDesign["sizeId"] }, pageIndex: number, print?: { trimMm: number; bleedMm: number; /** Page height; missing = a square page. */ trimHeightMm?: number | undefined }): SpreadHalf | undefined {
   const all = spreadItemsOf(design, pageIndex);
   if (!all.length) return undefined;
   const side = sideOf(pageIndex);
+  const pageAspect = trimAspect(design.sizeId);
+  const trimH = print?.trimHeightMm ?? print?.trimMm ?? 0;
   const bleedPct = print ? print.bleedMm / print.trimMm * 100 : 0;
+  const bleedPctY = print ? print.bleedMm / trimH * 100 : 0;
   const items: CoverItem[] = [];
   for (const raw of all) {
-    const grown = growForBleed(raw, bleedPct);
+    const grown = growForBleed(raw, bleedPct, bleedPctY);
     const half = halfItem(grown, side);
-    const span = spreadSpan(half);
+    const span = spreadSpan(half, pageAspect);
     if (span.right <= 0 || span.left >= 100) continue;
     if (!print) { items.push(half); continue; }
     // Page percent -> sheet percent: the trim box sits `bleed` in from every sheet edge.
-    const sheet = print.trimMm + 2 * print.bleedMm;
-    const k = print.trimMm / sheet;
-    items.push({ ...half, x: (bleedPct + half.x) * k, y: (bleedPct + half.y) * k, w: half.w * k, h: half.h * k, ...(half.size !== undefined ? { size: half.size * k } : {}) });
+    const kx = print.trimMm / (print.trimMm + 2 * print.bleedMm);
+    const ky = trimH / (trimH + 2 * print.bleedMm);
+    items.push({ ...half, x: (bleedPct + half.x) * kx, y: (bleedPctY + half.y) * ky, w: half.w * kx, h: half.h * ky, ...(half.size !== undefined ? { size: half.size * kx } : {}) });
   }
   if (!items.length) return undefined;
   return { side, items, ...(print ? { clipFoldPct: print.bleedMm / (print.trimMm + 2 * print.bleedMm) * 100 } : {}) };
@@ -133,13 +137,15 @@ export function resizeSpreadItem(item: CoverItem, dx: number, dy: number): Cover
 }
 
 /** Geometry rules the shared item layer uses; the page and cover use its defaults. */
-export const SPREAD_GEOMETRY = {
-  clamp: (i: CoverItem) => clampSpreadItem(i),
+export const spreadGeometry = (aspect = 1) => ({
+  clamp: (i: CoverItem) => clampSpreadItem(i, aspect),
   resize: resizeSpreadItem,
-  clampFrame: <T extends PhotoFrame>(f: T) => clampSpreadFrame(f),
+  clampFrame: <T extends PhotoFrame>(f: T) => clampSpreadFrame(f, aspect),
   /** Snap to the middle of each page and to the fold. */
   centres: [50, SPREAD_FOLD, 150],
-} as const;
+}) as const;
+/** The rules for a square page. For another trim use spreadGeometry(trimAspect(sizeId)). */
+export const SPREAD_GEOMETRY = spreadGeometry(1);
 
 /* ---------- Changing a spread ---------- */
 
@@ -162,10 +168,10 @@ function withSpread(design: StudioDesign, pageId: string, change: (items: CoverI
 }
 
 export function addSpreadItem(design: StudioDesign, pageId: string, item: CoverItem): StudioDesign {
-  return withSpread(design, pageId, (items) => [...items, clampSpreadItem(item)]);
+  return withSpread(design, pageId, (items) => [...items, clampSpreadItem(item, trimAspect(design.sizeId))]);
 }
 export function updateSpreadItem(design: StudioDesign, pageId: string, itemId: string, patch: Partial<CoverItem>): StudioDesign {
-  return withSpread(design, pageId, (items) => items.map((i) => (i.id === itemId ? clampSpreadItem({ ...i, ...patch }) : i)));
+  return withSpread(design, pageId, (items) => items.map((i) => (i.id === itemId ? clampSpreadItem({ ...i, ...patch }, trimAspect(design.sizeId)) : i)));
 }
 export function removeSpreadItem(design: StudioDesign, pageId: string, itemId: string): StudioDesign {
   return withSpread(design, pageId, (items) => items.filter((i) => i.id !== itemId));

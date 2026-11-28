@@ -3,17 +3,19 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { CoverItemsLayer } from "./StudioBook";
+import { usePageAspect } from "./page-shape";
 import type { PhotoEditMode } from "./PhotoElement";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import {
   addSpreadItem, applySpreadLayout, clearSpread, completePairs, hiddenSpreadPages, leftIndexOfPair, newSpreadPhoto, pairIndexOf, removeSpreadItem, setSpreadItemPhoto,
-  SPREAD_FOLD_HINT, SPREAD_GEOMETRY, SPREAD_LAYOUTS, SPREAD_WIDTH, spreadItemsOf, updateSpreadItem, type SpreadLayoutId,
+  SPREAD_FOLD_HINT, spreadGeometry, SPREAD_LAYOUTS, SPREAD_WIDTH, spreadItemsOf, updateSpreadItem, type SpreadLayoutId,
 } from "@/lib/book/spread";
 import { studioUsedImageIds, type CoverItem, type StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
 import type { BookFlow } from "@/lib/typography/book-flow";
 import type { TextLanguage } from "@/lib/typography/hyphenate";
+import { TaskOutline } from "./TaskOutline";
 
 /**
  * The picture across the fold, drawn over the open book in the editor. It is a box one page wide that lets its items
@@ -26,7 +28,7 @@ export function SpreadOverlay({ items, images, selectedId, photoMode, onSelect, 
   onSelect: (id: string | null) => void; onItemChange: (item: CoverItem) => void;
 }) {
   return <div data-spread-overlay className="pointer-events-none absolute left-0 top-0 z-[8] h-full w-1/2" style={{ containerType: "inline-size" }}>
-    <CoverItemsLayer items={items} images={images} scope="Page" geometry={SPREAD_GEOMETRY} flow={flow} language={language}
+    <CoverItemsLayer items={items} images={images} scope="Page" geometry={spreadGeometry(usePageAspect())} flow={flow} language={language}
       editing={{ selected: selectedId ? `item:${selectedId}` : null, onSelect: (el) => onSelect(el?.startsWith("item:") ? el.slice(5) : null), onText: () => undefined, onItemChange, ...(photoMode ? { photoMode } : {}) }} />
   </div>;
 }
@@ -64,6 +66,7 @@ export function SpreadPanel({ design, pageIndex, photos, order, selectedId, phot
   return <section data-testid="spread-panel" aria-label="Photo across both pages" className="space-y-4">
     <div><p className="text-[10px] uppercase text-primary">Pages {pageNames}</p><h2 className="mt-1 text-2xl">Across both pages</h2></div>
     <p className="text-xs text-muted-foreground">One picture that runs over the fold between two facing pages. {SPREAD_FOLD_HINT} Printed books bind best with a layflat binding, which shows the whole picture.</p>
+    <TaskOutline id="spreads" auto={false} />
     {!complete ? <p role="status" className="rounded-md border border-border bg-secondary/50 p-3 text-xs text-muted-foreground">This page has no facing page yet. Add one page after it, then come back.</p> : <>
       <Button className="w-full" variant="outline" onClick={add}><ImageIcon />Photo across both pages</Button>
       <CollapsibleSection id="across-both-layouts" title="Ready layouts"><div className="grid grid-cols-1 gap-2" aria-label="Ready layouts across both pages">

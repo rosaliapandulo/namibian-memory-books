@@ -4,9 +4,11 @@ import { Label } from "@/components/ui/label";
 import type { PhotoFrame } from "@/lib/book/types";
 import { PHOTO_BORDERS } from "@/lib/book/photo-borders";
 import { clampPhotoFrame, photoOutsideSafeArea, resizePhotoFrame } from "@/lib/book/studio";
+import { usePageAspect } from "./page-shape";
 
 export function PhotoFrameControls({ frame, onChange, onReset }: { frame: PhotoFrame; onChange: (frame: PhotoFrame) => void; onReset: () => void }) {
-  const patch = (value: Partial<PhotoFrame>) => onChange(clampPhotoFrame({ ...frame, ...value }));
+  const aspect = usePageAspect();
+  const patch = (value: Partial<PhotoFrame>) => onChange(clampPhotoFrame({ ...frame, ...value }, aspect));
   return <div className="space-y-3">
     <details><summary className="cursor-pointer text-xs text-muted-foreground">Frame size and position</summary>
     <div className="grid grid-cols-2 gap-3">

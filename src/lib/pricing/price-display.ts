@@ -1,6 +1,7 @@
 /** Turns price settings into the text the shop shows. Every label is null until the admin has set that price. */
 import { COVERS, DELIVERY_OPTIONS, SIZES, formatNAD } from "@/lib/catalog";
 import { lineUnitCents, type PriceSettings } from "./pricing-model";
+import type { BookKind } from "@/lib/book/trims";
 
 export const moneyLabel = (cents: number): string => formatNAD(cents);
 
@@ -20,7 +21,8 @@ export function randInputToCents(text: string): number | undefined {
 /** The old placeholder prices from the catalogue, for trying the shop out. */
 export function testPriceSettings(): PriceSettings {
   return {
-    sizes: Object.fromEntries(SIZES.map((s) => [s.id, { baseCents: s.basePriceCents, extraPer10PagesCents: s.extraPer10PagesCents }])),
+    // Only sizes with a placeholder price (the new children's sizes have none: the admin enters them).
+    sizes: Object.fromEntries(SIZES.filter((s) => typeof s.basePriceCents === "number").map((s) => [s.id, { baseCents: s.basePriceCents!, ...(typeof s.extraPer10PagesCents === "number" ? { extraPer10PagesCents: s.extraPer10PagesCents } : {}) }])),
     covers: Object.fromEntries(COVERS.map((c) => [c.id, { surchargeCents: c.surchargeCents }])),
     delivery: Object.fromEntries(DELIVERY_OPTIONS.map((d) => [d.id, d.priceCents])),
     bulkTiers: [],
@@ -29,7 +31,7 @@ export function testPriceSettings(): PriceSettings {
   };
 }
 
-export function bookPriceLabel(s: PriceSettings, line: { size: string; cover: string; pages: number }, quantity = 1): string | null {
+export function bookPriceLabel(s: PriceSettings, line: { size: string; cover: string; pages: number; kind?: BookKind | undefined }, quantity = 1): string | null {
   const unit = lineUnitCents(s, line);
   return unit === null ? null : moneyLabel(unit * quantity);
 }

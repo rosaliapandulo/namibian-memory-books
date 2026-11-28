@@ -2,7 +2,8 @@ import { getLayout } from "@/lib/book/layouts";
 import { isSampleImageId } from "@/lib/book/sample-images";
 import type { CoverItem, StudioCover, StudioDesign } from "@/lib/book/studio";
 import type { BookPageData } from "@/lib/book/types";
-import { PRINT_CONTRACT, printedPageCountFor, spineWidthMm, trimFor } from "./contract";
+import { describeCounts, resolveKind } from "@/lib/book/trims";
+import { PRINT_CONTRACT, pageCountsOf, printedPageCountFor, spineWidthMm } from "./contract";
 import { effectiveDpi, estimateTextHeightMm, listPhotoPlacements, MM_PER_PT, overshootMm, pageMm, rotatedBounds, type PageMm, type PhotoPlacement } from "./geometry";
 
 export type PrintSeverity = "info" | "warn" | "block";
@@ -173,13 +174,15 @@ export function checkPrintContract(design: StudioDesign, images: ImageSizes = {}
   }
 
   const interior = design.pages.length;
-  const printed = printedPageCountFor(sizeId, interior);
-  const counts = trimFor(sizeId).pageCounts;
+  const kind = resolveKind(sizeId, design.kind);
+  const printed = printedPageCountFor(sizeId, interior, kind);
+  const counts = pageCountsOf(sizeId, kind);
+  const most = counts[counts.length - 1]!;
   if (printed === null) {
-    add(c, { rule: "too-many-pages", severity: "block", message: `The book has ${interior} pages and the longest we can print is ${counts.max}.`, fix: `Remove ${interior - counts.max} page${interior - counts.max === 1 ? "" : "s"}.` });
+    add(c, { rule: "too-many-pages", severity: "block", message: `The book has ${interior} pages and the longest we can print is ${most}.`, fix: `Remove ${interior - most} page${interior - most === 1 ? "" : "s"}.` });
   } else if (printed !== interior) {
     const blank = printed - interior;
-    add(c, { rule: "page-count", severity: "info", message: `The book has ${interior} page${interior === 1 ? "" : "s"}. Books print in steps of ${counts.step} from ${counts.min}, so ${blank} blank page${blank === 1 ? "" : "s"} will be added at the end (${printed} printed).`, fix: `Add ${blank} page${blank === 1 ? "" : "s"} of your own to fill the book.` });
+    add(c, { rule: "page-count", severity: "info", message: `The book has ${interior} page${interior === 1 ? "" : "s"}. Page counts for this book: ${describeCounts(counts)}. So ${blank} blank page${blank === 1 ? "" : "s"} will be added at the end (${printed} printed).`, fix: `Add ${blank} page${blank === 1 ? "" : "s"} of your own to fill the book.` });
   }
 
   const spineText = (design.spine?.text ?? "").trim() || design.front.title.trim();

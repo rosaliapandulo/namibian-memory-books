@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BLEED_MM, TRIM_MM } from "@/lib/book/print-spec";
+import { DEFAULT_BLEED_MM } from "@/lib/book/print-spec";
+import { PAGE_COUNTS, TRIMS } from "@/lib/book/trims";
 import { addCoverItem, migrateStudio, newCoverItem, newStudioPage, type StudioDesign } from "@/lib/book/studio";
-import { MAX_PAGES, MIN_PAGES, PAGE_STEP, printedPagesFor } from "@/lib/catalog";
+import { printedPagesFor } from "@/lib/catalog";
 import { coverWrapSize, isAllowedPageCount, PRINT_CONTRACT, printedPageCountFor, spineWidthMm, trimFor } from "./contract";
-import { effectiveDpi, estimateTextHeightMm, listPhotoPlacements, rotatedBounds } from "./geometry";
+import { effectiveDpi, estimateTextHeightMm, listPhotoPlacements, need, pageMm, rectMm, rotatedBounds } from "./geometry";
 import { checkPrintContract, worstSeverity, type PrintIssue } from "./issues";
 
 const IMAGES = { ok: { width: 4000, height: 3000 } };
@@ -28,17 +29,33 @@ describe("print contract values", () => {
     expect(PRINT_CONTRACT.colour.mode).toBe("RGB");
   });
   it("holds the shop's trim sizes and page steps as data", () => {
-    expect(PRINT_CONTRACT.trims.map((t) => [t.id, t.widthMm, t.heightMm])).toEqual([["square-20", 200, 200], ["square-30", 300, 300]]);
+    expect(PRINT_CONTRACT.trims.map((t) => [t.id, t.widthMm, t.heightMm])).toEqual([
+      ["square-20", 200, 200], ["square-30", 300, 300], ["square-15", 150, 150], ["a5-portrait", 148, 210], ["a5-landscape", 210, 148],
+    ]);
     for (const t of PRINT_CONTRACT.trims) {
-      expect(t.widthMm).toBe(TRIM_MM[t.id as keyof typeof TRIM_MM]);
-      expect(t.pageCounts).toEqual({ min: MIN_PAGES, max: MAX_PAGES, step: PAGE_STEP });
+      const data = TRIMS.find((x) => x.id === t.id)!;
+      expect([t.widthMm, t.heightMm]).toEqual([data.widthMm, data.heightMm]);
+      expect(Object.keys(t.pageCounts)).toEqual([...data.kinds]);
     }
+    expect(trimFor("square-20").pageCounts).toEqual({ photo: PAGE_COUNTS.photo, children: PAGE_COUNTS.children });
+    expect(trimFor("a5-portrait").pageCounts).toEqual({ children: [12, 16, 24, 32] });
+    expect(PRINT_CONTRACT.unconfirmed).toBe(true);
     expect(trimFor("nonsense").id).toBe("square-20");
   });
   it("accepts page counts on the steps and rounds the rest up like the shop does", () => {
     expect([20, 30, 100].every((n) => isAllowedPageCount("square-20", n))).toBe(true);
     expect([0, 10, 21, 25, 110].some((n) => isAllowedPageCount("square-20", n))).toBe(false);
     for (const n of [0, 6, 20, 21, 30, 99, 100, 101]) expect(printedPageCountFor("square-30", n)).toBe(printedPagesFor(n));
+  });
+  it("takes 12, 16, 24 and 32 pages for a children's book on every trim, and only those", () => {
+    for (const id of ["square-20", "square-30", "square-15", "a5-portrait", "a5-landscape"]) {
+      expect([12, 16, 24, 32].every((n) => isAllowedPageCount(id, n, "children"))).toBe(true);
+      expect([0, 8, 20, 28, 36].some((n) => isAllowedPageCount(id, n, "children"))).toBe(false);
+      expect([0, 1, 12, 13, 17, 25, 32, 33].map((n) => printedPageCountFor(id, n, "children"))).toEqual([12, 12, 12, 16, 24, 32, 32, null]);
+    }
+    // a shape that cannot carry photo books answers with its own kind
+    expect(printedPageCountFor("a5-landscape", 20)).toBe(24);
+    expect(isAllowedPageCount("square-20", 12)).toBe(false);
   });
   it("works out the spine from the page count with the stated paper assumption", () => {
     expect(PRINT_CONTRACT.paper.assumption).toMatch(/unconfirmed/);
@@ -49,6 +66,19 @@ describe("print contract values", () => {
   it("works out the cover wrap: back, spine and front with bleed, plus the hardcover wrap", () => {
     expect(coverWrapSize("square-20", 20, "hardcover")).toEqual({ spineMm: 4.3, widthMm: 440.3, heightMm: 236 });
     expect(coverWrapSize("square-30", 100, "softcover")).toEqual({ spineMm: 6.5, widthMm: 612.5, heightMm: 306 });
+  });
+  it("gives each new trim its own spine and flat cover size", () => {
+    // spine = pages / 2 x 0.13 + board (hardcover 3, softcover 0); wrap margin = 3 bleed + 15 (hardcover) or 3 (softcover)
+    expect([12, 16, 24, 32].map((n) => spineWidthMm(n, "hardcover"))).toEqual([3.8, 4, 4.6, 5.1]);
+    expect([12, 16, 24, 32].map((n) => spineWidthMm(n, "softcover"))).toEqual([0.8, 1, 1.6, 2.1]);
+    expect(coverWrapSize("square-15", 12, "hardcover")).toEqual({ spineMm: 3.8, widthMm: 339.8, heightMm: 186 });
+    expect(coverWrapSize("a5-portrait", 16, "hardcover")).toEqual({ spineMm: 4, widthMm: 336, heightMm: 246 });
+    expect(coverWrapSize("a5-landscape", 32, "softcover")).toEqual({ spineMm: 2.1, widthMm: 428.1, heightMm: 154 });
+    expect(coverWrapSize("a5-landscape", 24, "hardcover")).toEqual({ spineMm: 4.6, widthMm: 460.6, heightMm: 184 });
+  });
+  it("a children's book on 12 pages has a spine too thin for wording", () => {
+    const d = clean({ sizeId: "square-15", kind: "children", pages: clean().pages.slice(0, 12), binding: "softcover", spine: { text: "Hello" } });
+    expect(rules(checkPrintContract(d, IMAGES))).toContain("spine-too-thin");
   });
   it("lists only self-hosted fonts", () => {
     expect(PRINT_CONTRACT.fonts.embeddable).toContain("Jost");
@@ -259,5 +289,43 @@ describe("checkPrintContract: pages and the book", () => {
   it("worstSeverity picks the highest level", () => {
     expect(worstSeverity([])).toBeNull();
     expect(worstSeverity([{ severity: "info" }, { severity: "block" }, { severity: "warn" }])).toBe("block");
+  });
+});
+
+describe("page shapes other than a square", () => {
+  it("reads the page size in mm from the trim", () => {
+    expect(pageMm({ sizeId: "a5-landscape" })).toEqual({ widthMm: 210, heightMm: 148 });
+    expect(pageMm({ sizeId: "a5-portrait" })).toEqual({ widthMm: 148, heightMm: 210 });
+    expect(pageMm({ sizeId: "square-15" })).toEqual({ widthMm: 150, heightMm: 150 });
+    expect(pageMm({})).toEqual({ widthMm: 200, heightMm: 200 });
+  });
+  it("sizes a percent frame by the real width and height, and adds the bleed on the edges that touch the trim", () => {
+    const page = pageMm({ sizeId: "a5-landscape" });
+    expect(rectMm({ x: 10, y: 10, w: 50, h: 50 }, page)).toEqual({ w: 105, h: 74 });
+    expect(need({ x: 0, y: 0, w: 100, h: 100, rotation: 0 }, page)).toEqual({ w: 216, h: 154 });
+    expect(need({ x: 0, y: 10, w: 50, h: 50, rotation: 0 }, page)).toEqual({ w: 108, h: 74 });
+  });
+  it("works out the sharpness of a full-page photo for each trim, with the bleed", () => {
+    // 4000 x 3000 px photo over trim + 3 mm bleed on each side
+    const dpi = (id: string) => { const t = trimFor(id); return effectiveDpi({ width: 4000, height: 3000 }, { w: t.widthMm + 6, h: t.heightMm + 6 }); };
+    expect(dpi("a5-landscape")).toBeCloseTo((25.4 * 4000) / 216, 6);
+    expect(dpi("a5-portrait")).toBeCloseTo((25.4 * 3000) / 216, 6);
+    expect(dpi("square-15")).toBeCloseTo((25.4 * 3000) / 156, 6);
+    expect(dpi("square-30")).toBeCloseTo((25.4 * 3000) / 306, 6);
+  });
+  it("judges text size from the real page width, so the same percent size is smaller on a small page", () => {
+    const small = { id: "t", kind: "text" as const, x: 20, y: 40, w: 60, h: 20, rotation: 0, text: "Hello", size: 1.6 };
+    const on = (sizeId: "square-15" | "square-30") => rules(checkPrintContract(clean({ sizeId, front: { ...clean().front, items: [small] } }), IMAGES));
+    expect(on("square-15")).toContain("text-too-small");
+    expect(on("square-30")).not.toContain("text-too-small");
+  });
+  it("tells a children's book about its page counts", () => {
+    const d = clean({ sizeId: "a5-portrait", kind: "children", pages: clean().pages.slice(0, 13) });
+    const issue = checkPrintContract(d, IMAGES).find((i) => i.rule === "page-count")!;
+    expect(issue.message).toContain("12, 16, 24 or 32");
+    expect(issue.message).toContain("3 blank pages");
+    const long = checkPrintContract(clean({ sizeId: "a5-portrait", kind: "children", pages: [...clean().pages, ...clean().pages.slice(0, 13)] }), IMAGES).find((i) => i.rule === "too-many-pages")!;
+    expect(long.severity).toBe("block");
+    expect(long.message).toContain("longest we can print is 32");
   });
 });

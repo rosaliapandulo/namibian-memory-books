@@ -3,6 +3,7 @@ import { ImagePlus, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Crop, PhotoFrame, RenderImage } from "@/lib/book/types";
 import { clampPhotoFrame } from "@/lib/book/studio";
+import { usePageAspect } from "./page-shape";
 import { cn } from "@/lib/utils";
 
 export type PhotoEditMode = "frame" | "crop";
@@ -20,7 +21,7 @@ const scaleFrame = (frame: PhotoFrame, scale: number): PhotoFrame => {
 };
 
 /** One gesture = one saved change/undo step. Originals are never rewritten. */
-export function PhotoElement({ image, frame, crop, selected, interactive, mode = "frame", onSelect, onChange, label, placeholderColor, className, style, clampFrame = clampPhotoFrame }: {
+export function PhotoElement({ image, frame, crop, selected, interactive, mode = "frame", onSelect, onChange, label, placeholderColor, className, style, clampFrame: clampFrameProp }: {
   /** Keeps a moved, resized or turned frame inside its area. Default: the page. A spread passes its own, which allows the whole pair. */
   clampFrame?: (frame: PhotoFrame) => PhotoFrame;
   image?: RenderImage | undefined; frame: PhotoFrame; crop: Crop; selected?: boolean | undefined;
@@ -28,6 +29,8 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
   onSelect?: (() => void) | undefined; onChange?: ((value: PhotoTransform) => void) | undefined;
   label: string; placeholderColor?: string | undefined; className?: string | undefined; style?: CSSProperties | undefined;
 }) {
+  const pageAspect = usePageAspect();
+  const clampFrame = clampFrameProp ?? ((f: PhotoFrame) => clampPhotoFrame(f, pageAspect));
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<PhotoTransform | null>(null);
   const liveRef = useRef<PhotoTransform | null>(null);

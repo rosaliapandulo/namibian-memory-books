@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { COVERS, DELIVERY_OPTIONS, PAGE_OPTIONS, SIZES, MAX_QUANTITY } from "@/lib/catalog";
+import { COVERS, DELIVERY_OPTIONS, MAX_QUANTITY } from "@/lib/catalog";
+import { PAGE_COUNTS } from "@/lib/book/trims";
 import { priceStore, usePriceLoad, usePriceSettings } from "@/lib/pricing/price-store";
-import { EMPTY_PRICE_SETTINGS, type PriceSettings } from "@/lib/pricing/pricing-model";
+import { EMPTY_PRICE_SETTINGS, PRICE_ROWS, type PriceSettings } from "@/lib/pricing/pricing-model";
 import { moneyLabel, testPriceSettings } from "@/lib/pricing/price-display";
 import { fromDraft, previewFor, toDraft, validateDraft, type Draft } from "@/lib/admin/price-draft";
 import { useUnsavedGuard } from "@/lib/admin/unsaved-guard";
@@ -57,7 +58,7 @@ function PriceForm() {
   const lastKey = useRef("");
   const [confirmClear, setConfirmClear] = useState(false);
   const [saved, setSaved] = useState("");
-  const [pick, setPick] = useState<{ size: string; cover: string; pages: number; quantity: number; delivery: string }>({ size: SIZES[0]!.id, cover: COVERS[0]!.id, pages: PAGE_OPTIONS[0]!, quantity: 1, delivery: DELIVERY_OPTIONS[0]!.id });
+  const [pick, setPick] = useState<{ size: string; cover: string; pages: number; quantity: number; delivery: string }>({ size: PRICE_ROWS[0]!.id, cover: COVERS[0]!.id, pages: PAGE_COUNTS.photo[0]!, quantity: 1, delivery: DELIVERY_OPTIONS[0]!.id });
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(settings));
   useUnsavedGuard("prices", dirty);
@@ -93,7 +94,9 @@ function PriceForm() {
   const setTier = (i: number, key: "min" | "percent", v: string) => edit(`tier-${i}-${key}`, { ...draft, tiers: draft.tiers.map((x, j) => (j === i ? { ...x, [key]: v } : x)) });
 
   const asIfSaved = fromDraft(draft, settings);
-  const prev = previewFor(asIfSaved, pick);
+  // "size" in the sample picker is a price row: a size, or a size's children's book.
+  const pickRow = PRICE_ROWS.find((r) => r.id === pick.size) ?? PRICE_ROWS[0]!;
+  const prev = previewFor(asIfSaved, { ...pick, size: pickRow.size.id, kind: pickRow.kind });
   const select = (label: string, value: string | number, onChange: (v: string) => void, options: [string | number, string][]) => (
     <label className="block text-sm"><span className="mb-1 block text-muted-foreground">{label}</span>
       <select className={`${fieldCls} w-full`} value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
@@ -114,15 +117,15 @@ function PriceForm() {
             </div>
           )}
 
-          <AdminCard id="sizes" title="Book sizes" help="The base price of a book, and what each extra 10 pages adds.">
+          <AdminCard id="sizes" title="Book sizes" help="The base price of a book, and what each extra 10 pages adds. Leave a row empty and customers are asked for a quote. A children's book starts at 12 pages: its extra is added in proportion to the pages above 12.">
             <table className={`${tableCls} min-[821px]:max-w-xl`}>
               <thead className={theadCls}><tr>{th("Size")}{th("Base price", true)}{th("Extra per 10 pages", true)}</tr></thead>
               <tbody className="max-[820px]:block">
-                {SIZES.map((z) => (
+                {PRICE_ROWS.map((z) => (
                   <tr key={z.id} className={trCls}>
-                    <th scope="row" className={thRowCls}>{z.name}<span className="block text-xs font-normal text-muted-foreground">{z.dimensions}</span></th>
-                    {numCell("Base price", <UnitInput label={`${z.name} base price (N$)`} value={draft.sizes[z.id]!.base} onChange={(v) => setSize(z.id, "base", v)} />)}
-                    {numCell("Extra per 10 pages", <UnitInput label={`${z.name} extra per 10 pages (N$)`} value={draft.sizes[z.id]!.extra} onChange={(v) => setSize(z.id, "extra", v)} />)}
+                    <th scope="row" className={thRowCls}>{z.label}<span className="block text-xs font-normal text-muted-foreground">{z.size.dimensions} · base price covers {z.minPages} pages</span></th>
+                    {numCell("Base price", <UnitInput label={`${z.label} base price (N$)`} value={draft.sizes[z.id]!.base} onChange={(v) => setSize(z.id, "base", v)} />)}
+                    {numCell("Extra per 10 pages", <UnitInput label={`${z.label} extra per 10 pages (N$)`} value={draft.sizes[z.id]!.extra} onChange={(v) => setSize(z.id, "extra", v)} />)}
                   </tr>
                 ))}
               </tbody>
@@ -194,10 +197,10 @@ function PriceForm() {
             <h3 className="font-display text-2xl font-medium">What a customer sees</h3>
             <p className="mt-1 text-xs text-muted-foreground">Worked out from the numbers on this page, as if they were saved.</p>
             <div className="mt-4 space-y-3">
-              {select("Book size", pick.size, (v) => setPick({ ...pick, size: v }), SIZES.map((z) => [z.id, z.name]))}
+              {select("Book size", pickRow.id, (v) => { const row = PRICE_ROWS.find((r) => r.id === v) ?? PRICE_ROWS[0]!; setPick({ ...pick, size: v, pages: PAGE_COUNTS[row.kind].includes(pick.pages) ? pick.pages : PAGE_COUNTS[row.kind][0]! }); }, PRICE_ROWS.map((z) => [z.id, z.label]))}
               {select("Cover", pick.cover, (v) => setPick({ ...pick, cover: v }), COVERS.map((c) => [c.id, c.name]))}
               <div className="grid grid-cols-2 gap-3">
-                {select("Pages", pick.pages, (v) => setPick({ ...pick, pages: Number(v) }), PAGE_OPTIONS.map((p) => [p, String(p)]))}
+                {select("Pages", pick.pages, (v) => setPick({ ...pick, pages: Number(v) }), PAGE_COUNTS[pickRow.kind].map((p) => [p, String(p)]))}
                 {select("Books", pick.quantity, (v) => setPick({ ...pick, quantity: Number(v) }), Array.from({ length: MAX_QUANTITY }, (_, i) => [i + 1, String(i + 1)] as [number, string]))}
               </div>
               {select("Delivery", pick.delivery, (v) => setPick({ ...pick, delivery: v }), DELIVERY_OPTIONS.map((d) => [d.id, d.name]))}

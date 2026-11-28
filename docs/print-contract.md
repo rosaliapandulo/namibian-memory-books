@@ -1,6 +1,6 @@
 # Print contract
 
-The print contract is the one list of rules a printed book must follow. The numbers live in `src/lib/print/contract.ts` and nowhere else. The checks live in `src/lib/print/issues.ts`. Two test files guard it: `src/lib/print/print-contract.test.ts` (every rule with exact numbers) and `src/lib/print/contract-invariants.test.ts` (every template and every sample book, at both sizes).
+The print contract is the one list of rules a printed book must follow. The numbers live in `src/lib/print/contract.ts` and nowhere else. The checks live in `src/lib/print/issues.ts`. Two test files guard it (the invariants run over every trim): `src/lib/print/print-contract.test.ts` (every rule with exact numbers) and `src/lib/print/contract-invariants.test.ts` (every template and every sample book, at both sizes).
 
 Nothing here is confirmed by the printer yet. `PRINT_CONTRACT.unconfirmed` is `true` and stays true until the printer has agreed every value below. The values are a common standard: 3 mm bleed, a safe zone inside the trim, PDF/X-4 style files.
 
@@ -16,8 +16,8 @@ Nothing here is confirmed by the printer yet. `PRINT_CONTRACT.unconfirmed` is `t
 | A picture counts as full page from | 80 percent of the page area | `fullPageAreaShare` |
 | Smallest readable text | 7 pt | `minTextPt` |
 | Spine too thin for wording below | 6 mm | `minSpineTextMm` |
-| Trim sizes | 200 x 200 mm, 300 x 300 mm | `trims` (data rows) |
-| Page counts | 20 to 100 in steps of 10 | `trims[].pageCounts` (from catalog.ts) |
+| Trim sizes | 200 x 200, 300 x 300, 150 x 150, 148 x 210 (A5 portrait), 210 x 148 (A5 landscape) mm | `trims` (rows built from `src/lib/book/trims.ts`) |
+| Page counts | Photo books 20 to 100 in steps of 10; children's books 12, 16, 24 or 32 | `trims[].pageCounts` per kind (from `PAGE_COUNTS` in trims.ts) |
 | Paper | 0.13 mm per leaf (two pages), 150 gsm silk assumed | `paper` |
 | Spine width | pages / 2 x 0.13 mm + board allowance (hardcover 3 mm, softcover 0) | `spineWidthMm()` |
 | Cover wrap (hardcover) | 15 mm each side plus the bleed | `coverWrapMm`, `coverWrapSize()` |
@@ -25,7 +25,7 @@ Nothing here is confirmed by the printer yet. `PRINT_CONTRACT.unconfirmed` is `t
 | Colour | RGB (sRGB) sent to the printer, no CMYK | `colour` |
 | File type | PDF/X-4 style, built last | `file` |
 
-Worked examples: a 20 page hardcover has a 4.3 mm spine and a flat cover of 440.3 x 236 mm (20 cm book). A 100 page softcover 30 cm book has a 6.5 mm spine and a flat cover of 612.5 x 306 mm.
+Worked examples: a 20 page hardcover has a 4.3 mm spine and a flat cover of 440.3 x 236 mm (20 cm book). A 100 page softcover 30 cm book has a 6.5 mm spine and a flat cover of 612.5 x 306 mm. A 12 page hardcover 15 cm book has a 3.8 mm spine and a flat cover of 339.8 x 186 mm. A 16 page hardcover A5 portrait has a 4 mm spine and a flat cover of 336 x 246 mm. A 32 page softcover A5 landscape has a 2.1 mm spine and a flat cover of 428.1 x 154 mm. A print sheet is the trim plus the bleed on each side: A5 landscape with 3 mm bleed is 216 x 154 mm.
 
 ### What the printer must confirm
 
@@ -69,7 +69,7 @@ Severity is `info` (good to know), `warn` (will probably look wrong) or `block` 
 
 ## How to add a trim
 
-Add one row to `PRINT_CONTRACT.trims` in `contract.ts`: `id`, `name`, `widthMm`, `heightMm` and `pageCounts`. The id must match the catalogue size id and the studio `sizeId`. Every rule takes its sizes from the row, so nothing else changes; the invariants test then needs the new id added to its `SIZES` list. Add a spine and wrap example to the unit test.
+Add one row to `TRIMS` in `src/lib/book/trims.ts` (id, name, width and height in mm, orientation, kinds allowed) and add the id to the `TrimId` type. The contract row, the print sheet size, the page aspect in the editor and the pre-flight checks all read that row, so nothing else changes in the code. Then add the id to the `SIZES` list in `contract-invariants.test.ts` (with the kind it is checked as), add the row to the trims test and a spine and wrap example to `print-contract.test.ts`, give the size a catalogue row in `catalog.ts` (no price: the admin sets it in Prices), and check `layoutFitProblems` (see `page-shape.test.tsx`) to see whether a layout must be left out for the new shape. Page counts are per kind in `PAGE_COUNTS`, not per trim.
 
 ## What the invariants found in the existing templates
 

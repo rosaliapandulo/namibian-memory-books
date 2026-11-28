@@ -5,24 +5,25 @@
 import type { Json } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { printedPagesFor, type CoverId, type SizeId } from "@/lib/catalog";
+import { TRIMS, type BookKind } from "./trims";
 import { PHOTO_BUCKET, uploadPhoto } from "@/lib/photos";
 import { saveLocalDraft, startNewDraft, type StoredPhoto } from "./local-draft";
 import { studioUsedImageIds, type StudioDesign } from "./studio";
 
-/** The editor lays out square pages, so only square sizes can be ordered from it. */
-export const STUDIO_ORDER_SIZES: SizeId[] = ["square-20", "square-30"];
+/** Every page shape the editor can lay out (the trims in trims.ts). The A4 sizes in the catalogue are not among them yet. */
+export const STUDIO_ORDER_SIZES: SizeId[] = TRIMS.map((t) => t.id);
 
 /**
  * Printed page count for a design: interior pages rounded up to the next
  * allowed step (unused pages print blank). Null when the book is too long.
  */
-export function printedPageCount(interiorPages: number): number | null {
-  return printedPagesFor(interiorPages);
+export function printedPageCount(interiorPages: number, kind: BookKind = "photo"): number | null {
+  return printedPagesFor(interiorPages, kind);
 }
 
 /** Plain-language note when the printed book will have blank pages the customer didn't design. */
-export function blankPagesNote(interiorPages: number): { printed: number; blank: number; text: string } | null {
-  const printed = printedPageCount(interiorPages);
+export function blankPagesNote(interiorPages: number, kind: BookKind = "photo"): { printed: number; blank: number; text: string } | null {
+  const printed = printedPageCount(interiorPages, kind);
   if (printed === null || printed <= interiorPages) return null;
   const blank = printed - interiorPages;
   return { printed, blank, text: `You designed ${interiorPages} page${interiorPages === 1 ? "" : "s"}; it prints as ${printed} (${blank} blank page${blank === 1 ? "" : "s"} at the end).` };

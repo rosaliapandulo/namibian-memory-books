@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { autofillStudio, migrateStudio, newStudioPage, studioUsedImageIds } from "./studio";
 import { moveItem } from "./local-draft";
 import { addPreviewCartItem, placePreviewOrder, readPreviewCart, readPreviewOrders, removePreviewItem, setPreviewQuantity } from "@/lib/dev-auth";
+import { isTrimId, trimAspect } from "./trims";
 import { SHOP_PRODUCTS, POPULAR_BOOKS, getShopProduct } from "@/lib/shop";
 import { COVERS, SIZES } from "@/lib/catalog";
 import { STUDIO_ORDER_SIZES } from "./cloud-save";
@@ -50,8 +51,16 @@ describe("Shop catalogue", () => {
     expect(getShopProduct("photo-hardcover-book")?.cover).toBe("hardcover");
     expect(getShopProduct("nope")).toBeUndefined();
   });
-  it("only lets square sizes be ordered from the square editor", () => {
-    expect(STUDIO_ORDER_SIZES.every((id) => SIZES.find((s) => s.id === id)?.aspect === 1)).toBe(true);
+  it("only lets sizes with a page shape (a trim) be ordered from the editor", () => {
+    expect(STUDIO_ORDER_SIZES.every((id) => SIZES.find((s) => s.id === id)?.aspect === trimAspect(id))).toBe(true);
+    expect(STUDIO_ORDER_SIZES.every((id) => isTrimId(id))).toBe(true);
+    expect(STUDIO_ORDER_SIZES).not.toContain("landscape-a4");
+  });
+  it("has a children's book product that offers only the shapes that carry one", () => {
+    const p = getShopProduct("childrens-picture-book")!;
+    expect(p.kind).toBe("children");
+    expect(p.specs.find((x) => x.label === "Pages")!.value).toBe("12, 16, 24 or 32 pages");
+    expect(getShopProduct("photo-hardcover-book")!.specs.find((x) => x.label === "Pages")!.value).toBe("20 to 100 in steps of 10 pages");
   });
 });
 
@@ -104,7 +113,7 @@ describe("Blank printed pages warning", () => {
 describe("Printed page count (shared by editor, cart and order pricing)", () => {
   it("rounds up to the next allowed step and rejects books that are too long", async () => {
     const { printedPagesFor } = await import("@/lib/catalog");
-    expect([0, 6, 20, 21, 30, 99, 100].map(printedPagesFor)).toEqual([20, 20, 20, 30, 30, 100, 100]);
+    expect([0, 6, 20, 21, 30, 99, 100].map((n) => printedPagesFor(n))).toEqual([20, 20, 20, 30, 30, 100, 100]);
     expect(printedPagesFor(101)).toBeNull();
   });
 });

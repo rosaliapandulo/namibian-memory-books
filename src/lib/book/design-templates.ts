@@ -1,3 +1,4 @@
+import { bookLimits } from "./trims";
 import { autofillStudio, newStudioPage, padStudioPages, STARTER_LAYOUTS, type CoverItem, type CoverDecoration, type CoverItemColour, type StudioCover, type StudioDesign, type StudioPalette } from "./studio";
 import type { BookPageData, LayoutId, RenderImage } from "./types";
 import { templateImages, templateToDesign, type StudioTemplateData } from "./template-data";
@@ -329,12 +330,12 @@ export function applyDesignTemplate(design: StudioDesign, template: DesignTempla
     const items = design.pages[pages.length]?.items;
     const text = captions[pages.length] || (words ? placeholderCaption(layoutId) : "");
     pages.push({ ...page, text, ...(items?.length ? { items } : {}) });
-  } while (i < photos.length);
+  } while (i < photos.length && pages.length < bookLimits(design).max);
   const textColour = "template" as const;
   const previous = getDesignTemplate(design.templateId);
   return {
     // Start at the minimum printable page count, in the theme's own mix of layouts.
-    ...design, templateId: template.id, palette: template.palette, pages: padStudioPages(pages, undefined, [...new Set([...template.layouts, ...STARTER_LAYOUTS])]),
+    ...design, templateId: template.id, palette: template.palette, pages: padStudioPages(pages, bookLimits(design).min, [...new Set([...template.layouts, ...STARTER_LAYOUTS])]),
     front: { ...design.front, ...template.cover, ...(template.cover.items ? { items: template.cover.items.map((i) => ({ ...i, id: crypto.randomUUID() })) } : {}), subtitle: !design.front.subtitle || design.front.subtitle === previous?.cover.subtitle ? template.cover.subtitle : design.front.subtitle, colour: "template", textColour, imageId: design.front.imageId ?? photos[0] ?? null },
     back: { ...design.back, style: "minimal", font: template.cover.font, placement: "center", colour: "template", textColour, title: !design.back.title || design.back.title === previous?.backTitle ? template.backTitle : design.back.title },
   };

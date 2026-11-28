@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { SIZES, getCover, MIN_PAGES } from "@/lib/catalog";
+import { SIZES, getCover } from "@/lib/catalog";
+import { PAGE_COUNTS } from "@/lib/book/trims";
 import { usePriceSettings, usePricesShown } from "@/lib/pricing/price-store";
 import { lineUnitCents, type PriceSettings } from "@/lib/pricing/pricing-model";
 import { moneyLabel } from "@/lib/pricing/price-display";
@@ -8,7 +9,8 @@ import { AUTH_BYPASS } from "@/lib/dev-auth";
 
 /** "From N$ x" once the admin has priced this cover and at least one size; otherwise null (show nothing). */
 export function fromPriceLabel(product: ShopProduct, settings: PriceSettings): string | null {
-  const prices = SIZES.map((s) => lineUnitCents(settings, { size: s.id, cover: product.cover, pages: MIN_PAGES })).filter((n): n is number => n !== null);
+  const kind = product.kind ?? "photo";
+  const prices = SIZES.filter((s) => s.kinds.includes(kind)).map((s) => lineUnitCents(settings, { size: s.id, cover: product.cover, pages: PAGE_COUNTS[kind][0]!, kind })).filter((n): n is number => n !== null);
   return prices.length ? `From ${moneyLabel(Math.min(...prices))}` : null;
 }
 

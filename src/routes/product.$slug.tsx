@@ -6,6 +6,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { FINISHES, PRODUCT_CHOICE_KEY, SHOP_PRODUCTS, getShopProduct, type FinishId } from "@/lib/shop";
 import { orderableSizes, parseStoredChoice, resolveChoice } from "@/lib/order-choice";
 import { SIZES, MAX_QUANTITY, MIN_PAGES, getCover, type SizeId } from "@/lib/catalog";
+import { PAGE_COUNTS, trimById, trimDimensions, trimsForKind } from "@/lib/book/trims";
+import { TrimPicker } from "@/components/book/TrimPicker";
 import { usePriceSettings } from "@/lib/pricing/price-store";
 import { bookPriceLabel } from "@/lib/pricing/price-display";
 import { ProductCard } from "@/components/site/ShopBits";
@@ -33,15 +35,10 @@ export const Route = createFileRoute("/product/$slug")({
   component: ProductPage,
 });
 
-function SizeIcon({ aspect, scale }: { aspect: number; scale: number }) {
-  const max = 26 * scale;
-  const w = aspect >= 1 ? max : max * aspect;
-  const h = aspect >= 1 ? max / aspect : max;
-  return <span className="block rounded-[2px] border-2 border-current" style={{ width: w, height: h }} />;
-}
-
 function ProductPage() {
   const { product } = Route.useLoaderData();
+  const kind = product.kind ?? "photo";
+  const kindSizes: SizeId[] = trimsForKind(kind).map((t) => t.id);
   const navigate = useNavigate();
   const [image, setImage] = useState(0);
   // Start on the first size the editor can order and Matte, so the Start creating button is live on arrival.
@@ -50,22 +47,28 @@ function ProductPage() {
     let stored = null;
     try { stored = parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY)); } catch { /* no stored choice */ }
     // A stored choice for another book still carries the size and finish, which are not tied to a product.
-    return resolveChoice({ url: search, stored, orderable: STUDIO_ORDER_SIZES, maxQuantity: MAX_QUANTITY });
+    const choice = resolveChoice({ url: search, stored, orderable: kindSizes, maxQuantity: MAX_QUANTITY });
+    // Pages: a children's book picks one of its counts; a photo book starts at its minimum.
+    const storedPages = (stored as { pages?: unknown } | null)?.pages;
+    const pages = kind === "children" ? (PAGE_COUNTS.children.find((n) => n === storedPages) ?? PAGE_COUNTS.children[0]!) : MIN_PAGES;
+    return { ...choice, pages };
   });
+  const [pages, setPages] = useState(initial.pages);
   const [size, setSize] = useState<SizeId | null>(initial.size);
   const [finish, setFinish] = useState<FinishId | null>(initial.finish);
-  const { shown: shownSizes, hiddenCount } = orderableSizes(SIZES, STUDIO_ORDER_SIZES);
+  const { hiddenCount } = orderableSizes(SIZES, STUDIO_ORDER_SIZES);
+  const shownTrims = trimsForKind(kind);
   const [qty, setQty] = useState(initial.quantity);
   const ready = size !== null && finish !== null;
   const priceSettings = usePriceSettings();
-  const price = size ? bookPriceLabel(priceSettings, { size, cover: product.cover, pages: MIN_PAGES }) : null;
+  const price = size ? bookPriceLabel(priceSettings, { size, cover: product.cover, pages, kind }) : null;
   const related = SHOP_PRODUCTS.filter((p) => p.slug !== product.slug).slice(0, 4);
-  const sizeObj = SIZES.find((s) => s.id === size);
+  const sizeObj = size ? trimById(size) : undefined;
 
   function start() {
     if (!ready) return;
     try {
-      localStorage.setItem(PRODUCT_CHOICE_KEY, JSON.stringify({ product: product.slug, size, cover: product.cover, finish, quantity: qty }));
+      localStorage.setItem(PRODUCT_CHOICE_KEY, JSON.stringify({ product: product.slug, size, cover: product.cover, finish, quantity: qty, kind, pages }));
     } catch {
       /* storage unavailable: the order step just starts without a pre-selection */
     }
@@ -103,29 +106,34 @@ function ProductPage() {
 
           <div className="mt-6 border-b border-border pb-5">
             <p className="text-xs font-semibold uppercase tracking-wider">
-              Size{sizeObj && <span className="font-normal text-muted-foreground"> : {sizeObj.name} ({sizeObj.dimensions})</span>}
+              Size{sizeObj && <span className="font-normal text-muted-foreground"> : {sizeObj.name} ({trimDimensions(sizeObj)})</span>}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Size">
-              {shownSizes.map((s) => (
-                <button
-                  key={s.id}
-                  role="radio"
-                  aria-checked={size === s.id}
-                  title={`${s.name} (${s.dimensions})`}
-                  onClick={() => setSize(s.id)}
-                  className={cn(
-                    "relative flex h-[76px] w-[76px] flex-col items-center justify-center gap-1.5 rounded-[4px] border text-xs text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ",
-                    size === s.id ? "border-2 border-foreground text-foreground" : "border-border hover:border-foreground/40",
-                  )}
-                >
-                  {size === s.id && <Check aria-hidden="true" className="absolute right-1 top-1 size-3.5 text-foreground" />}
-                  <SizeIcon aspect={s.aspect} scale={s.id === "square-30" ? 1.15 : s.id === "square-20" ? 0.8 : 1} />
-                  {s.dimensions.replace(/ cm$/, "")}
-                </button>
-              ))}
-            </div>
+            <TrimPicker className="mt-3" trims={shownTrims} value={size ?? undefined} onChange={(id) => setSize(id)} />
             {hiddenCount > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">More sizes coming. <SuggestButton label="Need another size?" panel="Product page" kind="size" template={product.name} /></p>}
           </div>
+
+          {kind === "children" && (
+            <div className="mt-5 border-b border-border pb-5">
+              <p className="text-xs font-semibold uppercase tracking-wider">Pages<span className="font-normal text-muted-foreground"> : {pages}</span></p>
+              <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Pages">
+                {PAGE_COUNTS.children.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={pages === n}
+                    onClick={() => setPages(n)}
+                    className={cn(
+                      "inline-flex min-h-11 min-w-14 items-center justify-center gap-2 rounded-[4px] border px-4 text-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                      pages === n ? "border-2 border-foreground text-foreground" : "border-border text-muted-foreground hover:border-foreground/40",
+                    )}
+                  >
+                    {pages === n && <Check aria-hidden="true" className="size-3.5" />}{n}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-5 border-b border-border pb-5">
             <p className="text-xs font-semibold uppercase tracking-wider">
@@ -151,7 +159,7 @@ function ProductPage() {
           </div>
 
           {price && <p className="mt-5 text-2xl font-medium tabular-nums">{price}</p>}
-          <p className="text-xs text-muted-foreground">{getCover(product.cover)?.name} · {MIN_PAGES} pages included</p>
+          <p className="text-xs text-muted-foreground">{getCover(product.cover)?.name} · {pages} pages included</p>
 
           {!ready && <p className="mt-5 text-sm text-foreground">Choose a size and finish to start.</p>}
           <div className="mt-5 flex items-center gap-3">
@@ -192,7 +200,7 @@ function ProductPage() {
                   ))}
                   <div className="flex justify-between gap-4 py-2">
                     <dt className="text-muted-foreground">Sizes</dt>
-                    <dd className="text-right">{shownSizes.map((s) => s.dimensions).join(", ")}</dd>
+                    <dd className="text-right">{shownTrims.map((t) => trimDimensions(t)).join(", ")}</dd>
                   </div>
                 </dl>
               </AccordionContent>

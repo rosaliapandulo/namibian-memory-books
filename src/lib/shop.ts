@@ -3,7 +3,8 @@
 // picks here is something the editor, cart and order code already understand.
 import coversStack from "@/assets/covers-stack.jpg";
 import { SITE_IMAGES, HERO_IMAGE, type SiteImage } from "./site-images";
-import { MAX_PAGES, MIN_PAGES, PAGE_STEP, type CoverId, type SizeId } from "./catalog";
+import { type CoverId, type SizeId } from "./catalog";
+import { PAGE_COUNTS, describeCounts, type BookKind } from "./book/trims";
 
 const { wedding, family, travel, baby, birthday, graduation } = SITE_IMAGES;
 const hero = HERO_IMAGE;
@@ -27,6 +28,8 @@ export interface ShopProduct {
   name: string;
   short: string;
   cover: CoverId;
+  /** Kind of book. Missing = photo book. A children's book has its own page shapes and 12, 16, 24 or 32 pages. */
+  kind?: BookKind;
   category: "photobooks" | "occasion";
   occasion?: string;
   badge?: string;
@@ -38,12 +41,13 @@ export interface ShopProduct {
   specs: { label: string; value: string }[];
 }
 
-const COMMON_SPECS = [
-  { label: "Pages", value: `${MIN_PAGES} to ${MAX_PAGES} pages, in steps of ${PAGE_STEP}` },
+const SHARED_SPECS = [
   { label: "Paper", value: "Premium silk photo paper" },
   { label: "Printing", value: "Printed in Namibia" },
   { label: "Delivery", value: "Courier nationwide or collect in Windhoek" },
 ];
+const COMMON_SPECS = [{ label: "Pages", value: `${describeCounts(PAGE_COUNTS.photo)} pages` }, ...SHARED_SPECS];
+const CHILDREN_SPECS = [{ label: "Pages", value: `${describeCounts(PAGE_COUNTS.children)} pages` }, ...SHARED_SPECS];
 
 export const SHOP_PRODUCTS: ShopProduct[] = [
   {
@@ -142,6 +146,21 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     images: [graduation, family, hero],
     details: ["Cover designs for graduation."],
     specs: [{ label: "Cover", value: "Rigid hardcover with printed photo" }, ...COMMON_SPECS],
+  },
+  {
+    slug: "childrens-picture-book",
+    name: "Children's Picture Book",
+    short: "A picture book of your own, in the page shape you choose.",
+    cover: "hardcover",
+    kind: "children",
+    category: "photobooks",
+    images: [baby, family, covers],
+    details: [
+      "Choose tall, wide or square pages, and 12, 16, 24 or 32 pages.",
+      "Put one big picture on each page, with a few words underneath.",
+      "Your work saves as you go, so you can come back and finish later.",
+    ],
+    specs: [{ label: "Cover", value: "Rigid hardcover with printed picture" }, ...CHILDREN_SPECS],
   },
 ];
 

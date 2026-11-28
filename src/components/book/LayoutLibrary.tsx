@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { ArrowLeft, Check, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getLayoutCategories, LAYOUT_CATEGORIES, LAYOUTS, type LayoutCategory } from "@/lib/book/layouts";
+import { getLayoutCategories, LAYOUT_CATEGORIES, LAYOUTS as ALL_LAYOUTS, type LayoutCategory } from "@/lib/book/layouts";
 import type { LayoutDef, LayoutId, Rect } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
 import { SuggestButton } from "@/components/site/SuggestButton";
 import { PinStar } from "./PinStar";
+import { usePageAspect } from "./page-shape";
+import { layoutsForTrim } from "@/lib/book/layout-fit";
+import { trimById } from "@/lib/book/trims";
 import { QuickRow, type QuickItem } from "./QuickRow";
 import { Hint } from "./Hint";
 import { usePinsAndRecents } from "@/lib/prefs/personal-hooks";
@@ -14,13 +17,15 @@ import { recentsShown } from "@/lib/prefs/personal";
 const position = (r: Rect) => ({ left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` });
 
 export function LayoutThumbnail({ layout }: { layout: LayoutDef }) {
-  return <div aria-hidden="true" className="layout-miniature relative aspect-square w-full overflow-hidden border border-border bg-studio-paper">
+  const aspect = usePageAspect();
+  return <div aria-hidden="true" className="layout-miniature relative w-full overflow-hidden border border-border bg-studio-paper" style={{ aspectRatio: String(aspect) }}>
     {layout.slots.map((r, i) => <span key={i} className="layout-miniature-photo absolute" style={position(r)} />)}
     {layout.text && <span className="layout-miniature-text absolute flex flex-col justify-center gap-1 px-1" style={position(layout.text)}><span /><span /><span className="w-2/3 self-center" /></span>}
   </div>;
 }
 
-export function LayoutLibrary({ selectedId, pageNumber, onApply }: { selectedId: LayoutId; pageNumber: number; onApply: (id: LayoutId) => void }) {
+export function LayoutLibrary({ selectedId, pageNumber, onApply, sizeId }: { selectedId: LayoutId; pageNumber: number; onApply: (id: LayoutId) => void; /** The book's page shape: layouts that do not suit it (a sliver of a photo space) are left out. */ sizeId?: string | undefined }) {
+  const LAYOUTS = layoutsForTrim(ALL_LAYOUTS, trimById(sizeId), [selectedId]);
   const [category, setCategory] = useState<LayoutCategory | null>(null);
   const { pins, recents, addRecent, togglePinned } = usePinsAndRecents("layout");
   // A recent is saved when a layout is really applied, never on hover.

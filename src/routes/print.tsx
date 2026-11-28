@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PrintSheets } from "@/components/book/PrintSheets";
+import { TaskOutline } from "@/components/book/TaskOutline";
 import { supabase } from "@/integrations/supabase/client";
 import { loadLocalDraft } from "@/lib/book/local-draft";
 import { migrateStudio, type StudioDesign } from "@/lib/book/studio";
@@ -84,7 +85,7 @@ function PrintPage() {
   if (state.status === "error") {
     return <div className={`${PAGE_NARROW} ${PAGE_PAD}`}><h1 className="text-4xl">Print file</h1><p role="alert" className="mt-4 text-muted-foreground">{state.message}</p><Button asChild className={`mt-6 ${BTN_FLAT}`}><Link to="/create" search={{}}>Back to the editor</Link></Button></div>;
   }
-  const { trimMm, sheetMm } = sheetSize(state.design.sizeId, bleed);
+  const { trimMm, trimHeightMm, sheetMm, sheetHeightMm } = sheetSize(state.design.sizeId, bleed);
   const sheets = printSequence(state.design).length;
   const emptySpaces = state.design.pages.reduce((n, pg) => n + pg.slots.filter((sl) => !sl.imageId).length, 0);
   const blankPages = state.design.pages.filter((pg) => pg.slots.length > 0 && pg.slots.every((sl) => !sl.imageId) && !pg.text && !pg.items?.length).length;
@@ -94,7 +95,7 @@ function PrintPage() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-2xl">Print file</h1>
-            <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{state.title}</span> · {sheets} sheets (front cover, {state.design.pages.length} pages, back cover) · finished size {trimMm} × {trimMm} mm · sheet {sheetMm} × {sheetMm} mm with bleed</p>
+            <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{state.title}</span> · {sheets} sheets (front cover, {state.design.pages.length} pages, back cover) · finished size {trimMm} × {trimHeightMm} mm · sheet {sheetMm} × {sheetHeightMm} mm with bleed</p>
           </div>
           <label className="text-sm">Bleed{" "}
             <select aria-label="Bleed" value={bleed} onChange={(e) => setBleed(Number(e.target.value))} className="ml-1 h-11 rounded-[4px] border border-input bg-background px-2">
@@ -106,6 +107,7 @@ function PrintPage() {
         {state.design.pages.some((pg) => pg.spread?.items.length) && <p role="note" className="mx-auto mt-2 max-w-5xl text-sm text-muted-foreground">This book has pictures across the fold. Each half stops exactly at the fold and gets bleed on the outer edges only. Tell the printer to use a layflat binding: with a glued spine, a few millimetres next to the fold disappear into the spine.</p>}
         {emptySpaces > 0 && <p role="status" className="mx-auto mt-2 max-w-5xl text-sm text-warning-foreground">{emptySpaces} empty photo {emptySpaces === 1 ? "space" : "spaces"} will print as plain paper{blankPages > 0 ? `, including ${blankPages} blank ${blankPages === 1 ? "page" : "pages"}` : ""}.</p>}
         <p className="mx-auto mt-2 max-w-5xl text-sm text-muted-foreground">In the print window choose &quot;Save as PDF&quot;, margins &quot;None&quot;, scale 100% and turn on &quot;Background graphics&quot;. Sizes and bleed follow an assumed specification until the print partner confirms its own. The dashed red line (on screen only) marks the trim.</p>
+        <TaskOutline id="print-file" auto={false} current={1} className="mx-auto mt-1 block max-w-5xl" />
       </div>
       <div className="p-4"><PrintSheets design={state.design} images={state.images} bleedMm={bleed} showGuides /></div>
     </div>

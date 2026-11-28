@@ -1,4 +1,5 @@
 import { BookPage } from "./BookPage";
+import { usePageAspect } from "./page-shape";
 import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
 import { useRef, useState } from "react";
 import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from "lucide-react";
@@ -153,6 +154,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
   flow?: BookFlow | undefined; language?: TextLanguage | undefined;
   cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; small?: boolean; palette?: StudioPalette | undefined; editing?: CoverEditing | undefined;
 }) {
+  const aspect = usePageAspect();
   const vars = palette ? ({ "--tpl-cover": palette.cover, "--tpl-cover-text": palette.coverText } as React.CSSProperties) : undefined;
   const image = cover.imageId ? images[cover.imageId] : undefined;
   const crop = cover.crop ?? { x: 50, y: 50, zoom: 1 };
@@ -173,9 +175,9 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
     </Tag>;
   };
   return (
-    <div className={cn("studio-cover book-page aspect-square w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover",
+    <div className={cn("studio-cover book-page w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover",
       cover.pattern && cover.pattern !== "none" && `studio-pattern-${cover.pattern}`,
-      editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={vars}
+      editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={{ ...vars, aspectRatio: String(aspect) }}
       onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); if (editing.onEmptyClick) editing.onEmptyClick({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
       {cover.style !== "minimal" && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}
@@ -228,12 +230,13 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   onTextClick?: () => void; interactive?: boolean;
   onEmptyClick?: (point: { x: number; y: number }) => void;
 }) {
+  const aspect = usePageAspect();
   const template = palette ? paletteTemplate(palette, font) : studioTemplate;
   const paper = resolvePageBackground(page.background, palette);
   // Default text turns light on a dark page, so a caption never disappears into its background.
   const lightText = paper && readableItemColour(pageBackgroundColour(page, palette)) === "ivory";
   const themed = paper ? { ...template, theme: { ...template.theme, paper, ...(lightText ? { ink: "var(--studio-paper)" } : {}) } } : template;
-  const book = <BookPage page={page} template={themed} images={images} aspect={1} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
+  const book = <BookPage page={page} template={themed} images={images} aspect={aspect} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
   if (!page.items?.length && !pageNumber && !page.border && !spreadHalf) return book;
   // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
   return <div className="relative" style={{ containerType: "inline-size", color: themed.theme.ink }}>{book}

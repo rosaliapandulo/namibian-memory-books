@@ -11,6 +11,7 @@ import {
 import { usePriceSettings, usePricesShown } from "@/lib/pricing/price-store";
 import { coverSurchargeLabel, deliveryPriceLabel, moneyLabel } from "@/lib/pricing/price-display";
 import { sizeOutline } from "@/lib/size-outline";
+import { PAGE_COUNTS, describeCounts } from "@/lib/book/trims";
 import { BLOCK_GAP, BTN_FLAT, CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 
 export const Route = createFileRoute("/pricing")({
@@ -39,7 +40,7 @@ function PricingPage() {
       <p className="eyebrow text-xs! text-primary-deep">Sizes and pricing</p>
       <h1 className="mt-3 text-5xl md:text-6xl">Sizes and prices, in N$</h1>
       <p className="mt-4 max-w-xl text-muted-foreground">
-        Every book starts with {MIN_PAGES} pages. Add pages in blocks of {PAGE_STEP}, up to {MAX_PAGES}.
+        Every photo book starts with {MIN_PAGES} pages. Add pages in blocks of {PAGE_STEP}, up to {MAX_PAGES}. A children&apos;s book has {describeCounts(PAGE_COUNTS.children)} pages.
         {pricesShown ? "" : " Prices are not set yet."}
       </p>
 
@@ -53,6 +54,8 @@ function PricingPage() {
       <div className="mt-4 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {SIZES.map((s) => {
           const o = sizeOutline(s);
+          const kind = s.kinds.includes("photo") ? "photo" : "children";
+          const fromPages = PAGE_COUNTS[kind][0];
           return (
           <div key={s.id} className={`${CARD} flex flex-col p-4 md:p-6`}>
             <div role="img" aria-label={`${s.name} drawn to scale, ${s.dimensions}`} className="flex aspect-square w-full items-center justify-center bg-background">
@@ -69,7 +72,7 @@ function PricingPage() {
                 <p className="font-display text-3xl">{moneyLabel(settings.sizes[s.id]!.baseCents!)}</p>
               )}
               <p className="text-xs text-muted-foreground">
-                {MIN_PAGES} pages{typeof settings.sizes[s.id]?.baseCents === "number" && typeof settings.sizes[s.id]?.extraPer10PagesCents === "number" ? ` · + ${moneyLabel(settings.sizes[s.id]!.extraPer10PagesCents!)} per extra ${PAGE_STEP} pages` : ""}
+                {fromPages} pages{typeof settings.sizes[s.id]?.baseCents === "number" && typeof settings.sizes[s.id]?.extraPer10PagesCents === "number" ? ` · + ${moneyLabel(settings.sizes[s.id]!.extraPer10PagesCents!)} per extra ${PAGE_STEP} pages` : ""}
               </p>
             </div>
           </div>

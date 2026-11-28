@@ -33,6 +33,7 @@ import { parseTrackingToken } from "@/lib/order-proofs/tracking-note";
 import { designWantsFinishing, parseFinishingNote } from "@/lib/shop/finishing-note";
 import { AUTH_BYPASS, placePreviewOrder, restorePreviewCartItem, type PreviewCartItem } from "@/lib/dev-auth";
 import { blankPagesNote, loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
+import { kindForPages } from "@/lib/book/trims";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -111,6 +112,7 @@ function CartPage() {
     cover: i.projects!.cover_type,
     pages: i.projects!.page_count,
     quantity: i.quantity,
+    kind: kindForPages(i.projects!.size, i.projects!.page_count),
   }));
   // Prices come only from the admin's settings; with none set the order is a quote request and shows no amounts.
   // Finishing service: one fee per book that asked for it (the choice is saved with the book). The server works the fee out again at order time.
@@ -219,12 +221,12 @@ function CartPage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{p.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      {getSize(p.size)?.name ?? p.size} ·{" "}
+                      {getSize(p.size)?.name ?? p.size}{getSize(p.size) ? ` (${getSize(p.size)!.dimensions})` : ""}{kindForPages(p.size, p.page_count) === "children" ? " · Children's book" : ""} ·{" "}
                       {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
                       {(p.design as { finish?: string } | null)?.finish ? ` · ${(p.design as { finish: string }).finish === "matte" ? "Matte" : "Gloss"} finish` : ""}
                     </p>
                     {designWantsFinishing(p.design) && <p className="mt-1 text-xs font-medium" data-testid="cart-finishing">Finishing service requested{typeof priceSettings.finishingCents === "number" ? ` (${moneyLabel(priceSettings.finishingCents)})` : ": we will send you a quote for it"}</p>}
-                    {(() => { const n = (p.design as { pages?: unknown[] } | null)?.pages?.length; const note = n ? blankPagesNote(n) : null; return note ? <p className="mt-1 text-xs text-muted-foreground">{note.text} Use Edit design to fill them.</p> : null; })()}
+                    {(() => { const n = (p.design as { pages?: unknown[] } | null)?.pages?.length; const note = n ? blankPagesNote(n, kindForPages(p.size, p.page_count)) : null; return note ? <p className="mt-1 text-xs text-muted-foreground">{note.text} Use Edit design to fill them.</p> : null; })()}
                     <button type="button" className="mt-1 text-sm text-primary hover:underline" onClick={() => run((async () => {
                       // Preview carts point at the browser draft; real ones reload the account copy first.
                       if (!AUTH_BYPASS) await loadAccountProjectIntoDraft(p.id);

@@ -29,6 +29,14 @@ describe("photo quality", () => {
     expect(qualityAsFullPage({ width: 2400, height: 1800 }, "square-20")!.level).toBe("good");
     expect(qualityAsFullPage({ width: 2400, height: 1800 }, "square-30")!.level).toBe("soft");
   });
+  it("judges a photo against the real page of each new trim, bleed included", () => {
+    const level = (w: number, h: number, id: string) => qualityAsFullPage({ width: w, height: h }, id)!;
+    // 1200 x 800 px: the short side decides on a page that is taller than wide
+    expect([level(1200, 800, "a5-landscape").dpi, level(1200, 800, "a5-landscape").level]).toEqual([132, "soft"]);
+    expect([level(1200, 800, "a5-portrait").dpi, level(1200, 800, "a5-portrait").level]).toEqual([94, "poor"]);
+    expect([level(1200, 800, "square-15").dpi, level(1200, 800, "square-15").level]).toEqual([130, "soft"]);
+    expect([level(2400, 1800, "a5-landscape").dpi, level(2400, 1800, "a5-portrait").dpi, level(2400, 1800, "square-15").dpi]).toEqual([282, 212, 293]);
+  });
   it("takes the worst place a photo is used and reports every page photo", () => {
     const d = book([newStudioPage("full", ["a"]), newStudioPage("full-caption", ["a"])]);
     const sizes = { a: { width: 1200, height: 1200 } };

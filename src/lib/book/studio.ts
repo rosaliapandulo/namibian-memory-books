@@ -5,6 +5,7 @@ import type { PhotoBorderId } from "./photo-borders";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, PhotoFrame } from "./types";
 import type { TextFrame } from "../typography/styles";
 import type { TextLanguage } from "../typography/hyphenate";
+import { bookLimits, type BookKind, type TrimId } from "./trims";
 
 /** Fallback when a page has no caption styling yet (older drafts). */
 export const defaultCaptionStyle = (): CaptionStyle => ({ font: "serif", size: "medium", colour: "ink", align: "center" });
@@ -57,8 +58,13 @@ export type StudioDesign = {
   finish?: "gloss" | "matte" | undefined;
   /** The customer asked the shop to finish this book for them (a paid extra); set by the order dialog. */
   finishingService?: boolean | undefined;
-  /** Book size picked on the product page or in the Product panel (square sizes only for now). */
-  sizeId?: "square-20" | "square-30" | undefined;
+  /**
+   * Page shape (a trim id from trims.ts) picked on the product page or in the Product panel.
+   * Missing = "square-20", so every older draft stays a 20 cm square. The page's aspect ratio comes from it.
+   */
+  sizeId?: TrimId | undefined;
+  /** Photo book (20 to 100 pages) or children's book (12, 16, 24 or 32 pages). Missing = photo book, or the only kind the trim carries. */
+  kind?: BookKind | undefined;
   front: StudioCover;
   back: StudioCover;
   /** Spine wording and colour (preview only until the print partner confirms the spine width). Missing = cover title, cover colour. */
@@ -625,15 +631,19 @@ export function coverPhotoFrame(style: StudioCoverStyle): PhotoFrame {
   return frames[style] ?? { x: 10, y: 8, w: 80, h: 58, rotation: 0 };
 }
 
-/** Rotated corners stay inside the trimmed page. Safe-area warnings are separate. */
-export function clampPhotoFrame(frame: PhotoFrame): PhotoFrame {
+/**
+ * Rotated corners stay inside the trimmed page. Safe-area warnings are separate.
+ * `aspect` is the page width / height: a turned frame's box is worked out in real lengths, so on a wide or tall page it is not the same in x and y.
+ */
+export function clampPhotoFrame(frame: PhotoFrame, aspect = 1): PhotoFrame {
   const rotation = ((frame.rotation + 180) % 360 + 360) % 360 - 180;
   const angle = rotation * Math.PI / 180;
   const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+  const boxW = (w: number, h: number) => (w * aspect * c + h * s) / aspect, boxH = (w: number, h: number) => w * aspect * s + h * c;
   let w = Math.max(6, Math.min(100, frame.w)), h = Math.max(6, Math.min(100, frame.h));
-  const scale = Math.min(1, 100 / (w * c + h * s), 100 / (w * s + h * c));
+  const scale = Math.min(1, 100 / boxW(w, h), 100 / boxH(w, h));
   w *= scale; h *= scale;
-  const bw = w * c + h * s, bh = w * s + h * c;
+  const bw = boxW(w, h), bh = boxH(w, h);
   const cx = Math.min(100 - bw / 2, Math.max(bw / 2, frame.x + frame.w / 2));
   const cy = Math.min(100 - bh / 2, Math.max(bh / 2, frame.y + frame.h / 2));
   return { ...frame, x: cx - w / 2, y: cy - h / 2, w, h, rotation };
@@ -727,7 +737,8 @@ export function autofillStudio(
   if (open(next.front.imageId) && queue.length) next.front.imageId = queue.shift() ?? null;
   for (const page of next.pages) for (const slot of page.slots) if (open(slot.imageId) && queue.length) { slot.imageId = queue.shift() ?? null; touched.add(page.id); }
   let added = 0;
-  while (queue.length && next.pages.length < AUTOFILL_MAX_PAGES) {
+  const limit = bookLimits(next).max;
+  while (queue.length && next.pages.length < limit) {
     const n = Math.min(queue.length, rhythm[added % rhythm.length]!);
     const page = newStudioPage(AUTOFILL_LAYOUT[n]!, queue.splice(0, n));
     next.pages.push(page);
@@ -737,7 +748,7 @@ export function autofillStudio(
   return { design: next, placed: start - queue.length, pages: touched.size, added, unplaced: queue.length };
 }
 
-/** Most interior pages Autofill may grow a book to (keep in step with MAX_PAGES in catalog.ts); photos that do not fit stay unplaced. */
+/** Most interior pages Autofill may grow a photo book to (a children's book stops at its own last count, see bookLimits); photos that do not fit stay unplaced. */
 export const AUTOFILL_MAX_PAGES = 100;
 
 /** Mixed starter layouts, so a new book does not open as a run of identical caption pages. */

@@ -1,6 +1,7 @@
 /** The editable price form (text boxes) and the pure checks around it. Kept out of the component so it can be tested. */
-import { COVERS, DELIVERY_OPTIONS, SIZES } from "@/lib/catalog";
-import { FINISHING_MAX_CENTS, bulkDiscountPercent, cartPricing, lineUnitCents, type PriceSettings } from "@/lib/pricing/pricing-model";
+import { COVERS, DELIVERY_OPTIONS } from "@/lib/catalog";
+import { FINISHING_MAX_CENTS, PRICE_ROWS, bulkDiscountPercent, cartPricing, lineUnitCents, type PriceSettings } from "@/lib/pricing/pricing-model";
+import type { BookKind } from "@/lib/book/trims";
 import { centsToRandInput, randInputToCents } from "@/lib/pricing/price-display";
 
 export interface Draft {
@@ -14,7 +15,7 @@ export interface Draft {
 
 export function toDraft(s: PriceSettings): Draft {
   return {
-    sizes: Object.fromEntries(SIZES.map((z) => [z.id, { base: centsToRandInput(s.sizes[z.id]?.baseCents), extra: centsToRandInput(s.sizes[z.id]?.extraPer10PagesCents) }])),
+    sizes: Object.fromEntries(PRICE_ROWS.map((z) => [z.id, { base: centsToRandInput(s.sizes[z.id]?.baseCents), extra: centsToRandInput(s.sizes[z.id]?.extraPer10PagesCents) }])),
     covers: Object.fromEntries(COVERS.map((c) => [c.id, centsToRandInput(s.covers[c.id]?.surchargeCents)])),
     delivery: Object.fromEntries(DELIVERY_OPTIONS.map((d) => [d.id, centsToRandInput(s.delivery[d.id])])),
     tiers: s.bulkTiers.map((t) => ({ min: String(t.minQuantity), percent: String(t.percent) })),
@@ -52,17 +53,17 @@ export function validateDraft(d: Draft): Check[] {
   const bad = (label: string, t: string) => {
     if (!blank(t) && randInputToCents(t) === undefined) out.push({ level: "error", message: `${label}: "${t}" is not an amount. Use digits only, for example 450 or 12.50. It is ignored when you save.` });
   };
-  for (const z of SIZES) {
+  for (const z of PRICE_ROWS) {
     const v = d.sizes[z.id]!;
-    bad(`${z.name} base price`, v.base);
-    bad(`${z.name} extra per 10 pages`, v.extra);
-    if (blank(v.base) && randInputToCents(v.extra) !== undefined) out.push({ level: "warning", message: `${z.name}: the extra per 10 pages does not count until a base price is set.` });
+    bad(`${z.label} base price`, v.base);
+    bad(`${z.label} extra per 10 pages`, v.extra);
+    if (blank(v.base) && randInputToCents(v.extra) !== undefined) out.push({ level: "warning", message: `${z.label}: the extra per 10 pages does not count until a base price is set.` });
   }
   for (const c of COVERS) bad(`${c.name} extra charge`, d.covers[c.id]!);
   for (const o of DELIVERY_OPTIONS) bad(`${o.name} price`, d.delivery[o.id]!);
   bad("Finishing service", d.finishing);
   if (randInputToCents(d.finishing) !== undefined && randInputToCents(d.finishing)! > FINISHING_MAX_CENTS) out.push({ level: "error", message: `Finishing service: N$ ${FINISHING_MAX_CENTS / 100} is the most we accept for one book. It is ignored when you save.` });
-  const anyBase = SIZES.some((z) => randInputToCents(d.sizes[z.id]!.base) !== undefined);
+  const anyBase = PRICE_ROWS.some((z) => randInputToCents(d.sizes[z.id]!.base) !== undefined);
   const anyCover = COVERS.some((c) => randInputToCents(d.covers[c.id]!) !== undefined);
   if (anyCover && !anyBase) out.push({ level: "warning", message: "A cover charge is set but no book size has a base price, so customers still see no prices." });
   if (anyBase) {
@@ -92,9 +93,9 @@ export interface Preview {
 }
 
 /** What a customer would see for one line, using the shop's own price functions. */
-export function previewFor(s: PriceSettings, pick: { size: string; cover: string; pages: number; quantity: number; delivery: string }): Preview {
+export function previewFor(s: PriceSettings, pick: { size: string; cover: string; pages: number; quantity: number; delivery: string; kind?: BookKind | undefined }): Preview {
   const unitCents = lineUnitCents(s, pick);
-  const p = cartPricing(s, [{ size: pick.size, cover: pick.cover, pages: pick.pages, quantity: pick.quantity }], pick.delivery);
+  const p = cartPricing(s, [{ size: pick.size, cover: pick.cover, pages: pick.pages, quantity: pick.quantity, kind: pick.kind }], pick.delivery);
   return {
     complete: p.complete,
     unitCents,

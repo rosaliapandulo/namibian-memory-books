@@ -4,7 +4,8 @@
  * is decided in price-store.ts. With no admin price entered, every function answers "no price"
  * (null / complete: false) so the site shows no prices at all.
  */
-import { MIN_PAGES, PAGE_STEP } from "@/lib/catalog";
+import { SIZES, type BookSize } from "@/lib/catalog";
+import { PAGE_COUNTS, resolveKind, trimById, type BookKind } from "@/lib/book/trims";
 import { randomCode } from "@/lib/random-code";
 
 export interface SizePrice { baseCents?: number; extraPer10PagesCents?: number }
@@ -60,15 +61,39 @@ export function hasAnyPrice(s: PriceSettings): boolean {
   return Object.values(s.sizes).some((p) => typeof p.baseCents === "number");
 }
 
-export interface PriceLine { size: string; cover: string; pages: number; quantity: number }
+export interface PriceLine { size: string; cover: string; pages: number; quantity: number; kind?: BookKind | undefined }
 
-/** Unit price in cents, or null when the admin has not entered every part of it. */
-export function lineUnitCents(s: PriceSettings, line: Pick<PriceLine, "size" | "cover" | "pages">): number | null {
-  const size = s.sizes[line.size];
+/**
+ * The key of a price row in `PriceSettings.sizes`. Photo books use the size id (so every saved price stays valid).
+ * A children's book on a size that also makes photo books gets its own row, `<size id>:children`, because it starts at 12 pages.
+ * A size that only makes children's books uses the plain size id.
+ */
+export function priceRowId(size: string, kind: BookKind = resolveKind(size)): string {
+  return kind === "children" && trimById(size).id === size && trimById(size).kinds.includes("photo") ? `${size}:children` : size;
+}
+
+export interface PriceRow { id: string; size: BookSize; kind: BookKind; /** Page count the base price covers. */ minPages: number; label: string }
+
+/** Every price the admin can set, one row per size and kind. Empty = "quote" until the admin enters it. */
+export const PRICE_ROWS: PriceRow[] = SIZES.flatMap((size) => (["photo", "children"] as const)
+  .filter((kind) => size.kinds.includes(kind))
+  .map((kind): PriceRow => ({
+    id: priceRowId(size.id, kind), size, kind, minPages: PAGE_COUNTS[kind][0]!,
+    label: kind === "children" ? `${size.name}, children's book` : size.name,
+  })));
+
+/**
+ * Unit price in cents, or null when the admin has not entered every part of it.
+ * Photo books add the "extra per 10 pages" for each block of 10 above 20 pages. A children's book adds it in proportion
+ * to the pages above 12 (16 pages = 4/10 of one extra, 24 = 12/10, 32 = 2 extras), rounded to a cent.
+ */
+export function lineUnitCents(s: PriceSettings, line: Pick<PriceLine, "size" | "cover" | "pages"> & { kind?: BookKind | undefined }): number | null {
+  const kind = line.kind ?? resolveKind(line.size);
+  const size = s.sizes[priceRowId(line.size, kind)];
   const cover = s.covers[line.cover];
   if (typeof size?.baseCents !== "number" || typeof cover?.surchargeCents !== "number") return null;
-  const blocks = Math.max(0, Math.round((line.pages - MIN_PAGES) / PAGE_STEP));
-  return size.baseCents + blocks * (size.extraPer10PagesCents ?? 0) + cover.surchargeCents;
+  const tens = Math.max(0, (line.pages - PAGE_COUNTS[kind][0]!) / 10);
+  return size.baseCents + Math.round((kind === "photo" ? Math.round(tens) : tens) * (size.extraPer10PagesCents ?? 0)) + cover.surchargeCents;
 }
 
 export function bulkDiscountPercent(tiers: BulkTier[], quantity: number): number {

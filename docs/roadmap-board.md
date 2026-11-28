@@ -14,7 +14,7 @@ Status: RUNNING (agent working), QUEUED (waits for the named trigger), WAITING (
 | A4 | Spreads: a picture across the fold, spread editing view | DONE | studio model and renderer: types.ts, studio.ts, StudioBook.tsx, BookPage.tsx, FlipBook props, PrintSheets | now |
 | A5 | Magazine tools: linked text frames and columns, masthead, cover lines, kicker, pull quote, running head, contents page | DONE | text frame model and tools | A4 lands |
 | A6 | Hyphenation and typography | DONE | src/lib/typography/* | owner approves hyphenopoly |
-| B1 | Page sizes: A5 portrait, A5 landscape, 30 x 30, 15 x 15 and 12, 16, 24, 32 pages | QUEUED | catalog.ts, print-spec.ts, size model | A1 and A4 land |
+| B1 | Page sizes: A5 portrait, A5 landscape, 30 x 30, 15 x 15 and 12, 16, 24, 32 pages | DONE (28 Nov 2026) | src/lib/book/trims.ts, catalog.ts, print-spec.ts, contract.ts, page-shape.tsx, TrimPicker.tsx | A1 and A4 land |
 | B2 | Children's pack: kids fonts, large text on colour panel, speech bubbles, kids clip art | QUEUED | new components | fonts agent lands |
 | B3 | Read-aloud narration (recorded, word timing) | QUEUED | narration modules | B1 lands |
 | C1 | Word and Google Docs import | QUEUED | src/lib/import/docx* | owner approves mammoth |
@@ -23,7 +23,7 @@ Status: RUNNING (agent working), QUEUED (waits for the named trigger), WAITING (
 | N1 | Pre-flight check before ordering (warn but allow) | DONE | src/lib/book/preflight*, order dialog | now |
 | N2 | Finishing service: paid extra priced by the admin | DONE | pricing model, admin price field, order dialog, order notes line | now |
 | N3 | Workstation S1 Display menu | RUNNING | src/lib/prefs/*, DisplayMenu | now |
-| N3b | Workstation S2 DONE (recents, pins, collapsible sections, hints); S3 to S5 still queued (rail reorder, task outlines, sync) | RUNNING | panels | N3 and the suggest feature land |
+| N3b | Workstation S2, S3 (rail reorder) and S4 (task outlines) DONE; S5 account sync still queued until sign-in is on | RUNNING | panels | N3 and the suggest feature land |
 | N4 | Payment proof upload and order tracking page | DONE | src/lib/order-proofs/*, /track route | R2 bucket and cloudflare/order-proofs.sql at deploy |
 | N5 | Suggest something | RUNNING | src/lib/suggestions/*, SuggestDialog | now |
 | N6 | Template lineup of 17, new pictures | RUNNING | design-templates, themes, previews | now |

@@ -31,7 +31,12 @@ describe("PriceSettingsPanel", () => {
   it("uses real row headers, flags unsaved changes, warns, and undoes", async () => {
     await priceStore.update(() => EMPTY_PRICE_SETTINGS);
     render(<PriceSettingsPanel />);
-    expect(screen.getByRole("rowheader", { name: /classic square/i })).toBeInTheDocument();
+    expect(screen.getByRole("rowheader", { name: /^classic square 20 × 20 cm/i })).toBeInTheDocument();
+    // the new page shapes and a children's book on the older sizes each have their own row, empty until the admin prices them
+    for (const name of ["A5 Portrait, children's book", "A5 Landscape, children's book", "Small Square, children's book", "Classic Square, children's book", "Grand Square, children's book"]) {
+      expect(screen.getByLabelText(`${name} base price (N$)`)).toHaveValue("");
+      expect(screen.getByLabelText(`${name} extra per 10 pages (N$)`)).toHaveValue("");
+    }
     expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Classic Square extra per 10 pages (N$)"), { target: { value: "60" } });
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument();

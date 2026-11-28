@@ -18,7 +18,6 @@ import { AUTH_BYPASS, addPreviewCartItem } from "@/lib/dev-auth";
 import { useAddToCart } from "@/lib/cart";
 import {
   COVERS,
-  MAX_PAGES,
   getSize,
   type CoverId,
   type SizeId, MAX_QUANTITY } from "@/lib/catalog";
@@ -28,12 +27,14 @@ import {
   saveDesignToAccount,
   type SaveProgress, blankPagesNote } from "@/lib/book/cloud-save";
 import type { StudioDesign } from "@/lib/book/studio";
+import { BOOK_KIND_NAME, bookLimits, trimsForKind, type TrimId } from "@/lib/book/trims";
 import { usePriceSettings } from "@/lib/pricing/price-store";
 import { bookPriceLabel } from "@/lib/pricing/price-display";
 import { runPreflight } from "@/lib/book/preflight";
 import { studioUsedImageIds } from "@/lib/book/studio";
 import { useFileSizes } from "@/lib/photos/use-photo-sizes";
 import { PreflightBlock } from "./PreflightBlock";
+import { TaskOutline } from "./TaskOutline";
 import { FinishingOption } from "./FinishingOption";
 
 type Props = {
@@ -76,7 +77,8 @@ export function OrderBookDialog({
     let stored = null;
     try { stored = parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY)); } catch { /* no saved choice */ }
     const r = resolveChoice({
-      stored: { size: design.sizeId, finish: design.finish, cover: design.binding === "softcover" ? "softcover" : "hardcover", ...stored },
+      // The book's own page shape wins over a product page choice made earlier: the order must match what was designed.
+      stored: { size: design.sizeId, finish: design.finish, cover: design.binding === "softcover" ? "softcover" : "hardcover", ...stored, ...(design.sizeId ? { size: design.sizeId } : {}) },
       orderable: STUDIO_ORDER_SIZES,
       fallbackCover: design.binding === "softcover" ? "softcover" : "hardcover",
       maxQuantity: MAX_QUANTITY,
@@ -90,8 +92,10 @@ export function OrderBookDialog({
   const [quantity, setQuantity] = useState(1);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [busy, setBusy] = useState(false);
-  const pages = printedPageCount(design.pages.length);
-  const blank = blankPagesNote(design.pages.length);
+  const kind = bookLimits(design).kind;
+  const limits = bookLimits(design);
+  const pages = printedPageCount(design.pages.length, kind);
+  const blank = blankPagesNote(design.pages.length, kind);
   // Checks before ordering: run while the dialog is open. They warn but never stop the order; a block level problem needs one tick.
   const used = useMemo(() => studioUsedImageIds(design), [design]);
   const { sizes: photoSizes, pending: photosPending } = useFileSizes(photos, used, open);
@@ -107,9 +111,10 @@ export function OrderBookDialog({
   const goToPage = (pageId: string) => { onOpenChange(false); window.dispatchEvent(new CustomEvent("studio:go-to-page", { detail: { pageId } })); };
 
   const sizeObj = getSize(size);
-  const priceText = bookPriceLabel(priceSettings, { size, cover, pages: pages ?? 0 }, quantity);
+  const priceText = bookPriceLabel(priceSettings, { size, cover, pages: pages ?? 0, kind }, quantity);
   const summaryLine = [
-    sizeObj ? `${sizeObj.dimensions}` : size,
+    sizeObj ? `${sizeObj.name} ${sizeObj.dimensions}` : size,
+    BOOK_KIND_NAME[kind],
     COVERS.find((c) => c.id === cover)?.name ?? cover,
     `${FINISHES.find((f) => f.id === finish)?.name ?? finish} finish`,
     pages !== null ? `${pages} pages` : null,
@@ -140,7 +145,8 @@ export function OrderBookDialog({
         userId: user.id,
         existingId: cloudProjectId,
         title,
-        design: { ...design, finish, finishingService: wantsFinishing ? true : undefined },
+        // The book is printed in the shape that was ordered, so the design carries the chosen size.
+        design: { ...design, sizeId: size as TrimId, finish, finishingService: wantsFinishing ? true : undefined },
         photos,
         options: { size, cover, pages },
         onProgress: setProgress,
@@ -170,7 +176,7 @@ export function OrderBookDialog({
 
         {pages === null ? (
           <p role="alert" className="text-sm text-destructive">
-            Your book has {design.pages.length} interior pages. The most we can print is {MAX_PAGES}
+            Your book has {design.pages.length} interior pages. The most we can print is {limits.max}
             . Remove some pages to order it.
           </p>
         ) : (
@@ -185,7 +191,7 @@ export function OrderBookDialog({
               <div className="space-y-5">
               <fieldset className="space-y-2">
                 <legend className="mb-1 text-sm font-medium">Size</legend>
-                {STUDIO_ORDER_SIZES.map((id) => {
+                {STUDIO_ORDER_SIZES.filter((id) => trimsForKind(kind).some((t) => t.id === id)).map((id) => {
                   const s = getSize(id)!;
                   return (
                     <Choice
@@ -195,7 +201,7 @@ export function OrderBookDialog({
                       onChange={() => setSize(id)}
                       title={`${s.name} · ${s.dimensions}`}
                       detail={s.description}
-                      {...(bookPriceLabel(priceSettings, { size: id, cover, pages }) ? { price: bookPriceLabel(priceSettings, { size: id, cover, pages })! } : {})}
+                      {...(bookPriceLabel(priceSettings, { size: id, cover, pages, kind }) ? { price: bookPriceLabel(priceSettings, { size: id, cover, pages, kind })! } : {})}
                     />
                   );
                 })}
@@ -229,8 +235,10 @@ export function OrderBookDialog({
                 <Button type="button" size="icon-sm" variant="outline" aria-label="More copies" disabled={quantity >= MAX_QUANTITY} onClick={() => setQuantity(quantity + 1)}>+</Button>
               </div>
             </div>
+            <TaskOutline id="order" current={0} />
             <PreflightBlock result={preflight} pending={photosPending} acknowledged={understood} onAcknowledge={setUnderstood} onGoToPage={goToPage} />
             <FinishingOption priceCents={finishingPrice} checked={finishing} onChange={setFinishing} problemCount={preflight.problemCount} bookTitle={title} />
+            <TaskOutline id="finishing" auto={false} />
             {blank ? (
               <div role="status" className="rounded-md border border-warning/50 bg-warning/10 p-3 text-sm">
                 <p>{blank.text}</p>

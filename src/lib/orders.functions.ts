@@ -2,12 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PRICES_CONFIRMED, orderTotals, DELIVERY_OPTIONS, NAMIBIA_REGIONS, printedPagesFor } from "@/lib/catalog";
+import { isBookKind, kindForPages, resolveKind } from "@/lib/book/trims";
 import { logServerError } from "@/lib/server-log";
 import { isAvailablePaymentMethod } from "@/lib/payments/methods";
 import { discountRows, parseDiscountNote } from "@/lib/shop/discount-note";
 import { buildFinishingNote, countFinishingBooks, parseFinishingNote } from "@/lib/shop/finishing-note";
 import type { OrderEmailKind } from "@/lib/notifications/templates";
 import { buildTrackingNote, newTrackingToken, parseTrackingToken, trackingUrl } from "@/lib/order-proofs/tracking-note";
+
+/** The kind of book a saved project is, read from its design (a children's book has 12 to 32 pages). */
+const kindOfProject = (p: { size: string; page_count: number; design: unknown }) => {
+  const d = p.design as { sizeId?: string; kind?: unknown } | null;
+  return isBookKind(d?.kind) ? resolveKind(d?.sizeId ?? p.size, d?.kind) : kindForPages(d?.sizeId ?? p.size, p.page_count);
+};
 
 const placeOrderInput = z
   .object({
@@ -57,7 +64,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       if (p.status !== "draft") throw new Error(`"${p.title}" has already been ordered.`);
       // page_count is editable by its owner, so never price below what the design actually needs.
       const designed = (p.design as { pages?: unknown[] } | null)?.pages?.length ?? 0;
-      const needed = printedPagesFor(designed);
+      const needed = printedPagesFor(designed, kindOfProject(p));
       if (needed === null) throw new Error(`"${p.title}" has more pages than we can print.`);
       if (p.page_count < needed) throw new Error(`"${p.title}" needs ${needed} printed pages. Open it and add it to your cart again.`);
       return { cartId: c.id, quantity: c.quantity, project: p };
@@ -69,6 +76,7 @@ export const placeOrder = createServerFn({ method: "POST" })
         cover: project.cover_type,
         pages: project.page_count,
         quantity,
+        kind: kindOfProject(project),
       })),
       data.deliveryMethod,
     );
@@ -84,7 +92,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     try {
       priced = await priceOrder(
         shop,
-        projects.map(({ project, quantity }) => ({ size: project.size, cover: project.cover_type, pages: project.page_count, quantity })),
+        projects.map(({ project, quantity }) => ({ size: project.size, cover: project.cover_type, pages: project.page_count, quantity, kind: kindOfProject(project) })),
         data.deliveryMethod,
         { coupon: data.coupon, giftCardCode: data.giftCardCode, finishingBooks },
       );

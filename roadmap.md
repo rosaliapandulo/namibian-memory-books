@@ -21,6 +21,11 @@
 - [x] Show caption controls for every page layout, with a hint + one-click switch on layouts without a caption area.
 - [x] Insert emoji at the cursor position; scroll caption field into view when a caption is tapped.
 - [x] Verify desktop + 405px mobile: controls visible, no overflow, styling survives layout change and refresh.
+## Publication B1: page sizes and page counts
+- [x] Trim data (src/lib/book/trims.ts): Classic Square 20, Grand Square 30, Small Square 15, A5 portrait, A5 landscape; page counts per kind (photo 20 to 100 in tens, children's 12, 16, 24, 32).
+- [x] Page shape comes from the trim: renderer, flip book, print sheets with bleed, spreads, photo frames, layout picker; older drafts stay 20 cm squares.
+- [x] Print contract rows for every trim; pricing rows for the new sizes (empty = quote); size outlines on the product page, page count choice, order line shows size and pages.
+- [ ] Printer values for every trim stay unconfirmed. Children's content pack is B2.
 ## Stage 1 branding & stability
 - [x] Rename to Namibian Memory Books; remove invented prices and bank details; verify pages, editor, tests, build.
 
@@ -109,8 +114,8 @@ Order: audit the live UI first, then apply the design language (docs/design-lang
 ## Workstation personalisation (approved 28 Nov 2026; see docs/ideas/workstation-personalisation.md)
 - [x] S1 Display menu in the header and editor top bar: light, dark or device; text size; high contrast; reduce motion; readable font; no flash at load.
 - [x] S2 Pinned and recent rows (clip art, layouts, templates, fonts, colours); collapsible panel sections remembered; dismissible hints with a global switch.
-- [ ] S3 Reorderable editor tool rail (pointer events plus keyboard alternative, reset).
-- [ ] S4 Task outlines for heavy tasks: autofill, many-photo upload, template swap, preview, order pre-flight, phone upload, print file, later photo import, Word import, spreads and text frames, read-aloud, finishing service.
+- [x] S3 Reorderable editor tool rail (pointer events plus keyboard alternative, reset).
+- [x] S4 Task outlines (all 12 texts written; 7 shown plus spreads and finishing; the rest appear when their feature is next touched) for heavy tasks: autofill, many-photo upload, template swap, preview, order pre-flight, phone upload, print file, later photo import, Word import, spreads and text frames, read-aloud, finishing service.
 - [ ] S5 Account sync of the same preferences once sign-in is on.
 
 ## Suggest something (28 Nov 2026)

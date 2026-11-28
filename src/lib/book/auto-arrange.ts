@@ -14,7 +14,7 @@ import { newStudioPage, studioUsedImageIds, type AutofillStyle, type StudioDesig
 import { autoLayout, bestPageFor, type AutoOptions, type AutoPage, type AutoPhoto } from "./auto-layout";
 import { needsSmartCrop } from "@/lib/photos/smart-crop";
 import { pageMm } from "@/lib/print/geometry";
-import { MAX_PAGES } from "@/lib/catalog";
+import { bookLimits } from "./trims";
 import type { BookPageData, Crop, Rect, Slot } from "./types";
 
 export type ArrangeMode = "fill" | "rearrange";
@@ -105,6 +105,7 @@ export function arrangeDesign(
 
   // Photos that did not fit on existing pages: new pages, added two at a time.
   let added = 0;
+  const MAX_PAGES = bookLimits(base).max;
   const room = Math.max(0, MAX_PAGES - base.pages.length);
   const addable = plan.slice(0, room);
   for (const p of addable) {

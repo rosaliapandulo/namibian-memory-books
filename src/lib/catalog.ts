@@ -1,7 +1,8 @@
 // Product catalogue and pricing. Shared by the storefront (display) and the
 // order server function (authoritative totals). All amounts are NAD cents.
+import { PAGE_COUNTS, isAllowedCount, printedCountFor, resolveKind, trimDimensions, trimAspect, TRIMS, type BookKind, type TrimId } from "@/lib/book/trims";
 
-export type SizeId = "square-20" | "square-30" | "landscape-a4" | "portrait-a4";
+export type SizeId = TrimId | "landscape-a4" | "portrait-a4";
 export type CoverId = "softcover" | "hardcover" | "linen";
 export type DeliveryId = "courier" | "collect";
 
@@ -11,10 +12,13 @@ export interface BookSize {
   dimensions: string;
   /** width / height of a single page */
   aspect: number;
-  basePriceCents: number;
+  /** Placeholder price for the minimum page count. Missing = no placeholder: the admin sets it, empty means "quote". */
+  basePriceCents?: number | undefined;
   /** price for every 10 pages above the minimum */
-  extraPer10PagesCents: number;
+  extraPer10PagesCents?: number | undefined;
   description: string;
+  /** Kinds of book this size can carry (children's books use 12, 16, 24 or 32 pages). */
+  kinds: readonly BookKind[];
 }
 
 export interface CoverType {
@@ -24,13 +28,11 @@ export interface CoverType {
   description: string;
 }
 
-export const MIN_PAGES = 20;
-export const MAX_PAGES = 100;
-export const PAGE_STEP = 10;
-export const PAGE_OPTIONS = Array.from(
-  { length: (MAX_PAGES - MIN_PAGES) / PAGE_STEP + 1 },
-  (_, i) => MIN_PAGES + i * PAGE_STEP,
-);
+/** Photo book page counts. Children's book counts are in trims.ts (PAGE_COUNTS). */
+export const MIN_PAGES = PAGE_COUNTS.photo[0]!;
+export const MAX_PAGES = PAGE_COUNTS.photo[PAGE_COUNTS.photo.length - 1]!;
+export const PAGE_STEP = PAGE_COUNTS.photo[1]! - PAGE_COUNTS.photo[0]!;
+export const PAGE_OPTIONS = [...PAGE_COUNTS.photo];
 
 export const SIZES: BookSize[] = [
   {
@@ -41,6 +43,7 @@ export const SIZES: BookSize[] = [
     basePriceCents: 450_00,
     extraPer10PagesCents: 60_00,
     description: "A gift size that fits on a coffee table or shelf.",
+    kinds: ["photo", "children"],
   },
   {
     id: "landscape-a4",
@@ -50,6 +53,7 @@ export const SIZES: BookSize[] = [
     basePriceCents: 620_00,
     extraPer10PagesCents: 80_00,
     description: "Wide pages. Good for landscape photos.",
+    kinds: ["photo"],
   },
   {
     id: "portrait-a4",
@@ -59,6 +63,7 @@ export const SIZES: BookSize[] = [
     basePriceCents: 620_00,
     extraPer10PagesCents: 80_00,
     description: "Tall pages that suit portraits and wedding photos.",
+    kinds: ["photo"],
   },
   {
     id: "square-30",
@@ -68,7 +73,12 @@ export const SIZES: BookSize[] = [
     basePriceCents: 890_00,
     extraPer10PagesCents: 120_00,
     description: "Our biggest square book. Big pages for big photos.",
+    kinds: ["photo", "children"],
   },
+  // The three shapes below are children's book trims. They have no placeholder price: the admin sets it in Prices.
+  ...TRIMS.filter((t) => ["square-15", "a5-portrait", "a5-landscape"].includes(t.id)).map((t): BookSize => ({
+    id: t.id, name: t.name, dimensions: trimDimensions(t), aspect: trimAspect(t.id), description: t.description, kinds: t.kinds,
+  })),
 ];
 
 export const COVERS: CoverType[] = [
@@ -145,34 +155,34 @@ export function getDelivery(id: string) {
  * Printed page count for a design with `interiorPages` pages: rounded up to the next allowed step
  * (unused pages print blank). Null when the book is too long to print.
  */
-export function printedPagesFor(interiorPages: number): number | null {
-  if (!Number.isFinite(interiorPages) || interiorPages > MAX_PAGES) return null;
-  const pages = Math.max(MIN_PAGES, Math.ceil(interiorPages));
-  return MIN_PAGES + Math.ceil((pages - MIN_PAGES) / PAGE_STEP) * PAGE_STEP;
+export function printedPagesFor(interiorPages: number, kind: BookKind = "photo"): number | null {
+  return printedCountFor(PAGE_COUNTS[kind], interiorPages);
 }
 
-export function isValidPageCount(pages: number): boolean {
-  return (
-    Number.isInteger(pages) &&
-    pages >= MIN_PAGES &&
-    pages <= MAX_PAGES &&
-    (pages - MIN_PAGES) % PAGE_STEP === 0
-  );
+export function isValidPageCount(pages: number, kind: BookKind = "photo"): boolean {
+  return isAllowedCount(PAGE_COUNTS[kind], pages);
+}
+
+/** Printed page count for a design with this size and kind (the kind falls back to what the size allows). */
+export function printedPagesForDesign(design: { pages: readonly unknown[]; sizeId?: string | undefined; kind?: unknown }): number | null {
+  return printedPagesFor(design.pages.length, resolveKind(design.sizeId, design.kind));
 }
 
 /** Price of a single book in NAD cents. Throws on an invalid configuration. */
-export function bookPriceCents(config: { size: string; cover: string; pages: number }): number {
+export function bookPriceCents(config: { size: string; cover: string; pages: number; kind?: BookKind }): number {
   const size = getSize(config.size);
   const cover = getCover(config.cover);
   if (!size) throw new Error(`Unknown book size: ${config.size}`);
   if (!cover) throw new Error(`Unknown cover type: ${config.cover}`);
-  if (!isValidPageCount(config.pages)) throw new Error(`Invalid page count: ${config.pages}`);
-  const extraBlocks = (config.pages - MIN_PAGES) / PAGE_STEP;
-  return size.basePriceCents + extraBlocks * size.extraPer10PagesCents + cover.surchargeCents;
+  const kind = config.kind ?? resolveKind(config.size);
+  if (!isValidPageCount(config.pages, kind)) throw new Error(`Invalid page count: ${config.pages}`);
+  // A size with no placeholder price counts as 0 here: customers are charged from the shop's own price table (set by the admin).
+  const extraBlocks = (config.pages - PAGE_COUNTS[kind][0]!) / 10;
+  return Math.round((size.basePriceCents ?? 0) + extraBlocks * (size.extraPer10PagesCents ?? 0)) + cover.surchargeCents;
 }
 
 export function startingPriceCents(): number {
-  return Math.min(...SIZES.map((s) => s.basePriceCents));
+  return Math.min(...SIZES.map((s) => s.basePriceCents).filter((n): n is number => typeof n === "number"));
 }
 
 export interface PricedLine {
@@ -180,6 +190,7 @@ export interface PricedLine {
   cover: string;
   pages: number;
   quantity: number;
+  kind?: BookKind;
 }
 
 export function orderTotals(lines: PricedLine[], deliveryId: string) {

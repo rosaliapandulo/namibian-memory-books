@@ -2,6 +2,7 @@ import type { DesignCategory } from "./design-templates";
 import { LAYOUTS, getLayout } from "./layouts";
 import { replaceSamplesInOrder } from "./sample-images";
 import { normaliseSpreads } from "./spread";
+import { isBookKind, isTrimId, trimById } from "./trims";
 import { COVER_DECORATIONS, isNamibiaClipart, studioCrop, type CoverItem, type PageNumberSettings, type StudioCover, type StudioDesign, type StudioPalette } from "./studio";
 import type { BookPageData, Crop, PageBorder, PhotoFrame, RenderImage, Slot } from "./types";
 
@@ -28,6 +29,7 @@ export type StudioTemplateData = {
   spine?: StudioDesign["spine"];
   binding: StudioDesign["binding"];
   sizeId?: StudioDesign["sizeId"];
+  kind?: StudioDesign["kind"];
   pageNumbers?: PageNumberSettings | undefined;
   pages: TemplatePage[];
   images: TemplateImage[];
@@ -73,7 +75,7 @@ export function designToTemplate(design: StudioDesign, meta: TemplateMeta): Stud
   return dropUndefined({
     v: 1 as const, id: meta.id, name: meta.name, category: meta.category, palette: design.palette,
     front: plainCover(design.front, map), back: plainCover(design.back, map), spine: design.spine,
-    binding: design.binding, sizeId: design.sizeId, pageNumbers: design.pageNumbers, pages, images,
+    binding: design.binding, sizeId: design.sizeId, kind: design.kind, pageNumbers: design.pageNumbers, pages, images,
   });
 }
 
@@ -90,7 +92,7 @@ export function templateToDesign(t: StudioTemplateData, opts: { photos?: string[
     return { id: crypto.randomUUID(), ...rest, slots: slots.map((s): Slot => ({ imageId: s.imageSlot, crop: s.crop ?? studioCrop(), ...(s.frame ? { frame: s.frame } : {}), ...(s.free ? { free: true } : {}) })), ...(items ? { items: withIds(items)! } : {}), ...(spread ? { spread: { items: withIds(spread.items)! } } : {}) };
   });
   const design: StudioDesign = dropUndefined({
-    version: 1 as const, binding: t.binding, sizeId: t.sizeId, front: coverFrom(t.front), back: coverFrom(t.back), spine: t.spine,
+    version: 1 as const, binding: t.binding, sizeId: t.sizeId, kind: t.kind, front: coverFrom(t.front), back: coverFrom(t.back), spine: t.spine,
     pages, pageNumbers: t.pageNumbers, templateId: t.id, palette: t.palette,
   });
   return opts.photos?.length ? replaceSamplesInOrder(design, opts.photos) : design;
@@ -129,5 +131,16 @@ export function normalizeStudio(design: StudioDesign): { design: StudioDesign; i
     return { ...rest, layoutId, slots: [...slots, ...free], ...(items ? { items } : {}) };
   });
   const cover = <T extends StudioCover>(c: T, where: string): T => { const items = cleanItems(c.items, where); return items ? { ...c, items } : c; };
-  return { design: { ...design, front: cover(design.front, "Front cover"), back: cover(design.back, "Back cover"), pages }, issues };
+  // The page shape and kind: an unknown shape falls back to the 20 cm square every older draft has; a kind the shape cannot carry is dropped.
+  const { sizeId, kind, ...rest } = design as StudioDesign & { sizeId?: unknown; kind?: unknown };
+  let shape: Pick<StudioDesign, "sizeId" | "kind"> = {};
+  if (sizeId !== undefined) {
+    if (isTrimId(sizeId)) shape = { sizeId };
+    else issues.push(`Book size "${String(sizeId)}" does not exist, so the 20 cm square is used.`);
+  }
+  if (kind !== undefined) {
+    if (isBookKind(kind) && trimById(shape.sizeId).kinds.includes(kind)) shape = { ...shape, kind };
+    else issues.push(`Book type "${String(kind)}" does not fit this size, so the default is used.`);
+  }
+  return { design: { ...rest, ...shape, front: cover(design.front, "Front cover"), back: cover(design.back, "Back cover"), pages }, issues };
 }

@@ -9,7 +9,7 @@ import { createPanelLoader } from "@/lib/book/editor-panels";
 import { getDesignTemplate, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
 import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
 import { migrateStudio, padStudioPages, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
-import { MIN_PAGES } from "@/lib/catalog";
+import { isBookKind, isTrimId, bookLimits, PAGE_COUNTS } from "@/lib/book/trims";
 import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
 import { useAuth } from "@/lib/auth";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
@@ -20,6 +20,7 @@ import { StorageFullError, requestPersistence } from "@/lib/book/storage-quota";
 import { DraftsButton } from "@/components/book/DraftsButton";
 import { StudioShell } from "@/components/book/StudioShell";
 import { shellFromSearch } from "@/lib/book/studio-shell";
+import { TaskOutline } from "@/components/book/TaskOutline";
 
 // The editor, the order dialog and the theme gallery are separate downloads: the editor starts loading
 // at the same time as the saved draft is read, and the other two are fetched when the browser is idle.
@@ -132,7 +133,8 @@ function CreateBookPage() {
         // The theme picker already asked before replacing a draft in progress.
         // A blank book starts with the minimum page count, all empty, like a fresh printed book.
         const blank = migrateStudio({ title: "", order: [], layouts: [] });
-        setStudio({ ...blank, ...productChoice(), pages: padStudioPages([], MIN_PAGES) });
+        const chosen = { ...blank, ...productChoice() };
+        setStudio({ ...chosen, pages: padStudioPages([], startPagesFor(chosen)) });
         setTitle("");
         setStep("editor");
         void navigate({ to: "/create", search: keepShell, replace: true });
@@ -143,7 +145,11 @@ function CreateBookPage() {
     }
     if (!search.fresh && studio?.templateId && studio.templateId !== template.id && !window.confirm(`Use "${template.name}" for your saved book? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
     const base = search.fresh || !studio ? migrateStudio({ title: search.fresh ? template.name : title || template.name, order: search.fresh ? [] : order, layouts: search.fresh ? [] : layouts }) : studio;
-    const next = { ...selectCoverDesign(base, template, theme.id, order), ...(search.fresh || !studio ? productChoice() : {}) };
+    const isNew = search.fresh || !studio;
+    // The shape, kind and page count picked on the product page apply to a new book before the theme lays its pages out.
+    const shaped = isNew ? { ...base, ...productChoice() } : base;
+    const themed = selectCoverDesign(shaped, template, theme.id, order);
+    const next = isNew ? { ...themed, pages: padStudioPages(themed.pages, startPagesFor(themed)) } : themed;
     setStudio(next);
     setTitle(next.front.title);
     setThemeId(theme.id);
@@ -172,12 +178,23 @@ function CreateBookPage() {
     }
   };
 
-  /** Size, cover and finish picked on a product page, applied to a newly started book. */
-  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "finish" | "binding">> => {
+  /** Page count a new book starts with: the count picked on the product page when it suits the kind, else the kind's smallest. */
+  const startPagesFor = (design: Pick<StudioDesign, "sizeId" | "kind">): number => {
+    const { min, kind } = bookLimits(design);
     try {
-      const c = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; finish?: string; cover?: string } | null;
+      const c = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { pages?: number } | null;
+      if (typeof c?.pages === "number" && PAGE_COUNTS[kind].includes(c.pages)) return c.pages;
+    } catch { /* no stored choice */ }
+    return min;
+  };
+
+  /** Size, cover and finish picked on a product page, applied to a newly started book. */
+  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "kind" | "finish" | "binding">> => {
+    try {
+      const c = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; finish?: string; cover?: string; kind?: string } | null;
       return {
-        ...(c?.size === "square-20" || c?.size === "square-30" ? { sizeId: c.size } : {}),
+        ...(isTrimId(c?.size) ? { sizeId: c.size } : {}),
+        ...(isBookKind(c?.kind) ? { kind: c.kind } : {}),
         ...(c?.finish === "gloss" || c?.finish === "matte" ? { finish: c.finish } : {}),
         ...(c?.cover === "softcover" ? { binding: "softcover" as const } : c?.cover ? { binding: "hardcover" as const } : {}),
       };
@@ -188,14 +205,14 @@ function CreateBookPage() {
   const saveEverywhere = async () => {
     await persist(true);
     if (!user || AUTH_BYPASS || !studio) return;
-    const pages = printedPageCount(studio.pages.length);
+    const pages = printedPageCount(studio.pages.length, bookLimits(studio).kind);
     if (pages === null) { setSaveStatus("Saved in this browser. Books over 100 pages can't be saved to your account yet."); return; }
     try {
       setSaveStatus("Saving to your account…");
       const id = await saveDesignToAccount({
         userId: user.id, existingId: cloudProjectId, title, design: studio,
         photos: photos.map((p) => ({ id: p.id, file: p.file })),
-        options: { size: STUDIO_ORDER_SIZES[0]!, cover: studio.binding, pages },
+        options: { size: studio.sizeId ?? STUDIO_ORDER_SIZES[0]!, cover: studio.binding, pages },
         onProgress: ({ done, total }) => total && setSaveStatus(`Uploading photos to your account: ${done} of ${total}`),
       });
       setCloudProjectId(id);
@@ -337,6 +354,7 @@ function CreateBookPage() {
             }}
           />
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <TaskOutline id="upload-photos" />
         </div>
       </div>
       <div className="mt-10 border-t border-border pt-6">

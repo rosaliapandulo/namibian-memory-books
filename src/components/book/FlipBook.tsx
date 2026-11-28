@@ -13,6 +13,8 @@ import type { RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
 import { createPageTurnPlayer } from "@/lib/book/page-sound";
 import { useBookFlow } from "./useBookFlow";
+import { PageShape } from "./page-shape";
+import { trimAspect } from "@/lib/book/trims";
 
 const SOUND_KEY = "nmb-flip-sound";
 
@@ -46,10 +48,15 @@ function synthesisedWhoosh(hard: boolean, ctxRef: { current: AudioContext | null
 
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-function SheetView({ sheet, design, images }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
+/** Each sheet is drawn in its own React root, so the page shape is given again here. */
+function SheetView(props: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
+  return <PageShape sizeId={props.design.sizeId}><SheetBody {...props} /></PageShape>;
+}
+
+function SheetBody({ sheet, design, images }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
   const flow = useBookFlow(design);
   if (sheet.kind === "page") return <StudioPageView palette={design.palette} flow={flow} language={design.language} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />;
-  if (sheet.kind === "blank") return <div className="book-page aspect-square w-full" style={{ background: "var(--studio-paper)" }} />;
+  if (sheet.kind === "blank") return <div className="book-page w-full" style={{ aspectRatio: String(trimAspect(design.sizeId)), background: "var(--studio-paper)" }} />;
   return <StudioCoverView palette={design.palette} flow={flow} language={design.language} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
 }
 
@@ -79,6 +86,7 @@ type Props = {
  */
 export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const aspect = trimAspect(design.sizeId);
   const pf = useRef<PageFlipApi | null>(null);
   const drawRef = useRef<((centre: number) => void) | null>(null);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
@@ -144,7 +152,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
         if (sheet.kind === "front" || sheet.kind === "back") el.setAttribute("data-density", "hard");
         const root = createRoot(el);
         roots.push(root);
-        root.render(<div className="book-page aspect-square w-full" style={{ background: "var(--studio-paper)" }} />);
+        root.render(<div className="book-page w-full" style={{ aspectRatio: String(aspect), background: "var(--studio-paper)" }} />);
         wrap.appendChild(el);
         return el;
       });
@@ -153,7 +161,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
       if (cancelled) return;
       const reduced = prefersReducedMotion();
       const api = new PageFlip(wrap, {
-        width: 400, height: 400, size: "stretch", minWidth: 180, maxWidth: 700, minHeight: 180, maxHeight: 700,
+        width: Math.round(400 * aspect), height: 400, size: "stretch", minWidth: Math.round(180 * aspect), maxWidth: Math.round(700 * aspect), minHeight: 180, maxHeight: 700,
         showCover: true, maxShadowOpacity: 0.55, drawShadow: true, flippingTime: reduced ? 250 : 900, usePortrait: true,
         startZIndex: 0, autoSize: true, mobileScrollSupport: false, swipeDistance: 24, clickEventForward: true, showPageCorners: true,
       });
@@ -242,7 +250,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
     <div className={cn("flipbook", className)} role="region" aria-roledescription="book" aria-label={label} onKeyDown={onKeyDown}>
       <div hidden={listOn} className="relative overflow-x-clip" onDoubleClick={openZoom} onTouchEnd={onBookTouchEnd}>
         <div className="transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
-          <div ref={hostRef} className="h-[calc(100vw-2rem)] max-h-[560px] w-full sm:h-auto sm:aspect-[2/1]" aria-hidden={state !== "ready"} />
+          <div ref={hostRef} className="h-[calc(100vw-2rem)] max-h-[560px] w-full sm:h-auto sm:aspect-[var(--spread-aspect)]" style={{ "--spread-aspect": String(2 * aspect) } as React.CSSProperties} aria-hidden={state !== "ready"} />
         </div>
         {state === "loading" && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Opening the book…</p>}
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-3 left-1/2 h-5 -translate-x-1/2 rounded-[50%] bg-black/25 blur-md transition-[width] duration-500 motion-reduce:transition-none" style={{ width: shift === "0" ? "86%" : "44%" }} />
