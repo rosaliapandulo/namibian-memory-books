@@ -1,0 +1,43 @@
+# Roadmap board
+
+Updated 28 Nov 2026. Every feature has an agent, a status and the files it owns, so two agents never edit the same file at once. Order of the publication work (owner): A photo book and magazine, B children's book, C text book, D print-ready PDF last. The print contract (A1) comes first so nothing built later can break printing.
+
+Status: RUNNING (agent working), QUEUED (waits for the named trigger), WAITING (needs the owner), DONE.
+
+## Needed features
+| Id | Feature | Status | Owns (files) | Starts when |
+|---|---|---|---|---|
+| A1 | Print contract tests (trim, bleed, safe zone, min resolution, page counts, spine, fonts) | DONE | src/lib/print/*, tests | now |
+| A2a | Photo quality: DPI badge, low-resolution detection, warnings data | DONE | src/lib/photos/quality*, badge in photo panels | now |
+| A2b | Photo preparation: orientation fix and smart crop | QUEUED | src/lib/photos/prepare* | owner approves exifr and smartcrop |
+| A3 | Auto layout for photo pages | QUEUED | src/lib/book/auto-layout* | owner approves justified-layout |
+| A4 | Spreads: a picture across the fold, spread editing view | DONE | studio model and renderer: types.ts, studio.ts, StudioBook.tsx, BookPage.tsx, FlipBook props, PrintSheets | now |
+| A5 | Magazine tools: linked text frames and columns, masthead, cover lines, kicker, pull quote, running head, contents page | QUEUED | text frame model and tools | A4 lands |
+| A6 | Hyphenation and typography | QUEUED | src/lib/typography/* | owner approves hyphenopoly |
+| B1 | Page sizes: A5 portrait, A5 landscape, 30 x 30, 15 x 15 and 12, 16, 24, 32 pages | QUEUED | catalog.ts, print-spec.ts, size model | A1 and A4 land |
+| B2 | Children's pack: kids fonts, large text on colour panel, speech bubbles, kids clip art | QUEUED | new components | fonts agent lands |
+| B3 | Read-aloud narration (recorded, word timing) | QUEUED | narration modules | B1 lands |
+| C1 | Word and Google Docs import | QUEUED | src/lib/import/docx* | owner approves mammoth |
+| C2 | Text flow across pages, styles, contents page, footnotes | QUEUED | text flow engine | A5 and C1 land |
+| D1 | Print-ready PDF (page boxes, crop marks, cover wrap with spine, embedded fonts) | QUEUED (last) | src/lib/print/pdf*, print.tsx | A, B, C done; needs @cantoo/pdf-lib approved |
+| N1 | Pre-flight check before ordering (warn but allow) | DONE | src/lib/book/preflight*, order dialog | now |
+| N2 | Finishing service: paid extra priced by the admin | QUEUED | pricing model, admin price field, order dialog | N1 and admin lock land |
+| N3 | Workstation S1 Display menu | RUNNING | src/lib/prefs/*, DisplayMenu | now |
+| N3b | Workstation S2 DONE (recents, pins, collapsible sections, hints); S3 to S5 still queued (rail reorder, task outlines, sync) | RUNNING | panels | N3 and the suggest feature land |
+| N4 | Payment proof upload and order tracking page | DONE | src/lib/order-proofs/*, /track route | R2 bucket and cloudflare/order-proofs.sql at deploy |
+| N5 | Suggest something | RUNNING | src/lib/suggestions/*, SuggestDialog | now |
+| N6 | Template lineup of 17, new pictures | RUNNING | design-templates, themes, previews | now |
+| N7 | Fonts library | RUNNING | public/fonts, fonts.ts, font rules | now |
+| N8 | Admin lock to this PC and production demo scripts | RUNNING | admin.server.ts, auth, access, tools/demo | now |
+| N9 | Sign-in on, test account, admin role | WAITING | env, auth | templates and fonts land; owner creates the test account |
+| N10 | Move to Cloudflare: apply D1 tables (shop, phone upload, suggestions), bindings, deploy | QUEUED | cloudflare/*, wrangler config | owner chooses the date |
+| N11 | Flip sounds | WAITING | public/sounds | owner downloads 3 or 4 from Pixabay |
+
+## Tooling already running
+Browser audit toolkit and skill (tools/ui-audit), feature folders (docs/features), Obsidian vault (vault/, tools/vault).
+
+## File ownership rules
+- One agent owns a file at a time; others re-read before any one-line edit and never rewrite it.
+- New code goes in new files first; wiring into shared files comes last and is small.
+- Every feature updates its folder under docs/features and the roadmap tick in the same change.
+- Nothing is pushed or committed without the owner's say-so; labelled commit groups afterwards.

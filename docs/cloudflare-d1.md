@@ -26,3 +26,5 @@ The tables exist and are empty. Nothing in the site reads or writes them yet: pr
 
 ## Pending SQL (not applied)
 - `cloudflare/phone-upload.sql`: tables `phone_upload_sessions` and `phone_upload_photos` for the phone upload relay (see `docs/phone-upload-relay.md`). **Not applied** to the live database. Apply with `npx wrangler d1 execute nmb-shop --remote --file cloudflare/phone-upload.sql` when the site runs on Cloudflare.
+- `cloudflare/order-proofs.sql`: table `order_proofs` for payment proof uploads (see `docs/features/payment-proof-and-tracking/README.md`). **Not applied** to the live database. The files go to an R2 bucket bound as `ORDER_PROOFS`, which does not exist yet. Apply with `npx wrangler d1 execute nmb-shop --remote --file cloudflare/order-proofs.sql` when the site runs on Cloudflare.
+- `cloudflare/suggestions.sql`: table `suggestions` for "Suggest something" (see `docs/features/suggest-something/README.md`). **Not applied** to the live database. Apply with `npx wrangler d1 execute nmb-shop --remote --file cloudflare/suggestions.sql` when the site runs on Cloudflare.

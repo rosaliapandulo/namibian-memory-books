@@ -44,3 +44,7 @@ These cannot be read by the browser, so the Admin checklist cannot show them.
 5. Add the email secrets and place one test order to see the emails arrive.
 6. Create a test account, then run the signed-in checks: save a book to the account, reopen it, duplicate, rename, delete, order, upload a payment proof, and open the print file from Admin.
 7. Turn sign-in on (remove `VITE_DISABLE_AUTH`, delete `src/lib/dev-auth.ts` and its uses), publish, and check the live address on a phone.
+
+## Feature folders
+
+Every feature has a folder under `docs/features/` that says what it is, where it lives, how to verify it and what is planned. Read the folder before you change a feature, and update it in the same change. A new or planned feature gets its folder first, with status `planned`. The rules, the lifecycle checklist and the naming rules are in [docs/features/README.md](features/README.md); the list of all features is in [docs/features/index.md](features/index.md). A test (`src/lib/features-docs.test.ts`) fails when a folder, a heading, an index row or a named file is missing.

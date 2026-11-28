@@ -95,11 +95,22 @@ Order: audit the live UI first, then apply the design language (docs/design-lang
 - [ ] Share a book with family so relatives add photos (builds on phone upload; docs/photo-import-research.md).
 - [ ] "We design it for you" request (upload photos and a note, proof back; may be a paid extra, price set by the admin).
 - [ ] "Arrives by" date per delivery choice, tied to the last-order dates.
-- [ ] Proof preview before paying: full flip-through plus a check for low-resolution photos, blank pages and typos.
+- [ ] Proof preview before paying: full flip-through plus a check for low-resolution photos, blank pages and typos. (The check before ordering for low-resolution photos, sample pictures, empty pages and a missing cover photo is built: docs/features/preflight-warnings; the flip-through and typo check are still open.)
+- [x] Print contract (A1), photo sharpness badge (A2a) and the checks before you order (N1): src/lib/print, src/lib/photos/quality.ts, src/lib/book/preflight.ts. Printer values are unconfirmed: docs/print-contract.md.
 - [ ] Order without an account (guest), account offered on the confirmation page. Needs sign-in settled.
-- [ ] Order tracking in plain words.
+- [x] Order tracking in plain words, and payment proof upload: the public page /track (no sign-in) shows the steps and takes the proof; the admin sees it in the order drawer (docs/features/payment-proof-and-tracking). Needs the R2 bucket and the order_proofs table on Cloudflare to run live.
 - [ ] Images: responsive sizes, blur-up placeholders, lazy loading with reserved space, adaptive quality for the connection, max two font files (the way video sites stay sharp on weak connections).
 - [ ] Offline-friendly editor with clear sync status.
 - [ ] Tablet-first touch sizes (44px) and no swipe-fighting tabs.
 - [ ] Data-saver switch (small previews only).
 - [ ] Editorial "Ideas" pages, real customer books gallery, printed-sample promise, gift flow.
+
+## Workstation personalisation (approved 28 Nov 2026; see docs/ideas/workstation-personalisation.md)
+- [x] S1 Display menu in the header and editor top bar: light, dark or device; text size; high contrast; reduce motion; readable font; no flash at load.
+- [x] S2 Pinned and recent rows (clip art, layouts, templates, fonts, colours); collapsible panel sections remembered; dismissible hints with a global switch.
+- [ ] S3 Reorderable editor tool rail (pointer events plus keyboard alternative, reset).
+- [ ] S4 Task outlines for heavy tasks: autofill, many-photo upload, template swap, preview, order pre-flight, phone upload, print file, later photo import, Word import, spreads and text frames, read-aloud, finishing service.
+- [ ] S5 Account sync of the same preferences once sign-in is on.
+
+## Suggest something (28 Nov 2026)
+- [ ] A reusable Suggest dialog, a server store and an admin list, placed where customers get stuck (clip art search with no result, layouts, templates, sizes, footer, Contact, FAQ).
