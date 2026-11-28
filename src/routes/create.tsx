@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowRight, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,8 @@ import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-dr
 import { loadLocalDraft, saveLocalDraft, startNewDraft, type PageLayout, type StoredDraft } from "@/lib/book/local-draft";
 import { StorageFullError, requestPersistence } from "@/lib/book/storage-quota";
 import { DraftsButton } from "@/components/book/DraftsButton";
+import { StudioShell } from "@/components/book/StudioShell";
+import { shellFromSearch } from "@/lib/book/studio-shell";
 
 // The editor, the order dialog and the theme gallery are separate downloads: the editor starts loading
 // at the same time as the saved draft is read, and the other two are fetched when the browser is idle.
@@ -29,7 +31,8 @@ const OrderBookDialog = lazy(() => loadOrder.load().then((m) => ({ default: m.Or
 const DesignGallery = lazy(() => loadGallery.load().then((m) => ({ default: m.DesignGallery })));
 
 export const Route = createFileRoute("/create")({
-  validateSearch: (search: Record<string, unknown>): { occasion?: string; template?: string; blank?: boolean; fresh?: boolean } => ({
+  validateSearch: (search: Record<string, unknown>): { occasion?: string; template?: string; blank?: boolean; fresh?: boolean; shell?: "classic" } => ({
+    ...(shellFromSearch(search['shell']) === "classic" ? { shell: "classic" as const } : {}),
     ...(search['fresh'] === true || search['fresh'] === "true" ? { fresh: true } : {}),
     ...(search['blank'] === true || search['blank'] === "true" || search['blank'] === 1 ? { blank: true } : {}),
     ...(typeof search['occasion'] === "string" ? { occasion: search['occasion'] } : {}),
@@ -53,6 +56,9 @@ export const Route = createFileRoute("/create")({
 function CreateBookPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
+  /** ?shell=classic keeps the older editor layout; it is carried through the clean-up navigations below. */
+  const keepShell = search.shell === "classic" ? { shell: "classic" as const } : {};
+  const classic = search.shell === "classic";
   const handledSelection = useRef("");
   const [themeId, setThemeId] = useState<string | undefined>();
   const [title, setTitle] = useState("");
@@ -129,7 +135,7 @@ function CreateBookPage() {
         setStudio({ ...blank, ...productChoice(), pages: padStudioPages([], MIN_PAGES) });
         setTitle("");
         setStep("editor");
-        void navigate({ to: "/create", search: {}, replace: true });
+        void navigate({ to: "/create", search: keepShell, replace: true });
         return;
       }
       if (!studio) void navigate({ to: "/themes" });
@@ -142,7 +148,7 @@ function CreateBookPage() {
     setTitle(next.front.title);
     setThemeId(theme.id);
     setStep("editor");
-    void navigate({ to: "/create", search: {}, replace: true });
+    void navigate({ to: "/create", search: keepShell, replace: true });
     // Apply the incoming selection once, after draft restoration.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, search.occasion, search.template, search.blank]);
@@ -276,13 +282,16 @@ function CreateBookPage() {
   }
 
   if (step === "editor" && studio) {
+    const Frame = classic ? Fragment : StudioShell;
     return <>
+      <Frame>
       <Suspense fallback={<EditorSkeleton />}>
-      <BookStudio design={studio} photos={photos} order={order} saveStatus={saveStatus}
+      <BookStudio shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
       onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setThemesOpen(true)} onAddPhotos={addPhotos} onOrder={() => { setOrderSeen(true); setOrderOpen(true); }}
       draftsSlot={<DraftsButton beforeSwitch={saveNow} onOpened={(d) => { applyDraft(d); setSaveStatus(`Opened "${d.studio?.front.title || d.title || "Untitled book"}".`); }} onNew={async () => { await saveNow(); await startNewDraft(); void navigate({ to: "/themes" }); }} />} />
       </Suspense>
+      </Frame>
       {themesOpen && <div role="dialog" aria-modal="true" aria-label="Choose a theme" className="fixed inset-0 z-[60] overflow-y-auto bg-background">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-2">
           <p className="text-sm text-muted-foreground">Your book is kept. Close this to return to the same page.</p>
