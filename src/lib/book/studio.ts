@@ -525,8 +525,9 @@ export const THEME_CLIPART_CATEGORY: Record<string, ClipartCategory> = {
 export const clipartCategoryForTheme = (themeId?: string | null): ClipartCategory => (themeId && THEME_CLIPART_CATEGORY[themeId]) || "all";
 /** Filters the clip art library by category and a search phrase (every word must match a name or tag). */
 export function searchClipart(query: string, category: ClipartCategory = "all") {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+  const plain = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  const hit = (text: string) => words.every((w) => plain(text).includes(w));
   return {
     namibia: CLIPART_LIBRARY.filter((c) => (category === "all" || category === c.category) && hit(`${c.name} ${c.tags}`)),
     shapes: COVER_DECORATIONS.filter((d) => (category === "all" || category === "shapes") && hit(`${d} ${SHAPE_TAGS[d]}`)),

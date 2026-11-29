@@ -54,7 +54,7 @@ export function ClipartPicker({ current, onPick, themeId }: { current?: string |
     <input type="search" aria-label="Search clip art" placeholder="Search: elephant, dunes, heart…" value={query} onChange={(e) => setQuery(e.target.value)}
       className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground" />
     <CollapsibleSection id="clipart-categories" title="Categories"><div role="group" aria-label="Clip art categories" className="flex flex-wrap gap-1.5">
-      {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={!searching && category === c.id} onClick={() => { setQuery(""); setCategory(c.id); }}
+      {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={!searching && category === c.id} onClick={() => { setQuery(""); setCategory(c.id); setArtStyle("all"); }}
         className={cn("rounded-full border px-3 py-1 text-xs", category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
     </div></CollapsibleSection>
     <CollapsibleSection id="clipart-styles" title="Art styles"><div role="group" aria-label="Clip art styles" className="flex flex-wrap gap-1.5">
@@ -69,7 +69,7 @@ export function ClipartPicker({ current, onPick, themeId }: { current?: string |
     {!!found.shapes.length && <div className="flex flex-wrap gap-2">{found.shapes.map((d) => <Button key={d} size="sm" variant={current === d ? "secondary" : "outline"} aria-pressed={current === d} onClick={() => onPick(d)} className="capitalize">{d}</Button>)}</div>}
     {searching && !empty && <p role="status" className="text-xs text-muted-foreground">Showing matches from every category. Tap a category to browse it.</p>}
     {empty && <div role="status" className="space-y-2 rounded-md border border-border bg-card p-3 text-sm text-muted-foreground">
-      <p>Nothing matches “{query}”. Try a place such as Etosha, or a word like tree or heart.</p>
+      {searching ? <p>Nothing matches “{query.trim()}”. Try a place such as Etosha, or a word like tree or heart.</p> : <p>No {CLIPART_CATEGORIES.find((c) => c.id === category)?.name ?? ""} pictures in this art style. Choose All styles to see them.</p>}
       <SuggestButton variant="button" label="Cannot find it? Tell us what you need" panel="Clip art panel" query={query.trim()} kind="clipart" className="w-full" />
     </div>}
     {!empty && <SuggestButton label="Missing a picture? Tell us" panel="Clip art panel" query={query.trim()} kind="clipart" />}

@@ -137,3 +137,18 @@ describe("StudioShell", () => {
     document.body.innerHTML = "";
   });
 });
+
+describe("Clip art tool on the cover", () => {
+  it("shows the clip art pictures straight away, and a tapped picture lands on the cover", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const onChange = vi.fn();
+    mount({ onChange });
+    fireEvent.click(within(rail()).getByRole("button", { name: "More" }));
+    fireEvent.click(within(rail()).getByRole("button", { name: "Clip art" }));
+    expect(await screen.findByLabelText("Search clip art")).toBeInTheDocument();
+    const first = (await screen.findAllByRole("button", { name: /clip art$/ })).find((b) => b.hasAttribute("aria-pressed") && !/^Pin|^Unpin/.test(b.getAttribute("aria-label") ?? ""))!;
+    fireEvent.click(first);
+    const next = onChange.mock.calls.at(-1)?.[0];
+    expect(next.front.items.some((i: { kind: string }) => i.kind === "decoration")).toBe(true);
+  }, 20000);
+});

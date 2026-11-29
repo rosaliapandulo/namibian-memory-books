@@ -9,9 +9,13 @@ describe("clip art search", () => {
   });
 
   it("finds a place by a word in its name or tags, ignoring case", () => {
-    expect(searchClipart("ELEPHANT").namibia.map((c) => c.id)).toEqual(["elephant", "open-african-safari"]);
+    expect(searchClipart("ELEPHANT").namibia.map((c) => c.id)).toEqual(["elephant", "open-african-safari", "kids-elephant"]);
     expect(searchClipart("luderitz").namibia.map((c) => c.id)).toEqual(["ghost-house"]);
     expect(searchClipart("desert").namibia.map((c) => c.id)).toEqual(expect.arrayContaining(["dunes", "dead-tree", "welwitschia"]));
+  });
+
+  it("finds a place typed with accents, as it is written in Namibia", () => {
+    expect(searchClipart("Lüderitz").namibia.map((c) => c.id)).toEqual(["ghost-house"]);
   });
 
   it("needs every word to match", () => {

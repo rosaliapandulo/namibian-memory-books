@@ -1,0 +1,122 @@
+[
+  {
+    "id": "CA-1",
+    "severity": "blocker",
+    "area": "Clip art / cover",
+    "title": "Clip art tab on the cover shows no pictures",
+    "steps": "Open /create (front cover shown). Tap Clip art in the rail (Show all tools, or More then Clip art).",
+    "expected": "The clip art pictures, search and category chips appear, as on a page.",
+    "actual": "Only 'Add free elements' with Text box, Photo, Decoration buttons. No pictures until a Decoration is added, then the picker shows in the item panel. Console clean, no network call involved.",
+    "cause": "BookStudio.tsx: the cover overview block id studio-clipart rendered only three buttons; ClipartPicker was mounted only for a selected decoration item (cover) or directly on pages. chooseTool('clipart') on a cover sets coverEl to null, so the overview is shown.",
+    "fix": "APPLIED: mount ClipartPicker in that block when the tool is clipart; onPick adds a decoration item with the chosen picture. Test: book-studio-shell.test.tsx 'Clip art tool on the cover'. Verified in the browser after reload: pictures show on the cover.",
+    "status": "fixed"
+  },
+  {
+    "id": "CA-2",
+    "severity": "major",
+    "area": "Clip art / filters",
+    "title": "Art style filter stays on when a category is chosen, so lists go blank",
+    "steps": "Clip art panel. Tap Art styles 'Watercolour', then category 'Kids' (or Kids first, then Watercolour).",
+    "expected": "Pictures for the chosen category, or a clear message.",
+    "actual": "No pictures and the message 'Nothing matches (empty). Try a place such as Etosha...' with an empty search term.",
+    "cause": "ClipartPicker.tsx: a category chip click did not reset artStyle; the empty state was always worded for a search.",
+    "fix": "APPLIED: a category chip resets the art style to All; with no search the empty state says 'No <category> pictures in this art style. Choose All styles to see them.' Tests in personal-ui.test.tsx 'ClipartPicker filters'.",
+    "status": "fixed"
+  },
+  {
+    "id": "CA-3",
+    "severity": "minor",
+    "area": "Clip art / search",
+    "title": "Accented search finds nothing (Luderitz typed as Lüderitz)",
+    "steps": "Search clip art for Lüderitz.",
+    "expected": "Matches the Kolmanskop house as luderitz does.",
+    "actual": "0 results and the empty message.",
+    "cause": "searchClipart in src/lib/book/studio.ts compared lower-case text without removing accents.",
+    "fix": "APPLIED: query and text are normalised (NFD, accents removed). Test in clipart-search.test.ts.",
+    "status": "fixed"
+  },
+  {
+    "id": "CA-4",
+    "severity": "minor",
+    "area": "Clip art / tests",
+    "title": "clipart-search.test.ts expected only two elephant results",
+    "steps": "Run src/lib/book/clipart-search.test.ts.",
+    "expected": "Test matches the library.",
+    "actual": "Kids piece kids-elephant also matches the word elephant (correct behaviour).",
+    "cause": "Test not updated when the Kids category was added (src/lib/book/kids-clipart.ts tags).",
+    "fix": "APPLIED: expected list now includes kids-elephant.",
+    "status": "fixed"
+  },
+  {
+    "id": "UI-1",
+    "severity": "minor",
+    "area": "Clip art / touch",
+    "title": "Category and art style chips are 25 px high; search box 40 px",
+    "steps": "Measure chips in the Clip art panel (getBoundingClientRect).",
+    "expected": "At least 44 px touch targets on touch screens.",
+    "actual": "Chips 25 px high; 71 of 107 controls in the panel under 44 px (includes pin stars and tiles).",
+    "cause": "ClipartPicker.tsx chip classes use py-1 and text-xs; search input h-10.",
+    "fix": "Proposed: add a coarse-pointer min height of 44 px to the chips and h-11 to the search input, as PinStar does.",
+    "status": "open"
+  },
+  {
+    "id": "UI-2",
+    "severity": "minor",
+    "area": "Clip art / text size",
+    "title": "Clip art tile captions are 9 px",
+    "steps": "Open Clip art and read the tile captions.",
+    "expected": "Readable captions (12 px or more).",
+    "actual": "text-[9px] captions (30 small text nodes at 100 percent text size); art style chips are 11 px.",
+    "cause": "ClipartPicker.tsx caption span class text-[9px]; style chips text-[11px].",
+    "fix": "Proposed: text-xs for captions, keeping line-clamp-2.",
+    "status": "open"
+  },
+  {
+    "id": "UI-3",
+    "severity": "major",
+    "area": "Display / dark and high contrast",
+    "title": "Pages and Back cover tabs look disabled in dark mode with high contrast and 130 percent text",
+    "steps": "Display menu: Dark, High contrast, text 130 percent, readable font; open /create.",
+    "expected": "All three section tabs readable.",
+    "actual": "'Pages' and 'Back cover' (and 'Book view', zoom) look very dim on the dark bar in the screenshot. Not measured with a contrast tool.",
+    "cause": "Not confirmed; likely muted text colour on the studio top bar in dark high contrast. Look at the section tabs in BookStudio.tsx and StudioShell.tsx.",
+    "fix": "Proposed: measure with window.__nmbRun (contrast section), then use the foreground colour for inactive tabs in high contrast.",
+    "status": "open"
+  },
+  {
+    "id": "UI-4",
+    "severity": "minor",
+    "area": "Rail / 130 percent text",
+    "title": "Rail label 'Backgrounds' is cut off at 130 percent text size",
+    "steps": "Display menu text size A++, open /create.",
+    "expected": "Full label or wrapped label.",
+    "actual": "Label clipped to 'ackground' in the narrow rail.",
+    "cause": "Fixed-width rail with no wrap or ellipsis (StudioShell rail).",
+    "fix": "Proposed: widen the rail with the text scale, or wrap with a smaller label at 130 percent.",
+    "status": "open"
+  },
+  {
+    "id": "UI-5",
+    "severity": "minor",
+    "area": "Clip art / collapsed sections",
+    "title": "Collapsed Categories hides which category is active",
+    "steps": "Collapse Categories, reload on a baby book.",
+    "expected": "The active category is visible somewhere.",
+    "actual": "The list silently shows only the theme category (for example Baby) with no label.",
+    "cause": "CollapsibleSection shows the title only; ClipartPicker.tsx does not summarise the state.",
+    "fix": "Proposed: show the active category and style beside the section titles when collapsed.",
+    "status": "open"
+  },
+  {
+    "id": "UI-6",
+    "severity": "minor",
+    "area": "Photos, Text, Backgrounds, Product panels",
+    "title": "Many controls under 44 px in side panels",
+    "steps": "Measure panel controls per rail tab (JS sweep).",
+    "expected": "44 px on touch.",
+    "actual": "Photos 10 of 11, Text 5 of 5, Backgrounds 12 of 12, Product 7 of 14, Clip art 71 of 107 under 44 px high (measured at desktop width; some may be desktop-only sizes).",
+    "cause": "Compact Button sizes (sm, icon-sm) with no coarse-pointer enlargement.",
+    "fix": "Proposed: use the coarse-pointer minimum size PinStar already uses; confirm on a real touch device.",
+    "status": "open"
+  }
+]
