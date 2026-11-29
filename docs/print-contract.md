@@ -15,6 +15,7 @@ Nothing here is confirmed by the printer yet. `PRINT_CONTRACT.unconfirmed` is `t
 | Ideal sharpness (a note, nothing is flagged) | 300 dpi | `dpi.ideal` |
 | A picture counts as full page from | 80 percent of the page area | `fullPageAreaShare` |
 | Smallest readable text | 7 pt | `minTextPt` |
+| Smallest text in a children's book | 14 pt | `childrenMinTextPt` (test: `src/lib/print/kids-text-size.test.ts`) |
 | Spine too thin for wording below | 6 mm | `minSpineTextMm` |
 | Trim sizes | 200 x 200, 300 x 300, 150 x 150, 148 x 210 (A5 portrait), 210 x 148 (A5 landscape) mm | `trims` (rows built from `src/lib/book/trims.ts`) |
 | Page counts | Photo books 20 to 100 in steps of 10; children's books 12, 16, 24 or 32 | `trims[].pageCounts` per kind (from `PAGE_COUNTS` in trims.ts) |
@@ -50,6 +51,7 @@ Severity is `info` (good to know), `warn` (will probably look wrong) or `block` 
 | item-outside-safe | info | Clip art closer than 5 mm to the trim |
 | border-near-edge | warn | A page border closer than 5 mm to the trim |
 | text-too-small | warn | Text under 7 pt in print |
+| kids-text-too-small | warn | Text under 14 pt in a children's book (captions and text boxes). Used instead of text-too-small in that kind of book |
 | caption-clipped | warn | An estimate says the words do not fit the box |
 | empty-page | warn | A page with no photo, words or items |
 | empty-photo-space | info | A photo space left empty on a page that has other content |
@@ -81,3 +83,5 @@ With 120 photos of 4500 x 3000 px placed, no template has a block level problem 
 - Cover title, subtitle and dedication are drawn by style sheets and are not checked for position or size.
 - Photo edges that sit between 0 and 5 mm from the trim are not flagged.
 - The photo pixel size must be passed in. The editor reads it from the loaded picture (see `src/lib/photos/use-photo-sizes.ts`).
+
+The print-ready PDF (interior, cover, job ticket) reads these numbers: see `docs/print-pdf.md`.

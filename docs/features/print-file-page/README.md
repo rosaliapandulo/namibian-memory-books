@@ -21,6 +21,7 @@ Admins from the "Print file" link on each order item (`/print?order=ITEM_ID`), a
 - `src/lib/book/print-spec.ts`: trim sizes (200 and 300 mm square), bleed choices, sheet order, spine text, `PRINT_SPEC_CONFIRMED`.
 - `src/lib/book/page-extras.ts`: page numbers shared with the editor.
 - `src/components/admin/OrderDrawer.tsx`: where the admin link comes from.
+- `src/components/book/PrintFilesPanel.tsx` and `src/lib/print/pdf/*`: the "Files for the printer" panel (interior PDF, cover PDF, job ticket). See `docs/print-pdf.md`.
 - `docs/emails-and-print-files.md`: how to save the PDF.
 
 ## Data and API
@@ -32,6 +33,7 @@ Reads the order item `design_snapshot` from Supabase (admin) or the local draft 
 ## Tests
 - `src/lib/book/print-spec.test.ts`: sizes, bleed, sheet order, spine.
 - No test renders `PrintSheets` or the `/print` page itself; only the spec numbers are tested.
+- `src/components/book/print-files-panel.test.tsx`: the panel with the generator injected (draft note, progress, error, cancel, downloads).
 
 ## How to verify
 1. Open `/print` with a draft in the browser. Must be visible: a toolbar with the book title, sheet count, finished size and a Bleed select; then one sheet per page with a dashed trim line.
@@ -44,7 +46,7 @@ Reads the order item `design_snapshot` from Supabase (admin) or the local draft 
 The page is the print output: sheet size, bleed and trim marks come only from `src/lib/book/print-spec.ts`. Every page renders at once, so a 100 page book is heavy to open.
 
 ## Known limits
-- The sizes and bleed are assumed; `PRINT_SPEC_CONFIRMED` is false. No spine width table, no cover wrap, no crop marks, no embedded PDF boxes, no CMYK.
+- The sizes and bleed are assumed; `PRINT_SPEC_CONFIRMED` is false. Browser Save as PDF has no crop marks, boxes or cover wrap: use the "Files for the printer" panel for those (a draft). No CMYK.
 - Only the two square sizes are known to the print code.
 - The result depends on the browser's print engine and the visitor choosing the right print settings.
 - No check for low resolution photos.
@@ -54,3 +56,4 @@ The page is the print output: sheet size, bleed and trim marks come only from `s
 
 ## Changelog
 - 2026-11-28: folder written from the code and docs as they stand.
+- 2026-11-28: added the Files for the printer panel (D1). Save as PDF stays as a fallback. Who may use the panel in production is an owner decision.

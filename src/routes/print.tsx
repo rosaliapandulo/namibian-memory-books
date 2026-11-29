@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PrintSheets } from "@/components/book/PrintSheets";
+import { PrintFilesPanel, type PrintFilesGenerator } from "@/components/book/PrintFilesPanel";
 import { TaskOutline } from "@/components/book/TaskOutline";
 import { supabase } from "@/integrations/supabase/client";
 import { loadLocalDraft } from "@/lib/book/local-draft";
 import { migrateStudio, type StudioDesign } from "@/lib/book/studio";
-import { BLEED_OPTIONS_MM, clampBleed, DEFAULT_BLEED_MM, printSequence, sheetSize } from "@/lib/book/print-spec";
+import { BLEED_OPTIONS_MM, clampBleed, DEFAULT_BLEED_MM, PRINT_SPEC_CONFIRMED, printSequence, sheetSize } from "@/lib/book/print-spec";
 import type { RenderImage } from "@/lib/book/types";
+import { PRINT_CONTRACT } from "@/lib/print/contract";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { BTN_FLAT, PAGE_NARROW, PAGE_PAD } from "@/components/site/layout";
 
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/print")({
   component: PrintPage,
 });
 
-type Loaded = { title: string; design: StudioDesign; images: Record<string, RenderImage> };
+type Loaded = { bookId: string; title: string; design: StudioDesign; images: Record<string, RenderImage> };
 
 /** Size of a stored photo, falling back to a square when the browser cannot read it. */
 async function imageSize(blob: Blob): Promise<{ width: number; height: number }> {
@@ -46,7 +48,7 @@ async function loadFromDraft(urls: string[]): Promise<Loaded> {
     urls.push(url);
     images[p.id] = { id: p.id, url, ...(await imageSize(p.file)) };
   }
-  return { title: design.front.title || draft.title || "Untitled book", design, images };
+  return { bookId: draft.draftId ?? "local-draft", title: design.front.title || draft.title || "Untitled book", design, images };
 }
 
 /** An ordered book: the design snapshot and signed links to its original photos (administrators or the owner). */
@@ -63,7 +65,17 @@ async function loadFromOrder(orderItemId: string): Promise<Loaded> {
     if (url) images[r.id] = { id: r.id, url, width: r.width ?? 1024, height: r.height ?? 1024 };
   });
   const design = migrateStudio({ studio: item.design_snapshot as unknown as StudioDesign, title: item.title, order: [], layouts: [] } as never);
-  return { title: item.title, design, images };
+  return { bookId: `order-${orderItemId.slice(0, 8)}`, title: item.title, design, images };
+}
+
+/** The "Files for the printer" panel. The PDF code is loaded only when the files are made, so the print page opens as fast as before. */
+function PrintFilesSection({ loaded, bleed }: { loaded: Loaded; bleed: number }) {
+  const sizes = useMemo(() => Object.fromEntries(Object.values(loaded.images).map((i) => [i.id, { width: i.width, height: i.height }])), [loaded.images]);
+  const generate = useCallback<PrintFilesGenerator>(async ({ onProgress, signal }) => {
+    const [{ generatePrintFiles }, { createDomRasterizer }] = await Promise.all([import("@/lib/print/pdf/generate"), import("@/lib/print/pdf/rasterize")]);
+    return generatePrintFiles({ bookId: loaded.bookId, title: loaded.title, design: loaded.design, images: sizes, bleedMm: bleed, rasterizer: createDomRasterizer(), onProgress, signal });
+  }, [loaded.bookId, loaded.title, loaded.design, sizes, bleed]);
+  return <PrintFilesPanel design={loaded.design} images={sizes} bleedMm={bleed} unconfirmed={PRINT_CONTRACT.unconfirmed || !PRINT_SPEC_CONFIRMED} generate={generate} />;
 }
 
 function PrintPage() {
@@ -109,6 +121,7 @@ function PrintPage() {
         <p className="mx-auto mt-2 max-w-5xl text-sm text-muted-foreground">In the print window choose &quot;Save as PDF&quot;, margins &quot;None&quot;, scale 100% and turn on &quot;Background graphics&quot;. Sizes and bleed follow an assumed specification until the print partner confirms its own. The dashed red line (on screen only) marks the trim.</p>
         <TaskOutline id="print-file" auto={false} current={1} className="mx-auto mt-1 block max-w-5xl" />
       </div>
+      <div className="print-toolbar px-4 pt-4"><PrintFilesSection loaded={state} bleed={bleed} /></div>
       <div className="p-4"><PrintSheets design={state.design} images={state.images} bleedMm={bleed} showGuides /></div>
     </div>
   );
