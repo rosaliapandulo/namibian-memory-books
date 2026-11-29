@@ -1,5 +1,6 @@
 import type { StudioDesign } from "./studio";
 import { StorageFullError, isQuotaError } from "./storage-quota";
+import { narrationAudioIds } from "@/lib/narration/data";
 
 // Browser-only draft storage (IndexedDB). Nothing here is uploaded to the cloud.
 export type PageLayout = 1 | 2 | 3;
@@ -38,7 +39,7 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-const DB = "memory-books", STORE = "drafts", PHOTOS = "photos", KEY = "current", SAVED = "saved:";
+const DB = "memory-books", STORE = "drafts", PHOTOS = "photos", AUDIO = "narration", KEY = "current", SAVED = "saved:";
 
 // Draft store v2: the draft record holds only small JSON (design, title, photo ids and names).
 // Each original photo Blob is written once into the `photos` store and deleted when removed,
@@ -65,11 +66,13 @@ export function joinDraft(record: StoredDraftRecord, blobs: Map<string, Blob>): 
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 2);
+    const req = indexedDB.open(DB, 3);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
       if (!db.objectStoreNames.contains(PHOTOS)) db.createObjectStore(PHOTOS);
+      // v3: recorded read-aloud narration, one Blob per recording. Older drafts open unchanged.
+      if (!db.objectStoreNames.contains(AUDIO)) db.createObjectStore(AUDIO);
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -126,6 +129,8 @@ export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
   // Migration from v1: blobs were inside the record. Re-save once in the split format.
   // Best effort: a full device must not stop an already-readable draft from opening.
   if (record.photos.some((p) => p.file)) await saveLocalDraft(draft).catch(() => {});
+  // Recordings no book uses any more (a deleted or replaced page recording) are cleared when the app opens.
+  void pruneUnusedAudio().catch(() => {});
   return draft;
 }
 
@@ -148,6 +153,11 @@ export function summarizeDraft(r: StoredDraftRecord, active: boolean): DraftSumm
     fromAccount: !!r.cloudProjectId,
     active,
   };
+}
+
+/** Every narration audio id used by these draft records. */
+export function referencedAudioIds(records: StoredDraftRecord[]): Set<string> {
+  return new Set(records.flatMap((r) => narrationAudioIds(r.studio?.narration)));
 }
 
 /** Every photo id used by these draft records. */
@@ -222,7 +232,7 @@ export async function openSavedDraft(id: string): Promise<StoredDraft | undefine
 /** Removes a saved book, and the photos nothing else uses. */
 export async function deleteSavedDraft(id: string): Promise<void> {
   const db = await open();
-  const tx = db.transaction([STORE, PHOTOS], "readwrite");
+  const tx = db.transaction([STORE, PHOTOS, AUDIO], "readwrite");
   const finished = done(tx, db);
   const store = tx.objectStore(STORE);
   store.delete(SAVED + id);
@@ -231,8 +241,59 @@ export async function deleteSavedDraft(id: string): Promise<void> {
   const photoStore = tx.objectStore(PHOTOS);
   const keys = (await req(photoStore.getAllKeys())).map(String);
   for (const k of keys) if (!keep.has(k)) photoStore.delete(k);
+  // The narration of the removed book goes with it, unless another book still uses the same recording.
+  const keepAudio = referencedAudioIds([...(current ? [current] : []), ...(await savedRecords(store)).filter((r) => r.draftId !== id)]);
+  const audioStore = tx.objectStore(AUDIO);
+  for (const k of (await req(audioStore.getAllKeys())).map(String)) if (!keepAudio.has(k)) audioStore.delete(k);
   await finished;
   storedPhotoIds = new Set(keys.filter((k) => keep.has(k)));
+}
+
+// ---- Read-aloud narration audio (B3) ----
+// One Blob per page recording, written once when it is recorded and never rewritten by autosave.
+// The design only holds the id (StudioDesign.narration). The audio never leaves this browser.
+
+/** Stores a recording. A full device gives the usual StorageFullError. */
+export async function saveNarrationAudio(audioId: string, blob: Blob): Promise<void> {
+  const db = await open();
+  const tx = db.transaction([AUDIO], "readwrite");
+  const finished = done(tx, db);
+  tx.objectStore(AUDIO).put(blob, audioId);
+  await finished;
+}
+
+export async function loadNarrationAudio(audioId: string): Promise<Blob | undefined> {
+  const db = await open();
+  const tx = db.transaction([AUDIO], "readonly");
+  const finished = done(tx, db);
+  const blob = (await req(tx.objectStore(AUDIO).get(audioId))) as Blob | undefined;
+  await finished;
+  return blob;
+}
+
+/** Ids of every stored recording (used by tests and clean-up). */
+export async function listNarrationAudioIds(): Promise<string[]> {
+  const db = await open();
+  const tx = db.transaction([AUDIO], "readonly");
+  const finished = done(tx, db);
+  const keys = (await req(tx.objectStore(AUDIO).getAllKeys())).map(String);
+  await finished;
+  return keys;
+}
+
+/** Removes recordings that no saved book refers to. */
+export async function pruneUnusedAudio(): Promise<number> {
+  const db = await open();
+  const tx = db.transaction([STORE, AUDIO], "readwrite");
+  const finished = done(tx, db);
+  const store = tx.objectStore(STORE);
+  const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
+  const keep = referencedAudioIds([...(current ? [current] : []), ...(await savedRecords(store))]);
+  const audioStore = tx.objectStore(AUDIO);
+  let removed = 0;
+  for (const k of (await req(audioStore.getAllKeys())).map(String)) if (!keep.has(k)) { audioStore.delete(k); removed++; }
+  await finished;
+  return removed;
 }
 
 export async function renameSavedDraft(id: string, title: string): Promise<void> {

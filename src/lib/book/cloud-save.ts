@@ -9,6 +9,7 @@ import { TRIMS, type BookKind } from "./trims";
 import { PHOTO_BUCKET, uploadPhoto } from "@/lib/photos";
 import { saveLocalDraft, startNewDraft, type StoredPhoto } from "./local-draft";
 import { studioUsedImageIds, type StudioDesign } from "./studio";
+import { withoutNarration } from "@/lib/narration/data";
 
 /** Every page shape the editor can lay out (the trims in trims.ts). The A4 sizes in the catalogue are not among them yet. */
 export const STUDIO_ORDER_SIZES: SizeId[] = TRIMS.map((t) => t.id);
@@ -68,7 +69,8 @@ export async function saveDesignToAccount(args: {
     size: options.size,
     cover_type: options.cover,
     page_count: options.pages,
-    design: design as unknown as Json,
+    // The recordings stay in this browser: only the design itself is sent.
+    design: withoutNarration(design) as unknown as Json,
   };
 
   let projectId: string | null = null;
