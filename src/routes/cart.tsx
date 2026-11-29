@@ -38,9 +38,9 @@ import { kindForPages } from "@/lib/book/trims";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Cart — Namibian Memory Books" },
+      { title: "Cart | Namibian Memory Books" },
       { name: "description", content: "Your photo-book shopping cart." },
-      { property: "og:title", content: "Cart — Namibian Memory Books" },
+      { property: "og:title", content: "Cart | Namibian Memory Books" },
       { property: "og:description", content: "Your photo-book shopping cart." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

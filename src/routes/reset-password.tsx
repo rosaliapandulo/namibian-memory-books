@@ -11,9 +11,9 @@ export const Route = createFileRoute("/reset-password")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Choose a new password — Namibian Memory Books" },
+      { title: "Choose a new password | Namibian Memory Books" },
       { name: "description", content: "Set a new password for your Namibian Memory Books account." },
-      { property: "og:title", content: "Reset password — Namibian Memory Books" },
+      { property: "og:title", content: "Reset password | Namibian Memory Books" },
       { property: "og:description", content: "Set a new password for your account." },
       { name: "robots", content: "noindex" },
     ],

@@ -21,7 +21,7 @@ const PILL: Record<Tone, string> = {
   info: "border-primary/40 bg-primary/10 text-primary-deep",
   good: "border-success/50 bg-success/10 text-success",
   off: "border-border bg-muted text-muted-foreground",
-  wait: "border-warning bg-warning/25 text-warning-foreground",
+  wait: "border-warning bg-warning/25 text-warning-foreground dark:text-warning",
   bad: "border-destructive/50 bg-destructive/10 text-destructive",
 };
 const DOT: Record<Tone, string> = { good: "bg-success", off: "bg-muted-foreground", wait: "bg-warning-foreground", bad: "bg-destructive", info: "bg-primary" };

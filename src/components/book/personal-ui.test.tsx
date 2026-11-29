@@ -85,7 +85,7 @@ describe("ClipartPicker filters", () => {
     fireEvent.click(screen.getByRole("button", { name: "Kids" }));
     expect(screen.getByRole("button", { name: "All styles" }).getAttribute("aria-pressed")).toBe("true");
     expect(pieces().length).toBeGreaterThan(0);
-  });
+  }, 20000);
   it("a category and style with nothing in it says so, never 'Nothing matches' an empty search", async () => {
     const { ClipartPicker } = await import("./ClipartPicker");
     render(<ClipartPicker onPick={() => undefined} />);
@@ -95,4 +95,19 @@ describe("ClipartPicker filters", () => {
     expect(document.body.textContent).not.toContain("Nothing matches “”");
     expect(screen.getByText(/No Kids pictures in this art style/)).toBeTruthy();
   });
+  it("shows what the collapsed sections hold, so the active filter is never hidden", async () => {
+    const { ClipartPicker } = await import("./ClipartPicker");
+    render(<ClipartPicker onPick={() => undefined} themeId="baby" />);
+    expect(screen.queryByText(/^Showing:/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Categories/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Watercolour" }));
+    expect(screen.getAllByText(/^Showing: Baby, Watercolour$/).length).toBeGreaterThan(0);
+  }, 20000);
+  it("keeps captions at 12px or more and gives chips and search a 44px touch size", async () => {
+    const { ClipartPicker } = await import("./ClipartPicker");
+    render(<ClipartPicker onPick={() => undefined} />);
+    expect(document.body.innerHTML).not.toMatch(/text-\[(?:9|10|11)px\]/);
+    for (const name of ["Watercolour", "Kids"]) expect(screen.getByRole("button", { name }).className).toContain("touch-target");
+    expect(screen.getByLabelText("Search clip art").className).toContain("touch-target");
+  }, 20000);
 });

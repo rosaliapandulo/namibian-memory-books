@@ -23,9 +23,9 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Sign in — Namibian Memory Books" },
+      { title: "Sign in | Namibian Memory Books" },
       { name: "description", content: "Sign in or create an account to design and order your photo book." },
-      { property: "og:title", content: "Sign in — Namibian Memory Books" },
+      { property: "og:title", content: "Sign in | Namibian Memory Books" },
       { property: "og:description", content: "Your photo book projects, saved securely." },
       { name: "robots", content: "noindex" },
     ],

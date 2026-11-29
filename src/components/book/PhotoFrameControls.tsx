@@ -21,6 +21,6 @@ export function PhotoFrameControls({ frame, onChange, onReset }: { frame: PhotoF
       <Button size="sm" variant="outline" onClick={() => patch({ layer: Math.max(0, (frame.layer ?? 0) - 1) })}><ArrowDown />Photo backward</Button>
       <Button size="sm" variant="outline" onClick={onReset}><RotateCcw />Reset photo</Button>
     </div>
-    {photoOutsideSafeArea(frame) && <p role="alert" className="text-xs text-warning-foreground">Photo crosses the 5% safety guide; keep faces and important details away from the page edge. Printer-specific bleed is not configured.</p>}
+    {photoOutsideSafeArea(frame) && <p role="alert" className="text-xs text-warning-foreground dark:text-warning">Photo crosses the 5% safety guide; keep faces and important details away from the page edge. Printer-specific bleed is not configured.</p>}
   </div>;
 }

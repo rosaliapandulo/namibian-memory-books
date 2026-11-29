@@ -204,6 +204,7 @@
   color-scheme: dark;
   --background: #1E1815;
   --foreground: #F3EBDD;
+  --studio-canvas: oklch(0.24 0.012 55);
   --paper: #2A221D;
   --card: #2A221D;
   --card-foreground: #F3EBDD;
@@ -345,10 +346,11 @@
 /* Local photo-book studio. These styles do not change the storefront. */
 .studio { letter-spacing: 0; }
 .studio h1, .studio h2, .studio h3 { letter-spacing: 0; }
-.studio-workspace { display: grid; grid-template-columns: 76px 300px minmax(0, 1fr); min-height: 660px; }
+.studio-workspace { display: grid; grid-template-columns: 4.75rem 300px minmax(0, 1fr); min-height: 660px; }
 .studio-rail { display: flex; flex-direction: column; gap: 2px; padding: 8px 6px; background: var(--card); border-right: 1px solid var(--border); }
 .studio-rail-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px; border-radius: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); transition: background-color .15s, color .15s; }
 .studio-rail-btn svg { width: 20px; height: 20px; }
+.studio-rail-btn span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .studio-rail-btn:hover { background: var(--secondary); color: var(--foreground); }
 .studio-rail-btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 .studio-properties { max-height: 860px; overflow-y: auto; }
@@ -422,7 +424,7 @@
 .studio-book-3d::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 2px; height: 22px; background: radial-gradient(ellipse at center, color-mix(in oklab, var(--studio-dark) 32%, transparent), transparent 68%); filter: blur(5px); pointer-events: none; }
 .studio-preview-stage { width: min(100%, 920px); margin-inline: auto; }
 @media (max-width: 1100px) {
-  .studio-workspace { grid-template-columns: 68px 260px minmax(0, 1fr); }
+  .studio-workspace { grid-template-columns: 4.25rem 260px minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .studio-workspace { grid-template-columns: minmax(0, 1fr); min-height: auto; }
@@ -683,4 +685,10 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
 [data-frame-line][data-reading] {
   background-color: rgba(242, 193, 78, 0.7);
   border-radius: 0.2em;
+}
+
+/* Shared touch size: chips, search boxes and small panel controls reach 44px on touch screens only, so desktop layouts stay compact. */
+@media (pointer: coarse) {
+  .touch-target { min-height: 44px; }
+  .studio-properties :is(select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"], [type="hidden"])) { min-height: 44px; }
 }

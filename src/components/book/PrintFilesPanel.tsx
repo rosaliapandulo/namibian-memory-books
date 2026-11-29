@@ -85,7 +85,7 @@ export function PrintFilesPanel({ design, images, bleedMm, unconfirmed, generate
     <section aria-labelledby="print-files-title" data-print-files-panel className="mx-auto mt-3 max-w-5xl rounded-[4px] border border-border bg-card p-4">
       <h2 id="print-files-title" className="font-display text-xl">Files for the printer</h2>
       {unconfirmed && (
-        <p role="note" data-print-draft className="mt-2 flex items-start gap-2 text-sm text-warning-foreground">
+        <p role="note" data-print-draft className="mt-2 flex items-start gap-2 text-sm text-warning-foreground dark:text-warning">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span><strong>Draft for the printer.</strong> The printer has not confirmed the sizes, the bleed, the paper or the spine yet, so these numbers are assumed. Every page carries a line outside the trim that says so.</span>
         </p>

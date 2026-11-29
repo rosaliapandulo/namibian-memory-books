@@ -95,6 +95,8 @@ const PAIRS: Pair[] = [
   ["gold-soft-foreground", "gold-soft", 4.5, "badge text"],
   ["accent-on-ink", "ink", 4.5, "accent word on dark overlays"],
   ["ink-foreground", "ink", 7, "text on ink surfaces"],
+  ["foreground", "studio-canvas", 7, "editor section tabs on the desk"],
+  ["muted-foreground", "studio-canvas", 4.5, "editor captions on the desk"],
 ];
 
 describe.each([
@@ -138,6 +140,8 @@ const HIGH_PAIRS: Pair[] = [
   ["input", "card", 3, "field border on cards"],
   ["border", "background", 3, "dividers and card edges"],
   ["border", "card", 3, "card edges"],
+  ["foreground", "studio-canvas", 7, "editor section tabs on the desk"],
+  ["muted-foreground", "studio-canvas", 7, "editor captions on the desk"],
 ];
 
 describe.each([
@@ -156,5 +160,25 @@ describe("token set", () => {
   it("keeps the teal ring and exposes teal", () => {
     expect(light["ring"]).toBe(light["teal"]);
     expect(dark["ring"]).toBe(dark["teal"]);
+  });
+});
+
+describe("editor rail grows with the text size", () => {
+  it("sizes the rail column in rem so a long label such as Backgrounds is not clipped at 130 percent text", () => {
+    expect(css).toMatch(/\.studio-workspace \{ display: grid; grid-template-columns: 4\.75rem /);
+    expect(css).toMatch(/\.studio-rail-btn span \{[^}]*overflow-wrap: anywhere/);
+  });
+});
+
+describe("warning text on the dark page", () => {
+  it("the warning colour itself reads on the dark page and on a tinted pill, because dark mode uses it for warning text", () => {
+    expect(ratio(dark["warning"] as string, dark["background"] as string)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(dark["warning"] as string, dark["card"] as string)).toBeGreaterThanOrEqual(4.5);
+  });
+  it("source: every plain warning text class has a dark variant", () => {
+    for (const f of ["components/admin/admin-ui.tsx", "components/admin/AdminShell.tsx", "components/book/PhotoFrameControls.tsx", "components/book/PrintFilesPanel.tsx", "routes/print.tsx"]) {
+      const text = readFileSync(path.resolve(__dirname, f), "utf8");
+      expect(text.match(/text-warning-foreground(?! dark:text-warning)/g) ?? []).toEqual([]);
+    }
   });
 });

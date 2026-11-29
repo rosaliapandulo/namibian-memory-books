@@ -21,9 +21,9 @@ const SuggestionsPanel = lazy(() => import("@/components/admin/SuggestionsPanel"
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Administration — Namibian Memory Books" },
+      { title: "Administration | Namibian Memory Books" },
       { name: "description", content: "Photo-book administration." },
-      { property: "og:title", content: "Administration — Namibian Memory Books" },
+      { property: "og:title", content: "Administration | Namibian Memory Books" },
       { property: "og:description", content: "Photo-book administration." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

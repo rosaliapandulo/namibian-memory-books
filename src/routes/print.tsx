@@ -117,7 +117,7 @@ function PrintPage() {
           <Button className={BTN_FLAT} onClick={() => window.print()}><Printer />Print / Save as PDF</Button>
         </div>
         {state.design.pages.some((pg) => pg.spread?.items.length) && <p role="note" className="mx-auto mt-2 max-w-5xl text-sm text-muted-foreground">This book has pictures across the fold. Each half stops exactly at the fold and gets bleed on the outer edges only. Tell the printer to use a layflat binding: with a glued spine, a few millimetres next to the fold disappear into the spine.</p>}
-        {emptySpaces > 0 && <p role="status" className="mx-auto mt-2 max-w-5xl text-sm text-warning-foreground">{emptySpaces} empty photo {emptySpaces === 1 ? "space" : "spaces"} will print as plain paper{blankPages > 0 ? `, including ${blankPages} blank ${blankPages === 1 ? "page" : "pages"}` : ""}.</p>}
+        {emptySpaces > 0 && <p role="status" className="mx-auto mt-2 max-w-5xl text-sm text-warning-foreground dark:text-warning">{emptySpaces} empty photo {emptySpaces === 1 ? "space" : "spaces"} will print as plain paper{blankPages > 0 ? `, including ${blankPages} blank ${blankPages === 1 ? "page" : "pages"}` : ""}.</p>}
         <p className="mx-auto mt-2 max-w-5xl text-sm text-muted-foreground">In the print window choose &quot;Save as PDF&quot;, margins &quot;None&quot;, scale 100% and turn on &quot;Background graphics&quot;. Sizes and bleed follow an assumed specification until the print partner confirms its own. The dashed red line (on screen only) marks the trim.</p>
         <TaskOutline id="print-file" auto={false} current={1} className="mx-auto mt-1 block max-w-5xl" />
       </div>

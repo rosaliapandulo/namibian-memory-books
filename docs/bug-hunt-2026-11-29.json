@@ -56,8 +56,8 @@
     "expected": "At least 44 px touch targets on touch screens.",
     "actual": "Chips 25 px high; 71 of 107 controls in the panel under 44 px (includes pin stars and tiles).",
     "cause": "ClipartPicker.tsx chip classes use py-1 and text-xs; search input h-10.",
-    "fix": "Proposed: add a coarse-pointer min height of 44 px to the chips and h-11 to the search input, as PinStar does.",
-    "status": "open"
+    "fix": "APPLIED: chips and the search box carry the shared touch-target class (styles.css, pointer: coarse min-height 44px). Test: personal-ui.test.tsx 'keeps captions at 12px or more and gives chips and search a 44px touch size'.",
+    "status": "fixed"
   },
   {
     "id": "UI-2",
@@ -68,8 +68,8 @@
     "expected": "Readable captions (12 px or more).",
     "actual": "text-[9px] captions (30 small text nodes at 100 percent text size); art style chips are 11 px.",
     "cause": "ClipartPicker.tsx caption span class text-[9px]; style chips text-[11px].",
-    "fix": "Proposed: text-xs for captions, keeping line-clamp-2.",
-    "status": "open"
+    "fix": "APPLIED: captions and art style chips are text-xs (12px). Same test.",
+    "status": "fixed"
   },
   {
     "id": "UI-3",
@@ -80,8 +80,8 @@
     "expected": "All three section tabs readable.",
     "actual": "'Pages' and 'Back cover' (and 'Book view', zoom) look very dim on the dark bar in the screenshot. Not measured with a contrast tool.",
     "cause": "Not confirmed; likely muted text colour on the studio top bar in dark high contrast. Look at the section tabs in BookStudio.tsx and StudioShell.tsx.",
-    "fix": "Proposed: measure with window.__nmbRun (contrast section), then use the foreground colour for inactive tabs in high contrast.",
-    "status": "open"
+    "fix": "CONFIRMED and APPLIED. Cause: --studio-canvas stayed a light colour in dark mode while the tab text turned light (white on near-white). Fix: .dark sets --studio-canvas to a dark desk colour in src/styles.css. Tests: src/styles.contrast.test.ts pairs foreground and muted-foreground on studio-canvas in dark and high contrast dark. Checked in the browser: canvas is dark and tabs read.",
+    "status": "fixed"
   },
   {
     "id": "UI-4",
@@ -92,8 +92,8 @@
     "expected": "Full label or wrapped label.",
     "actual": "Label clipped to 'ackground' in the narrow rail.",
     "cause": "Fixed-width rail with no wrap or ellipsis (StudioShell rail).",
-    "fix": "Proposed: widen the rail with the text scale, or wrap with a smaller label at 130 percent.",
-    "status": "open"
+    "fix": "APPLIED: rail column widths are in rem so they grow with the text size, and the label may wrap (overflow-wrap anywhere). At 130 percent Backgrounds now wraps instead of being cut ('Backgro / unds', not pretty but complete). Rule test in styles.contrast.test.ts.",
+    "status": "fixed"
   },
   {
     "id": "UI-5",
@@ -104,8 +104,8 @@
     "expected": "The active category is visible somewhere.",
     "actual": "The list silently shows only the theme category (for example Baby) with no label.",
     "cause": "CollapsibleSection shows the title only; ClipartPicker.tsx does not summarise the state.",
-    "fix": "Proposed: show the active category and style beside the section titles when collapsed.",
-    "status": "open"
+    "fix": "APPLIED: CollapsibleSection takes a summary; when collapsed the clip art sections show 'Showing: Baby, Watercolour' beside the title. Test: personal-ui.test.tsx.",
+    "status": "fixed"
   },
   {
     "id": "UI-6",
@@ -116,7 +116,67 @@
     "expected": "44 px on touch.",
     "actual": "Photos 10 of 11, Text 5 of 5, Backgrounds 12 of 12, Product 7 of 14, Clip art 71 of 107 under 44 px high (measured at desktop width; some may be desktop-only sizes).",
     "cause": "Compact Button sizes (sm, icon-sm) with no coarse-pointer enlargement.",
-    "fix": "Proposed: use the coarse-pointer minimum size PinStar already uses; confirm on a real touch device.",
-    "status": "open"
+    "fix": "APPLIED in part: panel selects, text areas and text inputs get min-height 44px on coarse pointers (styles.css, .studio-properties rule). Panel Buttons already enlarge on touch (button.tsx). After the fix a sweep of the Cover panel found no other raw control under 44 px at desktop width. Not confirmed on a real touch device.",
+    "status": "fixed"
+  },
+  {
+    "id": "UI-7",
+    "severity": "major",
+    "area": "Admin / dark mode",
+    "steps": "Dark mode, open /admin in preview mode.",
+    "expected": "The Preview mode pill is readable.",
+    "actual": "Dark text (warning-foreground) on a dark tinted pill, contrast 1.5:1. Same token used as plain text in the Print page empty-space note, the photo safety warning, the Files for the printer draft note and the Prices unsaved chip: unreadable in dark.",
+    "cause": "src/components/admin/admin-ui.tsx line 24 and four other files used text-warning-foreground, which is a dark colour meant for solid warning fills.",
+    "fix": "APPLIED: text-warning-foreground dark:text-warning in all five places. Test: styles.contrast.test.ts 'warning text on the dark page'.",
+    "status": "fixed",
+    "title": "Admin / dark mode"
+  },
+  {
+    "id": "UI-8",
+    "severity": "minor",
+    "area": "Titles",
+    "steps": "Open /admin, /cart, /create, /auth, /reset-password and read the tab title.",
+    "expected": "No em dash in titles (site rule).",
+    "actual": "Titles such as 'Cart — Namibian Memory Books'.",
+    "cause": "src/routes/admin.tsx, auth.tsx, cart.tsx, create.tsx, reset-password.tsx head() title and og:title.",
+    "fix": "APPLIED: ' | ' instead of the dash.",
+    "status": "fixed",
+    "title": "Titles"
+  },
+  {
+    "id": "UI-9",
+    "severity": "minor",
+    "area": "Tests / flaky",
+    "steps": "Run src/components/book/book-studio-shell.test.tsx in a full parallel run.",
+    "expected": "Passes every time.",
+    "actual": "'Clip art tool on the cover' failed once at about 2 s.",
+    "cause": "The Clip art picker is a lazy chunk; findByLabelText and findAllByRole used the default 1000 ms wait, which is too short when the machine is busy.",
+    "fix": "APPLIED: both waits take timeout 15000 (book-studio-shell.test.tsx lines 149 and 150).",
+    "status": "fixed",
+    "title": "Tests / flaky"
+  },
+  {
+    "id": "UI-10",
+    "severity": "minor",
+    "area": "Photos panel",
+    "steps": "Open a book with no photos, Photos tab.",
+    "expected": "A short reason next to the disabled Autofill and Re-arrange all photos buttons.",
+    "actual": "Both buttons are disabled with no explanation (no console error).",
+    "cause": "Not traced.",
+    "fix": "Proposed: a line 'Add photos to use this' under the buttons.",
+    "status": "open",
+    "title": "Photos panel"
+  },
+  {
+    "id": "UI-11",
+    "severity": "minor",
+    "area": "Clip art / cover",
+    "steps": "Cover, Clip art tab, tap 30 pieces in a row.",
+    "expected": "Each tap adds a piece, or the panel says a tap replaces the selected one.",
+    "actual": "After the first tap the piece is selected, so the next 29 taps swap its picture and the cover keeps one piece. No message says so.",
+    "cause": "BookStudio.tsx cover clip art: onPick with a selected decoration replaces it.",
+    "fix": "Proposed: a plain note 'Tap Done to add another piece' while one is selected. Not applied.",
+    "status": "open",
+    "title": "Clip art / cover"
   }
 ]

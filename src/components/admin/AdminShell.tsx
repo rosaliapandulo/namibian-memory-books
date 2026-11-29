@@ -75,7 +75,7 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden />
                     {l}
-                    {id === "prices" && pricesDirty && <span className="rounded-[4px] border border-warning bg-warning/25 px-1.5 text-xs text-warning-foreground">Unsaved</span>}
+                    {id === "prices" && pricesDirty && <span className="rounded-[4px] border border-warning bg-warning/25 px-1.5 text-xs text-warning-foreground dark:text-warning">Unsaved</span>}
                   </a>
                 </li>
               );
