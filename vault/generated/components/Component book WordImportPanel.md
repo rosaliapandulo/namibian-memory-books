@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/WordImportPanel.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/WordImportPanel.tsx`
 - Folder: [[Components book]]
-- Size: 138 lines
+- Size: 150 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -27,9 +27,11 @@ generated: true
 ### Components
 - [[Components ui]]
 - [[Component book TaskOutline]]
+- [[Component book BookTextBlock]]
 
 ### Lib modules
 - [[Lib book studio]]
+- [[Lib import footnotes]]
 - [[Lib import docx]]
 - [[Lib import to-book]]
 - [[Lib typography book-flow]]

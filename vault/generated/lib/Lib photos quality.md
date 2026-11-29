@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/photos]
 path: src/lib/photos/quality.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

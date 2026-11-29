@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, index]
 path: src/routes/
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -16,12 +16,12 @@ TanStack Start file-based routes in `src/routes/` (26 pages). The tree file `rou
 | --- | --- | --- | --- |
 | `(root layout)` | [[Route root]] | Page titled "Namibian Memory Books - Personalised photo books, printed in Namibia". | 0 |
 | `/` | [[Route index]] | Page titled "Namibian Memory Books / Personalised photo books, printed in Namibia". | 1 |
-| `/admin` | [[Route admin]] | Page titled "Administration - Namibian Memory Books". | 0 |
-| `/auth` | [[Route auth]] | Page titled "Sign in - Namibian Memory Books". | 0 |
+| `/admin` | [[Route admin]] | Page titled "Administration / Namibian Memory Books". | 0 |
+| `/auth` | [[Route auth]] | Page titled "Sign in / Namibian Memory Books". | 0 |
 | `/books` | [[Route books]] | Page titled "My books / Namibian Memory Books". | 0 |
-| `/cart` | [[Route cart]] | Page titled "Cart - Namibian Memory Books". | 0 |
+| `/cart` | [[Route cart]] | Page titled "Cart / Namibian Memory Books". | 0 |
 | `/contact` | [[Route contact]] | Page titled "Contact us / Namibian Memory Books". | 0 |
-| `/create` | [[Route create]] | Page titled "Start your book - Namibian Memory Books". | 0 |
+| `/create` | [[Route create]] | Page titled "Start your book / Namibian Memory Books". | 0 |
 | `/delivery` | [[Route delivery]] | Page titled "Delivery & order dates / Namibian Memory Books". | 0 |
 | `/faq` | [[Route faq]] | Page titled "Questions & answers / Namibian Memory Books". | 0 |
 | `/how-it-works` | [[Route how-it-works]] | Page titled "How it works / Namibian Memory Books photo books". | 0 |
@@ -33,7 +33,7 @@ TanStack Start file-based routes in `src/routes/` (26 pages). The tree file `rou
 | `/print` | [[Route print]] | Page titled "Print file / Namibian Memory Books". | 0 |
 | `/privacy` | [[Route privacy]] | Page titled "What we collect". | 0 |
 | `/product/:slug` | [[Route product slug]] | Page titled "${loaderData?.product.name ?? ". | 0 |
-| `/reset-password` | [[Route reset-password]] | Page titled "Choose a new password - Namibian Memory Books". | 0 |
+| `/reset-password` | [[Route reset-password]] | Page titled "Choose a new password / Namibian Memory Books". | 0 |
 | `/returns` | [[Route returns]] | Page titled "Before your book goes to print". | 0 |
 | `/sample-book` | [[Route sample-book]] | Page titled "Sample book review / Namibian Memory Books". | 0 |
 | `/shop` | [[Route shop]] | Page titled "Shop photo books / Namibian Memory Books". | 0 |

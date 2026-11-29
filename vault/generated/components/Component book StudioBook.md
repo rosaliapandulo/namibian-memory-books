@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/StudioBook.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/StudioBook.tsx`
 - Folder: [[Components book]]
-- Size: 248 lines
+- Size: 252 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -39,6 +39,7 @@ generated: true
 - [[Component book PhotoElement]]
 - [[Component book NamibiaClipart]]
 - [[Component book FlowedFrame]]
+- [[Component book TextBackdrop]]
 
 ### Lib modules
 - [[Lib book types]]
@@ -47,6 +48,7 @@ generated: true
 - [[Lib book readable-colour]]
 - [[Lib utils]]
 - [[Lib book snap]]
+- [[Lib book text-panel]]
 - [[Lib typography book-flow]]
 - [[Lib typography hyphenate]]
 - [[Lib typography smart]]
@@ -70,6 +72,7 @@ Packages: `react`, `lucide-react`
 
 ## Tests
 
+- [[Test components book kids-text-render]]
 - [[Test components book page-text-box]]
 - [[Test components book sample-book-render]]
 - [[Test components book spread-render]]

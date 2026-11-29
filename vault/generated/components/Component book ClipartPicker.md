@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/ClipartPicker.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/ClipartPicker.tsx`
 - Folder: [[Components book]]
-- Size: 78 lines
+- Size: 80 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -51,6 +51,6 @@ Packages: `react`
 
 ## Tests
 
-- none mapped (no test file named after it or importing it)
+- [[Test components book personal-ui]]
 
 Back to [[Components book]] and [[Components index]].

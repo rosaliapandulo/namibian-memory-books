@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/PrintSheets.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -47,6 +47,7 @@ generated: true
 
 ## Tests
 
+- [[Test components book kids-text-render]]
 - [[Test components book spread-render]]
 - [[Test components book text-frame-render]]
 

@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/BookStudio.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/BookStudio.tsx`
 - Folder: [[Components book]]
-- Size: 805 lines
+- Size: 808 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -41,6 +41,8 @@ generated: true
 - [[Component book SpreadEditor]]
 - [[Component book useBookFlow]]
 - [[Component book MagazineSection]]
+- [[Component book KidsSection]]
+- [[Component book NarrationSection]]
 - [[Component book WordImportPanel]]
 - [[Component book ArrangePanel]]
 - [[Component book EditorSkeleton]]

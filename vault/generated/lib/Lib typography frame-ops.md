@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/typography]
 path: src/lib/typography/frame-ops.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -44,7 +44,6 @@ generated: true
 
 ### Other modules
 - [[Component book MagazineSection]]
-- [[Lib import to-book]]
 
 ## Tests
 

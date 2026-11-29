@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/useBookFlow.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -45,10 +45,12 @@ Packages: `react`
 - [[Component book BookStudio]]
 - [[Component book FlipBook]]
 - [[Component book PrintSheets]]
+- [[Component book ReadToMe]]
 - [[Component book ReorganizePages]]
 
 ## Tests
 
+- [[Test components book kids-text-render]]
 - [[Test components book text-frame-render]]
 
 Back to [[Components book]] and [[Components index]].

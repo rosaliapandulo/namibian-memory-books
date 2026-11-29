@@ -4,13 +4,13 @@ area: tests
 status: generated
 tags: [area/tests, index]
 path: "src/**/*.test.ts(x)"
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
 # Tests map
 
-Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to what they test. 164 test files, about 1182 test cases.
+Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to what they test. 184 test files, about 1364 test cases.
 
 | Test | Subject | Cases |
 | --- | --- | --- |
@@ -25,24 +25,29 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test components book art-clipart-render]] | [[Component book NamibiaClipart]] [[Component book ArtClipart]] [[Component book WildlifeStickers]] [[Lib book studio]] [[Lib book design-templates]] | 8 |
 | [[Test components book baby-clipart]] | [[Component book NamibiaClipart]] [[Component book BabyClipart]] [[Lib book studio]] | 3 |
 | [[Test components book birthday-clipart]] | [[Component book NamibiaClipart]] [[Component book BirthdayClipart]] [[Lib book studio]] | 3 |
-| [[Test components book book-studio-shell]] | [[Component book BookStudio]] [[Component book StudioShell]] [[Lib book simple-mode]] [[Lib book studio]] | 15 |
+| [[Test components book book-studio-shell]] | [[Component book BookStudio]] [[Component book StudioShell]] [[Lib book simple-mode]] [[Lib book studio]] | 16 |
 | [[Test components book clipart-accent]] | [[Component book NamibiaClipart]] [[Lib book studio]] | 3 |
 | [[Test components book coach-marks]] | [[Component book CoachMarks]] | 3 |
 | [[Test components book family-clipart]] | [[Component book NamibiaClipart]] [[Component book FamilyClipart]] [[Lib book studio]] | 3 |
 | [[Test components book finishing-option]] | [[Component book FinishingOption]] | 3 |
+| [[Test components book flip-book-narration]] | [[Lib book studio]] [[Lib narration data]] [[Component book FlipBook]] [[Lib book page-flip-loader]] | 1 |
 | [[Test components book flip-book]] | [[Lib book studio]] [[Component book FlipBook]] [[Lib book page-flip-loader]] | 6 |
 | [[Test components book frame-clipart]] | [[Component book NamibiaClipart]] [[Component book FrameClipart]] [[Lib book studio]] | 5 |
 | [[Test components book friends-clipart]] | [[Component book NamibiaClipart]] [[Component book FriendsClipart]] [[Lib book studio]] | 3 |
 | [[Test components book graduation-clipart]] | [[Component book NamibiaClipart]] [[Component book GraduationClipart]] [[Lib book studio]] | 3 |
+| [[Test components book kids-clipart]] | [[Component book NamibiaClipart]] [[Component book KidsClipart]] [[Lib book kids-clipart]] [[Lib book studio]] | 6 |
+| [[Test components book kids-text-render]] | [[Component book StudioBook]] [[Component book PrintSheets]] [[Component book useBookFlow]] [[Lib book studio]] [[Lib book types]] [[Lib typography kids-ops]] | 4 |
 | [[Test components book memorial-clipart]] | [[Component book NamibiaClipart]] [[Component book MemorialClipart]] [[Lib book studio]] | 3 |
 | [[Test components book memories-clipart]] | [[Component book NamibiaClipart]] [[Component book MemoriesClipart]] [[Lib book studio]] | 3 |
 | [[Test components book more-clipart-render]] | [[Component book NamibiaClipart]] [[Component book MoreClipart]] [[Lib book studio]] | 4 |
+| [[Test components book narration-ui]] | [[Component book NarrationSection]] [[Component book ReadToMe]] [[Lib book studio]] [[Lib typography styles]] [[Lib narration data]] [[Lib narration recorder]] | 18 |
 | [[Test components book page-shape]] | [[Component book page-shape]] | 11 |
 | [[Test components book page-text-box]] | [[Component book StudioBook]] [[Lib book studio]] | 3 |
-| [[Test components book personal-ui]] | [[Component book PinStar]] [[Component book QuickRow]] [[Component book CollapsibleSection]] [[Component book Hint]] [[Lib prefs prefs]] | 6 |
+| [[Test components book personal-ui]] | [[Component book PinStar]] [[Component book QuickRow]] [[Component book CollapsibleSection]] [[Component book Hint]] [[Lib prefs prefs]] [[Component book ClipartPicker]] | 10 |
 | [[Test components book photo-quality-badge]] | [[Lib book studio]] [[Lib photos quality]] [[Component book PhotoQualityBadge]] | 3 |
 | [[Test components book places-redraw]] | [[Component book NamibiaClipart]] | 2 |
 | [[Test components book preflight-block]] | [[Lib book preflight]] [[Lib book studio]] [[Component book PreflightBlock]] | 3 |
+| [[Test components book print-files-panel]] | [[Lib book studio]] [[Lib print pdf generate]] [[Component book PrintFilesPanel]] | 6 |
 | [[Test components book rail-and-outline]] | [[Component book TaskOutline]] [[Component book RailReorder]] [[Lib prefs prefs]] [[Lib book simple-mode]] [[Lib book task-outlines]] | 12 |
 | [[Test components book sample-book-render]] | [[Component book StudioBook]] [[Lib book studio]] | 10 |
 | [[Test components book spread-render]] | [[Component book StudioBook]] [[Component book PrintSheets]] [[Component book SpreadEditor]] [[Lib book spread]] [[Lib book studio]] [[Lib book types]] | 5 |
@@ -74,7 +79,8 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test lib book auto-arrange]] | [[Lib book auto-arrange]] | 9 |
 | [[Test lib book auto-layout]] | [[Lib book auto-layout]] | 11 |
 | [[Test lib book autofill-modes]] | [[Lib book studio]] | 8 |
-| [[Test lib book clipart-search]] | [[Lib book studio]] | 7 |
+| [[Test lib book bubble-geometry]] | [[Lib book bubble-geometry]] | 7 |
+| [[Test lib book clipart-search]] | [[Lib book studio]] | 8 |
 | [[Test lib book cloud-save]] | [[Lib book cloud-save]] | 6 |
 | [[Test lib book cover-items]] | [[Lib book studio]] | 5 |
 | [[Test lib book cover-journey]] | [[Lib occasions]] [[Lib book themes]] [[Lib book design-templates]] [[Lib book studio]] | 3 |
@@ -106,6 +112,7 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test lib book task-outlines]] | [[Lib book task-outlines]] | 3 |
 | [[Test lib book template-lineup]] | [[Lib book design-templates]] [[Lib book template-aliases]] [[Lib book themes]] [[Lib book studio]] [[Lib book sample-photos]] [[Component site StudioTemplatePreview]] | 26 |
 | [[Test lib book templates-data sample-templates]] | [[Lib book template-data]] [[Lib book sample-book-registry]] [[Lib book sample-book]] | 1 |
+| [[Test lib book text-panel]] | [[Lib book text-panel]] | 5 |
 | [[Test lib book theme-clipart]] | [[Lib book themes]] [[Lib book studio]] | 6 |
 | [[Test lib book themes]] | [[Lib book themes]] | 1 |
 | [[Test lib book trim-migration]] | [[Lib book print-spec]] [[Lib book sample-book-registry]] [[Lib book template-data]] [[Lib book studio]] [[Lib book trims]] [[Lib print issues]] | 8 |
@@ -115,10 +122,14 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test lib branding-pricing]] | [[Lib catalog]] [[Lib payments methods]] | 3 |
 | [[Test lib catalog-trims]] | [[Lib catalog]] [[Lib book trims]] | 8 |
 | [[Test lib features-docs]] | (no single subject) | 7 |
+| [[Test lib import contents]] | [[Lib import contents]] | 13 |
 | [[Test lib import docx]] | [[Lib import docx]] | 15 |
-| [[Test lib import to-book]] | [[Lib import to-book]] | 13 |
+| [[Test lib import footnotes]] | [[Lib import footnotes]] | 9 |
+| [[Test lib import to-book]] | [[Lib import to-book]] | 18 |
 | [[Test lib launch-readiness]] | [[Lib launch-readiness]] | 3 |
 | [[Test lib local-request]] | [[Lib local-request]] | 5 |
+| [[Test lib narration narration]] | [[Lib narration data]] [[Lib narration limits]] [[Lib narration timing]] [[Lib narration save]] [[Lib narration recorder]] [[Lib book storage-quota]] | 17 |
+| [[Test lib narration recorder]] | [[Lib narration recorder]] | 9 |
 | [[Test lib notifications notifications]] | [[Lib notifications templates]] [[Lib notifications mailer server]] [[Lib order-status]] | 23 |
 | [[Test lib order-choice]] | [[Lib order-choice]] | 12 |
 | [[Test lib order-proofs api server]] | [[Lib order-proofs api server]] | 18 |
@@ -145,6 +156,13 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test lib pricing pricing-trims]] | [[Lib pricing pricing-model]] [[Lib admin price-draft]] [[Lib pricing price-display]] [[Lib pricing price-store]] | 12 |
 | [[Test lib pricing server-price-adapter]] | [[Lib pricing server-price-adapter]] | 8 |
 | [[Test lib print contract-invariants]] | [[Lib book design-templates]] [[Lib book sample-book]] [[Lib book sample-book-registry]] [[Lib book sample-images]] [[Lib book studio]] [[Lib print issues]] | 5 |
+| [[Test lib print kids-text-size]] | [[Lib book design-templates]] [[Lib book studio]] [[Lib typography kids-styles]] [[Lib typography kids-ops]] [[Lib print contract]] [[Lib print issues]] | 7 |
+| [[Test lib print pdf boxes]] | [[Lib print pdf boxes]] | 9 |
+| [[Test lib print pdf cover-wrap]] | [[Lib print pdf cover-wrap]] | 8 |
+| [[Test lib print pdf generate]] | [[Lib print pdf generate]] | 8 |
+| [[Test lib print pdf manifest]] | [[Lib print pdf manifest]] | 7 |
+| [[Test lib print pdf marks]] | [[Lib print pdf marks]] | 9 |
+| [[Test lib print pdf pdf-post]] | [[Lib print pdf pdf-post]] | 8 |
 | [[Test lib print print-contract]] | [[Lib book print-spec]] [[Lib book trims]] [[Lib book studio]] [[Lib catalog]] [[Lib print contract]] [[Lib print geometry]] | 50 |
 | [[Test lib random-code]] | [[Lib random-code]] | 3 |
 | [[Test lib saved-for-later]] | [[Lib saved-for-later]] | 7 |
@@ -167,9 +185,11 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test lib suggestions store server]] | [[Lib suggestions store server]] | 8 |
 | [[Test lib suggestions suggest-model]] | [[Lib suggestions suggest-model]] | 13 |
 | [[Test lib typography book-flow]] | [[Lib typography book-flow]] | 11 |
+| [[Test lib typography book-styles]] | [[Lib typography book-styles]] | 6 |
 | [[Test lib typography flow]] | [[Lib typography flow]] | 14 |
 | [[Test lib typography frame-ops]] | [[Lib typography frame-ops]] | 7 |
 | [[Test lib typography hyphenate]] | [[Lib typography hyphenate]] | 6 |
+| [[Test lib typography kids-styles]] | [[Lib typography kids-styles]] | 11 |
 | [[Test lib typography smart]] | [[Lib typography smart]] | 7 |
 | [[Test lib typography styles]] | [[Lib typography styles]] | 6 |
 | [[Test lib vault-build]] | (no single subject) | 2 |
@@ -177,9 +197,9 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test routes phone-upload]] | [[Route phone-upload]] | 4 |
 | [[Test routes route-polish]] | (no single subject) | 4 |
 | [[Test routes track-finishing]] | [[Route track]] | 2 |
-| [[Test styles contrast]] | (no single subject) | 1 |
+| [[Test styles contrast]] | (no single subject) | 4 |
 
-## Modules with no mapped test (70)
+## Modules with no mapped test (78)
 
 - [[Lib account-data]]
 - [[Lib book justified-layout d]]
@@ -199,6 +219,10 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 - [[Lib error-page]]
 - [[Lib import docx-fixture]]
 - [[Lib lovable-error-reporting]]
+- [[Lib narration highlight]]
+- [[Lib narration player]]
+- [[Lib narration types]]
+- [[Lib narration words]]
 - [[Lib order-proofs order-lookup server]]
 - [[Lib order-proofs runtime server]]
 - [[Lib order-proofs track functions]]
@@ -209,6 +233,8 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 - [[Lib photos use-photo-sizes]]
 - [[Lib prefs PrefsApplier]]
 - [[Lib prefs personal-hooks]]
+- [[Lib print pdf build]]
+- [[Lib print pdf rasterize]]
 - [[Lib shop runtime server]]
 - [[Lib suggestions admin-client]]
 - [[Lib suggestions outbox]]
@@ -225,11 +251,12 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 - [[Component book ArrangePanel]]
 - [[Component book BookPage]]
 - [[Component book BookPhotoPicker]]
-- [[Component book ClipartPicker]]
+- [[Component book BookTextBlock]]
 - [[Component book DesignGallery]]
 - [[Component book DraftsButton]]
 - [[Component book EditorSkeleton]]
 - [[Component book FlowedFrame]]
+- [[Component book KidsSection]]
 - [[Component book LayoutLibrary]]
 - [[Component book MagazineSection]]
 - [[Component book OrderBookDialog]]
@@ -240,6 +267,7 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 - [[Component book StyleLineArt]]
 - [[Component book StyleStickers]]
 - [[Component book StyleWatercolours]]
+- [[Component book TextBackdrop]]
 - [[Component book TrimPicker]]
 - [[Component site AccountGate]]
 - [[Component site CartCodes]]

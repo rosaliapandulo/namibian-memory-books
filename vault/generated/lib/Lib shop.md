@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/root]
 path: src/lib/shop.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

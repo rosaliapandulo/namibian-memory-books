@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/print]
 path: src/lib/print/contract.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/print/contract.ts`
 - Folder: [[Lib folder print]]
-- Size: 124 lines
+- Size: 126 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -43,16 +43,20 @@ generated: true
 ## Imported by
 
 ### Routes
-- none
+- [[Route print]]
 
 ### Other modules
 - [[Lib book auto-layout]]
 - [[Lib photos quality]]
 - [[Lib print geometry]]
 - [[Lib print issues]]
+- [[Lib print pdf cover-wrap]]
+- [[Lib print pdf generate]]
+- [[Lib print pdf manifest]]
 
 ## Tests
 
+- [[Test lib print kids-text-size]]
 - [[Test lib print print-contract]]
 
 Back to [[Lib index]].

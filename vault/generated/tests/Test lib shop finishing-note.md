@@ -4,7 +4,7 @@ area: tests
 status: generated
 tags: [area/tests, test]
 path: src/lib/shop/finishing-note.test.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

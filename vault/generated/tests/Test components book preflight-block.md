@@ -4,7 +4,7 @@ area: tests
 status: generated
 tags: [area/tests, test]
 path: src/components/book/preflight-block.test.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

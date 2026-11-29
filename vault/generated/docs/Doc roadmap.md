@@ -4,13 +4,13 @@ area: docs
 status: generated
 tags: [area/docs, doc]
 path: roadmap.md
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
 # roadmap.md
 
-- File: `roadmap.md` (16.3 KB), open it in the repo; this note is a map, not a copy.
+- File: `roadmap.md` (17.1 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** - [x] Migrate existing local drafts without losing photos or layouts.
 
@@ -23,6 +23,8 @@ generated: true
 - Caption styling
 - Caption accessibility fix
 - Publication B1: page sizes and page counts
+- Publication B2: children's pack
+- Publication B3: read-aloud narration
 - Stage 1 branding & stability
 - Master development brief (Nov 2026)
 - Photo transformation upgrade

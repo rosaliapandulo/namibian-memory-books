@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/template-data.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/template-data.ts`
 - Folder: [[Lib folder book]]
-- Size: 147 lines
+- Size: 169 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -41,6 +41,9 @@ generated: true
 - [[Lib book sample-images]]
 - [[Lib book spread]]
 - [[Lib book trims]]
+- [[Lib book bubble-geometry]]
+- [[Lib book text-panel]]
+- [[Lib narration data]]
 - [[Lib book studio]]
 - [[Lib book types]]
 

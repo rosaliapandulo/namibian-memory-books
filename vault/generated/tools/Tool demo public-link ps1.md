@@ -4,7 +4,7 @@ area: tools
 status: generated
 tags: [area/tools, tool]
 path: tools/demo/public-link.ps1
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

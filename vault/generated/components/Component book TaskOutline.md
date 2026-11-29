@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/TaskOutline.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -45,6 +45,7 @@ Packages: `react`, `lucide-react`
 - [[Component book ArrangePanel]]
 - [[Component book BookStudio]]
 - [[Component book DesignGallery]]
+- [[Component book NarrationSection]]
 - [[Component book OrderBookDialog]]
 - [[Component book PhoneUploadDialog]]
 - [[Component book SpreadEditor]]

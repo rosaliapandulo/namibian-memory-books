@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/design-templates.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -81,5 +81,6 @@ generated: true
 - [[Test lib book template-lineup]]
 - [[Test lib book trim-pages]]
 - [[Test lib print contract-invariants]]
+- [[Test lib print kids-text-size]]
 
 Back to [[Lib index]].

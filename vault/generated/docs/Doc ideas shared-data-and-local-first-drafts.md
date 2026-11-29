@@ -4,7 +4,7 @@ area: docs
 status: generated
 tags: [area/docs, doc]
 path: docs/ideas/shared-data-and-local-first-drafts.md
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/site]
 path: src/components/site/sample-design.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

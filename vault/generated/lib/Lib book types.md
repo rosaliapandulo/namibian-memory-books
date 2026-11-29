@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/types.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -83,6 +83,7 @@ generated: true
 - [[Lib book spread]]
 - [[Lib book studio]]
 - [[Lib book template-data]]
+- [[Lib import contents]]
 - [[Lib import to-book]]
 - [[Lib photos quality]]
 - [[Lib photos smart-crop]]
@@ -91,6 +92,7 @@ generated: true
 
 ## Tests
 
+- [[Test components book kids-text-render]]
 - [[Test components book spread-render]]
 - [[Test components book text-frame-render]]
 - [[Test components book word-import-panel]]

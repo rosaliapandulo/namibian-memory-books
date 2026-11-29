@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/NamibiaClipart.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/NamibiaClipart.tsx`
 - Folder: [[Components book]]
-- Size: 72 lines
+- Size: 73 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -29,6 +29,7 @@ generated: true
 - [[Component book FrameClipart]]
 - [[Component book MoreClipart]]
 - [[Component book PlantClipart]]
+- [[Component book KidsClipart]]
 - [[Component book WildlifeStickers]]
 - [[Component book ThemeClipart]]
 - [[Component book WeddingClipart]]
@@ -66,6 +67,7 @@ generated: true
 - [[Test components book frame-clipart]]
 - [[Test components book friends-clipart]]
 - [[Test components book graduation-clipart]]
+- [[Test components book kids-clipart]]
 - [[Test components book memorial-clipart]]
 - [[Test components book memories-clipart]]
 - [[Test components book more-clipart-render]]

@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/admin]
 path: src/components/admin/LaunchPanel.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

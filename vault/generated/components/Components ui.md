@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, folder]
 path: src/components/ui/
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -24,7 +24,7 @@ Shadcn-style UI primitives (buttons, dialogs, inputs). Plain building blocks wit
 | `avatar.tsx` | Avatar, AvatarImage, AvatarFallback |  | 0 |
 | `badge.tsx` | BadgeProps, Badge |  | 0 |
 | `breadcrumb.tsx` |  |  | 0 |
-| `button.tsx` | ButtonProps, Button |  | 48 |
+| `button.tsx` | ButtonProps, Button |  | 53 |
 | `calendar.tsx` | Calendar, CalendarDayButton |  | 0 |
 | `card.tsx` | Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent |  | 0 |
 | `carousel.tsx` |  |  | 0 |
@@ -40,7 +40,7 @@ Shadcn-style UI primitives (buttons, dialogs, inputs). Plain building blocks wit
 | `hover-card.tsx` | HoverCard, HoverCardTrigger, HoverCardContent |  | 0 |
 | `input-otp.tsx` | InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator |  | 0 |
 | `input.tsx` | Input |  | 7 |
-| `label.tsx` | Label |  | 11 |
+| `label.tsx` | Label |  | 12 |
 | `menubar.tsx` |  |  | 0 |
 | `navigation-menu.tsx` |  |  | 0 |
 | `pagination.tsx` |  |  | 0 |

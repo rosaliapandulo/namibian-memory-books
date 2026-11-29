@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/trims.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -65,7 +65,9 @@ generated: true
 - [[Component book ArrangePanel]]
 - [[Component book BookStudio]]
 - [[Component book FlipBook]]
+- [[Component book KidsSection]]
 - [[Component book LayoutLibrary]]
+- [[Component book NarrationSection]]
 - [[Component book OrderBookDialog]]
 - [[Component book TrimPicker]]
 - [[Component book page-shape]]
@@ -80,13 +82,17 @@ generated: true
 - [[Lib book studio]]
 - [[Lib book template-data]]
 - [[Lib catalog]]
+- [[Lib import contents]]
 - [[Lib import to-book]]
 - [[Lib orders functions]]
 - [[Lib pricing price-display]]
 - [[Lib pricing pricing-model]]
 - [[Lib print contract]]
 - [[Lib print issues]]
+- [[Lib print pdf generate]]
+- [[Lib print pdf manifest]]
 - [[Lib shop]]
+- [[Lib typography book-flow]]
 
 ## Tests
 

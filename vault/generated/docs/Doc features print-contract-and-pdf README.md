@@ -4,13 +4,13 @@ area: docs
 status: generated
 tags: [area/docs, doc]
 path: docs/features/print-contract-and-pdf/README.md
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
 # Print contract and print-ready PDF (phase D)
 
-- File: `docs/features/print-contract-and-pdf/README.md` (3.8 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/features/print-contract-and-pdf/README.md` (4.4 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** Print contract and print-ready PDF: automatic print rules that every feature must keep passing, then, last of all, a print-ready PDF built on those rules.
 

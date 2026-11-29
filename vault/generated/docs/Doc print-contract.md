@@ -4,13 +4,13 @@ area: docs
 status: generated
 tags: [area/docs, doc]
 path: docs/print-contract.md
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
 # Print contract
 
-- File: `docs/print-contract.md` (7.7 KB), open it in the repo; this note is a map, not a copy.
+- File: `docs/print-contract.md` (8.1 KB), open it in the repo; this note is a map, not a copy.
 
 **Summary.** The print contract is the one list of rules a printed book must follow.
 

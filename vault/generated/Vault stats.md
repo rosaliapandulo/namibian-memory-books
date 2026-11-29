@@ -4,39 +4,39 @@ area: meta
 status: generated
 tags: [area/meta, index]
 path: .
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
 # Vault stats
 
-Generated 2026-11-28. Notes written by the script: 577 (this note and the index included).
+Generated 2026-11-29. Notes written by the script: 636 (this note and the index included).
 
 | Note type | Count |
 | --- | --- |
 | api-route | 12 |
-| component | 91 |
+| component | 98 |
 | component-folder | 4 |
-| doc | 73 |
+| doc | 79 |
 | index | 12 |
-| lib | 121 |
-| lib-folder | 14 |
+| lib | 146 |
+| lib-folder | 15 |
 | route | 26 |
 | server-module | 16 |
 | src | 15 |
 | styles | 1 |
 | table | 9 |
-| test | 164 |
+| test | 184 |
 | tool | 17 |
 
 ## Source
 
-- Code files scanned: 498 (49517 lines)
+- Code files scanned: 550 (54632 lines)
 - Routes: 26 pages, 12 API routes
-- Components: 91 plus 46 UI primitives
-- Lib modules: 137
-- Test files: 164
-- Documents: 73
+- Components: 98 plus 46 UI primitives
+- Lib modules: 162
+- Test files: 184
+- Documents: 79
 - docs/features: present
 - tools/: 17 files
 

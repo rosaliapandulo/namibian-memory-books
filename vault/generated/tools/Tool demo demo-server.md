@@ -4,7 +4,7 @@ area: tools
 status: generated
 tags: [area/tools, tool]
 path: tools/demo/demo-server.mjs
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

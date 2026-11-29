@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, folder]
 path: src/components/site/
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -39,7 +39,7 @@ Storefront and site chrome: header, footer, lists, legal pages, samples.
 | [[Component site SuggestDialog]] | SuggestContext, SuggestDialog | Exports SuggestContext, SuggestDialog | 2 |
 | [[Component site TemplateFlipDialog]] | TemplateFlipDialog | Exports TemplateFlipDialog | 1 |
 | [[Component site ThemeToggle]] | THEME_KEY, THEME_INIT_SCRIPT, ThemeToggle | Exports THEME_KEY, THEME_INIT_SCRIPT, ThemeToggle | 4 |
-| [[Component site layout]] | PAGE_WIDTH, SECTION_RHYTHM, PAGE_NARROW, PAGE_PAD, BLOCK_GAP, BTN_FLAT | Shared page frame for the header, home page and footer: content 1200px wide, gutter 20px on phones and 32px from tablet up. | 24 |
+| [[Component site layout]] | PAGE_WIDTH, SECTION_RHYTHM, PAGE_NARROW, PAGE_PAD, BLOCK_GAP, BTN_FLAT | Shared page frame for the header, home page and footer: content 1200px wide, gutter 20px on phones and 32px from tablet up. | 25 |
 | [[Component site sample-design]] |  | Exports sampleCardPages, sampleInteriorPages, buildSampleDesign | 5 |
 
 ## Tests

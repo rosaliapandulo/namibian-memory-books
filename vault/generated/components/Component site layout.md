@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/site]
 path: src/components/site/layout.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -59,6 +59,7 @@ generated: true
 
 ### Other modules
 - [[Component admin AdminLocked]]
+- [[Component book PrintFilesPanel]]
 - [[Component site AccountGate]]
 - [[Component site BooksList]]
 - [[Component site LegalPage]]

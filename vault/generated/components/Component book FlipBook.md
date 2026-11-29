@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/FlipBook.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/FlipBook.tsx`
 - Folder: [[Components book]]
-- Size: 316 lines
+- Size: 323 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -31,6 +31,7 @@ generated: true
 - [[Component book StudioBook]]
 - [[Component book useBookFlow]]
 - [[Component book page-shape]]
+- [[Component book ReadToMe]]
 
 ### Lib modules
 - [[Lib book page-extras]]
@@ -42,6 +43,7 @@ generated: true
 - [[Lib utils]]
 - [[Lib book page-sound]]
 - [[Lib book trims]]
+- [[Lib narration data]]
 
 Packages: `react`, `react-dom`, `lucide-react`
 
@@ -57,6 +59,7 @@ Packages: `react`, `react-dom`, `lucide-react`
 
 ## Tests
 
+- [[Test components book flip-book-narration]]
 - [[Test components book flip-book]]
 
 Back to [[Components book]] and [[Components index]].

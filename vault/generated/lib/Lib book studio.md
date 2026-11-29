@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/studio.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/studio.ts`
 - Folder: [[Lib folder book]]
-- Size: 766 lines
+- Size: 774 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -95,8 +95,11 @@ generated: true
 - [[Lib book photo-borders]]
 - [[Lib book types]]
 - [[Lib typography styles]]
+- [[Lib book bubble-geometry]]
+- [[Lib book kids-clipart]]
 - [[Lib typography hyphenate]]
 - [[Lib book trims]]
+- [[Lib narration types]]
 
 ## Imported by
 
@@ -111,6 +114,7 @@ generated: true
 - [[Component book BabyClipart]]
 - [[Component book BirthdayClipart]]
 - [[Component book BookStudio]]
+- [[Component book BookTextBlock]]
 - [[Component book ClipartPicker]]
 - [[Component book DesignGallery]]
 - [[Component book FamilyClipart]]
@@ -119,17 +123,21 @@ generated: true
 - [[Component book FrameClipart]]
 - [[Component book FriendsClipart]]
 - [[Component book GraduationClipart]]
+- [[Component book KidsSection]]
 - [[Component book MagazineSection]]
 - [[Component book MemorialClipart]]
 - [[Component book MemoriesClipart]]
 - [[Component book MoreClipart]]
 - [[Component book NamibiaClipart]]
+- [[Component book NarrationSection]]
 - [[Component book OrderBookDialog]]
 - [[Component book PhotoElement]]
 - [[Component book PhotoFrameControls]]
 - [[Component book PhotoQualityBadge]]
 - [[Component book PlantClipart]]
+- [[Component book PrintFilesPanel]]
 - [[Component book PrintSheets]]
+- [[Component book ReadToMe]]
 - [[Component book ReorganizePages]]
 - [[Component book SpineEditor]]
 - [[Component book SpreadEditor]]
@@ -141,12 +149,7 @@ generated: true
 - [[Component book TravelClipart]]
 - [[Component book WeddingClipart]]
 - [[Component book WildlifeStickers]]
-- [[Component book WordImportPanel]]
-- [[Component book useBookFlow]]
-- [[Component site StudioTemplatePreview]]
-- [[Component site sample-design]]
-- [[Lib book auto-arrange]]
-- ...and 23 more
+- ...and 36 more
 
 ## Tests
 
@@ -156,20 +159,20 @@ generated: true
 - [[Test components book book-studio-shell]]
 - [[Test components book clipart-accent]]
 - [[Test components book family-clipart]]
+- [[Test components book flip-book-narration]]
 - [[Test components book flip-book]]
 - [[Test components book frame-clipart]]
 - [[Test components book friends-clipart]]
 - [[Test components book graduation-clipart]]
+- [[Test components book kids-clipart]]
+- [[Test components book kids-text-render]]
 - [[Test components book memorial-clipart]]
 - [[Test components book memories-clipart]]
 - [[Test components book more-clipart-render]]
+- [[Test components book narration-ui]]
 - [[Test components book page-text-box]]
 - [[Test components book photo-quality-badge]]
 - [[Test components book preflight-block]]
-- [[Test components book sample-book-render]]
-- [[Test components book spread-render]]
-- [[Test components book text-frame-render]]
-- [[Test components book theme-clipart-render]]
-- ...and 22 more
+- ...and 28 more
 
 Back to [[Lib index]].

@@ -4,7 +4,7 @@ area: api
 status: generated
 tags: [area/api, index]
 path: src/routes/api/
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

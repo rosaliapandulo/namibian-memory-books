@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/import]
 path: src/lib/import/docx.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -56,7 +56,9 @@ Packages: `mammoth`
 
 ### Other modules
 - [[Component book WordImportPanel]]
+- [[Lib import footnotes]]
 - [[Lib import to-book]]
+- [[Lib typography book-styles]]
 
 ## Tests
 

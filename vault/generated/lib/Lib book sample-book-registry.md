@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/sample-book-registry.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/cloud-save.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/cloud-save.ts`
 - Folder: [[Lib folder book]]
-- Size: 238 lines
+- Size: 240 lines
 
 **Purpose.** Saves the browser draft to the signed-in customer's account so it can be ordered: one `projects` row (design JSON) plus `project_images` rows and private files in the `photos` bucket.
 
@@ -43,6 +43,7 @@ generated: true
 - [[Lib photos]]
 - [[Lib book local-draft]]
 - [[Lib book studio]]
+- [[Lib narration data]]
 
 ### Other files
 - [[Src integrations supabase types]]

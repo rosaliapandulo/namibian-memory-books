@@ -4,7 +4,7 @@ area: data
 status: generated
 tags: [area/data, table, d1]
 path: cloudflare/order-proofs.sql
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

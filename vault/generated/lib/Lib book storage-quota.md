@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/storage-quota.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -38,10 +38,12 @@ generated: true
 - [[Route create]]
 
 ### Other modules
+- [[Component book NarrationSection]]
 - [[Lib book local-draft]]
 
 ## Tests
 
 - [[Test lib book storage-quota]]
+- [[Test lib narration narration]]
 
 Back to [[Lib index]].

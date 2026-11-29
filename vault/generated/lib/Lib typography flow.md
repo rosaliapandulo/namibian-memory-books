@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/typography]
 path: src/lib/typography/flow.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -42,6 +42,7 @@ generated: true
 - none
 
 ### Other modules
+- [[Lib import contents]]
 - [[Lib import to-book]]
 - [[Lib typography book-flow]]
 - [[Lib typography canvas-measure]]

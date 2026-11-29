@@ -4,7 +4,7 @@ area: docs
 status: generated
 tags: [area/docs, index]
 path: docs/
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -24,6 +24,8 @@ One line for each document in `docs/` plus the root files. Each links to a note 
 
 | Document | Summary |
 | --- | --- |
+| [[Doc bug-hunt-2026-11-29]] | Owner report: when you click clip art, the clip arts do not show. |
+| [[Doc childrens-book]] | What a children's book (kind "children") gets on top of the photo book tools. |
 | [[Doc cloudflare-d1]] | Created 28 Nov 2026 in the owner's Cloudflare account. |
 | [[Doc design-language]] | Status: proposal. |
 | [[Doc design-proposal]] | Status: PROPOSED. |
@@ -34,11 +36,13 @@ One line for each document in `docs/` plus the root files. Each links to a note 
 | [[Doc flip-book]] | A book that turns pages: drag or swipe a corner, use the arrows or the keyboard. |
 | [[Doc fonts]] | All fonts are free under the SIL Open Font License 1.1 and are served from this site (no Google Fonts link, no third-party request). |
 | [[Doc image-prompts]] | Natural documentary photograph, shot on a full-frame camera, 35mm lens, soft natural light. |
+| [[Doc narration]] | A parent or grandparent records their voice, page by page, for a children's book. |
 | [[Doc phone-upload-relay]] | Status: built on our own server. |
 | [[Doc photo-import-research]] | Researched 28 Nov 2026. |
 | [[Doc photobubble-gap-list]] | Mapped 13 November 2026 from photobubble.co.uk's public pages, sitemap and public |
 | [[Doc photobubble-re-findings]] | Studied 15 November 2026 on the client PC from photobubble.co.uk's publicly delivered pages, |
 | [[Doc print-contract]] | The print contract is the one list of rules a printed book must follow. |
+| [[Doc print-pdf]] | A draft print file for the printer: an interior PDF, a cover PDF and a job ticket, made in the browser from the /print page. |
 | [[Doc publication-gaps]] | Read-only audit, 28 Nov 2026. |
 | [[Doc publication-libraries]] | Scope: four publication types (high-end magazine, photo book, text book, children's book) on React 19 + TanStack Start (nitro, Cloudflare Workers), slow Namibian connections,... |
 | [[Doc roadmap-board]] | Updated 28 Nov 2026. |
@@ -53,10 +57,12 @@ One line for each document in `docs/` plus the root files. Each links to a note 
 | [[Doc template-audit-root-causes]] | Method: looked at /themes in a live browser (All, Baby & newborn; scrolled about two thirds of "All"), /occasions (top of page), then read the data and renderer files that... |
 | [[Doc template-audit-words]] | Read-only audit. |
 | [[Doc template-lineup]] | The owner approved 17 templates on 28 Nov 2026. |
+| [[Doc text-book]] | Code: src/lib/typography/book-styles.ts (styles), src/lib/import/contents.ts (contents page), src/lib/import/footnotes.ts (notes), src/lib/import/to-book.ts (places notes while... |
 | [[Doc typography]] | Code: src/lib/typography/. |
 | [[Doc ux-audit]] | Honest limits of this audit: the walk tool was unreliable (stale frames, screenshot timeouts, clicks that scroll the page), so passes 2 and 3 were partial. |
 | [[Doc ux-fix-plan]] | Source: docs/ux-audit.md. |
 | [[Doc ux-walk-memory]] | Window: resizewindow to 1440x900 gives a 1280x609 screenshot frame. |
+| [[Doc word-import]] | Code: src/lib/import/docx.ts (file to paragraphs), src/lib/import/to-book.ts (paragraphs to pages), src/components/book/WordImportPanel.tsx (the panel, at the end of the... |
 
 ## docs/ideas/
 

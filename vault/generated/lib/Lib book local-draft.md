@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/local-draft.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/local-draft.ts`
 - Folder: [[Lib folder book]]
-- Size: 247 lines
+- Size: 308 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -33,12 +33,17 @@ generated: true
 | `DraftSummary` | type |  |
 | `hasDraftContent` | const | A draft worth keeping: it has a design or at least one photo. |
 | `summarizeDraft` | function |  |
+| `referencedAudioIds` | function | Every narration audio id used by these draft records. |
 | `referencedPhotoIds` | function | Every photo id used by these draft records. |
 | `renamedRecord` | function | A copy of a record under a new name (the cover title and the draft title stay in step). |
 | `listDrafts` | function | The book being edited first, then the saved ones, newest first. |
 | `startNewDraft` | function | Puts the book being edited away in the list (if it has content) and clears the editing slot. |
 | `openSavedDraft` | function | Swaps a saved book into the editing slot; the book that was being edited takes its place in the list. |
 | `deleteSavedDraft` | function | Removes a saved book, and the photos nothing else uses. |
+| `saveNarrationAudio` | function | Stores a recording. |
+| `loadNarrationAudio` | function |  |
+| `listNarrationAudioIds` | function | Ids of every stored recording (used by tests and clean-up). |
+| `pruneUnusedAudio` | function | Removes recordings that no saved book refers to. |
 | `renameSavedDraft` | function |  |
 
 ## Imports
@@ -49,6 +54,7 @@ generated: true
 ### Lib modules
 - [[Lib book studio]]
 - [[Lib book storage-quota]]
+- [[Lib narration data]]
 
 ## Imported by
 
@@ -61,9 +67,12 @@ generated: true
 ### Other modules
 - [[Component book BookStudio]]
 - [[Component book DraftsButton]]
+- [[Component book NarrationSection]]
+- [[Component book ReadToMe]]
 - [[Component book ReorganizePages]]
 - [[Lib book cloud-save]]
 - [[Lib book studio]]
+- [[Lib narration save]]
 
 ## Tests
 

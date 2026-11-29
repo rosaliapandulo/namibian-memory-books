@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, route]
 path: src/routes/create.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 - URL path: `/create`
 - Size: 399 lines
 
-**Purpose.** Page titled "Start your book - Namibian Memory Books".
+**Purpose.** Page titled "Start your book / Namibian Memory Books".
 
 ## Feature folder
 

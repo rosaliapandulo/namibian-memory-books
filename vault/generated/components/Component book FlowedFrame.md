@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/FlowedFrame.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/FlowedFrame.tsx`
 - Folder: [[Components book]]
-- Size: 62 lines
+- Size: 68 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -31,6 +31,7 @@ generated: true
 ### Lib modules
 - [[Lib book studio]]
 - [[Lib typography book-flow]]
+- [[Lib import footnotes]]
 - [[Lib typography hyphenate]]
 
 Packages: `react`

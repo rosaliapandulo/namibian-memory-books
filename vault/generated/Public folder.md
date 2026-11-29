@@ -4,7 +4,7 @@ area: public
 status: generated
 tags: [area/public, index]
 path: public/
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

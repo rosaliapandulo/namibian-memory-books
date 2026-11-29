@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/print-spec.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -49,6 +49,8 @@ generated: true
 - [[Component book PrintSheets]]
 - [[Lib launch-readiness]]
 - [[Lib print contract]]
+- [[Lib print pdf generate]]
+- [[Lib print pdf manifest]]
 
 ## Tests
 

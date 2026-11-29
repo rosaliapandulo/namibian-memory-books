@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, route]
 path: src/routes/print.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/print.tsx`
 - URL path: `/print`
-- Size: 116 lines
+- Size: 129 lines
 
 **Purpose.** Page titled "Print file / Namibian Memory Books".
 
@@ -25,6 +25,7 @@ generated: true
 ### Components
 - [[Components ui]]
 - [[Component book PrintSheets]]
+- [[Component book PrintFilesPanel]]
 - [[Component book TaskOutline]]
 - [[Component site layout]]
 
@@ -33,7 +34,10 @@ generated: true
 - [[Lib book studio]]
 - [[Lib book print-spec]]
 - [[Lib book types]]
+- [[Lib print contract]]
 - [[Lib dev-auth]]
+- [[Lib print pdf generate]]
+- [[Lib print pdf rasterize]]
 
 ### Other files
 - [[Src integrations supabase client]]

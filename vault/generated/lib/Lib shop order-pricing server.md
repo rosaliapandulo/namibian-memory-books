@@ -4,7 +4,7 @@ area: server
 status: generated
 tags: [area/server, server-module, folder/shop]
 path: src/lib/shop/order-pricing.server.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

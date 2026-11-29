@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/preflight.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/preflight.ts`
 - Folder: [[Lib folder book]]
-- Size: 94 lines
+- Size: 95 lines
 
 **Purpose.** No file comment yet (see the exports below).
 

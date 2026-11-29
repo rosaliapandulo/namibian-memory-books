@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, route]
 path: src/routes/cart.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -14,7 +14,7 @@ generated: true
 - URL path: `/cart`
 - Size: 465 lines
 
-**Purpose.** Page titled "Cart - Namibian Memory Books".
+**Purpose.** Page titled "Cart / Namibian Memory Books".
 
 ## Feature folder
 

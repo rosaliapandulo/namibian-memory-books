@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, route]
 path: src/routes/books.tsx
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

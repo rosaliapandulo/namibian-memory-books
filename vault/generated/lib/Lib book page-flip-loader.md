@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/page-flip-loader.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -43,6 +43,7 @@ generated: true
 
 ## Tests
 
+- [[Test components book flip-book-narration]]
 - [[Test components book flip-book]]
 
 Back to [[Lib index]].

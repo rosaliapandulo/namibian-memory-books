@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/readable-colour.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -49,8 +49,11 @@ generated: true
 
 ### Other modules
 - [[Component book BookStudio]]
+- [[Component book KidsSection]]
 - [[Component book StudioBook]]
+- [[Component book TextBackdrop]]
 - [[Lib book page-extras]]
+- [[Lib book text-panel]]
 
 ## Tests
 

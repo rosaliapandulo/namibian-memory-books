@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/shop]
 path: src/lib/shop/use-cart-codes.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

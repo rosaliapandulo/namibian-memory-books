@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/import]
 path: src/lib/import/to-book.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/import/to-book.ts`
 - Folder: [[Lib folder import]]
-- Size: 199 lines
+- Size: 281 lines
 
 **Purpose.** Word import, step two: pours the paragraphs of a document into the book with the text flow engine.
 
@@ -40,9 +40,10 @@ generated: true
 - [[Lib book types]]
 - [[Lib typography flow]]
 - [[Lib typography book-flow]]
-- [[Lib typography frame-ops]]
+- [[Lib typography book-styles]]
 - [[Lib typography hyphenate]]
 - [[Lib import docx]]
+- [[Lib import footnotes]]
 
 ## Imported by
 
@@ -51,6 +52,7 @@ generated: true
 
 ### Other modules
 - [[Component book WordImportPanel]]
+- [[Lib import contents]]
 
 ## Tests
 

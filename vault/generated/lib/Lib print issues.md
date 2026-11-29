@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/print]
 path: src/lib/print/issues.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/print/issues.ts`
 - Folder: [[Lib folder print]]
-- Size: 200 lines
+- Size: 214 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -38,6 +38,7 @@ generated: true
 - [[Lib book studio]]
 - [[Lib book types]]
 - [[Lib book trims]]
+- [[Lib typography styles]]
 - [[Lib print contract]]
 - [[Lib print geometry]]
 
@@ -47,11 +48,15 @@ generated: true
 - none
 
 ### Other modules
+- [[Component book PrintFilesPanel]]
 - [[Lib book preflight]]
+- [[Lib print pdf generate]]
+- [[Lib print pdf manifest]]
 
 ## Tests
 
 - [[Test lib book trim-migration]]
 - [[Test lib print contract-invariants]]
+- [[Test lib print kids-text-size]]
 
 Back to [[Lib index]].

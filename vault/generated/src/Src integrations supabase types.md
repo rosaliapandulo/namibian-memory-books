@@ -4,7 +4,7 @@ area: src
 status: generated
 tags: [area/src, src]
 path: src/integrations/supabase/types.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 

@@ -4,14 +4,14 @@ area: tests
 status: generated
 tags: [area/tests, test]
 path: src/lib/import/to-book.test.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
 # to-book.test.ts
 
 - File: `src/lib/import/to-book.test.ts`
-- Test cases: 13
+- Test cases: 18
 
 ## Subject
 
@@ -33,6 +33,6 @@ generated: true
 - two columns hold the same words, and large text needs more pages
 - plans with the same hyphenation the book will use, and stores plain text
 - page helpers and the summary line
-- ...and 2 more
+- ...and 9 more
 
 Back to [[Tests map]].

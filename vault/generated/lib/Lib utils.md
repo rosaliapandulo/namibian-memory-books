@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/root]
 path: src/lib/utils.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -46,7 +46,9 @@ Packages: `clsx`, `tailwind-merge`
 - [[Component book CollapsibleSection]]
 - [[Component book DesignGallery]]
 - [[Component book FlipBook]]
+- [[Component book KidsSection]]
 - [[Component book LayoutLibrary]]
+- [[Component book NarrationSection]]
 - [[Component book PhotoElement]]
 - [[Component book PhotoQualityBadge]]
 - [[Component book PinStar]]

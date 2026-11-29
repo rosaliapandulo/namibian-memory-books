@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/typography]
 path: src/lib/typography/styles.ts
-updated: 2026-11-28
+updated: 2026-11-29
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/typography/styles.ts`
 - Folder: [[Lib folder typography]]
-- Size: 78 lines
+- Size: 90 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -22,6 +22,7 @@ generated: true
 | --- | --- | --- |
 | `STYLE_IDS` | const |  |
 | `StyleId` | type |  |
+| `AnyStyleId` | type | Any style a text frame can use: the magazine presets and the children's presets (kids-styles.ts). |
 | `TextStyle` | interface |  |
 | `TEXT_STYLES` | const |  |
 | `DEFAULT_STYLE` | const |  |
@@ -42,6 +43,9 @@ generated: true
 
 ### Lib modules
 - [[Lib book fonts]]
+- [[Lib typography kids-styles]]
+- [[Lib typography book-styles]]
+- [[Lib book text-panel]]
 
 ## Imported by
 
@@ -49,13 +53,19 @@ generated: true
 - none
 
 ### Other modules
+- [[Component book KidsSection]]
 - [[Component book MagazineSection]]
 - [[Lib book studio]]
+- [[Lib print issues]]
 - [[Lib typography book-flow]]
+- [[Lib typography book-styles]]
 - [[Lib typography frame-ops]]
+- [[Lib typography kids-ops]]
+- [[Lib typography kids-styles]]
 
 ## Tests
 
+- [[Test components book narration-ui]]
 - [[Test lib typography styles]]
 
 Back to [[Lib index]].
