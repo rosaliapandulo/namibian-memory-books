@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/dev-auth.ts`
 - Folder: [[Lib index]]
-- Size: 119 lines
+- Size: 121 lines
 
 **Purpose.** TEMPORARY DEV-ONLY SIGN-IN BYPASS.
 

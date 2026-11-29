@@ -11,7 +11,7 @@ generated: true
 # book-studio-shell.test.tsx
 
 - File: `src/components/book/book-studio-shell.test.tsx`
-- Test cases: 16
+- Test cases: 18
 
 ## Subject
 
@@ -36,6 +36,6 @@ generated: true
 - offers a skip link to the book
 - empty cover
 - invites a cover photo beside the canvas, not over it
-- ...and 7 more
+- ...and 11 more
 
 Back to [[Tests map]].

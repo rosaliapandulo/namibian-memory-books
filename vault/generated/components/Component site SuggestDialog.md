@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/site/SuggestDialog.tsx`
 - Folder: [[Components site]]
-- Size: 119 lines
+- Size: 121 lines
 
 **Purpose.** No file comment yet (see the exports below).
 

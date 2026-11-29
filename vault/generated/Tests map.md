@@ -10,7 +10,7 @@ generated: true
 
 # Tests map
 
-Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to what they test. 184 test files, about 1364 test cases.
+Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to what they test. 184 test files, about 1369 test cases.
 
 | Test | Subject | Cases |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test components book art-clipart-render]] | [[Component book NamibiaClipart]] [[Component book ArtClipart]] [[Component book WildlifeStickers]] [[Lib book studio]] [[Lib book design-templates]] | 8 |
 | [[Test components book baby-clipart]] | [[Component book NamibiaClipart]] [[Component book BabyClipart]] [[Lib book studio]] | 3 |
 | [[Test components book birthday-clipart]] | [[Component book NamibiaClipart]] [[Component book BirthdayClipart]] [[Lib book studio]] | 3 |
-| [[Test components book book-studio-shell]] | [[Component book BookStudio]] [[Component book StudioShell]] [[Lib book simple-mode]] [[Lib book studio]] | 16 |
+| [[Test components book book-studio-shell]] | [[Component book BookStudio]] [[Component book StudioShell]] [[Lib book simple-mode]] [[Lib book studio]] | 18 |
 | [[Test components book clipart-accent]] | [[Component book NamibiaClipart]] [[Lib book studio]] | 3 |
 | [[Test components book coach-marks]] | [[Component book CoachMarks]] | 3 |
 | [[Test components book family-clipart]] | [[Component book NamibiaClipart]] [[Component book FamilyClipart]] [[Lib book studio]] | 3 |
@@ -68,7 +68,7 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test components site ShopBits]] | [[Component site ShopBits]] | 6 |
 | [[Test components site SiteFooter]] | [[Component site SiteFooter]] | 5 |
 | [[Test components site SiteHeader]] | [[Component site SiteHeader]] | 9 |
-| [[Test components site SuggestDialog]] | [[Component site SuggestDialog]] | 9 |
+| [[Test components site SuggestDialog]] | [[Component site SuggestDialog]] | 10 |
 | [[Test components site site-links]] | [[Component site SiteFooter]] [[Component site SiteHeader]] [[Lib occasions]] | 3 |
 | [[Test lib access]] | [[Lib access]] | 10 |
 | [[Test lib admin coupon-check]] | [[Lib admin coupon-check]] | 4 |
@@ -134,7 +134,7 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test lib order-choice]] | [[Lib order-choice]] | 12 |
 | [[Test lib order-proofs api server]] | [[Lib order-proofs api server]] | 18 |
 | [[Test lib order-proofs client]] | [[Lib order-proofs client]] | 3 |
-| [[Test lib order-proofs preview-orders]] | [[Lib order-proofs preview-orders]] | 6 |
+| [[Test lib order-proofs preview-orders]] | [[Lib order-proofs preview-orders]] | 7 |
 | [[Test lib order-proofs store server]] | [[Lib order-proofs store server]] | 10 |
 | [[Test lib order-proofs timeline]] | [[Lib order-proofs timeline]] | 4 |
 | [[Test lib order-proofs tracking-note]] | [[Lib order-proofs tracking-note]] | 6 |
@@ -197,7 +197,7 @@ Vitest with jsdom (`npx vitest run`). Files named `*.test.ts(x)` sit next to wha
 | [[Test routes phone-upload]] | [[Route phone-upload]] | 4 |
 | [[Test routes route-polish]] | (no single subject) | 4 |
 | [[Test routes track-finishing]] | [[Route track]] | 2 |
-| [[Test styles contrast]] | (no single subject) | 4 |
+| [[Test styles contrast]] | (no single subject) | 5 |
 
 ## Modules with no mapped test (78)
 

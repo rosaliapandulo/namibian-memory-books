@@ -14,7 +14,7 @@ generated: true
 - URL path: `(root layout)`
 - Size: 136 lines
 
-**Purpose.** Page titled "Namibian Memory Books - Personalised photo books, printed in Namibia".
+**Purpose.** Page titled "Namibian Memory Books / Personalised photo books, printed in Namibia".
 
 ## Feature folder
 

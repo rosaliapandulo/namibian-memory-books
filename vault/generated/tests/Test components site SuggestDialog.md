@@ -11,7 +11,7 @@ generated: true
 # SuggestDialog.test.tsx
 
 - File: `src/components/site/SuggestDialog.test.tsx`
-- Test cases: 9
+- Test cases: 10
 
 ## Subject
 
@@ -30,5 +30,6 @@ generated: true
 - SuggestButton
 - opens the dialog with the context it was given
 - has a target at least 44px tall in both looks
+- sends only one suggestion when the button is pressed twice in the same instant
 
 Back to [[Tests map]].

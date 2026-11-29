@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/product.$slug.tsx`
 - URL path: `/product/:slug`
-- Size: 221 lines
+- Size: 228 lines
 
 **Purpose.** Page titled "${loaderData?.product.name ?? ".
 

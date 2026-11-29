@@ -11,7 +11,7 @@ generated: true
 # preview-orders.test.ts
 
 - File: `src/lib/order-proofs/preview-orders.test.ts`
-- Test cases: 6
+- Test cases: 7
 
 ## Subject
 
@@ -27,5 +27,6 @@ generated: true
 - placePreviewOrder
 - writes a tracking line the tracking page can find, next to the discount line
 - records the finishing request in the notes and the tracking page can read it
+- keeps the delivery address so the admin order does not read 'Courier to' with nothing after it
 
 Back to [[Tests map]].

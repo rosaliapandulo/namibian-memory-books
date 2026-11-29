@@ -31,7 +31,7 @@ Generated 2026-11-29. Notes written by the script: 636 (this note and the index 
 
 ## Source
 
-- Code files scanned: 550 (54632 lines)
+- Code files scanned: 550 (54702 lines)
 - Routes: 26 pages, 12 API routes
 - Components: 98 plus 46 UI primitives
 - Lib modules: 162

@@ -14,7 +14,7 @@ TanStack Start file-based routes in `src/routes/` (26 pages). The tree file `rou
 
 | URL | Route note | Purpose | Tests |
 | --- | --- | --- | --- |
-| `(root layout)` | [[Route root]] | Page titled "Namibian Memory Books - Personalised photo books, printed in Namibia". | 0 |
+| `(root layout)` | [[Route root]] | Page titled "Namibian Memory Books / Personalised photo books, printed in Namibia". | 0 |
 | `/` | [[Route index]] | Page titled "Namibian Memory Books / Personalised photo books, printed in Namibia". | 1 |
 | `/admin` | [[Route admin]] | Page titled "Administration / Namibian Memory Books". | 0 |
 | `/auth` | [[Route auth]] | Page titled "Sign in / Namibian Memory Books". | 0 |
