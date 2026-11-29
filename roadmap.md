@@ -25,7 +25,12 @@
 - [x] Trim data (src/lib/book/trims.ts): Classic Square 20, Grand Square 30, Small Square 15, A5 portrait, A5 landscape; page counts per kind (photo 20 to 100 in tens, children's 12, 16, 24, 32).
 - [x] Page shape comes from the trim: renderer, flip book, print sheets with bleed, spreads, photo frames, layout picker; older drafts stay 20 cm squares.
 - [x] Print contract rows for every trim; pricing rows for the new sizes (empty = quote); size outlines on the product page, page count choice, order line shows size and pages.
-- [ ] Printer values for every trim stay unconfirmed. Children's content pack is B2.
+- [ ] Printer values for every trim stay unconfirmed.
+## Publication B2: children's pack
+- [x] Six children's text styles (as data), text on a colour panel, speech, thought and shout bubbles, 24 kids clip art pieces, a Children section in the Text panel, a 14 pt children's minimum with its own pre-flight warning. See docs/childrens-book.md.
+## Publication B3: read-aloud narration
+- [x] Recorded narration per page for children's books (browser only, 3 minutes per page, 40 MB per book), even word timing, Read to me in the flip-book preview with the word marked, a Read-aloud narration section in the Text panel (docs/narration.md)
+- [ ] Tap to time, sharing the audio online
 ## Stage 1 branding & stability
 - [x] Rename to Namibian Memory Books; remove invented prices and bank details; verify pages, editor, tests, build.
 
@@ -90,7 +95,7 @@
 - [x] Extra clip art styles: 45 more pieces beside the two-tone ones, five per theme, in the matching categories: colour cartoon stickers (st-, 18), watercolour (wc-, 18) and clean line art (line-, 9). Looked at on a contact sheet; not yet tried in the live editor.
 - [x] Text boxes on interior pages: add a text box to any page, type on the page, change font, size, alignment, colour and rotation, layer, duplicate and remove it. Text scales with the page and shows in the preview, flip book and print file page. Checked in the browser (add, edit, rotate, survives a reload).
 - [x] Spine title and colour: set in the cover panel with a preview strip, saved with the draft (the cover title is used when left empty). Preview only; the real spine width and its print file wait for the printer specification. Not yet looked at in the browser.
-- [ ] Still open in the editor upgrade: non-square pages (blocked on printer specs), print-ready export (blocked on printer specs), Himba/Herero heritage motifs (needs review by a Namibian designer).
+- [ ] Still open in the editor upgrade: non-square pages (blocked on printer specs), print-ready export (D1 built as a draft for the printer, see docs/print-pdf.md; still blocked on printer-confirmed values), Himba/Herero heritage motifs (needs review by a Namibian designer).
 - Detailed status and next steps: docs/photobubble-gap-list.md; how the reference site works: docs/photobubble-re-findings.md.
 
 ## UX programme (approved 2026-11-28)
@@ -106,6 +111,7 @@ Order: audit the live UI first, then apply the design language (docs/design-lang
 - [x] Order tracking in plain words, and payment proof upload: the public page /track (no sign-in) shows the steps and takes the proof; the admin sees it in the order drawer (docs/features/payment-proof-and-tracking). Needs the R2 bucket and the order_proofs table on Cloudflare to run live.
 - [x] Finishing service (N2): a paid extra, one flat fee per book set by the admin in Prices; with no price the order dialog offers a quote request instead (docs/features/finishing-service/README.md).
 - [ ] Images: responsive sizes, blur-up placeholders, lazy loading with reserved space, adaptive quality for the connection, max two font files (the way video sites stay sharp on weak connections).
+- [x] Word import (C1): .docx into linked text pages, one Undo step (docs/word-import.md).
 - [ ] Offline-friendly editor with clear sync status.
 - [ ] Tablet-first touch sizes (44px) and no swipe-fighting tabs.
 - [ ] Data-saver switch (small previews only).

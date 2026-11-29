@@ -674,3 +674,13 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
 }
 .studio-rail-btn[data-rail-dragging="true"] { z-index: 5; cursor: grabbing; background: var(--secondary); color: var(--foreground); box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); transition: none; will-change: transform; user-select: none; }
 .studio-rail-btn[data-rail-dragging="true"] .rail-grip { opacity: 1; }
+
+/* Read-aloud narration (B3): the word being read. No animation, so reduced motion needs nothing special. */
+::highlight(narration-word) {
+  background-color: #f2c14e;
+  color: #241c12;
+}
+[data-frame-line][data-reading] {
+  background-color: rgba(242, 193, 78, 0.7);
+  border-radius: 0.2em;
+}

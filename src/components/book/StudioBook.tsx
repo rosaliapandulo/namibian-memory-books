@@ -12,6 +12,8 @@ import { isSafeCssColour, pageBackgroundColour, readableItemColour, resolvePageB
 import { cn } from "@/lib/utils";
 import { snapCoverItem, type Guide } from "@/lib/book/snap";
 import { FlowedFrame, OverflowBadge } from "./FlowedFrame";
+import { TextBackdrop } from "./TextBackdrop";
+import { panelTextColour } from "@/lib/book/text-panel";
 import type { BookFlow } from "@/lib/typography/book-flow";
 import type { TextLanguage } from "@/lib/typography/hyphenate";
 import { smartTypography } from "@/lib/typography/smart";
@@ -121,7 +123,9 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
       if (raw.kind === "photo") return <PhotoElement key={raw.id} image={raw.imageId ? images[raw.imageId] : undefined} frame={raw} crop={raw.crop ?? { x: 50, y: 50, zoom: 1 }} selected={selected} interactive={!!editing} mode={editing?.photoMode} label={geometry ? "Spread photo" : "Cover photo"} {...(geometry ? { clampFrame: geometry.clampFrame } : {})} onSelect={() => editing?.onSelect(`item:${raw.id}`)} onChange={editing ? value => editing.onItemChange?.({ ...raw, ...value.frame, crop: value.crop }) : undefined} placeholderColor="var(--muted)" />;
 
       const style: React.CSSProperties = { left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%`, transform: [item.rotation ? `rotate(${item.rotation}deg)` : "", item.flipX ? "scaleX(-1)" : ""].filter(Boolean).join(" ") || undefined, opacity: item.opacity !== undefined && item.opacity < 1 ? Math.max(0.1, item.opacity) : undefined };
-      const colour = coverItemColour(item.colour);
+      // Children's text on a panel or in a bubble: the words are always the readable colour on the fill (src/lib/book/text-panel.ts).
+      const backdrop = item.kind === "text" && (item.frame?.panel || item.bubble);
+      const colour = coverItemColour(backdrop ? panelTextColour(item.frame?.panel ?? { colour: item.bubble!.fill, opacity: 1 }, item.colour) : item.colour);
       let body: React.ReactNode = null;
       const view = item.kind === "text" && item.frame ? flow?.get(item.id) : undefined;
       if (item.kind === "text" && view && !(typing === item.id && selected && !view.continued)) body = <div className="relative size-full"><FlowedFrame item={item} view={view} colour={colour} {...(language ? { language } : {})} />{editing && view.overflowed && <OverflowBadge />}</div>;
@@ -143,7 +147,7 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
         className={cn("absolute", editing && "pointer-events-auto touch-none cursor-move", selected && "studio-item-selected")} style={style}
         onPointerDown={begin(raw, "move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Enter") editing?.onSelect(`item:${item.id}`); }}>
-        {body}
+        {backdrop ? <><TextBackdrop panel={item.frame?.panel} bubble={item.bubble} /><div className="relative size-full">{body}</div></> : body}
         {selected && <span role="presentation" aria-label="Resize" className="studio-item-handle" onPointerDown={begin(raw, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />}
       </div>;
     })}

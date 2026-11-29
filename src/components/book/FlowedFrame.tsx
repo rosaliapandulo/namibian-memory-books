@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { CoverItem } from "@/lib/book/studio";
 import { frameStyle, type FrameView } from "@/lib/typography/book-flow";
+import { splitMarked } from "@/lib/import/footnotes";
 import { DEFAULT_LANGUAGE, HTML_LANG, type TextLanguage } from "@/lib/typography/hyphenate";
 
 /**
@@ -42,7 +43,7 @@ export function FlowedFrame({ item, view, colour, language = DEFAULT_LANGUAGE }:
           {col.map((line, i) => (
             <div key={i} data-frame-line={line.paraEnd ? "last" : "full"}
               style={{ whiteSpace: "nowrap", textAlign: justify && !line.paraEnd ? "justify" : align, textAlignLast: justify && !line.paraEnd ? "justify" : undefined, marginTop: line.gapBefore ? `${view.paragraphGap * view.leading}em` : undefined }}>
-              {line.text}{line.hyphen ? "-" : ""}
+              <LineText text={line.text} />{line.hyphen ? "-" : ""}
             </div>
           ))}
         </div>
@@ -58,4 +59,9 @@ export function OverflowBadge() {
       Text does not fit
     </span>
   );
+}
+
+/** One line of words; a footnote number (digits between two word joiners, src/lib/import/footnotes.ts) is drawn small and raised. */
+function LineText({ text }: { text: string }) {
+  return <>{splitMarked(text).map((p, i) => (p.sup ? <sup key={i} data-footnote-ref style={{ fontSize: "0.62em", lineHeight: 0, verticalAlign: "super" }}>{p.text}</sup> : p.text))}</>;
 }

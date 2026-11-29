@@ -15,11 +15,11 @@ Status: RUNNING (agent working), QUEUED (waits for the named trigger), WAITING (
 | A5 | Magazine tools: linked text frames and columns, masthead, cover lines, kicker, pull quote, running head, contents page | DONE | text frame model and tools | A4 lands |
 | A6 | Hyphenation and typography | DONE | src/lib/typography/* | owner approves hyphenopoly |
 | B1 | Page sizes: A5 portrait, A5 landscape, 30 x 30, 15 x 15 and 12, 16, 24, 32 pages | DONE (28 Nov 2026) | src/lib/book/trims.ts, catalog.ts, print-spec.ts, contract.ts, page-shape.tsx, TrimPicker.tsx | A1 and A4 land |
-| B2 | Children's pack: kids fonts, large text on colour panel, speech bubbles, kids clip art | QUEUED | new components | fonts agent lands |
-| B3 | Read-aloud narration (recorded, word timing) | QUEUED | narration modules | B1 lands |
-| C1 | Word and Google Docs import | QUEUED | src/lib/import/docx* | owner approves mammoth |
-| C2 | Text flow across pages, styles, contents page, footnotes | QUEUED | text flow engine | A5 and C1 land |
-| D1 | Print-ready PDF (page boxes, crop marks, cover wrap with spine, embedded fonts) | QUEUED (last) | src/lib/print/pdf*, print.tsx | A, B, C done; needs @cantoo/pdf-lib approved |
+| B2 | Children's pack: kids fonts, large text on colour panel, speech bubbles, kids clip art | DONE (28 Nov 2026) | src/lib/typography/kids-*.ts, text-panel.ts, bubble-geometry.ts, kids-clipart.ts, TextBackdrop.tsx, KidsSection.tsx, KidsClipart.tsx | B1 lands |
+| B3 | Read-aloud narration (recorded, word timing) | DONE (29 Nov 2026), real microphone not yet tested by hand | src/lib/narration/*, NarrationSection.tsx, ReadToMe.tsx, docs/narration.md | B1 lands |
+| C1 | Word and Google Docs import (.docx, words only, flows into pages; docs/word-import.md) | DONE | src/lib/import/*, WordImportPanel | now |
+| C2 | Text flow across pages, styles, contents page, footnotes (docs/text-book.md) | DONE (29 Nov 2026) | src/lib/typography/book-styles.ts, src/lib/import/contents.ts, footnotes.ts, BookTextBlock | now |
+| D1 | Print-ready PDF (page boxes, crop marks, cover wrap with spine; text drawn as 300 dpi pictures, live fonts later) | DONE (28 Nov 2026), draft until the printer confirms | src/lib/print/pdf/*, PrintFilesPanel, print.tsx, docs/print-pdf.md | printer confirms values |
 | N1 | Pre-flight check before ordering (warn but allow) | DONE | src/lib/book/preflight*, order dialog | now |
 | N2 | Finishing service: paid extra priced by the admin | DONE | pricing model, admin price field, order dialog, order notes line | now |
 | N3 | Workstation S1 Display menu | RUNNING | src/lib/prefs/*, DisplayMenu | now |

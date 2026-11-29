@@ -20,6 +20,8 @@ import type { PhotoEditMode } from "./PhotoElement";
 import { SpreadOverlay, SpreadPanel } from "./SpreadEditor";
 import { useBookFlow } from "./useBookFlow";
 import { MagazineSection } from "./MagazineSection";
+import { KidsSection } from "./KidsSection";
+import { NarrationSection } from "./NarrationSection";
 import { WordImportPanel } from "./WordImportPanel";
 import { addSpreadItem, completePairs, pairIndexOf, spreadHalf, spreadItemsOf, updateSpreadItem } from "@/lib/book/spread";
 import { getLayout } from "@/lib/book/layouts";
@@ -282,7 +284,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     const item = newCoverItem("text", { colour, ...patch });
     setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSpreadEl(null); setSlot(null); setTool("design");
   };
-  const magazine = <MagazineSection design={design} item={magazineItem} flow={bookFlow} canSpread={section === "pages" && pairIndexOf(currentIndex) < completePairs(design)} onAdd={magazineAdd} onPatch={magazinePatch} onLanguage={(language) => commit({ ...design, language })} wordImport={<WordImportPanel getDesign={() => designRef.current} commit={commit} say={setNotice} />} />;
+  const magazine = <><MagazineSection design={design} item={magazineItem} flow={bookFlow} canSpread={section === "pages" && pairIndexOf(currentIndex) < completePairs(design)} onAdd={magazineAdd} onPatch={magazinePatch} onLanguage={(language) => commit({ ...design, language })} wordImport={<WordImportPanel getDesign={() => designRef.current} commit={commit} say={setNotice} />} /><KidsSection design={design} item={magazineItem} onAdd={magazineAdd} onPatch={magazinePatch} /><NarrationSection design={design} getDesign={() => designRef.current} commit={commit} /></>;
   const addPageText = () => {
     if (!page) return;
     const item = newCoverItem("text", { x: 15, y: 72, w: 70, h: 14, colour: newTextColourFor(design, "page", page) });

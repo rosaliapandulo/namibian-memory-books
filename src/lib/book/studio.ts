@@ -4,8 +4,11 @@ import { isSampleImageId } from "./sample-images";
 import type { PhotoBorderId } from "./photo-borders";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, PhotoFrame } from "./types";
 import type { TextFrame } from "../typography/styles";
+import type { BubbleSpec } from "./bubble-geometry";
+import { KIDS_CLIPART, type KidsClipartId } from "./kids-clipart";
 import type { TextLanguage } from "../typography/hyphenate";
 import { bookLimits, type BookKind, type TrimId } from "./trims";
+import type { NarrationMap } from "../narration/types";
 
 /** Fallback when a page has no caption styling yet (older drafts). */
 export const defaultCaptionStyle = (): CaptionStyle => ({ font: "serif", size: "medium", colour: "ink", align: "center" });
@@ -76,6 +79,8 @@ export type StudioDesign = {
   templateId?: string;
   occasionId?: string;
   palette?: StudioPalette;
+  /** Read-aloud recordings by page id (children's books). The audio itself stays in the browser's narration store, never in the design file. See src/lib/narration. */
+  narration?: NarrationMap | undefined;
 };
 export const studioCrop = (): Crop => ({ x: 50, y: 50, zoom: 1 });
 /** Keep selection attached to content after reorder; fall back safely after deletion. */
@@ -495,8 +500,8 @@ export const PLANT_CLIPART = [
 ] as const;
 export type PlantClipartId = (typeof PLANT_CLIPART)[number]["id"];
 /** Every piece of clip art, Namibian places and wildlife first, then the book-theme packs, then culture and seasons. */
-export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MEMORIES_CLIPART, ...STYLE_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART, ...PLANT_CLIPART] as const;
-export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MemoriesClipartId | StyleClipartId | MoreClipartId | ArtClipartId | FrameClipartId | PlantClipartId;
+export const CLIPART_LIBRARY = [...NAMIBIA_CLIPART, ...THEME_CLIPART, ...WEDDING_CLIPART, ...BABY_CLIPART, ...BIRTHDAY_CLIPART, ...GRADUATION_CLIPART, ...FAMILY_CLIPART, ...TRAVEL_CLIPART, ...FRIENDS_CLIPART, ...MEMORIAL_CLIPART, ...MEMORIES_CLIPART, ...STYLE_CLIPART, ...MORE_CLIPART, ...ART_CLIPART, ...FRAME_CLIPART, ...PLANT_CLIPART, ...KIDS_CLIPART] as const;
+export type ClipartId = NamibiaClipartId | ThemeClipartId | WeddingClipartId | BabyClipartId | BirthdayClipartId | GraduationClipartId | FamilyClipartId | TravelClipartId | FriendsClipartId | MemorialClipartId | MemoriesClipartId | StyleClipartId | MoreClipartId | ArtClipartId | FrameClipartId | PlantClipartId | KidsClipartId;
 export const isNamibiaClipart = (d: string | undefined): d is ClipartId => CLIPART_LIBRARY.some((c) => c.id === d);
 export const COVER_DECORATIONS = ["heart", "star", "flower", "sun", "compass", "leaf", "circle", "line", "rect"] as const;
 const SHAPE_TAGS: Record<(typeof COVER_DECORATIONS)[number], string> = {
@@ -509,7 +514,7 @@ export const CLIPART_CATEGORIES = [
   { id: "culture", name: "Namibia life" }, { id: "seasonal", name: "Seasons" },
   { id: "baby", name: "Baby" }, { id: "birthday", name: "Birthday" }, { id: "wedding", name: "Wedding" }, { id: "graduation", name: "Graduation" },
   { id: "family", name: "Family" }, { id: "travel", name: "Travel" }, { id: "friends", name: "Friends" }, { id: "memorial", name: "Memorial" },
-  { id: "memories", name: "Memories" }, { id: "frames", name: "Frames" }, { id: "shapes", name: "Shapes" },
+  { id: "memories", name: "Memories" }, { id: "kids", name: "Kids" }, { id: "frames", name: "Frames" }, { id: "shapes", name: "Shapes" },
 ] as const;
 export type ClipartCategory = (typeof CLIPART_CATEGORIES)[number]["id"];
 /** Which clip art category a book theme opens on in the picker (the customer can still pick All). */
@@ -562,6 +567,8 @@ export type CoverItem = {
   bleed?: boolean | undefined;
   /** Makes a text item a magazine text frame: columns, a style preset and a story that can continue in another frame (src/lib/typography). */
   frame?: TextFrame | undefined;
+  /** Draws a speech, thought or shout bubble behind a text frame (children's books; src/lib/book/bubble-geometry.ts). */
+  bubble?: BubbleSpec | undefined;
 };
 /** Print-safe area, in percent of the cover. */
 export const COVER_SAFE = { min: 5, max: 95 } as const;

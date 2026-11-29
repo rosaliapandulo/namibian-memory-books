@@ -4,6 +4,7 @@
  * The result is keyed by frame id, so any view (editor, flip book, print, thumbnails) draws the same lines.
  */
 import type { CoverItem, StudioDesign } from "@/lib/book/studio";
+import { trimAspect } from "@/lib/book/trims";
 import { flowStory, type FlowFont, type FlowFrameIn, type FrameFlow, type Measure } from "./flow";
 import { cssFamilyOfStyle, getTextStyle, type TextStyle } from "./styles";
 
@@ -52,11 +53,12 @@ export function frameFont(item: CoverItem): FlowFont {
 
 export const isJustified = (item: CoverItem): boolean => item.frame?.justify ?? getTextStyle(item.frame?.preset).align === "justify";
 /** Frames that read better with hyphenation: justified text and columns. */
-export const wantsHyphens = (item: CoverItem): boolean => !!item.frame && (isJustified(item) || item.frame.columns > 1);
+export const wantsHyphens = (item: CoverItem): boolean => !!item.frame && getTextStyle(item.frame.preset).hyphenate !== false && (isJustified(item) || item.frame.columns > 1);
 
-function toFlowFrame(item: CoverItem): FlowFrameIn {
+/** A frame's height is percent of the page height but the flow counts in cqw (percent of the page width), so on a page that is not square the height is scaled by height over width. `aspect` is width over height. */
+function toFlowFrame(item: CoverItem, aspect = 1): FlowFrameIn {
   const s = frameStyle(item);
-  return { id: item.id, w: item.w, h: item.h, columns: item.frame?.columns ?? 1, gap: item.frame?.gap ?? 2.4, font: frameFont(item), leading: s.leading, paragraphGap: s.paragraphGap };
+  return { id: item.id, w: item.w, h: item.h / aspect, columns: item.frame?.columns ?? 1, gap: item.frame?.gap ?? 2.4, font: frameFont(item), leading: s.leading, paragraphGap: s.paragraphGap };
 }
 
 /** The chains of the book: each is a list of frames, the first holding the story. Broken links and loops are cut. */
@@ -80,13 +82,14 @@ export function chainsOf(frames: readonly CoverItem[]): CoverItem[][] {
   return chains;
 }
 
-export function buildBookFlow(design: Pick<StudioDesign, "pages"> & Partial<Pick<StudioDesign, "front" | "back">>, measure: Measure, hyphenate?: (text: string) => string): BookFlow {
+export function buildBookFlow(design: Pick<StudioDesign, "pages"> & Partial<Pick<StudioDesign, "front" | "back" | "sizeId">>, measure: Measure, hyphenate?: (text: string) => string): BookFlow {
   const out: BookFlow = new Map();
+  const aspect = design.sizeId ? trimAspect(design.sizeId) : 1;
   const frames = listFrames(design).map((f) => f.item);
   for (const chain of chainsOf(frames)) {
     const head = chain[0]!;
     const story = chain.some(wantsHyphens) && hyphenate ? hyphenate(head.text ?? "") : (head.text ?? "");
-    const result = flowStory(story, chain.map(toFlowFrame), measure);
+    const result = flowStory(story, chain.map((f) => toFlowFrame(f, aspect)), measure);
     chain.forEach((item, i) => {
       const last = i === chain.length - 1;
       out.set(item.id, { ...result.frames[i]!, overflow: last ? result.overflow : "", overflowed: last && result.overflowed, continued: i > 0, justify: isJustified(item) });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AlignVerticalJustifyCenter, ArrowDownToLine, ArrowUpToLine, Columns2, Columns3, Link2, Link2Off, Plus, RectangleVertical, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,7 @@ function placeName(design: StudioDesign, id: string): string {
  * so a long story flows on, and see at once when the story does not fit. The frame is an ordinary text item with a
  * `frame` field; the lines come from the flow engine (src/lib/typography).
  */
-export function MagazineSection({ design, item, flow, canSpread, onAdd, onPatch, onLanguage }: {
+export function MagazineSection({ design, item, flow, canSpread, onAdd, onPatch, onLanguage, wordImport }: {
   design: StudioDesign;
   /** The selected text item, if any (on the cover, the page or the spread). */
   item: CoverItem | undefined;
@@ -38,6 +38,8 @@ export function MagazineSection({ design, item, flow, canSpread, onAdd, onPatch,
   onAdd: (patch: Partial<CoverItem>, where: "here" | "spread") => void;
   onPatch: (patch: Partial<CoverItem>) => void;
   onLanguage: (language: TextLanguage) => void;
+  /** The "Import from Word" block, shown at the end of the section. */
+  wordImport?: ReactNode;
 }) {
   const [newStyle, setNewStyle] = useState<StyleId>("body");
   const frame = item?.frame;
@@ -135,6 +137,7 @@ export function MagazineSection({ design, item, flow, canSpread, onAdd, onPatch,
             </select>
             <p className="mt-1 text-xs text-muted-foreground">Sets how long words split at the end of a line, and the quote marks.</p>
           </div>
+          {wordImport}
         </div>
       </CollapsibleSection>
     </div>

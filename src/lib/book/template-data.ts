@@ -3,6 +3,9 @@ import { LAYOUTS, getLayout } from "./layouts";
 import { replaceSamplesInOrder } from "./sample-images";
 import { normaliseSpreads } from "./spread";
 import { isBookKind, isTrimId, trimById } from "./trims";
+import { sanitiseBubble } from "./bubble-geometry";
+import { sanitisePanel } from "./text-panel";
+import { cleanNarration } from "../narration/data";
 import { COVER_DECORATIONS, isNamibiaClipart, studioCrop, type CoverItem, type PageNumberSettings, type StudioCover, type StudioDesign, type StudioPalette } from "./studio";
 import type { BookPageData, Crop, PageBorder, PhotoFrame, RenderImage, Slot } from "./types";
 
@@ -109,11 +112,26 @@ export const templateImages = (t: StudioTemplateData): Record<string, RenderImag
  */
 export function normalizeStudio(design: StudioDesign): { design: StudioDesign; issues: string[] } {
   const issues: string[] = [];
+  // A children's bubble or colour panel that cannot be drawn is repaired or dropped; the words stay.
+  const repairKids = (i: CoverItem, where: string): CoverItem => {
+    let item = i;
+    if (item.bubble !== undefined) {
+      const bubble = sanitiseBubble(item.bubble);
+      if (!bubble) { const { bubble: _gone, ...rest } = item; item = rest; issues.push(`${where}: a speech bubble could not be read and was removed (its words were kept).`); }
+      else if (JSON.stringify(bubble) !== JSON.stringify(item.bubble)) item = { ...item, bubble };
+    }
+    if (item.frame?.panel !== undefined) {
+      const panel = sanitisePanel(item.frame.panel);
+      if (!panel) { const { panel: _gone, ...frame } = item.frame; item = { ...item, frame }; issues.push(`${where}: a text panel colour could not be read and the panel was removed.`); }
+      else if (JSON.stringify(panel) !== JSON.stringify(item.frame.panel)) item = { ...item, frame: { ...item.frame, panel } };
+    }
+    return item;
+  };
   const cleanItems = (items: CoverItem[] | undefined, where: string): CoverItem[] | undefined => items?.filter((i) => {
     const ok = i.kind !== "decoration" || !i.decoration || (COVER_DECORATIONS as readonly string[]).includes(i.decoration) || isNamibiaClipart(i.decoration);
     if (!ok) issues.push(`${where}: clip art "${i.decoration}" does not exist and was removed.`);
     return ok;
-  });
+  }).map((i) => (i.kind === "text" ? repairKids(i, where) : i));
   const spreadsChecked = normaliseSpreads(design.pages);
   issues.push(...spreadsChecked.issues);
   const pages = spreadsChecked.pages.map((p, n): BookPageData => {
@@ -142,5 +160,9 @@ export function normalizeStudio(design: StudioDesign): { design: StudioDesign; i
     if (isBookKind(kind) && trimById(shape.sizeId).kinds.includes(kind)) shape = { ...shape, kind };
     else issues.push(`Book type "${String(kind)}" does not fit this size, so the default is used.`);
   }
-  return { design: { ...rest, ...shape, front: cover(design.front, "Front cover"), back: cover(design.back, "Back cover"), pages }, issues };
+  // Page recordings that point at a page that is gone, or that cannot be read, are dropped (src/lib/narration/data.ts).
+  const { narration: _narration, ...withoutNarration } = rest as typeof rest & { narration?: unknown };
+  const narrated = cleanNarration(design.narration, pages.map((p) => p.id));
+  issues.push(...narrated.issues);
+  return { design: { ...withoutNarration, ...shape, ...(narrated.narration ? { narration: narrated.narration } : {}), front: cover(design.front, "Front cover"), back: cover(design.back, "Back cover"), pages }, issues };
 }

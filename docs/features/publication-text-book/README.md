@@ -4,7 +4,7 @@
 Publication: text book (phase C): lets customers make a book made mostly of text, such as a memoir or recipe collection, with imported documents, chapters, a contents page and proper typography.
 
 ## Status
-planned. Third in the owner's build order, after phases A and B.
+building. C1 (Word import) and C2 (book styles, contents page, footnotes) are done; see `docs/text-book.md`.
 
 ## Owner decision
 2026-11-28 (`docs/ideas/publication-capabilities.md`): the order is photo book and magazine, children's book, text book, print-ready PDF last. Free tools only.
@@ -50,12 +50,14 @@ Acceptance checks (to run when built):
 Long text means many pages rendering at once; flow must be computed off the main thread or in chunks. Hyphenation dictionaries load by language.
 
 ## Known limits
-- Nothing is built.
-- Footnotes, tables and images inside documents are not scoped.
+- Built so far: Word import (C1), see `docs/word-import.md`; book styles, a contents page (numbers updated on request) and footnotes at the page foot or the end (C2), see `docs/text-book.md`. Not built: mixed styles inside one frame, a first-line indent, importing pictures.
+- Tables become plain lines; bold and italic are not kept (a frame has one style).
 
 ## Open questions
 - Which languages must hyphenate (the ideas note says English, Afrikaans, German)?
 - Which maximum length of text book is expected?
 
 ## Changelog
+- 2026-11-29: C2 done. Ten book styles, "Add a contents page" and "Update contents" in the Book block of the Text panel, footnotes at the page foot or at the end (choice in the Word import summary), and text now fits the frame on non-square pages. Tests: book-styles, footnotes, contents, to-book. Checked in the browser on a scratch book (4 chapters, 9 notes, contents page, notes at the foot, preview, 390 px).
+- 2026-11-28: C1 done. "Import from Word" in the Text panel (Magazine section): a .docx is read in the browser with mammoth (loaded on demand), a summary asks first, then the title, chapters and text are added as linked frames after the last used page, as one Undo step. Tests: `src/lib/import/*.test.ts`, `src/components/book/word-import-panel.test.tsx`. Checked in the browser on a scratch book (1,586 words, 7 pages, undo, import again with two columns, preview, print file, 390 px).
 - 2026-11-28: folder written as planned.

@@ -124,9 +124,9 @@ export const TASK_OUTLINES: Readonly<Record<TaskOutlineId, TaskOutlineData>> = {
     title: "Read-aloud narration",
     steps: [
       "Write or paste the words for each page.",
-      "Choose a voice and listen to a short sample.",
-      "Record or create the audio for each page.",
-      "Readers hear the story as they turn the pages.",
+      "Press Record on a page and read it aloud. Press Stop when you are done.",
+      "Press Play to listen. Re-record the page if you want another try.",
+      "In the preview, press Read to me to hear the story and see each word light up.",
     ],
   },
   finishing: {

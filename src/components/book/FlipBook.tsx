@@ -15,6 +15,8 @@ import { createPageTurnPlayer } from "@/lib/book/page-sound";
 import { useBookFlow } from "./useBookFlow";
 import { PageShape } from "./page-shape";
 import { trimAspect } from "@/lib/book/trims";
+import { ReadToMe, type ReadToMeHandle } from "./ReadToMe";
+import { hasNarration } from "@/lib/narration/data";
 
 const SOUND_KEY = "nmb-flip-sound";
 
@@ -92,6 +94,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const soundRef = useRef(false);
+  const readRef = useRef<ReadToMeHandle>(null);
   const tour = useRef<{ on: boolean; step: number; timer: ReturnType<typeof setTimeout> | null }>({ on: false, step: 0, timer: null });
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [position, setPosition] = useState(0);
@@ -226,6 +229,8 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   const showList = (on: boolean) => { stopTour(); setListOn(on); if (!on) window.setTimeout(() => { try { pf.current?.update(); } catch { /* engine resizing */ } }, 60); };
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.target instanceof HTMLElement && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
+    // Space reads the page aloud when the book has recordings (a focused button keeps its own Space).
+    if (e.key === " " && hasNarration(design.narration) && !(e.target instanceof HTMLElement && /^(button|a|summary)$/i.test(e.target.tagName))) { e.preventDefault(); readRef.current?.toggle(); return; }
     if (e.key === "ArrowRight") { e.preventDefault(); next(); } else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
   };
 
@@ -242,6 +247,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   };
   const labelText = flipLabel(position, total, orientation);
   const inView = visibleSheetIndexes(position, total, orientation);
+  const readIds = inView.flatMap((i) => { const sh = sheets[i]; return sh?.kind === "page" && design.pages[sh.index] ? [design.pages[sh.index]!.id] : []; });
   const shift = state === "ready" && orientation === "landscape" ? (position <= 0 ? "-25%" : position >= total - 1 ? "25%" : "0") : "0";
 
   if (state === "failed") return <>{fallback ?? <p role="alert" className="text-sm text-muted-foreground">The page-turning preview could not load. Please reload the page.</p>}</>;
@@ -278,6 +284,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
             }, 1400);
           }}>{tourOn ? <Pause /> : <Play />}{tourOn ? "Pause tour" : "Play tour"}</Button>
         )}
+        {hasNarration(design.narration) && state === "ready" && !listOn && <ReadToMe ref={readRef} design={design} pageIds={readIds} getRoot={() => hostRef.current} />}
         <Button type="button" variant="outline" className="h-11 rounded-full" aria-pressed={listOn} onClick={() => showList(!listOn)}>{listOn ? <BookOpen /> : <List />}{listOn ? "Book view" : "List view"}</Button>
         <Button type="button" variant="outline" className="h-11 rounded-full" disabled={state !== "ready" || listOn} onClick={() => { stopTour(); setZoom(1); setZoomOpen(true); }}><ZoomIn />Zoom</Button>
         <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-pressed={sound} aria-label={sound ? "Turn page sound off" : "Turn page sound on"} onClick={toggleSound}>{sound ? <Volume2 /> : <VolumeX />}</Button>

@@ -1,4 +1,7 @@
 import { FONT_LIBRARY, fontStack } from "@/lib/book/fonts";
+import { KIDS_STYLES, type KidsStyleId } from "./kids-styles";
+import { BOOK_STYLES, type BookStyleId } from "./book-styles";
+import type { TextPanel } from "@/lib/book/text-panel";
 
 /**
  * Magazine style presets, as data. A preset is one font from the registry (src/lib/book/fonts.ts), a size in
@@ -10,8 +13,11 @@ import { FONT_LIBRARY, fontStack } from "@/lib/book/fonts";
 export const STYLE_IDS = ["masthead", "cover-line", "kicker", "headline", "standfirst", "body", "pull-quote", "caption", "running-head", "folio"] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 
+/** Any style a text frame can use: the magazine presets and the children's presets (kids-styles.ts). */
+export type AnyStyleId = StyleId | KidsStyleId | BookStyleId;
+
 export interface TextStyle {
-  id: StyleId;
+  id: AnyStyleId;
   name: string;
   /** One plain line for the picker. */
   hint: string;
@@ -29,6 +35,10 @@ export interface TextStyle {
   align: "left" | "center" | "justify";
   /** Space between paragraphs, as a share of one line. */
   paragraphGap: number;
+  /** false = never split a word over two lines, whatever the language (children's styles). Missing = justified text and columns hyphenate. */
+  hyphenate?: boolean;
+  /** Degrees a new item of this style is turned (a sound word leans). */
+  tilt?: number;
 }
 
 export const TEXT_STYLES: readonly TextStyle[] = [
@@ -45,7 +55,7 @@ export const TEXT_STYLES: readonly TextStyle[] = [
 ];
 
 export const DEFAULT_STYLE: StyleId = "body";
-export const getTextStyle = (id: string | undefined): TextStyle => TEXT_STYLES.find((s) => s.id === id) ?? TEXT_STYLES.find((s) => s.id === DEFAULT_STYLE)!;
+export const getTextStyle = (id: string | undefined): TextStyle => TEXT_STYLES.find((s) => s.id === id) ?? KIDS_STYLES.find((s) => s.id === id) ?? BOOK_STYLES.find((s) => s.id === id) ?? TEXT_STYLES.find((s) => s.id === DEFAULT_STYLE)!;
 
 /** The registry entry of a style's font. */
 export const fontOfStyle = (s: TextStyle) => FONT_LIBRARY.find((f) => f.id === s.fontId);
@@ -60,7 +70,7 @@ export type ColumnCount = (typeof COLUMN_CHOICES)[number];
  * linked from another frame shows the rest of that story instead of its own text.
  */
 export interface TextFrame {
-  preset: StyleId;
+  preset: AnyStyleId;
   columns: ColumnCount;
   /** Space between columns, in cqw of the frame's own size at creation (percent of the page width). */
   gap: number;
@@ -68,10 +78,12 @@ export interface TextFrame {
   next?: string | undefined;
   /** Justified text; missing = the preset's own choice. */
   justify?: boolean | undefined;
+  /** A rounded colour panel behind the words (children's books). Missing = no panel. */
+  panel?: TextPanel | undefined;
 }
 
 export const DEFAULT_GAP = 2.4;
-export const newTextFrame = (preset: StyleId = "body", columns: ColumnCount = 1): TextFrame => ({ preset, columns, gap: DEFAULT_GAP });
+export const newTextFrame = (preset: AnyStyleId = "body", columns: ColumnCount = 1): TextFrame => ({ preset, columns, gap: DEFAULT_GAP });
 
 /** Smallest size, in cqw, that stays readable in print on a trim of this width (mm). */
 export const minCqwForTrim = (trimMm: number, minTextPt: number): number => (minTextPt * 0.3528) / (trimMm / 100);
