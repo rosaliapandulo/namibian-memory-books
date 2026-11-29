@@ -165,8 +165,13 @@ describe("token set", () => {
 
 describe("editor rail grows with the text size", () => {
   it("sizes the rail column in rem so a long label such as Backgrounds is not clipped at 130 percent text", () => {
-    expect(css).toMatch(/\.studio-workspace \{ display: grid; grid-template-columns: 4\.75rem /);
-    expect(css).toMatch(/\.studio-rail-btn span \{[^}]*overflow-wrap: anywhere/);
+    expect(css).toMatch(/\.studio-workspace \{ display: grid; grid-template-columns: 6rem /);
+    expect(css).toMatch(/\.studio-rail-btn span \{[^}]*overflow-wrap: normal/);
+  });
+  it("source: the full-screen studio sizes its rail column in rem as well, so the label grows with the text", () => {
+    const studio = readFileSync(path.resolve(__dirname, "components/book/BookStudio.tsx"), "utf8");
+    expect(studio).toMatch(/grid-cols-\[6rem_280px/);
+    expect(studio).not.toMatch(/grid-cols-\[88px_/);
   });
 });
 

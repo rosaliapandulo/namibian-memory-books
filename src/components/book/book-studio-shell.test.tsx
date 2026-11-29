@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { BookStudio } from "./BookStudio";
 import { StudioShell } from "./StudioShell";
@@ -152,4 +153,35 @@ describe("Clip art tool on the cover", () => {
     const next = onChange.mock.calls.at(-1)?.[0];
     expect(next.front.items.some((i: { kind: string }) => i.kind === "decoration")).toBe(true);
   }, 20000);
+});
+
+describe("Clip art tool on the cover, adding several pieces", () => {
+  it("adds a new piece for every tap, keeps the picker open and says a piece is selected", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    let latest: any;
+    function Harness() {
+      const [d, setD] = useState(blank());
+      return <BookStudio design={d} photos={[]} order={[]} saveStatus="" onChange={(n: any) => { latest = n; setD(n); }} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" />;
+    }
+    render(<Harness />);
+    fireEvent.click(within(rail()).getByRole("button", { name: "More" }));
+    fireEvent.click(within(rail()).getByRole("button", { name: "Clip art" }));
+    await screen.findByLabelText("Search clip art", {}, { timeout: 15000 });
+    const pieces = (await screen.findAllByRole("button", { name: /clip art$/ }, { timeout: 15000 })).filter((b) => b.hasAttribute("aria-pressed") && !/^Pin|^Unpin/.test(b.getAttribute("aria-label") ?? ""));
+    fireEvent.click(pieces[0]!);
+    fireEvent.click(pieces[1]!);
+    const decos = latest.front.items.filter((i: { kind: string }) => i.kind === "decoration");
+    expect(decos.length).toBe(2);
+    expect(decos[0].x).not.toBe(decos[1].x);
+    expect(await screen.findByText(/piece is selected/i)).toBeInTheDocument();
+  }, 60000);
+});
+
+describe("Photos panel with no photos", () => {
+  it("says why Autofill and Re-arrange are off", () => {
+    mount();
+    fireEvent.click(within(rail()).getByRole("button", { name: "Photos" }));
+    expect(screen.getByRole("button", { name: "Autofill" })).toBeDisabled();
+    expect(screen.getAllByText(/Add photos first/i).length).toBeGreaterThan(0);
+  });
 });

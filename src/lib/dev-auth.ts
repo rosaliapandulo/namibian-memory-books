@@ -94,6 +94,8 @@ export function placePreviewOrder(o: {
   deliveryMethod: string; recipientName: string; phone: string; subtotalCents: number; deliveryCents: number; totalCents: number;
   /** Recorded as the same notes line the server writes, so the orders list reads preview and real orders alike. Nothing is redeemed. */
   discounts?: OrderDiscounts;
+  /** Courier address, kept so the admin order shows where it goes. */
+  address?: { line1: string; line2: string; town: string; region: string; postalCode: string };
   /** Books that asked for the finishing service, with the fee (null while the shop has no price). Recorded as the same notes line the server writes. */
   finishing?: { books: number; cents: number | null };
   lines: { title: string; size: string; cover: string; pages: number; quantity: number; lineTotalCents: number }[];
@@ -104,7 +106,7 @@ export function placePreviewOrder(o: {
   const order = {
     id, order_number: orderNumber, status: "awaiting_payment", payment_status: "pending", payment_method: "eft",
     total_cents: o.totalCents, subtotal_cents: o.subtotalCents, delivery_cents: o.deliveryCents, delivery_method: o.deliveryMethod,
-    recipient_name: o.recipientName, email: PREVIEW_USER.email ?? "", phone: o.phone, created_at: new Date().toISOString(),
+    recipient_name: o.recipientName, email: PREVIEW_USER.email ?? "", phone: o.phone, address_line1: o.address?.line1 ?? null, address_line2: o.address?.line2 || null, town: o.address?.town ?? null, region: o.address?.region ?? null, postal_code: o.address?.postalCode || null, created_at: new Date().toISOString(),
     customer_notes: [o.discounts ? buildDiscountNote(o.discounts) : "", o.finishing ? buildFinishingNote(o.finishing) : "", buildTrackingNote(trackingToken)].filter(Boolean).join("\n") || null,
     order_items: o.lines.map((l) => ({ id: crypto.randomUUID(), title: l.title, size: l.size, cover_type: l.cover, page_count: l.pages, quantity: l.quantity, line_total_cents: l.lineTotalCents })),
   };

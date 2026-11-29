@@ -55,4 +55,15 @@ describe("placePreviewOrder", () => {
     expect(found?.customer_notes).toContain("[Tracking: ");
     removePreviewOrders("PREVIEW-");
   });
+
+  it("keeps the delivery address so the admin order does not read 'Courier to' with nothing after it", async () => {
+    const { placePreviewOrder } = await import("@/lib/dev-auth");
+    localStorage.clear();
+    const placed = placePreviewOrder({ deliveryMethod: "courier", recipientName: "Test", phone: "0811234567", subtotalCents: 0, deliveryCents: 0, totalCents: 0, address: { line1: "1 Test Street", line2: "", town: "Windhoek", region: "Khomas", postalCode: "" }, lines: [] });
+    const found = findPreviewOrder(placed.orderNumber, placed.trackingToken) as Record<string, unknown>;
+    expect(found["address_line1"]).toBe("1 Test Street");
+    expect(found["town"]).toBe("Windhoek");
+    expect(found["region"]).toBe("Khomas");
+    removePreviewOrders("PREVIEW-");
+  });
 });

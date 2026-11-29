@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SuggestDialog, type SuggestContext } from "./SuggestDialog";
 import { SuggestButton } from "./SuggestButton";
 import { readOutbox } from "@/lib/suggestions/outbox";
@@ -90,5 +90,15 @@ describe("SuggestButton", () => {
     render(<><SuggestButton label="A link" panel="x" /><SuggestButton label="A button" panel="x" variant="button" /></>);
     expect(screen.getByRole("button", { name: "A link" }).className).toContain("min-h-11");
     expect(screen.getByRole("button", { name: "A button" }).className).toContain("min-h-11");
+  });
+
+  it("sends only one suggestion when the button is pressed twice in the same instant", async () => {
+    const f = reply(201, { ok: true });
+    open(f, { panel: "Footer" });
+    fireEvent.change(screen.getByLabelText("What were you looking for?"), { target: { value: "A springbok" } });
+    const form = screen.getByRole("button", { name: "Send suggestion" }).closest("form")!;
+    act(() => { form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    expect(await screen.findByText("Thank you")).toBeInTheDocument();
+    expect(f).toHaveBeenCalledTimes(1);
   });
 });

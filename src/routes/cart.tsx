@@ -163,6 +163,7 @@ function CartPage() {
       if (AUTH_BYPASS) {
         const preview = placePreviewOrder({
           deliveryMethod: delivery, recipientName: get("recipientName"), phone: get("phone"),
+          ...(delivery === "courier" ? { address: { line1: get("addressLine1"), line2: get("addressLine2"), town: get("town"), region: get("region"), postalCode: get("postalCode") } } : {}),
           subtotalCents: pricing.subtotalCents, deliveryCents: pricing.deliveryCents, totalCents,
           discounts: { bulkCents: pricing.bulkDiscountCents, ...(couponCents > 0 ? { coupon: { code: codes.coupon.code, cents: couponCents } } : {}), ...(giftCents > 0 ? { giftCard: { code: codes.gift.code, cents: giftCents } } : {}) },
           ...(finishingBooks > 0 ? { finishing: { books: finishingBooks, cents: pricing.complete && !finishingQuote ? pricing.finishingCents : null } } : {}),

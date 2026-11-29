@@ -250,7 +250,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     else if (selectedItem?.kind === "photo") patchItem({ crop });
     else if (coverEl === "photo") updateCover({ crop });
   };
-  const addItem = (kind: CoverItem["kind"], extra: Partial<CoverItem> = {}) => { const item = newCoverItem(kind, kind === "text" ? { colour: newTextColourFor(design, coverKey), ...extra } : extra); setCover(addCoverItem(cover, item)); setCoverEl(`item:${item.id}`); setTool("design"); };
+  const addItem = (kind: CoverItem["kind"], extra: Partial<CoverItem> = {}, keepTool = false) => { const nth = (cover.items ?? []).length; const step = ((nth % 7) - 3) * 7; const item = newCoverItem(kind, kind === "text" ? { colour: newTextColourFor(design, coverKey), ...extra } : kind === "decoration" ? { x: 40 + step, y: 40 + step, ...extra } : extra); setCover(addCoverItem(cover, item)); setCoverEl(`item:${item.id}`); if (!keepTool) setTool("design"); };
   const updatePage = (patch: Partial<BookPageData>) => {
     if (!page) return;
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
@@ -482,7 +482,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <span className="flex items-center gap-2"><BookOpen className="size-3.5" />{trimById(design.sizeId).name} {trimDimensions(trimById(design.sizeId))} · {BOOK_KIND_NAME[bookLimits(design).kind]} · {design.binding === "hardcover" ? "Hardcover" : "Softcover"} · {design.finish === "matte" ? "Matte" : "Gloss"}</span>
       <span role="status">{saveStatus || "Draft saved on this browser only"}</span>
     </div></>}
-    <div className={cn("studio-workspace", studioShell && "min-[901px]:grid-cols-[88px_280px_minmax(0,1fr)]! min-[1101px]:grid-cols-[88px_300px_minmax(0,1fr)]! lg:min-h-0! lg:flex-1 lg:grid-rows-[minmax(0,1fr)]")}>
+    <div className={cn("studio-workspace", studioShell && "min-[901px]:grid-cols-[6rem_280px_minmax(0,1fr)]! min-[1101px]:grid-cols-[6rem_300px_minmax(0,1fr)]! lg:min-h-0! lg:flex-1 lg:grid-rows-[minmax(0,1fr)]")}>
       {studioShell ? <nav ref={rail.navRef} className="studio-rail lg:overflow-y-auto" aria-label="Editor tools">
         {rail.liveRegion}
         {groups.main.map(railButton)}
@@ -545,7 +545,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               </div>
               <Button size="sm" variant="outline" disabled={!order.length} title="Place every unused photo, adding pages if needed" onClick={() => void arrange.ask("fill")}>Autofill</Button>
             </div>
-            {arrange.phase && <ArrangeSummary phase={arrange.phase} onArrange={() => void arrange.run()} onCancel={arrange.cancel} />}
+            {!order.length && <p className="text-xs text-muted-foreground">Add photos first. Autofill and Re-arrange work once you have uploaded some.</p>}{arrange.phase && <ArrangeSummary phase={arrange.phase} onArrange={() => void arrange.run()} onCancel={arrange.cancel} />}
             <div className="space-y-2 rounded-md border border-border p-3">
               <Label className="text-xs text-muted-foreground" htmlFor="autofill-style">Layout style for new pages</Label>
               <select id="autofill-style" aria-label="Autofill style" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={autofillStyle} onChange={(e) => setAutofillStyle(e.target.value as AutofillStyle)}>
@@ -557,7 +557,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             </div>
             {onAddPhotos && <Button size="sm" variant="outline" className="w-full" onClick={() => setPhoneUploadOpen(true)}>From your phone</Button>}
             {onAddPhotos && phoneUploadOpen && <Suspense fallback={null}><PhoneUploadDialog open={phoneUploadOpen} onOpenChange={setPhoneUploadOpen} onAddPhotos={onAddPhotos} /></Suspense>}
-            <p className="text-xs text-muted-foreground">{photos.length} photos ·{section === "pages" ? slot !== null ? `Page ${currentIndex + 1}, photo ${slot + 1}` : "No photo slot selected" : section === "front" ? "Front cover photograph" : "Back cover photograph"}</p>
+            <p className="text-xs text-muted-foreground">{photos.length} photos · {section === "pages" ? slot !== null ? `Page ${currentIndex + 1}, photo ${slot + 1}` : "No photo slot selected" : section === "front" ? "Front cover photograph" : "Back cover photograph"}</p>
             <div className="grid grid-cols-3 gap-2">
               {order.filter((id) => photoFilter === "all" || (photoFilter === "used") === usedIds.has(id)).map((id) => {
                 const index = order.indexOf(id);
@@ -591,7 +591,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               const recentColours = recentsShown(colourPrefs.recents, (c) => (STUDIO_COLOURS as readonly string[]).includes(c));
               const swatches = <><QuickRow pinned={[]} recent={recentColours.map((c) => ({ id: c, label: `${c} cover colour`, onUse: () => updateCover({ colour: c as (typeof STUDIO_COLOURS)[number], textColour: c === "ink" ? "light" : "dark" }), content: <span aria-hidden="true" className={cn("studio-swatch", `studio-colour-${c}`)} /> }))} /><div className="mt-2 flex flex-wrap gap-2">{design.palette && <Button variant="ghost" size="icon-sm" aria-label="Design colour" title="Design colour" aria-pressed={cover.colour === "template"} className={cn("studio-swatch studio-colour-template", cover.colour === "template" && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ "--tpl-cover": design.palette.cover } as React.CSSProperties} onClick={() => updateCover({ colour: "template", textColour: "template" })} />}{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} cover colour`} title={colour} aria-pressed={cover.colour === colour} className={cn("studio-swatch", `studio-colour-${colour}`, cover.colour === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => { colourPrefs.addRecent(colour); updateCover({ colour, textColour: colour === "ink" ? "light" : "dark" }); }} />)}</div></>;
               const heading = (label: string) => <div className="flex items-start justify-between gap-2"><div><p className="text-xs uppercase text-primary">{isFront ? "Front cover" : "Back cover"}</p><h2 className="mt-1 text-2xl">{label}</h2></div>{coverEl && <Button variant="ghost" size="sm" onClick={() => setCoverEl(null)}><Check />Done</Button>}</div>;
-              if (selectedItem) { const it = selectedItem; const kindName = it.kind === "text" ? "Text box" : it.kind === "photo" ? "Photo" : "Decoration";
+              if (selectedItem && tool !== "clipart") { const it = selectedItem; const kindName = it.kind === "text" ? "Text box" : it.kind === "photo" ? "Photo" : "Decoration";
                 const colours = <div className="mt-2 flex flex-wrap gap-2">{[...CAPTION_COLOUR_SWATCHES, { id: "ivory" as const, name: "Ivory", value: "var(--studio-paper)" }].map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} element colour`} aria-pressed={it.colour === c.id} className={cn("studio-swatch border border-border", it.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => patchItem({ colour: c.id })} />)}</div>;
                 return <>
                 {heading(kindName)}
@@ -674,7 +674,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   <Button variant="outline" size="sm" className="h-auto flex-col gap-1 px-1 py-2" onClick={() => addItem("photo", { imageId: order[0] ?? null })}><Image />Photo</Button>
                   <Button variant="outline" size="sm" className="h-auto flex-col gap-1 px-1 py-2" onClick={() => addItem("decoration")}><Shapes />Decoration</Button>
                 </div>
-                {tool === "clipart" && <div className="mt-3"><Suspense fallback={<PanelSkeleton label="Opening clip art" />}><ClipartPicker themeId={design.occasionId} onPick={(d) => addItem("decoration", { decoration: d })} /></Suspense></div>}</div>
+                {tool === "clipart" && selectedItem?.kind === "decoration" && <p role="status" className="mt-3 rounded-md border border-border bg-secondary/50 p-3 text-sm">Your new piece is selected on the cover. Tap another picture below to add one more, or tap a piece on the cover to change or remove it.</p>}{tool === "clipart" && !selectedItem && <p className="mt-3 text-xs text-muted-foreground">Each picture you tap is added to the cover as a new piece.</p>}{tool === "clipart" && <div className="mt-3"><Suspense fallback={<PanelSkeleton label="Opening clip art" />}><ClipartPicker themeId={design.occasionId} onPick={(d) => addItem("decoration", { decoration: d }, true)} /></Suspense></div>}</div>
                 <Field label="Book cover"><select aria-label="Book cover" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={design.binding} onChange={(e) => commit({ ...design, binding: e.target.value as StudioDesign["binding"] })}><option value="hardcover">Hardcover</option><option value="softcover">Softcover</option></select></Field>
                 <div><Label className="text-xs text-muted-foreground">Spine</Label><div className="mt-2"><SpineEditor design={design} onChange={(spine) => commit({ ...design, spine })} /></div></div>
                 <p className="text-xs text-muted-foreground">Material availability is subject to print-partner confirmation.</p>

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Minus, Plus, ShieldCheck, Truck, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -43,22 +43,29 @@ function ProductPage() {
   const [image, setImage] = useState(0);
   // Start on the first size the editor can order and Matte, so the Start creating button is live on arrival.
   const search = Route.useSearch();
-  const [initial] = useState(() => {
+  // The first render must match the server's HTML, so it never reads the browser: the stored choice is applied right after (see the effect below).
+  const readInitial = (useStored: boolean) => {
     let stored = null;
-    try { stored = parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY)); } catch { /* no stored choice */ }
+    if (useStored) { try { stored = parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY)); } catch { /* no stored choice */ } }
     // A stored choice for another book still carries the size and finish, which are not tied to a product.
     const choice = resolveChoice({ url: search, stored, orderable: kindSizes, maxQuantity: MAX_QUANTITY });
     // Pages: a children's book picks one of its counts; a photo book starts at its minimum.
     const storedPages = (stored as { pages?: unknown } | null)?.pages;
     const pages = kind === "children" ? (PAGE_COUNTS.children.find((n) => n === storedPages) ?? PAGE_COUNTS.children[0]!) : MIN_PAGES;
     return { ...choice, pages };
-  });
+  };
+  const [initial] = useState(() => readInitial(false));
   const [pages, setPages] = useState(initial.pages);
   const [size, setSize] = useState<SizeId | null>(initial.size);
   const [finish, setFinish] = useState<FinishId | null>(initial.finish);
   const { hiddenCount } = orderableSizes(SIZES, STUDIO_ORDER_SIZES);
   const shownTrims = trimsForKind(kind);
   const [qty, setQty] = useState(initial.quantity);
+  useEffect(() => {
+    const saved = readInitial(true);
+    setPages(saved.pages); setSize(saved.size); setFinish(saved.finish); setQty(saved.quantity);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const ready = size !== null && finish !== null;
   const priceSettings = usePriceSettings();
   const price = size ? bookPriceLabel(priceSettings, { size, cover: product.cover, pages, kind }) : null;

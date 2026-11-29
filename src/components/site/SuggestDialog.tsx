@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FULL_MESSAGE, KEPT_MESSAGE, submitSuggestion } from "@/lib/suggestions/client";
 import { LIMITS, SUGGEST_KINDS, validateSuggestion, type SuggestKind } from "@/lib/suggestions/suggest-model";
@@ -28,10 +28,11 @@ export function SuggestDialog({ open, onOpenChange, context, fetchImpl }: { open
   const [trap, setTrap] = useState("");
   const [errors, setErrors] = useState<{ text?: string; email?: string; form?: string }>({});
   const [phase, setPhase] = useState<Phase>({ name: "form" });
+  const inFlight = useRef(false);
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
-    if (phase.name === "sending") return;
+    if (phase.name === "sending" || inFlight.current) return;
     const payload = {
       kind, text, email, website: trap,
       query: context.query ?? "", panel: context.panel, template: context.template ?? "", size: context.size ?? "",
@@ -45,7 +46,8 @@ export function SuggestDialog({ open, onOpenChange, context, fetchImpl }: { open
     }
     setErrors({});
     setPhase({ name: "sending" });
-    const r = await submitSuggestion(checked.value, fetchImpl);
+    inFlight.current = true;
+    const r = await submitSuggestion(checked.value, fetchImpl).finally(() => { inFlight.current = false; });
     if (r.kind === "sent") setPhase({ name: "done", kept: null });
     else if (r.kind === "kept") setPhase({ name: "done", kept: KEPT_MESSAGE });
     else { setErrors({ form: r.kind === "full" ? FULL_MESSAGE : r.message }); setPhase({ name: "form" }); }
