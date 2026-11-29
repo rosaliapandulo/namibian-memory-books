@@ -36,6 +36,7 @@ import { moveItem } from "@/lib/book/local-draft";
 import { createPanelLoader } from "@/lib/book/editor-panels";
 import { PanelSkeleton } from "./EditorSkeleton";
 import { newTextColourFor } from "@/lib/book/readable-colour";
+import { isDialogOpen, isTypingTarget, shortcutFor } from "@/lib/book/editor-shortcuts";
 import { DEFAULT_RAIL_ORDER, TOOL_LABELS, activeRailTool, railGroups, readSimpleMode, saveStatusLine, writeSimpleMode, type EditorTool, type RailTool } from "@/lib/book/simple-mode";
 import { loadSamplePhotos } from "@/lib/book/sample-photo-files";
 // Heavy panels load the first time they are opened, not with the editor.
@@ -183,6 +184,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [confirmRemove, setConfirmRemove] = useState(false);
+  /** Plain-words message for screen readers after a keyboard nudge or delete. */
+  const [announce, setAnnounce] = useState("");
+  const nudgeBurst = useRef<{ id: string; at: number } | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const captionRef = useRef<HTMLTextAreaElement>(null);
   const history = useRef<{ past: StudioDesign[]; future: StudioDesign[] }>({ past: [], future: [] });
@@ -285,6 +289,38 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSpreadEl(null); setSlot(null); setTool("design");
   };
   const magazine = <><MagazineSection design={design} item={magazineItem} flow={bookFlow} canSpread={section === "pages" && pairIndexOf(currentIndex) < completePairs(design)} onAdd={magazineAdd} onPatch={magazinePatch} onLanguage={(language) => commit({ ...design, language })} wordImport={<WordImportPanel getDesign={() => designRef.current} commit={commit} say={setNotice} />} /><KidsSection design={design} item={magazineItem} onAdd={magazineAdd} onPatch={magazinePatch} /><NarrationSection design={design} getDesign={() => designRef.current} commit={commit} /></>;
+  /* Keyboard shortcuts. The listener is added once and always calls the latest handler. */
+  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  keyHandler.current = (e) => {
+    if (e.defaultPrevented || e.isComposing || preview || bookView || reorganize || isTypingTarget(e.target) || isDialogOpen(document)) return;
+    const action = shortcutFor(e);
+    if (!action) return;
+    if (action.type === "undo") { if (!history.current.past.length) return; e.preventDefault(); nudgeBurst.current = null; undo(); return; }
+    if (action.type === "redo") { if (!history.current.future.length) return; e.preventDefault(); nudgeBurst.current = null; redo(); return; }
+    const onPage = section === "pages" ? pageItem : undefined;
+    const free = onPage ?? (section !== "pages" ? selectedItem : undefined);
+    if (!free) return;
+    e.preventDefault();
+    if (action.type === "delete") {
+      if (onPage && page) { setPageClip(removeCoverItem(page, onPage.id)); setPageEl(null); }
+      else { setCover(removeCoverItem(cover, free.id)); setCoverEl(null); }
+      setAnnounce("Removed. Press Control Z to bring it back.");
+      return;
+    }
+    const next = { x: free.x + action.dx, y: free.y + action.dy };
+    const now = Date.now();
+    const burst = nudgeBurst.current?.id === free.id && now - nudgeBurst.current.at < 700;
+    nudgeBurst.current = { id: free.id, at: now };
+    const apply = (d: StudioDesign) => onChange(d);
+    if (onPage && page) { const d = { ...design, pages: design.pages.map((p) => p.id === page.id ? updateCoverItem(p, free.id, next) : p) }; if (burst) apply(d); else commit(d); }
+    else { const d = { ...design, [coverKey]: updateCoverItem(cover, free.id, next) }; if (burst) apply(d); else commit(d); }
+    setAnnounce(`Moved ${action.dx < 0 ? "left" : action.dx > 0 ? "right" : action.dy < 0 ? "up" : "down"} ${Math.abs(action.dx || action.dy)} percent.`);
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyHandler.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const addPageText = () => {
     if (!page) return;
     const item = newCoverItem("text", { x: 15, y: 72, w: 70, h: 14, colour: newTextColourFor(design, "page", page) });
@@ -438,6 +474,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   };
 
   return <PageShape sizeId={design.sizeId}><section className={cn("studio bg-background", studioShell ? "flex min-h-full flex-col lg:h-full" : "border-t border-border")}>
+    <p aria-live="polite" aria-atomic="true" className="sr-only">{announce}</p>
     {idle && <Suspense fallback={null}><CoachMarks /></Suspense>}
     {reorganize && <Suspense fallback={<PanelSkeleton label="Opening your pages" overlay />}><ReorganizePages design={design} images={images} onChange={(pages) => commit({ ...design, pages })} onOpenPage={(i) => { setReorganize(false); selectSection("pages", i); }} onClose={() => setReorganize(false)} /></Suspense>}
     {idle && <Suspense fallback={null}><BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} /></Suspense>}
@@ -480,7 +517,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     </header>
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-2 text-xs text-muted-foreground">
       <span className="flex items-center gap-2"><BookOpen className="size-3.5" />{trimById(design.sizeId).name} {trimDimensions(trimById(design.sizeId))} · {BOOK_KIND_NAME[bookLimits(design).kind]} · {design.binding === "hardcover" ? "Hardcover" : "Softcover"} · {design.finish === "matte" ? "Matte" : "Gloss"}</span>
-      <span role="status">{saveStatus || "Draft saved on this browser only"}</span>
+      <span role="status">{saveStatus || "Saved on this device"}</span>
     </div></>}
     <div className={cn("studio-workspace", studioShell && "min-[901px]:grid-cols-[6rem_280px_minmax(0,1fr)]! min-[1101px]:grid-cols-[6rem_300px_minmax(0,1fr)]! lg:min-h-0! lg:flex-1 lg:grid-rows-[minmax(0,1fr)]")}>
       {studioShell ? <nav ref={rail.navRef} className="studio-rail lg:overflow-y-auto" aria-label="Editor tools">
@@ -791,7 +828,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         </nav>
       </div>
     </div>
-    {!studioShell && <footer className="border-t border-border px-5 py-3 text-xs text-muted-foreground">Saved in this browser, not online. Clearing browser data removes your draft.</footer>}
+    {!studioShell && <footer className="border-t border-border px-5 py-3 text-xs text-muted-foreground">Saved on this device only, not online. Clearing your browser data removes your draft.</footer>}
     {preview && <div role="dialog" aria-modal="true" aria-label="Book preview" className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
       <div className="flex items-center justify-between border-b border-border px-5 py-4"><div><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={() => setPreview(false)}><X /></Button></div>
       {studioShell && !design.front.imageId && <p className="border-b border-border bg-secondary/50 px-5 py-2 text-center text-sm">Add a cover photo to finish your cover.</p>}

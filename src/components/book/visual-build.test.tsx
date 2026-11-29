@@ -22,6 +22,10 @@ describe("Reorganize pages view", () => {
     const { rerender } = render(<ReorganizePages design={d} images={{}} onChange={onChange} onOpenPage={() => {}} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Duplicate page 2" }));
     expect(onChange.mock.calls[0]![0]).toHaveLength(4);
+    // Deleting now asks first (see reorganize-pages.test.tsx); confirming removes the page.
+    fireEvent.click(screen.getByRole("button", { name: "Delete page 3" }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    // The open dialog hides the page behind it, so this is the dialog's own confirm button.
     fireEvent.click(screen.getByRole("button", { name: "Delete page 3" }));
     expect(onChange.mock.calls[1]![0]).toHaveLength(2);
     rerender(<ReorganizePages design={{ ...d, pages: [d.pages[0]!] }} images={{}} onChange={onChange} onOpenPage={() => {}} onClose={() => {}} />);

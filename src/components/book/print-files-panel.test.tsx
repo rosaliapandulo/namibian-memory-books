@@ -37,7 +37,7 @@ describe("PrintFilesPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Make the files" }));
     await waitFor(() => expect(screen.getByRole("button", { name: /Make the files/ }).getAttribute("aria-busy")).toBe("true"));
     act(() => report({ part: "interior", done: 5, total: 20, label: "Page 5 of 20" }));
-    expect(screen.getByText(/Interior: Page 5 of 20/)).toBeTruthy();
+    expect(screen.getByText(/Step 2 of 3: Interior, page 5 of 20/)).toBeTruthy();
     expect((screen.getByLabelText("Progress making the files") as HTMLProgressElement).value).toBe(25);
     await act(async () => { finish(files); });
     await waitFor(() => expect((screen.getByRole("button", { name: "Download cover pdf" }) as HTMLButtonElement).disabled).toBe(false));

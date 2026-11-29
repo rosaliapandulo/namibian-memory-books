@@ -8,6 +8,24 @@ const twenty = (make: (i: number) => StudioDesign["pages"][number]) => Array.fro
 const good = (i: number) => ({ ...newStudioPage("full-caption", ["ok"]), text: `Day ${i}` });
 const sizes = { ok: { width: 4000, height: 3000 } };
 
+describe("preflight tally", () => {
+  it("counts every check as ready for a good book", () => {
+    const r = runPreflight(book(twenty(good)), sizes);
+    expect(r.checksTotal).toBeGreaterThan(5);
+    expect(r.checksReady).toBe(r.checksTotal);
+  });
+  it("counts what needs a look and keeps ready plus look equal to the total", () => {
+    const pages = twenty((i) => (i === 2 ? newStudioPage("full-caption", ["s1"]) : i === 5 ? { ...newStudioPage("full-caption", []), text: "" } : good(i)));
+    const r = runPreflight(book(pages), sizes);
+    expect(r.problemCount).toBe(2);
+    expect(r.checksReady).toBe(r.checksTotal - 2);
+  });
+  it("never goes below zero", () => {
+    const r = runPreflight(book([]), sizes);
+    expect(r.checksReady).toBeGreaterThanOrEqual(0);
+  });
+});
+
 describe("preflight", () => {
   it("is clear for a good book and always allows ordering", () => {
     const r = runPreflight(book(twenty(good)), sizes);

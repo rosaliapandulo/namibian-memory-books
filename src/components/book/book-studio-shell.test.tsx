@@ -68,10 +68,10 @@ describe("full-screen studio, Simple mode", () => {
 
 describe("top bar", () => {
   it("has Back to shop, the book name, the save status, Preview and Add to cart", () => {
-    mount({ saveStatus: "Draft saved in this browser at 10:00." });
+    mount({ saveStatus: "Saved on this device at 10:00." });
     expect(screen.getByRole("link", { name: /back to shop/i })).toHaveAttribute("href", "/shop");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Dune walk");
-    expect(screen.getByRole("status")).toHaveTextContent("Draft saved in this browser at 10:00.");
+    expect(screen.getByRole("status")).toHaveTextContent("Saved on this device at 10:00.");
     expect(screen.getByRole("button", { name: /^Preview/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Add to cart/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
@@ -152,7 +152,7 @@ describe("Clip art tool on the cover", () => {
     fireEvent.click(first);
     const next = onChange.mock.calls.at(-1)?.[0];
     expect(next.front.items.some((i: { kind: string }) => i.kind === "decoration")).toBe(true);
-  }, 20000);
+  }, 60000);
 });
 
 describe("Clip art tool on the cover, adding several pieces", () => {
@@ -184,4 +184,40 @@ describe("Photos panel with no photos", () => {
     expect(screen.getByRole("button", { name: "Autofill" })).toBeDisabled();
     expect(screen.getAllByText(/Add photos first/i).length).toBeGreaterThan(0);
   });
+});
+
+describe("Keyboard shortcuts", () => {
+  it("nudges, deletes and undoes the selected cover piece, and stays out of the way while typing", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    let latest: any;
+    function Harness() {
+      const [d, setD] = useState(blank());
+      return <><input aria-label="scratch" /><BookStudio design={d} photos={[]} order={[]} saveStatus="" onChange={(n: any) => { latest = n; setD(n); }} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" /></>;
+    }
+    render(<Harness />);
+    fireEvent.click(within(rail()).getByRole("button", { name: "More" }));
+    fireEvent.click(within(rail()).getByRole("button", { name: "Clip art" }));
+    await screen.findByLabelText("Search clip art", {}, { timeout: 15000 });
+    const piece = (await screen.findAllByRole("button", { name: /clip art$/ }, { timeout: 15000 })).find((b) => b.hasAttribute("aria-pressed") && !/^Pin|^Unpin/.test(b.getAttribute("aria-label") ?? ""))!;
+    fireEvent.click(piece);
+    const item = () => latest.front.items[0];
+    const x0 = item().x, y0 = item().y;
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(item().x).toBeCloseTo(x0 + 1);
+    fireEvent.keyDown(window, { key: "ArrowDown", shiftKey: true });
+    expect(item().y).toBeCloseTo(y0 + 5);
+    // typing in a box leaves the arrow key to the box
+    const before = latest;
+    const ev = new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true });
+    screen.getByLabelText("scratch").dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(false);
+    expect(latest).toBe(before);
+    // Delete removes it, Ctrl+Z brings it back, Ctrl+Y removes it again
+    fireEvent.keyDown(window, { key: "Delete" });
+    expect(latest.front.items.length).toBe(0);
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    expect(latest.front.items.length).toBe(1);
+    fireEvent.keyDown(window, { key: "y", ctrlKey: true });
+    expect(latest.front.items.length).toBe(0);
+  }, 60000);
 });

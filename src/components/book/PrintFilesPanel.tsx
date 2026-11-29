@@ -5,6 +5,7 @@ import { BTN_FLAT } from "@/components/site/layout";
 import type { StudioDesign } from "@/lib/book/studio";
 import { checkPrintContract, type ImageSizes } from "@/lib/print/issues";
 import { preflightSummary } from "@/lib/print/pdf/manifest";
+import { printProgressLine } from "@/lib/book/progress-steps";
 import type { BuildProgress } from "@/lib/print/pdf/build";
 import type { PrintFiles } from "@/lib/print/pdf/generate";
 
@@ -115,7 +116,7 @@ export function PrintFilesPanel({ design, images, bleedMm, unconfirmed, generate
 
       {working && (
         <div className="mt-3" role="status" aria-live="polite" data-print-progress>
-          <p className="text-sm">{p ? `${p.part === "interior" ? "Interior" : "Cover"}: ${p.label}` : "Starting"}. Keep this page open.</p>
+          <p className="text-sm">{printProgressLine(p)}</p>
           <progress className="mt-1 h-2 w-full max-w-md" max={100} value={pct} aria-label="Progress making the files" />
         </div>
       )}

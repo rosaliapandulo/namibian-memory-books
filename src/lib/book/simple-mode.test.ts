@@ -72,12 +72,12 @@ describe("which rail button is lit", () => {
 
 describe("save status line", () => {
   it("says where the book is kept when nothing was reported", () => { expect(saveStatusLine("")).toEqual({ bar: "Saved on this device", notice: "" }); });
-  it("keeps a short message in the bar", () => { expect(saveStatusLine("Draft saved in this browser at 10:00.")).toEqual({ bar: "Draft saved in this browser at 10:00.", notice: "" }); });
+  it("keeps a short message in the bar", () => { expect(saveStatusLine("Saved on this device at 10:00.")).toEqual({ bar: "Saved on this device at 10:00.", notice: "" }); });
   it("shows the first sentence in the bar and the whole message in a notice", () => {
     const msg = "Saved to your account at 10:00. Open it from My books on any device.";
     expect(saveStatusLine(msg)).toEqual({ bar: "Saved to your account at 10:00.", notice: msg });
-    const half = "Saved in this browser only. Account save failed: network error";
-    expect(saveStatusLine(half).bar).toBe("Saved in this browser only.");
+    const half = "Saved on this device only. Account save failed: network error";
+    expect(saveStatusLine(half).bar).toBe("Saved on this device only.");
   });
   it("turns the failed-load and out-of-space warnings into Not saved, with the full text kept visible", () => {
     for (const msg of ["Your saved draft could not be loaded in this browser. Autosave is off so it is not overwritten. Reload the page to try again.", "Could not save your draft. Your browser may be out of space or in private mode."]) {

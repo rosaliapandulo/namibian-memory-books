@@ -170,7 +170,7 @@ function CreateBookPage() {
         savedAt: new Date().toISOString(),
       });
       if (manual) {
-        setSaveStatus(`Draft saved in this browser at ${new Date().toLocaleTimeString()}.`);
+        setSaveStatus(`Saved on this device at ${new Date().toLocaleTimeString()}.`);
         void requestPersistence(); // asked after a deliberate save, not on page load
       }
     } catch (e) {
@@ -206,7 +206,7 @@ function CreateBookPage() {
     await persist(true);
     if (!user || AUTH_BYPASS || !studio) return;
     const pages = printedPageCount(studio.pages.length, bookLimits(studio).kind);
-    if (pages === null) { setSaveStatus("Saved in this browser. Books over 100 pages can't be saved to your account yet."); return; }
+    if (pages === null) { setSaveStatus("Saved on this device. Books over 100 pages can't be saved to your account yet."); return; }
     try {
       setSaveStatus("Saving to your account…");
       const id = await saveDesignToAccount({
@@ -218,7 +218,7 @@ function CreateBookPage() {
       setCloudProjectId(id);
       setSaveStatus(`Saved to your account at ${new Date().toLocaleTimeString()}. Open it from My books on any device.`);
     } catch (err) {
-      setSaveStatus(`Saved in this browser only. Account save failed: ${err instanceof Error ? err.message : "unknown error"}`);
+      setSaveStatus(`Saved on this device only. Account save failed: ${err instanceof Error ? err.message : "unknown error"}`);
     }
   };
 

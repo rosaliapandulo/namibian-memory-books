@@ -34,6 +34,9 @@ export type PreflightResult = {
   needsAcknowledge: boolean;
   /** Always true: the owner chose warn but allow. */
   canOrder: true;
+  /** How many checks were run for the customer, how many are ready and how many need a look (ready + look = total). */
+  checksTotal: number;
+  checksReady: number;
   /** Photos used in the book whose pixel size was not known, so they were not checked for sharpness. */
   unmeasuredPhotos: number;
 };
@@ -64,6 +67,9 @@ function describe(rule: PrintRule, severity: "warn" | "block", n: number, first:
   return WORDING[rule]?.(n, first) ?? { title: n === 1 ? first.message : `${first.message} (and ${n - 1} more)`, detail: "" };
 }
 
+/** The checks a customer is told about (the rules that have wording above, plus photo sharpness). */
+const CUSTOMER_CHECKS: PrintRule[] = ["photo-low-resolution", ...(Object.keys(WORDING) as PrintRule[])];
+
 const RANK: Record<string, number> = { block: 0, warn: 1 };
 
 /** Runs the check. `sizes` holds the real pixel size of each photo in the book; a photo without one is not checked for sharpness. */
@@ -90,5 +96,6 @@ export function runPreflight(design: StudioDesign, sizes: ImageSizes = {}): Pref
   }).sort((a, b) => RANK[a.severity]! - RANK[b.severity]!);
   const blockCount = items.filter((i) => i.severity === "block").length;
   const unmeasuredPhotos = [...studioUsedImageIds(design)].filter((id) => !sizes[id]).length;
-  return { items, notes, warnCount: items.length - blockCount, blockCount, problemCount: items.length, needsAcknowledge: blockCount > 0, canOrder: true, unmeasuredPhotos };
+  const checksTotal = Math.max(CUSTOMER_CHECKS.length, items.length);
+  return { items, notes, checksTotal, checksReady: checksTotal - items.length, warnCount: items.length - blockCount, blockCount, problemCount: items.length, needsAcknowledge: blockCount > 0, canOrder: true, unmeasuredPhotos };
 }

@@ -58,12 +58,27 @@ describe("DisplayMenu", () => {
     expect(q.getByRole("switch", { name: "High contrast" }).getAttribute("aria-checked")).toBe("true");
   });
 
-  it("resets to the defaults", async () => {
+  it("asks first, says what is lost, then resets to the defaults", async () => {
     const { user, panel } = await open();
     await user.click(within(panel).getByRole("radio", { name: "Dark" }));
     await user.click(within(panel).getByRole("button", { name: "Reset my workspace" }));
+    const ask = await screen.findByRole("alertdialog");
+    expect(ask.textContent).toMatch(/theme, text size/i);
+    expect(ask.textContent).toMatch(/your books and photos are not touched/i);
+    expect(ask.textContent).not.toMatch(/—/);
+    expect(getPrefs().theme).toBe("dark");
+    await user.click(within(ask).getByRole("button", { name: "Reset my workspace" }));
     expect(getPrefs().theme).toBe("light");
     expect(localStorage.getItem(PREFS_KEY)).toBeNull();
+  });
+
+  it("keeps the settings when the reset is cancelled", async () => {
+    const { user, panel } = await open();
+    await user.click(within(panel).getByRole("radio", { name: "Dark" }));
+    await user.click(within(panel).getByRole("button", { name: "Reset my workspace" }));
+    const ask = await screen.findByRole("alertdialog");
+    await user.click(within(ask).getByRole("button", { name: "Keep my settings" }));
+    expect(getPrefs().theme).toBe("dark");
   });
 
   it("closes with Escape and returns focus to the button", async () => {

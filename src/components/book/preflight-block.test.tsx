@@ -13,6 +13,7 @@ describe("PreflightBlock", () => {
   it("says all clear and stays quiet when nothing is wrong", () => {
     render(<PreflightBlock result={runPreflight(design(Array.from({ length: 20 }, (_, i) => ok(i))), sizes)} pending={0} acknowledged={false} onAcknowledge={() => undefined} onGoToPage={() => undefined} />);
     expect(screen.getByTestId("preflight-count").textContent).toBe("All clear");
+    expect(screen.getByTestId("preflight-tally").textContent).toMatch(/^All [0-9]+ checks are ready[.]$/);
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
   it("lists problems with Go to page, and asks one tick for a block level problem", () => {
@@ -20,6 +21,8 @@ describe("PreflightBlock", () => {
     const go = vi.fn(), tick = vi.fn();
     render(<PreflightBlock result={runPreflight(design(pages), sizes)} pending={0} acknowledged={false} onAcknowledge={tick} onGoToPage={go} />);
     expect(screen.getByTestId("preflight-count").textContent).toBe("2 things to look at");
+    expect(screen.getByTestId("preflight-tally").textContent).toMatch(/^[0-9]+ of [0-9]+ checks are ready[.] 2 need a look[.]$/);
+    expect(screen.getByTestId("preflight-tally").textContent).not.toMatch(/—/);
     expect(screen.getByText("A sample picture is still in your book")).toBeTruthy();
     expect(screen.getByText("Needs attention")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Go to page 4" }));

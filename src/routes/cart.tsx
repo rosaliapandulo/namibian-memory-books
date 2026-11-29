@@ -29,6 +29,7 @@ import { CodeField } from "@/components/site/CartCodes";
 import { OrderPlaced, type PlacedOrder } from "@/components/site/OrderPlaced";
 import { useCartCodes } from "@/lib/shop/use-cart-codes";
 import { buildDiscountNote, parseDiscountNote } from "@/lib/shop/discount-note";
+import { orderProgressLine } from "@/lib/book/progress-steps";
 import { parseTrackingToken } from "@/lib/order-proofs/tracking-note";
 import { designWantsFinishing, parseFinishingNote } from "@/lib/shop/finishing-note";
 import { AUTH_BYPASS, placePreviewOrder, restorePreviewCartItem, type PreviewCartItem } from "@/lib/dev-auth";
@@ -63,6 +64,8 @@ function CartPage() {
   // Preview mode shows the whole flow with nothing charged; real payment methods stay off until configured.
   const [payment, setPayment] = useState<string>(availableMethods[0]?.id ?? (AUTH_BYPASS ? "preview" : ""));
   const [busy, setBusy] = useState(false);
+  /** 1 to 3 while an order is being placed; shown as "Step X of 3". */
+  const [orderStep, setOrderStep] = useState(1);
   const { user } = useAuth();
   const addToCart = useAddToCart();
   const saved = useSavedForLater(user?.id);
@@ -159,6 +162,7 @@ function CartPage() {
     const form = new FormData(e.currentTarget);
     const get = (k: string) => String(form.get(k) ?? "");
     setBusy(true);
+    setOrderStep(1);
     try {
       if (AUTH_BYPASS) {
         const preview = placePreviewOrder({
@@ -191,6 +195,7 @@ function CartPage() {
           ...(pricing.complete && codes.gift.code ? { giftCardCode: codes.gift.code } : {}),
         },
       });
+      setOrderStep(2);
       // The shop worked out the final amounts when it placed the order: read them back rather than trusting this screen.
       const { data: stored } = await supabase.from("orders").select("subtotal_cents, delivery_cents, total_cents, customer_notes").eq("id", result.orderId).maybeSingle();
       const quote = !!stored && stored.subtotal_cents === 0 && stored.total_cents === 0;
@@ -198,6 +203,7 @@ function CartPage() {
         orderNumber: result.orderNumber, trackingToken: parseTrackingToken(stored?.customer_notes), preview: false, quote, finishing: parseFinishingNote(stored?.customer_notes),
         amounts: stored && !quote ? { subtotalCents: stored.subtotal_cents, deliveryCents: stored.delivery_cents, totalCents: stored.total_cents, discounts: parseDiscountNote(stored.customer_notes) } : null,
       });
+      setOrderStep(3);
       await cart.refetch();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not place the order");
@@ -417,6 +423,7 @@ function CartPage() {
           >
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{AUTH_BYPASS ? "Place preview order" : "Place order"}
           </Button>
+          {busy && <p role="status" data-order-progress className="mt-3 text-sm">{orderProgressLine(orderStep)} Please keep this page open.</p>}
           <p className="mt-3 text-xs text-muted-foreground">
             By placing your order you agree to our <Link to="/terms" className="underline">Terms of service</Link> and{" "}
             <Link to="/privacy" className="underline">Privacy policy</Link>. See <Link to="/returns" className="underline">Returns & refunds</Link>.

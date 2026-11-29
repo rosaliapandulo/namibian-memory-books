@@ -1,5 +1,6 @@
 import { ListOrdered, RotateCcw, SunMoon } from "lucide-react";
-import { useId } from "react";
+import { useId, useState } from "react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -36,7 +37,9 @@ const HEADING = "mb-1 text-xs font-medium uppercase tracking-[0.08em] text-muted
 export function DisplayMenu({ className }: { className?: string }) {
   const prefs = usePrefs();
   const uid = useId();
+  const [confirmReset, setConfirmReset] = useState(false);
   return (
+    <>
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Display and accessibility" className={cn("h-[44px] w-[44px] [@media(pointer:coarse)]:h-[44px] [@media(pointer:coarse)]:w-[44px]", className)}>
@@ -95,11 +98,26 @@ export function DisplayMenu({ className }: { className?: string }) {
             <ListOrdered /> Reset tab order
           </Button>
 
-          <Button type="button" variant="outline" className="h-11 w-full" onClick={resetPrefs}>
+          <Button type="button" variant="outline" className="h-11 w-full" onClick={() => setConfirmReset(true)}>
             <RotateCcw /> Reset my workspace
           </Button>
         </div>
       </PopoverContent>
     </Popover>
+    <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Reset my workspace?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This puts your theme, text size, contrast, motion, font, link and hint settings, and the order of your editor tabs, back to how they started. Your books and photos are not touched.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep my settings</AlertDialogCancel>
+          <AlertDialogAction onClick={resetPrefs}>Reset my workspace</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }

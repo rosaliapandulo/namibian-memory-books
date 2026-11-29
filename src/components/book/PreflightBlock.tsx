@@ -28,6 +28,7 @@ export function PreflightBlock({ result, pending, acknowledged, onAcknowledge, o
           <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform", open && "rotate-180")} />
         </span>
       </CollapsibleTrigger>
+      <p data-testid="preflight-tally" className="px-4 pb-2 text-sm text-muted-foreground">{clear ? `All ${result.checksTotal} checks are ready.` : `${result.checksReady} of ${result.checksTotal} checks are ready. ${result.problemCount} need${result.problemCount === 1 ? "s" : ""} a look.`}</p>
       <CollapsibleContent className="space-y-3 border-t border-border px-4 py-3">
         {clear ? (
           <p className="text-sm text-muted-foreground">We found nothing that would spoil the print{result.unmeasuredPhotos > 0 ? `, but we could not read the size of ${result.unmeasuredPhotos} photo${result.unmeasuredPhotos === 1 ? "" : "s"}` : ""}.</p>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Copy, MoveRight, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { StudioPageView } from "./StudioBook";
 import { useBookFlow } from "./useBookFlow";
 import { moveItem } from "@/lib/book/local-draft";
@@ -24,6 +25,7 @@ type Props = {
  */
 export function ReorganizePages({ design, images, onChange, onOpenPage, onClose }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<number | null>(null);
   const pages = design.pages;
   const flow = useBookFlow(design);
 
@@ -90,7 +92,7 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
                         <Button size="icon-sm" variant="ghost" aria-label={`Move page ${i + 1} earlier`} disabled={i === 0} onClick={() => move(i, i - 1)}><ArrowLeft /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Move page ${i + 1} later`} disabled={i === pages.length - 1} onClick={() => move(i, i + 1)}><ArrowRight /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Duplicate page ${i + 1}`} onClick={() => duplicate(i)}><Copy /></Button>
-                        <Button size="icon-sm" variant="ghost" aria-label={`Delete page ${i + 1}`} disabled={pages.length <= 1} onClick={() => remove(i)}><Trash2 /></Button>
+                        <Button size="icon-sm" variant="ghost" aria-label={`Delete page ${i + 1}`} disabled={pages.length <= 1} onClick={() => setDeleting(i)}><Trash2 /></Button>
                       </div>
                     </div>
                   </div>
@@ -100,6 +102,20 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
           ))}
         </div>
       </div>
+      <AlertDialog open={deleting !== null} onOpenChange={(open) => { if (!open) setDeleting(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete page {(deleting ?? 0) + 1}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The page is taken out of the book, along with the photo placements, words, and clip art on it. Your photos stay in your photo list. You can press Undo in the editor to bring the page back.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep the page</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (deleting !== null) remove(deleting); setDeleting(null); }}>Delete page {(deleting ?? 0) + 1}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
