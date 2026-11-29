@@ -3,6 +3,7 @@ import { isSampleImageId } from "@/lib/book/sample-images";
 import type { CoverItem, StudioCover, StudioDesign } from "@/lib/book/studio";
 import type { BookPageData } from "@/lib/book/types";
 import { describeCounts, resolveKind } from "@/lib/book/trims";
+import { getTextStyle } from "@/lib/typography/styles";
 import { PRINT_CONTRACT, pageCountsOf, printedPageCountFor, spineWidthMm } from "./contract";
 import { effectiveDpi, estimateTextHeightMm, listPhotoPlacements, MM_PER_PT, overshootMm, pageMm, rotatedBounds, type PageMm, type PhotoPlacement } from "./geometry";
 
@@ -11,7 +12,7 @@ export type PrintSeverity = "info" | "warn" | "block";
 export type PrintRule =
   | "photo-low-resolution" | "sample-picture" | "text-outside-trim" | "text-outside-safe" | "item-outside-safe" | "border-near-edge"
   | "empty-page" | "empty-photo-space" | "page-count" | "too-many-pages" | "missing-cover-photo" | "text-too-small" | "caption-clipped"
-  | "page-number-near-edge" | "spine-too-thin";
+  | "page-number-near-edge" | "spine-too-thin" | "kids-text-too-small";
 
 export type PrintIssue = {
   /** Stable for the same problem in the same place, so a list can keep its state between checks. */
@@ -78,6 +79,17 @@ function checkPlacement(c: Ctx, p: PhotoPlacement) {
 
 /* ---------- text ---------- */
 const ptOf = (fontMm: number) => fontMm / MM_PER_PT;
+/** Words in a children's book are held to the larger children's minimum; every other book keeps the general one. */
+const isChildrens = (c: Ctx) => resolveKind(c.design.sizeId, c.design.kind) === "children";
+/** The "words too small" warning for one text, or nothing. In a children's book it is its own rule with its own size. */
+function smallTextIssue(c: Ctx, fontMm: number, what: string, where_: string): Pick<PrintIssue, "rule" | "severity" | "message" | "fix"> | null {
+  const pt = ptOf(fontMm);
+  if (isChildrens(c) && pt < PRINT_CONTRACT.childrenMinTextPt - 0.05) {
+    return { rule: "kids-text-too-small", severity: "warn", message: `${where_}: ${what} is about ${pt.toFixed(1)} pt. Words in a children's book should be at least ${PRINT_CONTRACT.childrenMinTextPt} pt so small readers can read them.`, fix: `Make the text bigger (${PRINT_CONTRACT.childrenMinTextPt} pt or more).` };
+  }
+  if (pt < PRINT_CONTRACT.minTextPt) return { rule: "text-too-small", severity: "warn", message: `${where_}: ${what} is about ${pt.toFixed(1)} pt, which is hard to read in print.`, fix: `Make the text bigger (${PRINT_CONTRACT.minTextPt} pt or more).` };
+  return null;
+}
 
 function checkCaption(c: Ctx, pg: BookPageData, number: number) {
   if (!pg.text.trim()) return;
@@ -94,7 +106,8 @@ function checkCaption(c: Ctx, pg: BookPageData, number: number) {
       message: cut ? `${where(number, pg.id)}: the caption runs past the edge of the page and would be cut off.` : `${where(number, pg.id)}: the caption sits closer than ${PRINT_CONTRACT.safeMarginMm} mm to the edge and may be trimmed.`,
       fix: "Move the caption box in from the edge." });
   }
-  if (ptOf(fontMm) < PRINT_CONTRACT.minTextPt) add(c, { ...base, rule: "text-too-small", severity: "warn", message: `${where(number, pg.id)}: the caption is about ${ptOf(fontMm).toFixed(1)} pt, which is hard to read in print.`, fix: `Make the caption bigger (${PRINT_CONTRACT.minTextPt} pt or more).` });
+  const small = smallTextIssue(c, fontMm, "the caption", where(number, pg.id));
+  if (small) add(c, { ...base, ...small });
   const widthMm = (box.w / 100) * c.page.widthMm - (2 * CAPTION_PAD_CQW / 100) * c.page.widthMm;
   const needMm = estimateTextHeightMm(pg.text, fontMm, widthMm, CAPTION_LEADING);
   if (needMm > (box.h / 100) * c.page.heightMm * 1.05) add(c, { ...base, rule: "caption-clipped", severity: "warn", message: `${where(number, pg.id)}: the caption looks too long for its box, so the end may be cut off.`, fix: "Shorten the words, make the text smaller, or make the caption box taller." });
@@ -105,14 +118,15 @@ function checkItem(c: Ctx, item: CoverItem, pageId: string, number: number | nul
   const bounds = rotatedBounds(item);
   if (item.kind === "text") {
     if (!(item.text ?? "").trim()) return;
-    const fontMm = ((item.size ?? ITEM_DEFAULT_SIZE_CQW) / 100) * c.page.widthMm;
+    const fontMm = ((item.size ?? (item.frame ? getTextStyle(item.frame.preset).size : ITEM_DEFAULT_SIZE_CQW)) / 100) * c.page.widthMm;
     if (!item.bleed && overshootMm(bounds, c.page, PRINT_CONTRACT.safeMarginMm) > 0) {
       const cut = overshootMm(bounds, c.page, 0) > 0;
       add(c, { ...base, rule: cut ? "text-outside-trim" : "text-outside-safe", severity: cut ? "block" : "warn",
         message: cut ? `${where(number, pageId)}: a text box runs past the edge of the page and would be cut off.` : `${where(number, pageId)}: a text box sits closer than ${PRINT_CONTRACT.safeMarginMm} mm to the edge and may be trimmed.`,
         fix: "Move the text box in from the edge." });
     }
-    if (ptOf(fontMm) < PRINT_CONTRACT.minTextPt) add(c, { ...base, rule: "text-too-small", severity: "warn", message: `${where(number, pageId)}: a text box is about ${ptOf(fontMm).toFixed(1)} pt, which is hard to read in print.`, fix: `Make the text bigger (${PRINT_CONTRACT.minTextPt} pt or more).` });
+    const small = smallTextIssue(c, fontMm, "a text box", where(number, pageId));
+    if (small) add(c, { ...base, ...small });
     // A magazine frame carries a story that flows on into other frames; its overflow badge in the editor tells the customer, so one box is not measured against the whole story.
     if (item.frame) return;
     const pad = item.fill ? (2 * ITEM_FILL_PAD_CQW / 100) * c.page.widthMm : 0;

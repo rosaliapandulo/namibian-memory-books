@@ -316,8 +316,10 @@ describe("page shapes other than a square", () => {
   it("judges text size from the real page width, so the same percent size is smaller on a small page", () => {
     const small = { id: "t", kind: "text" as const, x: 20, y: 40, w: 60, h: 20, rotation: 0, text: "Hello", size: 1.6 };
     const on = (sizeId: "square-15" | "square-30") => rules(checkPrintContract(clean({ sizeId, front: { ...clean().front, items: [small] } }), IMAGES));
-    expect(on("square-15")).toContain("text-too-small");
+    // The 15 cm square only carries children's books, which have their own (larger) minimum and rule.
+    expect(on("square-15")).toContain("kids-text-too-small");
     expect(on("square-30")).not.toContain("text-too-small");
+    expect(on("square-30")).not.toContain("kids-text-too-small");
   });
   it("tells a children's book about its page counts", () => {
     const d = clean({ sizeId: "a5-portrait", kind: "children", pages: clean().pages.slice(0, 13) });

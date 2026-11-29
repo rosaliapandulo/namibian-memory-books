@@ -49,6 +49,7 @@ const WORDING: Partial<Record<PrintRule, Wording>> = {
   "text-outside-trim": (n) => ({ title: plural(n, "Some words run off the page", "Words run off the page in " + n + " places"), detail: "Anything past the edge of the page is cut off." }),
   "text-outside-safe": (n) => ({ title: plural(n, "Some words are very close to the edge", "Words are very close to the edge in " + n + " places"), detail: "Trimming can shave a few millimetres off, and the words may be clipped." }),
   "text-too-small": (n) => ({ title: plural(n, "Some words are very small", "Words are very small in " + n + " places"), detail: "Text this small is hard to read when printed." }),
+  "kids-text-too-small": (n) => ({ title: plural(n, "Some words are too small for a children's book", "Words are too small for a children's book in " + n + " places"), detail: "Small readers need big words. Make them at least 14 pt." }),
   "caption-clipped": (n) => ({ title: plural(n, "Some words may not fit their box", "Words may not fit their box in " + n + " places"), detail: "The end of the text could be cut off." }),
   "border-near-edge": (n) => ({ title: plural(n, "A page border is close to the edge", `${n} page borders are close to the edge`), detail: "A small trimming shift would make the border look uneven." }),
   "too-many-pages": (_n, first) => ({ title: "The book has too many pages", detail: first.message }),

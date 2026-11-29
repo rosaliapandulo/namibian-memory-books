@@ -10,10 +10,10 @@ const SANS = { font: "sans" } as const;
 const eyebrow = (t: string, o: Partial<CoverItem> = {}) => textItem(t, { ...SANS, size: 2.3, letterSpacing: 0.28, ...o });
 const cap = (o: Partial<CaptionStyle> = {}): CaptionStyle => ({ font: "serif", size: "medium", colour: "ink", align: "center", ...o });
 const NOTE = "The pictures in this book were made with AI, to show what a book can look like.";
-const closing = (colour: "ink" | "ivory" = "ink", font: "serif" | "sans" = "serif"): BookPageData => pageOf("text", [], {}, [
+const closing = (colour: "ink" | "ivory" = "ink", font: "serif" | "sans" = "serif", tagSize = 2.8): BookPageData => pageOf("text", [], {}, [
   clip("line-flourish", { x: 30, y: 34, w: 40, h: 8, colour }),
   textItem("Made with Namibian Memory Books", { font, x: 8, y: 46, w: 84, h: 16, size: 5.2, italic: font === "serif", align: "center", colour }),
-  textItem("Your photos, your words.", { ...SANS, x: 12, y: 66, w: 76, h: 8, size: 2.8, letterSpacing: 0.2, align: "center", colour }),
+  textItem("Your photos, your words.", { ...SANS, x: 12, y: 66, w: 76, h: 8, size: tagSize, letterSpacing: 0.2, align: "center", colour }),
 ]);
 const coverOf = (c: Pick<StudioCover, "style" | "font" | "title" | "subtitle" | "imageId" | "crop">): StudioCover => ({
   colour: "template", textColour: "template", placement: "bottom", date: "", dedication: "A sample book with AI-generated pictures", ...c,
@@ -25,6 +25,9 @@ export const STORY_BASE = {
   backTitle: "The end",
   palette: { paper: "oklch(0.985 0.014 95)", ink: "oklch(0.3 0.05 250)", accent: "oklch(0.68 0.13 55)", cover: "oklch(0.7 0.1 235)", coverText: "oklch(0.99 0.005 95)", italic: false } satisfies StudioPalette,
 };
+
+/** Smallest words in the story book, as cqw: 3.6 is 15 pt on the 20 cm square and 15.6 pt on A5 portrait, above the children's minimum of 14 pt on every children's size. */
+const KIDS_SMALL = 3.6;
 
 export function buildStoryBook(): SampleBook {
   // A story beat is two pages: a full-page picture with its title, then the words, large, on a colour panel.
@@ -41,11 +44,11 @@ export function buildStoryBook(): SampleBook {
   const pages: BookPageData[] = [
     pageOf("title-page", [], { text: "Our story", textStyle: cap({ size: "large" }) }, [
       clip("line-flourish", { x: 30, y: 46, w: 40, h: 8 }),
-      eyebrow("A STORY FOR YOU", { x: 16, y: 58, w: 68, h: 6, align: "center" }),
-      textItem(NOTE, { x: 20, y: 80, w: 60, h: 12, size: 3, italic: true, align: "center" }),
+      eyebrow("A STORY FOR YOU", { x: 16, y: 58, w: 68, h: 6, size: KIDS_SMALL, align: "center" }),
+      textItem(NOTE, { x: 12, y: 78, w: 76, h: 14, size: KIDS_SMALL, italic: true, align: "center" }),
     ]),
     pageOf("text", [], { background: "ink" }, [
-      eyebrow("THIS BOOK IS FOR", { x: 14, y: 30, w: 72, h: 6, colour: "gold", align: "center" }),
+      eyebrow("THIS BOOK IS FOR", { x: 14, y: 30, w: 72, h: 6, size: KIDS_SMALL, colour: "gold", align: "center" }),
       textItem("You", { x: 14, y: 40, w: 72, h: 20, size: 12, italic: true, colour: "ivory", align: "center" }),
       clip("line", { x: 42, y: 66, w: 16, h: 6, colour: "gold" }),
     ]),
@@ -61,7 +64,7 @@ export function buildStoryBook(): SampleBook {
       textItem("The end", { x: 14, y: 36, w: 72, h: 24, size: 11, italic: true, colour: "ivory", align: "center" }),
       clip("line", { x: 42, y: 64, w: 16, h: 6, colour: "gold" }),
     ]),
-    closing(),
+    closing("ink", "serif", KIDS_SMALL),
   ];
   const cover = coverOf({ style: "photo", font: "serif", title: "Our story", subtitle: "A story for you", imageId: "toddler", crop: at(42, 50) });
   const design: StudioDesign = {

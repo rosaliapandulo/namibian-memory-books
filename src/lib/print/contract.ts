@@ -45,6 +45,8 @@ export const PRINT_CONTRACT = {
   fullPageAreaShare: 0.8,
   /** Text smaller than this in print is hard to read (1 pt = 0.3528 mm). */
   minTextPt: 7,
+  /** Text in a children's book is read by small eyes, so the smallest allowed size is much larger (14 pt, the size of a large-print body). */
+  childrenMinTextPt: 14,
   /** A spine this thin (mm) cannot carry readable wording. */
   minSpineTextMm: 6,
   /** One row per trim, built from the trim data (src/lib/book/trims.ts). ALL values are unconfirmed until the printer agrees. */
