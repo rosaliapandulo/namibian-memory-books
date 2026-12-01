@@ -7,7 +7,8 @@ describe("photo borders and shapes", () => {
     const ids = PHOTO_BORDERS.map((b) => b.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const b of PHOTO_BORDERS) expect(b.name.length, b.id).toBeGreaterThan(3);
-    expect(ids[0]).toBe("none");
+    expect(ids.slice(0, 4)).toEqual(["mat", "instant", "line", "soft"]);
+    expect(ids).toContain("none");
   });
 
   it("keeps the original four values working, so older drafts still open", () => {
@@ -23,7 +24,7 @@ describe("photo borders and shapes", () => {
   it("has a style rule for every border and shape the renderers can add", () => {
     const css = readFileSync("src/styles.css", "utf8");
     for (const b of PHOTO_BORDERS.filter((x) => x.id !== "none")) {
-      expect(css.includes(`.studio-item-border-${b.id} `) || css.includes(`.studio-item-border-${b.id}{`), b.id).toBe(true);
+      expect(new RegExp(`\\.studio-item-border-${b.id}(\\s|\\{|,|::)`).test(css), b.id).toBe(true);
     }
   });
 });

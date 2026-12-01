@@ -97,6 +97,7 @@ const PAIRS: Pair[] = [
   ["ink-foreground", "ink", 7, "text on ink surfaces"],
   ["foreground", "studio-canvas", 7, "editor section tabs on the desk"],
   ["muted-foreground", "studio-canvas", 4.5, "editor captions on the desk"],
+  ["studio-ink", "studio-paper", 7, "Minimal line frame on the page paper"],
 ];
 
 describe.each([
@@ -185,5 +186,39 @@ describe("warning text on the dark page", () => {
       const text = readFileSync(path.resolve(__dirname, f), "utf8");
       expect(text.match(/text-warning-foreground(?! dark:text-warning)/g) ?? []).toEqual([]);
     }
+  });
+});
+
+describe("look kit pages and covers (the paper texture sits under every word)", () => {
+  const kitCss = readFileSync(path.resolve(__dirname, "styles-kit.css"), "utf8");
+  // The strongest the texture can ever be: the alpha row of each tile's colour matrix at full noise (0 to 1).
+  const maxAlpha = [...kitCss.matchAll(/--kit-tex-(\w+):[^;]*?(?:\.(\d+)) 0 0 0 -\.(\d+)'/g)].map((m) => [m[1] as string, Number(`.${m[2]}`) - Number(`.${m[3]}`)] as const);
+  const dim = (paper: string, a: number): string => {
+    const [r, g, b] = toLinear(paper).map((c) => c * (1 - a)) as RGB;
+    return `lin:${r},${g},${b}`;
+  };
+  const lum = (v: string): number => {
+    if (!v.startsWith("lin:")) return luminance(v);
+    const [r, g, b] = v.slice(4).split(",").map(Number) as RGB;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratioOf = (fg: string, bg: string) => { const a = lum(fg); const b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  it("found all four textures", () => { expect(maxAlpha.map((m) => m[0]).sort()).toEqual(["linen", "paper", "sand", "wash"]); });
+  it("page text keeps 4.5:1 on every kit paper, even with the texture at its darkest (light and dark theme: pages use the book's own colours)", async () => {
+    const { LOOK_KITS } = await import("@/lib/book/look-kit");
+    const { getDesignTemplate } = await import("@/lib/book/design-templates");
+    const low: string[] = [];
+    for (const k of Object.values(LOOK_KITS)) {
+      const t = getDesignTemplate(k.id)!;
+      const a = maxAlpha.find((m) => m[0] === k.texture)![1];
+      expect(ratioOf(t.palette.ink, dim(t.palette.paper, a)), `${k.id} ink on textured paper`).toBeGreaterThanOrEqual(4.5);
+      const c = ratio(t.palette.coverText, t.palette.cover);
+      if (c < 4.5) low.push(`${k.id} cover title ${c.toFixed(2)}`);
+    }
+    expect(low).toEqual([]);
+  });
+  it("source: the kit never recolours text, so a dark site theme cannot reach the page text", () => {
+    expect(kitCss).not.toMatch(/(^|[^-])color\s*:/);
+    expect(kitCss).not.toMatch(/\.dark/);
   });
 });

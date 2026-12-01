@@ -35,7 +35,7 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
   const [live, setLive] = useState<PhotoTransform | null>(null);
   const liveRef = useRef<PhotoTransform | null>(null);
   const points = useRef(new Map<number, Point>());
-  const gesture = useRef<{ start: PhotoTransform; first: Point; second?: Point; operation: PhotoEditMode | "resize" | "rotate"; width: number; height: number; center: Point; changed: boolean } | null>(null);
+  const gesture = useRef<{ start: PhotoTransform; first: Point; second?: Point; operation: PhotoEditMode | "resize" | "rotate"; width: number; height: number; center: Point; changed: boolean; settled?: boolean } | null>(null);
   const value = live ?? { frame, crop };
   const show = (next: PhotoTransform) => { liveRef.current = next; setLive(next); };
   const begin = (e: PointerEvent<HTMLElement>, operation: PhotoEditMode | "resize" | "rotate" = mode) => {
@@ -61,6 +61,8 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
     points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const [first, second] = [...points.current.values()];
     if (!first) return;
+    // One finger left after a pinch: wait until both have lifted so the photo never jumps.
+    if (g.settled && !second) return;
     const dx = (first.x - g.first.x) / g.width * 100, dy = (first.y - g.first.y) / g.height * 100;
     if (Math.abs(dx) + Math.abs(dy) < 0.1 && !second) return;
     g.changed = true;
@@ -77,28 +79,41 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
     else next = { ...next, frame: clampFrame({ ...g.start.frame, rotation: g.start.frame.rotation + angle(g.center, first) - angle(g.center, g.first) }) };
     show(next);
   };
+  /** The system took the touch (a call, an edge swipe): drop the whole gesture and save nothing. */
+  const cancel = (e: PointerEvent<HTMLElement>) => {
+    e.stopPropagation();
+    points.current.clear();
+    gesture.current = null; liveRef.current = null; setLive(null);
+  };
   const end = (e: PointerEvent<HTMLElement>) => {
     e.stopPropagation();
     points.current.delete(e.pointerId);
     // Complete both pointers together, avoiding an accidental jump after a pinch.
-    if (points.current.size) return;
+    if (points.current.size) { if (gesture.current) gesture.current.settled = true; return; }
     if (gesture.current?.changed && liveRef.current) onChange?.(liveRef.current);
     gesture.current = null; liveRef.current = null; setLive(null);
   };
   const f = value.frame, c = value.crop;
-  return <div ref={ref} role={interactive ? "button" : undefined} tabIndex={interactive ? 0 : undefined}
-    aria-label={interactive ? label : undefined} aria-pressed={interactive ? !!selected : undefined}
-    className={cn("absolute studio-photo-element", className, interactive && "pointer-events-auto cursor-pointer", selected && "studio-photo-selected touch-none")}
-    style={{ ...style, left: `${f.x}%`, top: `${f.y}%`, width: `${f.w}%`, height: `${f.h}%`, transform: `rotate(${f.rotation}deg)`, zIndex: f.layer ?? undefined }}
-    onClick={e => { e.stopPropagation(); onSelect?.(); }} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect?.(); } }}
-    onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
-    <div className={cn("studio-photo-content size-full overflow-hidden", f.border && `studio-item-border-${f.border}`)} style={{ background: image ? undefined : placeholderColor }}>
-      {image ? <img src={image.url} alt="" draggable={false} className="pointer-events-none size-full select-none object-cover" style={{ objectPosition: `${c.x}% ${c.y}%`, transform: `scale(${c.zoom})`, transformOrigin: `${c.x}% ${c.y}%` }} />
-        : interactive && <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground"><ImagePlus className="h-[12cqw] max-h-10 w-[12cqw] max-w-10 opacity-60" /><span className="text-[3.2cqw] opacity-70">Add photo</span></div>}
-    </div>
-    {selected && image && onChange && mode === "frame" && <>
-      {(["nw", "ne", "sw", "se"] as const).map(corner => <Button key={corner} variant="ghost" size="icon-sm" aria-label={`Resize photo ${corner}`} title="Resize photo" className={`studio-photo-handle studio-photo-${corner}`} onPointerDown={e => begin(e, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClick={e => e.stopPropagation()} />)}
-      <Button variant="ghost" size="icon-sm" aria-label="Rotate photo" title="Rotate photo" className="studio-photo-handle studio-photo-rotate" onPointerDown={e => begin(e, "rotate")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClick={e => e.stopPropagation()}><RotateCw /></Button>
-    </>}
+  // While a photo is being moved, resized or turned, a pale copy stays where it started so people see where it came from.
+  const moved = live !== null && mode === "frame" && (live.frame.x !== frame.x || live.frame.y !== frame.y || live.frame.w !== frame.w || live.frame.h !== frame.h || live.frame.rotation !== frame.rotation);
+  const content = (own: PhotoTransform, ghost: boolean) => <div className={cn("studio-photo-content size-full overflow-hidden", own.frame.border && `studio-item-border-${own.frame.border}`)} style={{ background: image ? undefined : placeholderColor }}>
+    {image ? <img src={image.url} alt="" draggable={false} className="pointer-events-none size-full select-none object-cover" style={{ objectPosition: `${own.crop.x}% ${own.crop.y}%`, transform: `scale(${own.crop.zoom})`, transformOrigin: `${own.crop.x}% ${own.crop.y}%` }} />
+      : interactive && !ghost && <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground"><ImagePlus className="h-[12cqw] max-h-10 w-[12cqw] max-w-10 opacity-60" /><span className="text-[3.2cqw] opacity-70">Add photo</span></div>}
   </div>;
+  return <>
+    {moved && image && <div aria-hidden="true" data-drag-ghost className={cn("absolute studio-photo-element studio-drag-ghost", className)} style={{ ...style, left: `${frame.x}%`, top: `${frame.y}%`, width: `${frame.w}%`, height: `${frame.h}%`, transform: `rotate(${frame.rotation}deg)`, zIndex: frame.layer ?? undefined }}>{content({ frame, crop }, true)}</div>}
+    <div ref={ref} role={interactive ? "button" : undefined} tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? label : undefined} aria-pressed={interactive ? !!selected : undefined}
+      className={cn("absolute studio-photo-element", className, interactive && "pointer-events-auto cursor-pointer", selected && "studio-photo-selected touch-none")}
+      style={{ ...style, left: `${f.x}%`, top: `${f.y}%`, width: `${f.w}%`, height: `${f.h}%`, transform: `rotate(${f.rotation}deg)`, zIndex: f.layer ?? undefined }}
+      onClick={e => { e.stopPropagation(); onSelect?.(); }} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect?.(); } }}
+      onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel}>
+      {content(value, false)}
+      {selected && image && onChange && mode === "frame" && <>
+        {/* Listed first so that on a very small photo the corner handles stay on top of it. */}
+        <Button variant="ghost" size="icon-sm" aria-label="Rotate photo" title="Rotate photo" className="studio-photo-handle studio-photo-rotate" onPointerDown={e => begin(e, "rotate")} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onClick={e => e.stopPropagation()}><RotateCw /></Button>
+        {(["nw", "ne", "sw", "se"] as const).map(corner => <Button key={corner} variant="ghost" size="icon-sm" aria-label={`Resize photo ${corner}`} title="Resize photo" className={`studio-photo-handle studio-photo-${corner}`} onPointerDown={e => begin(e, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onClick={e => e.stopPropagation()} />)}
+      </>}
+    </div>
+  </>;
 }

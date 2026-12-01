@@ -1,7 +1,7 @@
 import { BookPage } from "./BookPage";
 import { usePageAspect } from "./page-shape";
 import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from "lucide-react";
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
 import { NamibiaClipart } from "./NamibiaClipart";
@@ -17,6 +17,10 @@ import { panelTextColour } from "@/lib/book/text-panel";
 import type { BookFlow } from "@/lib/typography/book-flow";
 import type { TextLanguage } from "@/lib/typography/hyphenate";
 import { smartTypography } from "@/lib/typography/smart";
+import { kitOf, markDataSaver } from "@/lib/book/look-kit";
+import { KitArt } from "./KitArt";
+
+markDataSaver();
 
 const studioTemplate: BookTemplate = {
   id: "studio", name: "Studio", occasions: [], description: "", coverTitle: "", coverSubtitle: "", openingText: "", layoutSequence: [],
@@ -122,7 +126,10 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
       const selected = editing?.selected === `item:${item.id}`;
       if (raw.kind === "photo") return <PhotoElement key={raw.id} image={raw.imageId ? images[raw.imageId] : undefined} frame={raw} crop={raw.crop ?? { x: 50, y: 50, zoom: 1 }} selected={selected} interactive={!!editing} mode={editing?.photoMode} label={geometry ? "Spread photo" : "Cover photo"} {...(geometry ? { clampFrame: geometry.clampFrame } : {})} onSelect={() => editing?.onSelect(`item:${raw.id}`)} onChange={editing ? value => editing.onItemChange?.({ ...raw, ...value.frame, crop: value.crop }) : undefined} placeholderColor="var(--muted)" />;
 
-      const style: React.CSSProperties = { left: `${item.x}%`, top: `${item.y}%`, width: `${item.w}%`, height: `${item.h}%`, transform: [item.rotation ? `rotate(${item.rotation}deg)` : "", item.flipX ? "scaleX(-1)" : ""].filter(Boolean).join(" ") || undefined, opacity: item.opacity !== undefined && item.opacity < 1 ? Math.max(0.1, item.opacity) : undefined };
+      const styleOf = (it: CoverItem): React.CSSProperties => ({ left: `${it.x}%`, top: `${it.y}%`, width: `${it.w}%`, height: `${it.h}%`, transform: [it.rotation ? `rotate(${it.rotation}deg)` : "", it.flipX ? "scaleX(-1)" : ""].filter(Boolean).join(" ") || undefined, opacity: it.opacity !== undefined && it.opacity < 1 ? Math.max(0.1, it.opacity) : undefined });
+      const style = styleOf(item);
+      // While the item is being moved or resized, a pale copy stays where it started.
+      const away = live?.id === raw.id && (live.x !== raw.x || live.y !== raw.y || live.w !== raw.w || live.h !== raw.h);
       // Children's text on a panel or in a bubble: the words are always the readable colour on the fill (src/lib/book/text-panel.ts).
       const backdrop = item.kind === "text" && (item.frame?.panel || item.bubble);
       const colour = coverItemColour(backdrop ? panelTextColour(item.frame?.panel ?? { colour: item.bubble!.fill, opacity: 1 }, item.colour) : item.colour);
@@ -142,7 +149,7 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
         const Icon = item.decoration && item.decoration !== "line" && item.decoration !== "rect" && !isNamibiaClipart(item.decoration) ? DECORATION_ICONS[item.decoration] : undefined;
         body = item.decoration === "rect" ? <div data-rect className="size-full" style={{ background: textBoxStyle(item).background ?? colour }} /> : isNamibiaClipart(item.decoration) ? <NamibiaClipart id={item.decoration} className="size-full" style={{ color: colour, ...(item.accent ? { "--clip-accent": coverItemColour(item.accent) } : {}) } as React.CSSProperties} /> : Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
       }
-      return <div key={item.id} role={editing ? "button" : undefined} tabIndex={editing ? 0 : undefined}
+      const node = <div key={item.id} role={editing ? "button" : undefined} tabIndex={editing ? 0 : undefined}
         aria-label={editing ? `${scope} ${item.kind}${item.kind === "text" && item.text ? `: ${item.text}` : ""}` : undefined}
         className={cn("absolute", editing && "pointer-events-auto touch-none cursor-move", selected && "studio-item-selected")} style={style}
         onPointerDown={begin(raw, "move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
@@ -150,6 +157,7 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
         {backdrop ? <><TextBackdrop panel={item.frame?.panel} bubble={item.bubble} /><div className="relative size-full">{body}</div></> : body}
         {selected && <span role="presentation" aria-label="Resize" className="studio-item-handle" onPointerDown={begin(raw, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />}
       </div>;
+      return <Fragment key={item.id}>{away ? <div aria-hidden="true" data-drag-ghost className="studio-drag-ghost pointer-events-none absolute" style={{ ...styleOf(raw), opacity: undefined }}>{backdrop ? <><TextBackdrop panel={item.frame?.panel} bubble={item.bubble} /><div className="relative size-full">{body}</div></> : body}</div> : null}{node}</Fragment>;
     })}
   </div>;
 }
@@ -185,6 +193,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
       onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); if (editing.onEmptyClick) editing.onEmptyClick({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
       {cover.style !== "minimal" && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}
+      {kitOf(palette) && !cover.items?.length && <KitArt kit={kitOf(palette)!} role="cover" />}
       {Motif && <div className="studio-cover-ornament" aria-hidden="true"><Motif strokeWidth={1.3} /></div>}
       <div className={cn("studio-cover-type", `studio-placement-${cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
         {text("date", "p", "studio-cover-date")}
@@ -241,9 +250,11 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   const lightText = paper && readableItemColour(pageBackgroundColour(page, palette)) === "ivory";
   const themed = paper ? { ...template, theme: { ...template.theme, paper, ...(lightText ? { ink: "var(--studio-paper)" } : {}) } } : template;
   const book = <BookPage page={page} template={themed} images={images} aspect={aspect} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
-  if (!page.items?.length && !pageNumber && !page.border && !spreadHalf) return book;
+  const kit = kitOf(palette);
+  if (!kit && !page.items?.length && !pageNumber && !page.border && !spreadHalf) return book;
   // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
-  return <div className="relative" style={{ containerType: "inline-size", color: themed.theme.ink }}>{book}
+  return <div className={cn("relative", kit && `nmb-kit nmb-kit-tex-${kit.texture}`)} style={{ containerType: "inline-size", color: themed.theme.ink }}>{book}
+    {kit && page.kit && <KitArt kit={kit} role={page.kit} />}
     {spreadHalf && <div data-spread-half={spreadHalf.side} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden" style={spreadHalf.clipFoldPct ? { clipPath: spreadHalf.side === "left" ? `inset(0 ${spreadHalf.clipFoldPct}% 0 0)` : `inset(0 0 0 ${spreadHalf.clipFoldPct}%)` } : undefined}><CoverItemsLayer items={spreadHalf.items} images={images} scope="Page" flow={flow} language={language} /></div>}
     {!!page.items?.length && <CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" flow={flow} language={language} />}
     {page.border && <div data-page-border aria-hidden="true" className="pointer-events-none absolute z-10" style={{ inset: `${page.border.inset}%`, border: `${page.border.width}cqw solid ${pageLineColour(page.border.colour)}` }} />}

@@ -66,6 +66,16 @@ All in code; no server. A saved draft stores the template id (`templateId`). Pic
 ## Print and performance notes
 Sample pictures are screen size (about 1264 by 848 pixels) and are stripped from the print file. Gallery cards load lazily (`LazyMount`). Template data for whole books is large but loaded with the design registry.
 
+## Look kits (paper texture and corner art)
+Nine templates carry a look kit: cream-gold-wedding, soft-rose-anniversary, pale-pink-baby, orange-cream-birthday, navy-gold-graduation, cream-green-family, dune-red-travel, coast-travel, bush-green-travel. The rest render as before. Data is in `src/lib/book/look-kit.ts`; the textures are four tiny generated tiles (paper, linen, wash, sand) in `src/styles-kit.css`, loaded as one extra stylesheet from `__root.tsx`.
+- **What a kit is.** A texture, 1 to 3 watercolour clip art pieces already in the site (percent geometry, placed in page corners so they run off the edge), and a "how often" number. Colours and the font pairing are the template's own palette and cover font, so nothing new downloads. A template points at its kit through `palette.look`, so every renderer that receives the palette (editor, thumbnails, flip book, print sheets) draws it.
+- **Where it appears.** The texture is on every page of a kit book (it sits on the paper, under photos and words). Art appears on the cover (top corner, away from the title), on the first page, and on one page in every 4 or 5 (`page.kit` is "start" or "accent", set by `markKitPages`). A cover that already has its own clip art (the travel cover art choices) gets no kit art.
+- **Change look.** In the editor, Themes, each kit template has "Change look only". `applyLook` (design-templates.ts) swaps palette, cover and back colour and font and the page art marks; photos, words, layouts, page ids and the template id do not change. A confirm shows only if the cover or back colour was picked by hand or the font differs from the current look. After the change a toast offers Undo, which restores the whole book. Ctrl+Z does not cover it yet: BookStudio keeps its own history and a change made from the Themes panel does not enter it (the same as "Use this design" today).
+- **Save data.** Texture and art are hidden on screen when the browser reports Save-Data (`navigator.connection.saveData`, read once at load into `data-save-data` on the html element) or `prefers-reduced-data`. Print sheets always keep the look. Nothing moves, so reduced motion needs nothing.
+- **Contrast.** `src/styles.contrast.test.ts` checks page text on each kit paper at the texture's strongest, and cover title colour. That found two existing covers below 4.5:1 (orange birthday 2.57, green family 4.35); their cover colour was darkened a little.
+- **Weight.** About 3.0 KB CSS (each tile about 0.4 KB), 5.3 KB data, 0.9 KB component, before compression. No image files, no new fonts.
+- **Honest limit.** This is generated noise plus the existing watercolour pieces, not photographed paper or hand-painted borders. A designer-made pack would add real fibre and grain, paint that really bleeds off the page, full-width borders and corner frames in each template's own style, per-page-type compositions, and art that does not look like a sticker on a photo cover.
+
 ## Known limits
 - Before the line-up change many designs shared the same generated interior; the audit found names that overlap, clichéd words, and places named in default subtitles (`docs/template-audit-root-causes.md`).
 - The alias map and the 17 designs were found uncommitted in the working tree on 2026-11-28 and have not been verified in a browser by the author of this folder (see template-lineup-17).
@@ -77,4 +87,5 @@ Sample pictures are screen size (about 1264 by 848 pixels) and are stripped from
 - Whether the new line-up is final: see template-lineup-17.
 
 ## Changelog
+- 2026-11-29: look kits added (texture, corner art, Change look).
 - 2026-11-28: folder written from the code and docs as they stand.

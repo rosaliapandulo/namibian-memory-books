@@ -1,4 +1,5 @@
 import { sampleCover, sampleImages, type SampleQuality } from "./StudioTemplatePreview";
+import { kitOf, markKitPages } from "@/lib/book/look-kit";
 import type { DesignTemplate } from "@/lib/book/design-templates";
 import { newStudioPage, type StudioDesign } from "@/lib/book/studio";
 import { getLayout } from "@/lib/book/layouts";
@@ -26,14 +27,14 @@ export function sampleCardPages(template: DesignTemplate): BookPageData[] {
   if (template.interior) { const pages = templateToDesign(template.interior).pages; return [0, 1, 4, 5].map((i) => pages[i]).filter((p): p is BookPageData => !!p); }
   const layouts: LayoutId[] = template.layouts.length ? template.layouts : ["full-caption", "two-rows"];
   let left = INSIDE.length, used = 0;
-  return Array.from({ length: 4 }, (_, k) => {
+  return markKitPages(Array.from({ length: 4 }, (_, k) => {
     const room = left - (3 - k);
     const layout = [...layouts.slice(k % layouts.length), ...layouts.slice(0, k % layouts.length)].find((id) => slotsOf(id) <= room) ?? "full";
     const take = Math.min(slotsOf(layout), left);
     const photos = INSIDE.slice(used, used + take) as unknown as string[];
     used += take; left -= take;
     return samplePage(template, layout, photos, k);
-  });
+  }), kitOf(template.palette));
 }
 
 /** Interior pages for a longer sample (the flip-through): the template's layouts in order, pictures from s2 to s6 in turn. */
@@ -41,12 +42,12 @@ export function sampleInteriorPages(template: DesignTemplate, count: number): Bo
   if (template.interior) return templateToDesign(template.interior).pages.slice(0, count);
   const layouts: LayoutId[] = template.layouts.length ? template.layouts : ["full-caption", "two-rows"];
   let used = 0;
-  return Array.from({ length: count }, (_, i) => {
+  return markKitPages(Array.from({ length: count }, (_, i) => {
     const layout = layouts[i % layouts.length]!;
     const photos = Array.from({ length: slotsOf(layout) }, (_, j) => INSIDE[(used + j) % INSIDE.length]!);
     used += slotsOf(layout);
     return samplePage(template, layout, photos, i);
-  });
+  }), kitOf(template.palette));
 }
 
 /**

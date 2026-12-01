@@ -16,7 +16,9 @@ export const defaultCaptionStyle = (): CaptionStyle => ({ font: "serif", size: "
 export const STUDIO_COLOURS = ["ivory", "terracotta", "sage", "ink", "rose"] as const;
 export type StudioColour = (typeof STUDIO_COLOURS)[number];
 /** Colours from a chosen design template; covers use them when colour/textColour is "template". */
-export type StudioPalette = { paper: string; ink: string; accent: string; cover: string; coverText: string; italic: boolean };
+export type StudioPalette = { paper: string; ink: string; accent: string; cover: string; coverText: string; italic: boolean;
+  /** The look kit this palette belongs to (see look-kit.ts): paper texture and corner art. Missing = plain pages. */
+  look?: string };
 export const STUDIO_COVER_STYLES = [
   { id: "editorial", name: "Editorial" }, { id: "photo", name: "Photographic" },
   { id: "minimal", name: "Minimal" }, { id: "linen", name: "Linen look" },

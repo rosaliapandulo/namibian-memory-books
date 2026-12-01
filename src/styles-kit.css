@@ -1,0 +1,27 @@
+/* Look kits (src/lib/book/look-kit.ts): a paper texture under the photos and corner art that runs off the page edge.
+   Each texture is one tiny generated tile (no image files). Nothing moves. Left out when the visitor asks to save data. */
+:root {
+  --kit-tex-paper: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='f' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 .22 0 0 0 -.06'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+  --kit-tex-linen: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='f' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.04 .9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 .3 0 0 0 -.1'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+  --kit-tex-wash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='f' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='3' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .35 .4 0 0 0 -.16'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+  --kit-tex-sand: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .2 .35 0 0 0 -.12'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+}
+
+.nmb-kit-tex-paper { --kit-tex: var(--kit-tex-paper); --kit-size: 128px; }
+.nmb-kit-tex-linen { --kit-tex: var(--kit-tex-linen); --kit-size: 128px; }
+.nmb-kit-tex-wash { --kit-tex: var(--kit-tex-wash); --kit-size: 256px; }
+.nmb-kit-tex-sand { --kit-tex: var(--kit-tex-sand); --kit-size: 160px; }
+
+/* The page's own paper colour stays; the texture is drawn on top of it and under the photos and words. */
+.nmb-kit > .book-page { background-image: var(--kit-tex) !important; background-size: var(--kit-size) var(--kit-size) !important; background-repeat: repeat !important; }
+
+.nmb-kit-art { pointer-events: none; }
+.nmb-kit-art > svg { position: absolute; }
+
+/* Save data: no texture and no art on screen. The print sheets always keep the look. */
+html[data-save-data="on"] .nmb-kit:not(.print-sheet *) > .book-page { background-image: none !important; }
+html[data-save-data="on"] .nmb-kit-art:not(.print-sheet *) { display: none; }
+@media (prefers-reduced-data: reduce) {
+  .nmb-kit:not(.print-sheet *) > .book-page { background-image: none !important; }
+  .nmb-kit-art:not(.print-sheet *) { display: none; }
+}

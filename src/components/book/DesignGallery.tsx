@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, Eye, X } from "lucide-react";
+import { ArrowLeft, Check, Eye, Palette, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StudioCoverDisplay, StudioPageView } from "./StudioBook";
 import { sampleCover, sampleImages, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import type { DesignTemplate } from "@/lib/book/design-templates";
 import { BOOK_THEMES, getBookTheme, getThemeTemplates, themeForTemplate, type BookTheme } from "@/lib/book/themes";
 import { newStudioPage } from "@/lib/book/studio";
+import { LOOK_KITS } from "@/lib/book/look-kit";
 import { cn } from "@/lib/utils";
 import { SuggestButton } from "@/components/site/SuggestButton";
 import { PinStar } from "./PinStar";
@@ -21,7 +22,7 @@ function Spine({ t }: { t: DesignTemplate }) {
   </div>;
 }
 
-export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false, onUse, onBack, onThemeChange }: { currentId?: string | undefined; initialThemeId?: string | undefined; fixedOccasion?: boolean; onUse: (t: DesignTemplate) => void; onBack: () => void; onThemeChange?: (id: string) => void }) {
+export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false, onUse, onLook, onBack, onThemeChange }: { currentId?: string | undefined; initialThemeId?: string | undefined; fixedOccasion?: boolean; onUse: (t: DesignTemplate) => void; /** Changes only the colours, fonts, paper and corner art (look-kit.ts). Given only inside the editor. */ onLook?: ((t: DesignTemplate) => void) | undefined; onBack: () => void; onThemeChange?: (id: string) => void }) {
   const [theme, setTheme] = useState<BookTheme | null>(() => getBookTheme(initialThemeId) ?? themeForTemplate(currentId) ?? null);
   const [preview, setPreview] = useState<DesignTemplate | null>(null);
   const themePrefs = usePinsAndRecents("theme");
@@ -70,6 +71,7 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
           <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => setPreview(t)} aria-label={`Preview ${t.name}`}><Eye />Preview design</Button>
             <Button size="sm" onClick={() => use(t)} aria-label={`Use ${t.name}`}>Use this design</Button>
+            {onLook && LOOK_KITS[t.id] && <Button variant="outline" size="sm" onClick={() => onLook(t)} aria-label={`Change the look to ${t.name}`}><Palette />Change look only</Button>}
           </div>
         </div>
       </li>)}
@@ -88,7 +90,7 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
         <figure className="mx-auto max-w-[760px]">
           <div className="studio-open-book">
             {[0, 1].map((i) => <StudioPageView key={i} palette={preview.palette} font={preview.cover.font} images={sampleImages(preview)}
-              page={{ ...newStudioPage(preview.layouts[i] ?? "full", i ? ["s6", "s2", "s3", "s4"] : ["s2", "s3", "s4", "s5"]), text: preview.sampleCaption }} />)}
+              page={{ ...newStudioPage(preview.layouts[i] ?? "full", i ? ["s6", "s2", "s3", "s4"] : ["s2", "s3", "s4", "s5"]), text: preview.sampleCaption, kit: i ? "accent" : "start" }} />)}
           </div>
           <figcaption className="mt-2 text-center text-xs">Interior spread</figcaption>
         </figure>

@@ -496,6 +496,18 @@ button.studio-cover-photo { overflow: hidden; border: 0; background: none; curso
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 92 C8 62 2 36 13 21 C23 8 43 10 50 27 C57 10 77 8 87 21 C98 36 92 62 50 92 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 .studio-item-border-polaroid { border: 3cqw solid var(--studio-paper); border-bottom-width: 10cqw; box-shadow: 0 1px 4px oklch(0 0 0 / 0.2); }
+/* Purpose-driven frames. Each frame is its own size container, so every width below is a percent of the
+   photo's shorter side (cqmin) and the frame looks the same in the editor, thumbnails, flip book and print file.
+   The edge is drawn by an overlay, so the photo, its crop and any caption box are never moved. Colours reuse
+   --studio-paper and --studio-ink (already checked in styles.contrast.test.ts). */
+.studio-item-border-mat, .studio-item-border-instant, .studio-item-border-line, .studio-item-border-soft { container-type: size; position: relative; }
+.studio-item-border-mat::after, .studio-item-border-instant::after, .studio-item-border-line::after { content: ""; position: absolute; inset: 0; box-sizing: border-box; pointer-events: none; }
+.studio-item-border-mat { box-shadow: 0 0 0 1px color-mix(in oklab, var(--studio-ink) 14%, transparent); }
+.studio-item-border-mat::after { box-shadow: inset 0 0 0 6cqmin var(--studio-paper), inset 0 0 0 calc(6cqmin + 1px) color-mix(in oklab, var(--studio-ink) 22%, transparent); }
+.studio-item-border-instant { box-shadow: 0 1px 4px oklch(0 0 0 / 0.2); }
+.studio-item-border-instant::after { border: 4cqmin solid var(--studio-paper); border-bottom-width: 16cqmin; }
+.studio-item-border-line::after { box-shadow: inset 0 0 0 1.5cqmin var(--studio-ink), inset 0 0 0 3.5cqmin var(--studio-paper); }
+.studio-item-border-soft > * { border-radius: 5cqmin; }
 
 /* Text, Background and Clipart rail tools show only their own blocks of the design panel. */
 .studio-properties[data-panel="text"] [data-only]:not([data-only~="text"]),
@@ -691,4 +703,69 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
 @media (pointer: coarse) {
   .touch-target { min-height: 44px; }
   .studio-properties :is(select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"], [type="hidden"])) { min-height: 44px; }
+}
+
+/* Phone editor (below 1024 px only; the side panel layout from 1024 px up is untouched).
+   The tool panel becomes a bottom sheet that slides up over the page. */
+.studio-sheet-bar { display: none; }
+@media (max-width: 1023px) {
+  .studio-workspace { grid-template-columns: minmax(0, 1fr); min-height: auto; }
+  .studio-rail { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .studio-rail-btn { flex: 1 0 auto; min-width: 64px; padding-inline: 6px; }
+  .studio-properties { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; order: 0; height: 45dvh; max-height: none; overflow-y: auto; overscroll-behavior: contain; border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / 0.18); padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); transition: transform 0.28s ease, height 0.28s ease; }
+  .studio-properties:focus { outline: none; }
+  .studio-properties[data-sheet="full"] { height: 88dvh; }
+  .studio-properties[data-sheet="closed"] { transform: translateY(100%); visibility: hidden; box-shadow: none; transition: transform 0.28s ease, visibility 0s linear 0.28s; }
+  .studio-sheet-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px; margin-inline: -1rem; padding-inline: 0.5rem; background: var(--card); }
+  .studio-sheet-grip { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 8px; }
+  .studio-sheet-grip span { display: block; width: 44px; height: 5px; border-radius: 9999px; background: var(--muted-foreground); opacity: 0.6; }
+  .studio-sheet-bar button { min-height: 44px; }
+  .studio-sheet-bar button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .studio-sheet-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; border-radius: 8px; color: var(--foreground); }
+  .studio-sheet-btn:hover, .studio-sheet-grip:hover { background: var(--secondary); }
+  .studio-sheet-btn svg { width: 20px; height: 20px; }
+  /* Room for the book: the page scrolls past the sheet, and while it is half open the book is drawn to fit above it. */
+  .studio-workspace:has(> .studio-properties[data-sheet="half"]) { padding-bottom: 45dvh; }
+  .studio-workspace:has(> .studio-properties[data-sheet="full"]) { padding-bottom: 88dvh; }
+  .studio-workspace:has(> .studio-properties[data-sheet="half"]) #studio-canvas { min-height: 0; padding-block: 0.5rem; }
+  .studio-workspace:has(> .studio-properties[data-sheet="half"]) .studio-fit { max-width: min(100%, calc((55dvh - 150px) * var(--cover-k, var(--book-k, 1)))); }
+}
+
+/* Touch handles: the dots stay small to look at, the area that catches a finger is 44 px square.
+   The extra area grows outward from the corner so neighbouring handles do not cover each other. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .studio-photo-handle::after { content: ""; position: absolute; width: 44px; height: 44px; }
+  .studio-photo-nw::after { left: -12px; top: -12px; }
+  .studio-photo-ne::after { right: -12px; top: -12px; }
+  .studio-photo-sw::after { left: -12px; bottom: -12px; }
+  .studio-photo-se::after { right: -12px; bottom: -12px; }
+  .studio-photo-rotate::after { left: -6px; top: -6px; }
+  .studio-item-handle::after { content: ""; position: absolute; inset: -13px; }
+}
+@media (max-width: 1023px) {
+  .studio-photo-rotate { top: 10px; }
+}
+
+/* Progress line above the editor: a thin bar and a plain sentence. It never animates. */
+.studio-progress { display: flex; align-items: center; gap: 12px; padding: 6px 16px; border-bottom: 1px solid var(--border); background: var(--background); }
+.studio-progress-track { flex: 0 0 min(160px, 30%); height: 6px; border-radius: 9999px; background: var(--muted); overflow: hidden; }
+.studio-progress-fill { height: 100%; background: var(--primary); border-radius: 9999px; }
+.studio-progress-label { min-width: 0; margin: 0; font-size: 0.75rem; line-height: 1.25rem; color: var(--muted-foreground); }
+@media (max-width: 1023px) { .studio-progress { padding-inline: 12px; } }
+
+/* A pale copy of a photo or clip art stays at its starting place while it is dragged. It is a still picture, so nothing flashes. */
+.studio-drag-ghost { opacity: 0.32; outline: 1px dashed var(--primary); outline-offset: 0; pointer-events: none; }
+.studio-drag-ghost .studio-photo-handle { display: none; }
+
+/* Quick toolbar beside a selected free item. Fixed on screen; the script places it (see ItemToolbar). */
+.studio-item-toolbar { position: fixed; z-index: 35; display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--card-foreground, var(--foreground)); box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); }
+.studio-item-tool { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; color: var(--foreground); }
+.studio-item-tool svg { width: 18px; height: 18px; }
+.studio-item-tool:hover { background: var(--secondary); }
+.studio-item-tool:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.studio-item-tool[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.studio-item-tool[aria-disabled="true"]:hover { background: transparent; }
+.studio-item-tool:first-child { color: var(--destructive); }
+@media (max-width: 1023px), (pointer: coarse) {
+  .studio-item-tool { width: 44px; height: 44px; }
 }

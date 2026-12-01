@@ -1,12 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowRight, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EditorSkeleton, PanelSkeleton } from "@/components/book/EditorSkeleton";
 import { createPanelLoader } from "@/lib/book/editor-panels";
-import { getDesignTemplate, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
+import { applyLook, getDesignTemplate, lookWouldOverwrite, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
 import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
 import { migrateStudio, padStudioPages, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
 import { isBookKind, isTrimId, bookLimits, PAGE_COUNTS } from "@/lib/book/trims";
@@ -21,6 +22,7 @@ import { DraftsButton } from "@/components/book/DraftsButton";
 import { StudioShell } from "@/components/book/StudioShell";
 import { shellFromSearch } from "@/lib/book/studio-shell";
 import { TaskOutline } from "@/components/book/TaskOutline";
+import { clearHistory, createHistory, recordChange, undoTo, type History } from "@/lib/book/design-history";
 
 // The editor, the order dialog and the theme gallery are separate downloads: the editor starts loading
 // at the same time as the saved draft is read, and the other two are fetched when the browser is idle.
@@ -79,6 +81,8 @@ function CreateBookPage() {
   /** The theme gallery opens over the editor, so the page, tool and undo history stay exactly where they were. */
   const [themesOpen, setThemesOpen] = useState(false);
   const urls = useRef(new Set<string>());
+  /** One undo list for the whole editor: a theme or look change made here is one step in it, like any edit in the editor. */
+  const history = useRef<History<StudioDesign>>(createHistory());
   const { user } = useAuth();
 
   const makeUrl = (file: Blob) => {
@@ -97,6 +101,7 @@ function CreateBookPage() {
     setLayouts(d.layouts);
     setStep(d.step);
     const migrated = migrateStudio(d);
+    clearHistory(history.current); // a different book: Undo must never bring back the old one
     setStudio(migrated);
     setThemeId(migrated.occasionId);
     setCloudProjectId(d.cloudProjectId);
@@ -134,6 +139,7 @@ function CreateBookPage() {
         // A blank book starts with the minimum page count, all empty, like a fresh printed book.
         const blank = migrateStudio({ title: "", order: [], layouts: [] });
         const chosen = { ...blank, ...productChoice() };
+        clearHistory(history.current);
         setStudio({ ...chosen, pages: padStudioPages([], startPagesFor(chosen)) });
         setTitle("");
         setStep("editor");
@@ -150,6 +156,7 @@ function CreateBookPage() {
     const shaped = isNew ? { ...base, ...productChoice() } : base;
     const themed = selectCoverDesign(shaped, template, theme.id, order);
     const next = isNew ? { ...themed, pages: padStudioPages(themed.pages, startPagesFor(themed)) } : themed;
+    if (isNew) clearHistory(history.current); else if (studio) recordChange(history.current, studio);
     setStudio(next);
     setTitle(next.front.title);
     setThemeId(theme.id);
@@ -288,10 +295,23 @@ function CreateBookPage() {
     if (!studio) return;
     if (studio.templateId && studio.templateId !== t.id &&
       !window.confirm(`Apply "${t.name}"? Cover styling will change. Your title, photos, captions and interior pages are kept.`)) return;
+    recordChange(history.current, studio);
     setStudio(selectCoverDesign(studio, t, themeId ?? studio.occasionId ?? "general", order));
     setStep("editor");
     if (themesOpen) setThemesOpen(false);
     else window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  // Change look: the same book in another template's colours, fonts, paper and corner art. One step, with an Undo that puts the whole book back.
+  const changeLook = (t: DesignTemplate) => {
+    if (!studio) return;
+    if (lookWouldOverwrite(studio) && !window.confirm(`Change the look to "${t.name}"? Colours and fonts you picked yourself will be replaced. Your photos, words and pages stay.`)) return;
+    const before = studio;
+    const after = applyLook(studio, t);
+    recordChange(history.current, before);
+    setStudio(after);
+    setThemesOpen(false);
+    toast(`The look is now "${t.name}".`, { action: { label: "Undo", onClick: () => { undoTo(history.current, before, after); setStudio(before); } } });
   };
 
   if (step === "designs" && studio) {
@@ -303,7 +323,7 @@ function CreateBookPage() {
     return <>
       <Frame>
       <Suspense fallback={<EditorSkeleton />}>
-      <BookStudio shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
+      <BookStudio history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
       onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setThemesOpen(true)} onAddPhotos={addPhotos} onOrder={() => { setOrderSeen(true); setOrderOpen(true); }}
       draftsSlot={<DraftsButton beforeSwitch={saveNow} onOpened={(d) => { applyDraft(d); setSaveStatus(`Opened "${d.studio?.front.title || d.title || "Untitled book"}".`); }} onNew={async () => { await saveNow(); await startNewDraft(); void navigate({ to: "/themes" }); }} />} />
@@ -315,7 +335,7 @@ function CreateBookPage() {
           <Button variant="ghost" size="sm" onClick={() => setThemesOpen(false)}><X />Back to editor</Button>
         </div>
         <Suspense fallback={<div className="container-page py-8"><PanelSkeleton label="Opening themes" /></div>}>
-          <DesignGallery currentId={studio.templateId} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setThemesOpen(false)} />
+          <DesignGallery currentId={studio.templateId} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onLook={changeLook} onBack={() => setThemesOpen(false)} />
         </Suspense>
       </div>}
       {orderSeen && <Suspense fallback={null}>

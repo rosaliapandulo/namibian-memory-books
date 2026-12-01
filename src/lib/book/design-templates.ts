@@ -13,6 +13,7 @@ import { PORTRAIT_GALLERY } from "./templates-data/portrait-gallery";
 import { CHILDRENS_STORY_BOOK } from "./templates-data/childrens-story-book";
 import { FAMILY_COOKBOOK } from "./templates-data/family-cookbook";
 import { SCHOOL_YEARBOOK } from "./templates-data/school-yearbook";
+import { kitOf, LOOK_KITS, markKitPages } from "./look-kit";
 
 /**
  * Reusable, original design templates: 17 designs, each for one kind of book. Add a new entry to DESIGN_TEMPLATES to add a design;
@@ -113,7 +114,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
   make({
     id: "orange-cream-birthday", name: "Orange and cream birthday book", category: "Birthdays",
     description: "A birthday book with a bright cover and room for four small photos on a page.",
-    palette: p("oklch(0.985 0.012 80)", "oklch(0.3 0.05 20)", "oklch(0.68 0.17 28)", "oklch(0.72 0.15 30)", "oklch(0.99 0.005 80)"),
+    palette: p("oklch(0.985 0.012 80)", "oklch(0.3 0.05 20)", "oklch(0.68 0.17 28)", "oklch(0.56 0.16 30)", "oklch(0.99 0.005 80)"),
     cover: { style: "editorial", font: "sans", placement: "bottom", subtitle: "Birthday photos" }, backTitle: "Thank you for coming",
     layouts: ["grid-4", "full-caption", "two-columns", "feature-left"], coverTitle: "Our birthday", sampleBorder: "rounded", sample: "birthday",
     captions: ["Blowing out the candles.", "The cake.", "Friends around the table.", "Presents and paper.", "A family photo.", "The best seat at the party."],
@@ -136,7 +137,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
   make({
     id: "cream-green-family", name: "Cream and green family book", category: "Family and heritage",
     description: "A family book on cream pages with green details. For gatherings and older photos.",
-    palette: p("oklch(0.97 0.012 110)", "oklch(0.32 0.03 140)", "oklch(0.58 0.06 145)", "oklch(0.55 0.05 145)", "oklch(0.97 0.012 100)"),
+    palette: p("oklch(0.97 0.012 110)", "oklch(0.32 0.03 140)", "oklch(0.58 0.06 145)", "oklch(0.5 0.05 145)", "oklch(0.97 0.012 100)"),
     cover: { style: "editorial", font: "serif", placement: "bottom", subtitle: "Our family" }, backTitle: "Where we come from",
     layouts: ["full-caption", "grid-4", "feature-left", "two-columns"], coverTitle: "Family album", sampleBorder: "rounded", sample: "family",
     captions: ["Young and old together.", "Around the table.", "A family braai.", "Cousins together.", "An old photo.", "Everyone in one picture."],
@@ -223,6 +224,9 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     captions: ["Looking out of the window.", "In the kitchen.", "A laugh, caught early.", "Reading in the garden.", "Hands at work.", "After a long day."],
   }),
 ];
+
+// A template with a look kit (look-kit.ts) says so in its palette, so every renderer that gets the palette draws the kit.
+for (const t of DESIGN_TEMPLATES) if (LOOK_KITS[t.id]) t.palette = { ...t.palette, look: t.id };
 
 /** The sample book that was a template before the line-up was simplified. It is kept so a saved book made from it still finds its pictures. */
 const LEGACY_INTERIORS: Record<string, StudioTemplateData> = { "namibia-sample-magazine": NAMIBIA_SAMPLE_MAGAZINE };
@@ -316,6 +320,11 @@ function applyInteriorTemplate(design: StudioDesign, template: DesignTemplate, d
  * When the book already has photos, a page with room for words and no words yet gets a short generic line the customer can edit.
  */
 export function applyDesignTemplate(design: StudioDesign, template: DesignTemplate, order: string[]): StudioDesign {
+  const next = applyTemplatePages(design, template, order);
+  return { ...next, pages: markKitPages(next.pages, kitOf(next.palette)) };
+}
+
+function applyTemplatePages(design: StudioDesign, template: DesignTemplate, order: string[]): StudioDesign {
   if (template.interior) return applyInteriorTemplate(design, template, template.interior, order);
   const placed = design.pages.flatMap((pg) => pg.slots.map((s) => s.imageId)).filter((id): id is string => !!id);
   const photos = [...new Set([...placed, ...order])];
@@ -339,4 +348,27 @@ export function applyDesignTemplate(design: StudioDesign, template: DesignTempla
     front: { ...design.front, ...template.cover, ...(template.cover.items ? { items: template.cover.items.map((i) => ({ ...i, id: crypto.randomUUID() })) } : {}), subtitle: !design.front.subtitle || design.front.subtitle === previous?.cover.subtitle ? template.cover.subtitle : design.front.subtitle, colour: "template", textColour, imageId: design.front.imageId ?? photos[0] ?? null },
     back: { ...design.back, style: "minimal", font: template.cover.font, placement: "center", colour: "template", textColour, title: !design.back.title || design.back.title === previous?.backTitle ? template.backTitle : design.back.title },
   };
+}
+
+/**
+ * "Change look": the colours, fonts, paper texture and corner art of a template with a look kit, on the book as it is.
+ * Photos, words, page layouts and the template id stay as they are, so the page slots never move. A template without a kit changes nothing.
+ */
+export function applyLook(design: StudioDesign, template: DesignTemplate): StudioDesign {
+  const kit = LOOK_KITS[template.id];
+  if (!kit) return design;
+  const { font } = template.cover;
+  return {
+    ...design, palette: template.palette,
+    front: { ...design.front, font, colour: "template", textColour: "template" },
+    back: { ...design.back, font, colour: "template", textColour: "template" },
+    pages: markKitPages(design.pages, kit),
+  };
+}
+
+/** True when changing the look would replace colour or font choices the customer made by hand (so ask first). */
+export function lookWouldOverwrite(design: StudioDesign): boolean {
+  if (design.front.colour !== "template" || design.back.colour !== "template") return true;
+  const current = getDesignTemplate(design.palette?.look);
+  return !!current && (design.front.font !== current.cover.font || design.back.font !== current.cover.font);
 }
