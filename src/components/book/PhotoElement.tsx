@@ -98,7 +98,7 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
   const moved = live !== null && mode === "frame" && (live.frame.x !== frame.x || live.frame.y !== frame.y || live.frame.w !== frame.w || live.frame.h !== frame.h || live.frame.rotation !== frame.rotation);
   const content = (own: PhotoTransform, ghost: boolean) => <div className={cn("studio-photo-content size-full overflow-hidden", own.frame.border && `studio-item-border-${own.frame.border}`)} style={{ background: image ? undefined : placeholderColor }}>
     {image ? <img src={image.url} alt="" draggable={false} className="pointer-events-none size-full select-none object-cover" style={{ objectPosition: `${own.crop.x}% ${own.crop.y}%`, transform: `scale(${own.crop.zoom})`, transformOrigin: `${own.crop.x}% ${own.crop.y}%` }} />
-      : interactive && !ghost && <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground"><ImagePlus className="h-[12cqw] max-h-10 w-[12cqw] max-w-10 opacity-60" /><span className="text-[3.2cqw] opacity-70">Add photo</span></div>}
+      : interactive && !ghost && <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground"><ImagePlus className="h-[12cqw] max-h-10 w-[12cqw] max-w-10 opacity-60" /><span className="text-[3.2cqw]">Add photo</span></div>}
   </div>;
   return <>
     {moved && image && <div aria-hidden="true" data-drag-ghost className={cn("absolute studio-photo-element studio-drag-ghost", className)} style={{ ...style, left: `${frame.x}%`, top: `${frame.y}%`, width: `${frame.w}%`, height: `${frame.h}%`, transform: `rotate(${frame.rotation}deg)`, zIndex: frame.layer ?? undefined }}>{content({ frame, crop }, true)}</div>}

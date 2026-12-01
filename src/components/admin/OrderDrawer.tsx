@@ -90,7 +90,7 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
               {finishing && <Pill tone="info">Finishing requested</Pill>}
             </div>
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close order" className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-border hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]"><X className="h-5 w-5" aria-hidden /></button>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close order" className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-border hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><X className="h-5 w-5" aria-hidden /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 pb-6">
@@ -113,7 +113,7 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
                   <span>
                     <span className="block font-medium">{it.quantity} × {it.title}</span>
                     <span className="block text-muted-foreground">{it.size}, {it.cover_type}, {it.page_count} pages</span>
-                    <a href={`/print?order=${it.id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1F6F78]">Print file for {it.title}</a>
+                    <a href={`/print?order=${it.id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">Print file for {it.title}</a>
                   </span>
                   <span className="tabular-nums">{money(it.line_total_cents)}</span>
                 </li>

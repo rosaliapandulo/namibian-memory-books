@@ -71,7 +71,7 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
                     href={`#${id}`}
                     aria-current={active ? "page" : undefined}
                     onClick={(e) => { e.preventDefault(); go(id); }}
-                    className={`flex min-h-11 items-center gap-3 rounded-[4px] border-l-2 px-3 text-sm whitespace-nowrap max-[820px]:rounded-none max-[820px]:border-b-2 max-[820px]:border-l-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1F6F78] ${active ? "border-primary bg-muted font-medium max-[820px]:bg-transparent" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground max-[820px]:hover:bg-transparent"}`}
+                    className={`flex min-h-11 items-center gap-3 rounded-[4px] border-l-2 px-3 text-sm whitespace-nowrap max-[820px]:rounded-none max-[820px]:border-b-2 max-[820px]:border-l-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${active ? "border-primary bg-muted font-medium max-[820px]:bg-transparent" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground max-[820px]:hover:bg-transparent"}`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden />
                     {l}

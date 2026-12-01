@@ -1,4 +1,4 @@
-# Namibian Memory Books
+# Goodness Bindery
 
 Build a modern, mobile-first personalised photo-book website inspired by the functionality of Photobubble.co.uk, but with an original brand identity and design.
 

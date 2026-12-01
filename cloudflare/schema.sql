@@ -1,4 +1,4 @@
--- Shared business data for Namibian Memory Books (Cloudflare D1, database "nmb-shop").
+-- Shared business data for Goodness Bindery (Cloudflare D1, database "nmb-shop").
 -- Prices are public to read. Coupons and gift cards are checked and changed on the server only.
 -- Money is stored as whole cents (N$ 450 = 45000).
 

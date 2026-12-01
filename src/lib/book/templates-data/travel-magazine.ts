@@ -952,7 +952,7 @@ export const TRAVEL_MAGAZINE: StudioTemplateData = {
      "w": 84,
      "h": 10,
      "rotation": 0,
-     "text": "Made with Namibian Memory Books",
+     "text": "Made with Goodness Bindery",
      "font": "sans",
      "size": 4.4,
      "colour": "ink",

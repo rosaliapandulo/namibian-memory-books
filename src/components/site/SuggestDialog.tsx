@@ -14,7 +14,7 @@ export interface SuggestContext {
   size?: string | undefined;
 }
 
-const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]";
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const FIELD = `w-full rounded-[4px] border border-foreground/55 bg-paper px-3 text-base text-foreground placeholder:text-muted-foreground ${FOCUS}`;
 
 type Phase = { name: "form" } | { name: "sending" } | { name: "done"; kept: string | null };
@@ -83,7 +83,7 @@ export function SuggestDialog({ open, onOpenChange, context, fetchImpl }: { open
               <legend className="mb-1.5 text-sm font-medium">What is it?</legend>
               <div className="flex flex-wrap gap-2">
                 {SUGGEST_KINDS.map((k) => (
-                  <label key={k.id} className={`inline-flex min-h-11 cursor-pointer items-center rounded-[4px] border px-3 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1F6F78] ${kind === k.id ? "border-foreground bg-secondary font-medium" : "border-foreground/55 hover:bg-muted"}`}>
+                  <label key={k.id} className={`inline-flex min-h-11 cursor-pointer items-center rounded-[4px] border px-3 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring ${kind === k.id ? "border-foreground bg-secondary font-medium" : "border-foreground/55 hover:bg-muted"}`}>
                     <input type="radio" name={`${uid}-kind`} value={k.id} checked={kind === k.id} onChange={() => setKind(k.id)} className="sr-only" />
                     {k.label}
                   </label>

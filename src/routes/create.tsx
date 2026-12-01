@@ -43,9 +43,9 @@ export const Route = createFileRoute("/create")({
   }),
   head: () => ({
     meta: [
-      { title: "Start your book | Namibian Memory Books" },
+      { title: "Start your book | Goodness Bindery" },
       { name: "description", content: "Start your personalised photo book with a title and your favourite photos." },
-      { property: "og:title", content: "Start your book | Namibian Memory Books" },
+      { property: "og:title", content: "Start your book | Goodness Bindery" },
       { property: "og:description", content: "Choose a title and add photos to your personalised memory book." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

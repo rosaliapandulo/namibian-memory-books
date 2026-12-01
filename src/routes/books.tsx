@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { AccountGate, StatusPill } from "@/components/site/AccountGate";
+import { AccountGate, PageHeading, StatusPill } from "@/components/site/AccountGate";
 import { booksViewState, DraftRow, EmptyState } from "@/components/site/BooksList";
 import { BTN_FLAT, BTN_INK, CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 import { useMyProjects } from "@/lib/account-data";
@@ -19,10 +19,10 @@ import { getCover, getSize } from "@/lib/catalog";
 export const Route = createFileRoute("/books")({
   head: () => ({
     meta: [
-      { title: "My books | Namibian Memory Books" },
-      { name: "description", content: "Your personalised memory books." },
-      { property: "og:title", content: "My books | Namibian Memory Books" },
-      { property: "og:description", content: "Your personalised memory books." },
+      { title: "My books | Goodness Bindery" },
+      { name: "description", content: "Your saved photo books." },
+      { property: "og:title", content: "My books | Goodness Bindery" },
+      { property: "og:description", content: "Your saved photo books." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -101,11 +101,10 @@ function BooksPage() {
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl md:text-5xl">My books</h1>
-          <p className="mt-3 max-w-xl text-muted-foreground">Every book you are making. Your design saves in this browser as you work.</p>
+          <PageHeading eyebrow="Your account" title="My books" intro="Every book you are making. Your design saves in this browser as you work. A copy goes to your account when you save it or add it to your cart." />
         </div>
         {state === "list" && (
-          <Button asChild className={BTN_FLAT}>
+          <Button asChild className={`h-11 ${BTN_FLAT}`}>
             <Link to="/occasions">Start a new book</Link>
           </Button>
         )}
@@ -126,9 +125,12 @@ function BooksPage() {
             {draft && <DraftRow title={draft.title} savedAt={draft.savedAt} />}
             {projects.error && <li role="alert" className="text-sm text-muted-foreground">Books saved to your account could not be loaded just now.</li>}
             {projects.data?.map((p) => (
-              <li key={p.id} className={`${CARD} flex flex-col p-6`}>
+              <li key={p.id} className={`${CARD} flex flex-col p-6 ${p.status === "ordered" ? "bg-secondary/40" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
-                  <p className="font-display text-2xl">{p.title}</p>
+                  <div className="min-w-0">
+                    <p className="eyebrow text-xs! text-muted-foreground">{p.status === "ordered" ? "Ordered, no longer a draft" : "Draft, not ordered yet"}</p>
+                    <p className="mt-2 break-words font-display text-2xl">{p.title}</p>
+                  </div>
                   <StatusPill tone={p.status === "ordered" ? "success" : "neutral"}>
                     {p.status === "ordered" ? "Ordered" : "Draft"}
                   </StatusPill>

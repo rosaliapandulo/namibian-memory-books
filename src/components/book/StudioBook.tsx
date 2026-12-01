@@ -24,7 +24,7 @@ markDataSaver();
 
 const studioTemplate: BookTemplate = {
   id: "studio", name: "Studio", occasions: [], description: "", coverTitle: "", coverSubtitle: "", openingText: "", layoutSequence: [],
-  theme: { paper: "var(--studio-paper)", ink: "var(--studio-dark)", accent: "var(--primary)", coverBg: "var(--studio-paper)", coverInk: "var(--studio-dark)", headingFont: "serif", italicTitles: false },
+  theme: { paper: "var(--studio-paper)", ink: "var(--studio-dark)", accent: "#A8482A", coverBg: "var(--studio-paper)", coverInk: "var(--studio-dark)", headingFont: "serif", italicTitles: false },
 };
 
 const paletteTemplate = (p: StudioPalette, font: "serif" | "sans"): BookTemplate => ({

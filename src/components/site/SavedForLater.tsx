@@ -17,7 +17,7 @@ export function SavedForLater({ items, busyId, onMove, onDrop }: {
     <section aria-label="Saved for later" className="mt-10">
       <h2 className="text-2xl">Saved for later ({items.length})</h2>
       <p className="mt-1 text-sm text-muted-foreground">These are not in your order. Move a book back to the cart when you are ready.</p>
-      <ul className="mt-4 divide-y divide-border rounded-lg border border-border bg-card">
+      <ul className="mt-4 divide-y divide-border rounded-[4px] border border-border bg-card">
         {items.map((item) => (
           <li key={item.projectId} className="flex flex-wrap items-center gap-4 p-5">
             <div className="min-w-0 flex-1">

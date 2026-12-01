@@ -26,10 +26,14 @@ export function OrderPlaced({ order }: { order: PlacedOrder }) {
   return (
     <section className="container-page py-12 md:py-16" aria-labelledby="placed-heading">
       <div className="max-w-xl">
-        <h1 id="placed-heading" className="text-4xl md:text-5xl">Order {order.orderNumber} placed</h1>
+        <p className="eyebrow text-xs! text-primary-deep">Order placed</p>
+        <h1 id="placed-heading" className="mt-4 text-[clamp(2.5rem,6vw,4rem)] font-medium leading-[1.05]">Order {order.orderNumber} placed</h1>
+        <p data-order-status className="mt-4 border-l-2 border-foreground pl-4 font-medium">
+          {order.preview ? "This is a preview order. It exists only in this browser." : order.amounts && order.amounts.totalCents > 0 ? "Your order is placed. It is waiting for your payment." : order.quote ? "Your order is placed. We will reply with a quote." : "Your order is placed."}
+        </p>
         {a ? (
           <>
-            <dl className="mt-8 space-y-2 rounded-lg border border-border bg-card p-6 text-sm">
+            <dl className="mt-8 space-y-2 rounded-[4px] border border-border bg-card p-6 text-sm">
               <Row label="Books" value={moneyLabel(a.subtotalCents)} />
               {rows.map((r) => <Row key={r.label} label={r.label} value={`- ${moneyLabel(r.cents)}`} />)}
               {fin && <Row label={fin.label} value={moneyLabel(fin.cents)} />}
@@ -48,6 +52,13 @@ export function OrderPlaced({ order }: { order: PlacedOrder }) {
           <p className="mt-4 text-muted-foreground">
             {order.quote ? "We will reply with a quote. You can follow your order in My orders." : "Your order is in. The amounts are in My orders."}
           </p>
+        )}
+        {a && a.totalCents > 0 && (
+          <ol data-next-steps aria-label="What happens next" className="mt-6 space-y-3 border-t border-border pt-5 text-[15px] leading-[1.5]">
+            <li><span className="tabular-nums text-muted-foreground">01 </span>Pay the amount above by bank transfer.</li>
+            <li><span className="tabular-nums text-muted-foreground">02 </span>Send proof of payment from your tracking page.</li>
+            <li><span className="tabular-nums text-muted-foreground">03 </span>Your book goes to print once we confirm your payment.</li>
+          </ol>
         )}
         {order.finishing && (
           <p className="mt-4 text-sm" data-testid="placed-finishing">You asked us to finish your book for you. We will contact you to confirm what we will do before we start{order.finishing.cents === null ? ", and to send you the price" : ""}.</p>

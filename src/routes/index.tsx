@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { HERO_IMAGE } from "@/lib/site-images";
+import { HERO_COVER_PHOTO, HeroBooks } from "@/components/site/HeroBooks";
 import { OCCASIONS } from "@/lib/occasions";
 import { ProductCard } from "@/components/site/ShopBits";
 import { SampleBook } from "@/components/site/SampleBook";
@@ -11,18 +11,18 @@ import { POPULAR_BOOKS } from "@/lib/shop";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    // Fetch the right hero width before the page's scripts run; same widths and sizes as the <img> below.
-    links: [{ rel: "preload", as: "image", imageSrcSet: HERO_IMAGE.srcSet, imageSizes: "100vw", fetchPriority: "high" }],
+    // Fetch the front book's cover photograph before the page's scripts run.
+    links: [{ rel: "preload", as: "image", href: HERO_COVER_PHOTO, fetchPriority: "high" }],
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Namibian Memory Books | Personalised photo books, printed in Namibia" },
+      { title: "Goodness Bindery | Personalised photo books, printed in Namibia" },
       {
         name: "description",
         content:
           "Turn your photos into a printed photo book. Weddings, birthdays, babies, graduations, travel and family, designed online, delivered across Namibia.",
       },
-      { property: "og:title", content: "Namibian Memory Books | Personalised photo books" },
+      { property: "og:title", content: "Goodness Bindery | Personalised photo books" },
       {
         property: "og:description",
         content: "Design your photo book online in minutes. Printed in Namibia, priced in N$.",
@@ -43,45 +43,41 @@ const STEPS = [
   { title: "We print and deliver", text: "Pay by EFT. We print locally and courier it anywhere in Namibia." },
 ];
 
+/** What happens after the order button. Only facts the pricing, delivery and cart pages already state: no times, no prices. */
+const AFTER_ORDER = [
+  { title: "Place your order", text: "Choose courier or collection. Bank transfer is the way to pay today; card payment is coming soon." },
+  { title: "Pay by bank transfer", text: "After you order we send you our bank details. Send proof of payment from your tracking page." },
+  { title: "Your book goes to print", text: "Printing starts once your payment is confirmed. Every book is printed in Namibia." },
+  { title: "It reaches you", text: "Have it delivered by courier, or collect it. You can follow your order on its tracking page." },
+];
+
 const SECTION_HEAD = "flex items-end justify-between gap-4";
 const SECTION_LINK = "inline-flex h-11 items-center gap-1 text-[15px] text-primary underline-offset-4 hover:underline";
 
 function Home() {
   return (
     <>
-      {/* Hero: one photograph, text bottom-left; from tablet up the photo sits right and fades into the ink on the left so the headline never covers the family, one terracotta button. */}
-      <section data-hero className="relative isolate h-[80dvh] min-h-[460px] max-h-[640px] overflow-hidden bg-ink text-ink-foreground">
-        <img
-          src={HERO_IMAGE.src}
-          srcSet={HERO_IMAGE.srcSet}
-          sizes="100vw"
-          alt="A family sitting on the tailgate of a bakkie, looking through a photo book in front of red dunes"
-          width={HERO_IMAGE.width}
-          height={HERO_IMAGE.height}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[32%_50%] max-md:bottom-auto max-md:h-[62%] md:left-auto md:right-0 md:w-[74%] md:object-[40%_55%]"
-        />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 md:hidden" style={{ backgroundImage: "linear-gradient(to top, rgb(24,17,12) 0%, rgb(24,17,12) 38%, rgba(24,17,12,0) 66%)" }} />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 max-md:hidden" style={{ backgroundImage: "linear-gradient(90deg, rgb(24,17,12) 0%, rgb(24,17,12) 25%, rgba(24,17,12,0.9) 31%, rgba(24,17,12,0.6) 38%, rgba(24,17,12,0.3) 46%, rgba(24,17,12,0.1) 54%, rgba(24,17,12,0) 62%)" }} />
-        <div className={`${PAGE_WIDTH} flex h-full items-end pb-12 md:pb-16`}>
+      {/* Opening: the promise on paper at the left, two finished books at the right. */}
+      <section data-hero className="border-b border-border bg-paper">
+        <div className={`${PAGE_WIDTH} grid items-center gap-10 py-12 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:py-24`}>
           <div className="max-w-xl">
-            <p className="text-xs font-medium uppercase leading-[1.4] tracking-[0.14em] text-ink-foreground/75">Printed in Namibia</p>
-            <h1 className="mt-3 font-display text-[clamp(2.5rem,6vw,4.5rem)] font-medium leading-[1.05] tracking-[-0.01em]">
-              Your photos, in a <span className="whitespace-nowrap"><span className="text-accent-on-ink">printed book</span>.</span>
+            <p className="text-xs font-medium uppercase leading-[1.4] tracking-[0.18em] text-muted-foreground">Printed in Namibia</p>
+            <h1 className="mt-5 text-balance font-display text-[clamp(2.75rem,6.4vw,5rem)] font-medium leading-[1.02] tracking-[-0.015em]">
+              Your photographs, beautifully bound.
             </h1>
-            <p className="mt-5 max-w-md text-base leading-[1.6] text-ink-foreground">
-              Upload your photos, choose a template and we print your book.
+            <p className="mt-6 max-w-md text-[17px] leading-[1.65] text-muted-foreground">
+              Choose an occasion, add your photos and see every page before you order your book.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3">
               <Button asChild size="lg">
-                <Link to="/shop">Shop photo books</Link>
+                <Link to="/themes" search={{}}>Create your book</Link>
               </Button>
-              <a href="#sample-book" className="inline-flex h-11 items-center gap-1 text-base text-ink-foreground underline-offset-4 hover:underline">
+              <a href="#sample-book" className="inline-flex h-11 items-center gap-1 text-base underline-offset-4 hover:underline">
                 Flip through a sample <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
+          <HeroBooks />
         </div>
       </section>
 
@@ -157,6 +153,27 @@ function Home() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* After the order: the same numbered hairlines, on ink */}
+      <section data-after-order aria-labelledby="after-order-title" className="bg-ink text-ink-foreground">
+        <div className={`${PAGE_WIDTH} py-14 md:py-20`}>
+          <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16">
+            <div>
+              <h2 id="after-order-title" className="text-[2rem] leading-[1.15] text-ink-foreground md:text-[2.5rem]">After you order</h2>
+              <p className="mt-4 max-w-sm text-[15px] leading-[1.6] text-ink-foreground/80">From your order to your door, with nothing hidden along the way.</p>
+            </div>
+            <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 md:mt-0">
+              {AFTER_ORDER.map((step, i) => (
+                <li key={step.title} data-after-step className="border-t border-ink-foreground/40 pt-5">
+                  <span aria-hidden="true" className="text-sm tabular-nums text-ink-foreground/80">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-3 font-display text-[22px] font-medium leading-[1.25] text-ink-foreground">{step.title}</h3>
+                  <p className="mt-2 text-[15px] leading-[1.6] text-ink-foreground/80">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 

@@ -25,7 +25,7 @@ export function CodeField({ id, label, applyLabel, state, onApply, onRemove }: {
     <div className="space-y-1.5">
       <Label htmlFor={applied ? undefined : id}>{label}</Label>
       {applied ? (
-        <div className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-border bg-background pl-3 pr-1">
+        <div className="flex min-h-11 items-center justify-between gap-3 rounded-[4px] border border-border bg-background pl-3 pr-1">
           <span className="min-w-0 break-all text-sm">
             <span className="font-medium">{state.code}</span>
             <span className="text-muted-foreground"> · takes off {moneyLabel(state.cents)}</span>

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
-import { AccountGate, StatusPill } from "@/components/site/AccountGate";
+import { AccountGate, OrderSteps, PageHeading, StatusPill } from "@/components/site/AccountGate";
 import { EmptyState } from "@/components/site/BooksList";
 import { CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 import { useMyOrders } from "@/lib/account-data";
@@ -15,9 +15,9 @@ import { PAYMENT_STATUS_LABEL, statusLabel, statusTone } from "@/lib/order-statu
 export const Route = createFileRoute("/orders")({
   head: () => ({
     meta: [
-      { title: "My orders | Namibian Memory Books" },
+      { title: "My orders | Goodness Bindery" },
       { name: "description", content: "Your photo-book orders." },
-      { property: "og:title", content: "My orders | Namibian Memory Books" },
+      { property: "og:title", content: "My orders | Goodness Bindery" },
       { property: "og:description", content: "Your photo-book orders." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -36,15 +36,14 @@ function OrdersPage() {
   const orders = useMyOrders();
   return (
     <section className={`${PAGE_WIDTH} ${PAGE_PAD}`}>
-      <h1 className="text-4xl md:text-5xl">My orders</h1>
-      <p className="mt-3 max-w-xl text-muted-foreground">Follow each book from payment to delivery.</p>
+      <PageHeading eyebrow="Your account" title="My orders" intro="Follow each book from payment to delivery." />
       {orders.isLoading && (
         <Loader2
           className="mt-10 h-6 w-6 animate-spin text-muted-foreground"
           aria-label="Loading"
         />
       )}
-      {orders.error && <p className="mt-6 text-destructive">Could not load your orders.</p>}
+      {orders.error && <p role="alert" className="mt-6 text-destructive">Could not load your orders.</p>}
       {orders.data?.length === 0 && (
         <div className="mt-10">
           <EmptyState
@@ -71,6 +70,7 @@ function OrdersPage() {
               </div>
               <StatusPill tone={statusTone(o.status)}>{statusLabel(o.status)}</StatusPill>
             </div>
+            <div className="mt-4"><OrderSteps status={o.status} /></div>
             <ul className="mt-4 divide-y divide-border text-sm">
               {o.order_items.map((it) => (
                 <li key={it.id} className="flex justify-between gap-4 py-2">
@@ -117,7 +117,7 @@ function OrdersPage() {
               if (!token) return null;
               const needsProof = o.status === "awaiting_payment" || o.status === "payment_submitted";
               return (
-                <a href={trackingPath(o.order_number, token)} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]">
+                <a href={trackingPath(o.order_number, token)} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                   {needsProof ? "Track this order and send proof of payment" : "Track this order"}
                 </a>
               );

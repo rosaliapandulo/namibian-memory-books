@@ -48,7 +48,7 @@ describe("postProcessPdf", () => {
     const out = await postProcessPdf(await tinyPdf(1, 206, 206), spec, { title: "Our Namibia", bookId: "B-1", part: "Interior", unconfirmed: true, now: new Date("2026-11-28T10:00:00Z") });
     const doc = await PDFDocument.load(out);
     expect(doc.getTitle()).toBe("Our Namibia");
-    expect(doc.getCreator()).toBe("Namibian Memory Books");
+    expect(doc.getCreator()).toBe("Goodness Bindery");
     expect(doc.getCreationDate()?.toISOString()).toBe("2026-11-28T10:00:00.000Z");
   });
 

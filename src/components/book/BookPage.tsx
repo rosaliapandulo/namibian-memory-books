@@ -116,7 +116,7 @@ export function BookPage({
             </p>
           ) : (
             interactive && (
-              <span className="text-[3.2cqw] opacity-40">
+              <span className="text-[3.2cqw] opacity-70">
                 {isTextPage ? "Tap to add your words" : "Tap to add a caption"}
               </span>
             )

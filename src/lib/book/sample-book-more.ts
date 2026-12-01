@@ -78,7 +78,7 @@ export function buildCoastMagazine(): SampleBook {
     ]),
     pageOf("text", [], {}, [
       clip("line", { x: 42, y: 40, w: 16, h: 6, colour: "ink" }),
-      textItem("Made with Namibian Memory Books", { ...SANS, x: 8, y: 50, w: 84, h: 10, size: 4.4, weight: 600, align: "center" }),
+      textItem("Made with Goodness Bindery", { ...SANS, x: 8, y: 50, w: 84, h: 10, size: 4.4, weight: 600, align: "center" }),
       textItem("Your photos, your words.", { ...SANS, x: 12, y: 64, w: 76, h: 7, size: 2.6, letterSpacing: 0.2, align: "center" }),
     ]),
   ];
@@ -151,7 +151,7 @@ export function buildGalleryPortraits(): SampleBook {
     ]),
     pageOf("text", [], {}, [
       clip("line", { x: 46, y: 40, w: 8, h: 6, colour: "gold" }),
-      textItem("Made with Namibian Memory Books", { ...SANS, x: 8, y: 50, w: 84, h: 10, size: 4.4, weight: 300, colour: "ivory", align: "center" }),
+      textItem("Made with Goodness Bindery", { ...SANS, x: 8, y: 50, w: 84, h: 10, size: 4.4, weight: 300, colour: "ivory", align: "center" }),
       textItem("Your photos, your words.", { ...SANS, x: 12, y: 64, w: 76, h: 7, size: 2.6, letterSpacing: 0.2, colour: "gold", align: "center" }),
     ]),
   ];

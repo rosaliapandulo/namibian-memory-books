@@ -7,13 +7,13 @@ export const Route = createFileRoute("/how-it-works")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "How it works | Namibian Memory Books photo books" },
+      { title: "How it works | Goodness Bindery photo books" },
       {
         name: "description",
         content:
           "From upload to doorstep: how to design, pay for and receive your personalised photo book in Namibia.",
       },
-      { property: "og:title", content: "How it works | Namibian Memory Books" },
+      { property: "og:title", content: "How it works | Goodness Bindery" },
       { property: "og:description", content: "Design online, pay by EFT, and we print and deliver across Namibia." },
     ],
   }),
@@ -48,20 +48,21 @@ function HowItWorks() {
     <div className={`${PAGE_NARROW} ${PAGE_PAD}`}>
       <p className="eyebrow text-xs! text-primary-deep">How it works</p>
       <h1 className="mt-3 text-5xl md:text-6xl">From your phone to your shelf</h1>
+      <p className="mt-4 max-w-[65ch] text-lg text-muted-foreground">Five steps, from choosing a book to holding it. You can design without an account; you sign in when you order.</p>
       <ol className="mt-12 divide-y divide-border border-y border-border">
         {STEPS.map((s, i) => (
-          <li key={s.title} className="flex gap-6 py-8">
-            <span aria-hidden="true" className="w-8 shrink-0 font-display text-4xl leading-none text-muted-foreground">
+          <li key={s.title} className="flex gap-5 py-8 md:gap-8">
+            <span aria-hidden="true" className="w-10 shrink-0 font-display text-5xl leading-none text-primary-deep">
               {i + 1}
             </span>
             <div>
               <h2 className="text-2xl md:text-3xl">{s.title}</h2>
-              <p className="mt-2 leading-relaxed text-muted-foreground">{s.text}</p>
+              <p className="mt-2 max-w-[65ch] leading-relaxed text-muted-foreground">{s.text}</p>
             </div>
           </li>
         ))}
       </ol>
-      <Button asChild size="lg" className={`mt-12 ${BTN_FLAT}`}>
+      <Button asChild size="lg" className={`mt-12 h-12 ${BTN_FLAT}`}>
         <Link to="/occasions">Start your book</Link>
       </Button>
     </div>

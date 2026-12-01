@@ -8,12 +8,12 @@ import { CARD, PAGE_NARROW, PAGE_PAD } from "@/components/site/layout";
 export const Route = createFileRoute("/delivery")({
   head: () => ({
     meta: [
-      { title: "Delivery & order dates | Namibian Memory Books" },
+      { title: "Delivery & order dates | Goodness Bindery" },
       {
         name: "description",
         content: "Delivery options across Namibia and last order dates for holidays.",
       },
-      { property: "og:title", content: "Delivery & order dates | Namibian Memory Books" },
+      { property: "og:title", content: "Delivery & order dates | Goodness Bindery" },
       {
         property: "og:description",
         content: "Delivery options across Namibia and last order dates for holidays.",
@@ -33,7 +33,7 @@ function DeliveryPage() {
     <section className={`${PAGE_NARROW} ${PAGE_PAD}`}>
       <p className="eyebrow text-xs! text-primary-deep">Delivery</p>
       <h1 className="mt-3 text-4xl md:text-5xl">Delivery and order dates</h1>
-      <p className="mt-4 text-muted-foreground">
+      <p className="mt-4 max-w-[65ch] text-lg text-muted-foreground">
         Every book is printed to order. Delivery times below start once your book has been printed.
       </p>
 
@@ -57,20 +57,21 @@ function DeliveryPage() {
 
       <h2 className="mt-12 text-2xl md:text-3xl">Last order dates</h2>
       {upcoming.length > 0 ? (
-        <table className="mt-4 w-full text-left text-sm">
-          <thead className="text-muted-foreground">
+        <table className={`${CARD} mt-4 w-full overflow-hidden text-left text-sm`}>
+          <caption className="sr-only">Last dates to order</caption>
+          <thead className="bg-secondary/50 text-muted-foreground">
             <tr>
-              <th className="py-2">For</th>
-              <th>Service</th>
-              <th>Order by</th>
+              <th scope="col" className="px-4 py-3 font-medium">For</th>
+              <th scope="col" className="px-2 py-3 font-medium">Service</th>
+              <th scope="col" className="px-4 py-3 font-medium">Order by</th>
             </tr>
           </thead>
           <tbody>
             {upcoming.map((d) => (
               <tr key={d.label + d.service} className="border-t border-border">
-                <td className="py-2">{d.label}</td>
-                <td>{d.service}</td>
-                <td>
+                <th scope="row" className="px-4 py-3 font-normal">{d.label}</th>
+                <td className="px-2 py-3">{d.service}</td>
+                <td className="px-4 py-3">
                   {new Date(d.orderBy).toLocaleDateString("en-NA", {
                     weekday: "short",
                     day: "numeric",

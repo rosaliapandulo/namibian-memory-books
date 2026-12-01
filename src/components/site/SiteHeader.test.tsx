@@ -44,17 +44,18 @@ describe("SiteHeader", () => {
     }
   });
 
-  it("gives the active link a 1px terracotta underline offset 6px", () => {
+  it("gives the active link a 1px underline offset 6px", () => {
     render(<SiteHeader />);
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(within(nav).getAllByRole("link")[0]!.className).toMatch(/underline-offset-\[6px\]/);
   });
 
-  it("has an outline Create a book button and the wordmark in the display face", () => {
+  it("has an outline Create a book button and the drawn wordmark", () => {
     render(<SiteHeader />);
     const create = screen.getAllByRole("link", { name: "Create a book" })[0]!;
     expect(create.className).toContain("border-input");
-    expect(screen.getAllByRole("link", { name: /namibian memory books home/i })[0]!.innerHTML).toContain("font-display");
+    const home = screen.getAllByRole("link", { name: /goodness bindery home/i })[0]!;
+    expect(home.querySelector("svg path")!.getAttribute("d")!.length).toBeGreaterThan(1000);
   });
 
   it("has the Display menu button next to Cart and keeps the footer theme switch out of the header", () => {

@@ -20,7 +20,7 @@ export const Route = createFileRoute("/track")({
   },
   head: () => ({
     meta: [
-      { title: "Track your order | Namibian Memory Books" },
+      { title: "Track your order | Goodness Bindery" },
       { name: "description", content: "See where your order is and send your proof of payment." },
       { name: "robots", content: "noindex" },
     ],
@@ -68,7 +68,8 @@ export function TrackPage({ order, token, load = loadOrder }: { order: string | 
       {loaded.state === "loading" && <Loader2 className="h-6 w-6 animate-spin motion-reduce:animate-none" aria-label="Loading" />}
       {loaded.state === "missing" && (
         <div>
-          <h1 id="track-heading" className="text-4xl">We could not find this order</h1>
+          <p className="eyebrow text-xs! text-primary-deep">Track your order</p>
+          <h1 id="track-heading" className="mt-3 text-4xl md:text-5xl">We could not find this order</h1>
           <p className="mt-4 max-w-md text-muted-foreground">Please use the link from your order confirmation or email. If it still does not work, contact us.</p>
           <Contact />
           <p className="mt-6"><Link to="/orders" className="inline-flex min-h-11 items-center underline underline-offset-4">Go to My orders</Link></p>
@@ -86,8 +87,9 @@ function Ready({ order, token, onUploaded }: { order: Tracked; token: string; on
   const due = canPay && payable;
   return (
     <div>
-      <h1 id="track-heading" className="text-4xl md:text-5xl">Order {order.orderNumber}</h1>
-      <p className="mt-3 text-lg"><span className="sr-only">{headline(order.status)}. </span>{nextStepLine(order.status, payable)}</p>
+      <p className="eyebrow text-xs! text-primary-deep">Track your order</p>
+      <h1 id="track-heading" className="mt-3 text-4xl md:text-5xl">Order {order.orderNumber}</h1>
+      <p className="mt-4 max-w-[65ch] text-lg"><span className="sr-only">{headline(order.status)}. </span>{nextStepLine(order.status, payable)}</p>
       {order.finishing && <p className="mt-2 text-sm text-muted-foreground" data-testid="track-finishing">Finishing service: yes</p>}
 
       <ol className="mt-8 space-y-1" aria-label="Order progress">
@@ -101,7 +103,7 @@ function Ready({ order, token, onUploaded }: { order: Tracked; token: string; on
       </ol>
 
       {due && (
-        <div className="mt-8 rounded-[4px] border border-border bg-card p-5">
+        <div className="mt-8 rounded-[4px] border border-border bg-card p-5 md:p-6">
           <p className="text-sm text-muted-foreground">Still to pay by EFT</p>
           <p className="font-display text-3xl">{moneyLabel(order.totalCents)}</p>
           {order.status === "awaiting_payment" && (EFT_DETAILS.configured ? (
@@ -121,7 +123,7 @@ function Ready({ order, token, onUploaded }: { order: Tracked; token: string; on
 
       {canPay && (
         <div className="mt-8">
-          <h2 className="text-2xl">Upload your proof of payment</h2>
+          <h2 className="text-2xl md:text-3xl">Upload your proof of payment</h2>
           <div className="mt-4"><ProofDropzone order={order.orderNumber} token={token} onUploaded={onUploaded} /></div>
         </div>
       )}

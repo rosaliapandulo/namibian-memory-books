@@ -15,12 +15,12 @@ import { PAYMENT_METHODS } from "@/lib/payments/methods";
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Questions & answers | Namibian Memory Books" },
+      { title: "Questions & answers | Goodness Bindery" },
       {
         name: "description",
         content: "Answers about designing, ordering, paying for and receiving your photo book.",
       },
-      { property: "og:title", content: "Questions & answers | Namibian Memory Books" },
+      { property: "og:title", content: "Questions & answers | Goodness Bindery" },
       {
         property: "og:description",
         content: "Designing, ordering, payment and delivery questions answered.",
@@ -143,8 +143,8 @@ function FaqPage() {
     <section className={`${PAGE_NARROW} ${PAGE_PAD}`}>
       <p className="eyebrow text-xs! text-primary-deep">Help</p>
       <h1 className="mt-3 text-4xl md:text-5xl">Questions and answers</h1>
-      <p className="mt-4 text-muted-foreground">
-        Can&apos;t find what you need?{" "}
+      <p className="mt-4 max-w-[65ch] text-lg text-muted-foreground">
+        Short answers about designing, paying for and receiving your book. Can&apos;t find what you need?{" "}
         <Link to="/contact" className="underline">
           Get in touch
         </Link>

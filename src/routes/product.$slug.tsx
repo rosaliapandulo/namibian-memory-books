@@ -1,12 +1,12 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, Minus, Plus, ShieldCheck, Truck, Undo2 } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { FINISHES, PRODUCT_CHOICE_KEY, SHOP_PRODUCTS, getShopProduct, type FinishId } from "@/lib/shop";
 import { orderableSizes, parseStoredChoice, resolveChoice } from "@/lib/order-choice";
 import { SIZES, MAX_QUANTITY, MIN_PAGES, getCover, type SizeId } from "@/lib/catalog";
-import { PAGE_COUNTS, trimById, trimDimensions, trimsForKind } from "@/lib/book/trims";
+import { PAGE_COUNTS, describeCounts, trimById, trimDimensions, trimsForKind } from "@/lib/book/trims";
 import { TrimPicker } from "@/components/book/TrimPicker";
 import { usePriceSettings } from "@/lib/pricing/price-store";
 import { bookPriceLabel } from "@/lib/pricing/price-display";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.product.name ?? "Photo book"} | Namibian Memory Books` },
+      { title: `${loaderData?.product.name ?? "Photo book"} | Goodness Bindery` },
       { name: "description", content: loaderData?.product.short ?? "" },
     ],
   }),
@@ -71,6 +71,17 @@ function ProductPage() {
   const price = size ? bookPriceLabel(priceSettings, { size, cover: product.cover, pages, kind }) : null;
   const related = SHOP_PRODUCTS.filter((p) => p.slug !== product.slug).slice(0, 4);
   const sizeObj = size ? trimById(size) : undefined;
+  // Only values the catalogue already holds. The printer has not confirmed the paper weight or the print file details (docs/print-contract.md).
+  const spec = (label: string) => product.specs.find((s) => s.label === label)?.value;
+  const finishName = finish ? FINISHES.find((f) => f.id === finish)?.name : undefined;
+  const receive: { label: string; value: string }[] = [
+    { label: "Book", value: sizeObj ? `${sizeObj.name}, ${trimDimensions(sizeObj)}` : `Choose a size: ${shownTrims.map((t) => trimDimensions(t)).join(", ")}` },
+    { label: "Pages", value: kind === "children" ? `${pages} pages` : `${pages} pages included. Books can have ${describeCounts(PAGE_COUNTS.photo)} pages.` },
+    { label: "Cover", value: `${spec("Cover") ?? getCover(product.cover)?.name ?? ""}${finishName ? `, ${finishName.toLowerCase()} finish` : ", gloss or matte finish"}` },
+    { label: "Paper", value: `${spec("Paper") ?? "Silk photo paper"}. Paper weight to be confirmed.` },
+    { label: "Printed", value: spec("Printing") ?? "Printed in Namibia" },
+    { label: "Delivery", value: `${spec("Delivery") ?? "Courier or collect"}. Delivery time to be confirmed.` },
+  ];
 
   function start() {
     if (!ready) return;
@@ -180,11 +191,17 @@ function ProductPage() {
             </Button>
           </div>
 
-          <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
-            <li className="rounded-[4px] border border-border p-3"><Truck className="mx-auto mb-1 size-4" />Nationwide delivery</li>
-            <li className="rounded-[4px] border border-border p-3"><ShieldCheck className="mx-auto mb-1 size-4" />Checked before print</li>
-            <li className="rounded-[4px] border border-border p-3"><Undo2 className="mx-auto mb-1 size-4" />Saves as you design</li>
-          </ul>
+          <section aria-labelledby="receive-title" className="mt-8 border-t border-foreground/30 pt-5">
+            <h2 id="receive-title" className="text-[1.75rem] leading-[1.2]">What you will receive</h2>
+            <dl className="mt-4 divide-y divide-border text-[15px]">
+              {receive.map((r) => (
+                <div key={r.label} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 py-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                  <dt className="text-muted-foreground">{r.label}</dt>
+                  <dd>{r.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
           <Accordion type="single" collapsible className="mt-6">
             <AccordionItem value="details">
@@ -193,23 +210,6 @@ function ProductPage() {
                 <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                   {product.details.map((d) => <li key={d}>{d}</li>)}
                 </ul>
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="specs">
-              <AccordionTrigger className="text-xs font-semibold uppercase tracking-wider">Specifications</AccordionTrigger>
-              <AccordionContent>
-                <dl className="divide-y divide-border text-sm">
-                  {product.specs.map((s) => (
-                    <div key={s.label} className="flex justify-between gap-4 py-2">
-                      <dt className="text-muted-foreground">{s.label}</dt>
-                      <dd className="text-right">{s.value}</dd>
-                    </div>
-                  ))}
-                  <div className="flex justify-between gap-4 py-2">
-                    <dt className="text-muted-foreground">Sizes</dt>
-                    <dd className="text-right">{shownTrims.map((t) => trimDimensions(t)).join(", ")}</dd>
-                  </div>
-                </dl>
               </AccordionContent>
             </AccordionItem>
           </Accordion>

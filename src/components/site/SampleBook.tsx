@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { LazyMount } from "./LazyMount";
 import { buildSampleDesign } from "./sample-design";
 import { PAGE_WIDTH, SECTION_RHYTHM } from "./layout";
-import { DESIGN_TEMPLATES, getDesignTemplate, withCoverArt } from "@/lib/book/design-templates";
+import { DESIGN_TEMPLATES, getDesignTemplate } from "@/lib/book/design-templates";
 
 // The flip book (and the page-turn engine) is downloaded only when this section nears the screen.
 const FlipBook = lazy(() => import("@/components/book/FlipBook").then((m) => ({ default: m.FlipBook })));
 
 /** Home page section: a real book to turn, so visitors see what they are buying before they start. */
 export function SampleBook() {
-  const sample = useMemo(() => buildSampleDesign(withCoverArt(getDesignTemplate("dune-red-travel")!, "sossusvlei") ?? DESIGN_TEMPLATES[0]!), []);
+  const sample = useMemo(() => buildSampleDesign(getDesignTemplate("charcoal-album") ?? DESIGN_TEMPLATES[0]!), []);
   return (
     <section id="sample-book" data-section aria-labelledby="sample-book-title" className={`scroll-mt-24 ${SECTION_RHYTHM}`}>
       <div className={`${PAGE_WIDTH} grid items-center gap-10 md:grid-cols-[minmax(0,24rem)_minmax(0,38rem)] md:justify-between md:gap-12`}>

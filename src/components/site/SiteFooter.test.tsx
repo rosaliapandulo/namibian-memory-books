@@ -45,7 +45,7 @@ describe("SiteFooter", () => {
 
   it("ends with a closing line and does not repeat delivery claims", () => {
     render(<SiteFooter />);
-    expect(screen.getByRole("contentinfo").textContent).toMatch(/Namibian Memory Books/);
+    expect(screen.getByRole("contentinfo").textContent).toMatch(/Goodness Bindery/);
     expect(screen.getByRole("contentinfo").textContent).not.toMatch(/delivered nationwide/i);
     expect(screen.getByRole("contentinfo").textContent).not.toMatch(/—/);
   });

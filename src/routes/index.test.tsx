@@ -18,47 +18,31 @@ describe("Home", () => {
     render(<Home />);
     const h1s = screen.getAllByRole("heading", { level: 1 });
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]!.textContent).toBe("Your photos, in a printed book.");
+    expect(h1s[0]!.textContent).toBe("Your photographs, beautifully bound.");
     expect(h1s[0]!.className).toContain("font-display");
     expect(h1s[0]!.className).not.toMatch(/uppercase|italic/);
   });
 
-  it("colours only the words printed book", () => {
+  it("keeps the headline in one ink, with no coloured or slanted words", () => {
     render(<Home />);
     const h1 = screen.getByRole("heading", { level: 1 });
-    const coloured = h1.querySelectorAll("[class*='text-accent-on-ink']");
-    expect(coloured).toHaveLength(1);
-    expect(coloured[0]!.textContent).toBe("printed book");
-    expect(h1.querySelector("em, i")).toBeNull();
+    expect(h1.querySelector("em, i, [class*='text-accent']")).toBeNull();
   });
 
-  it("sets the hero photo with a size and top priority", () => {
+  it("shows two books, described for screen readers and marked as samples", () => {
     render(<Home />);
-    const img = document.querySelector("[data-hero] img")!;
-    expect(img.getAttribute("width")).toBeTruthy();
-    expect(img.getAttribute("height")).toBeTruthy();
-    expect(img.getAttribute("fetchpriority")).toBe("high");
-    expect(img.getAttribute("alt")).toBeTruthy();
+    const hero = document.querySelector("[data-hero]") as HTMLElement;
+    expect(within(hero).getByRole("img", { name: /two sample hardcover photo books/i })).toBeTruthy();
+    expect(hero.querySelectorAll(".studio-book-3d")).toHaveLength(2);
+    expect(within(hero).getByText(/demonstration photographs/i)).toBeTruthy();
   });
 
-  it("serves the hero in two widths, never lazy, with a plain description of the scene", () => {
-    render(<Home />);
-    const img = document.querySelector("[data-hero] img")!;
-    expect(img.getAttribute("srcset")).toMatch(/768w.*1376w/);
-    expect(img.getAttribute("sizes")).toBe("100vw");
-    expect(img.getAttribute("width")).toBe("1376");
-    expect(img.getAttribute("height")).toBe("768");
-    expect(img.getAttribute("loading")).not.toBe("lazy");
-    expect(img.getAttribute("alt")).toMatch(/bakkie.*photo book.*red dunes/i);
-  });
-
-  it("preloads the same hero widths in the route head", () => {
-    const head = (Route as unknown as { options: { head: () => { links?: { rel: string; imageSrcSet?: string }[] } } }).options.head();
+  it("preloads the front book's cover photograph in the route head", () => {
+    const head = (Route as unknown as { options: { head: () => { links?: { rel: string; href?: string }[] } } }).options.head();
     const preload = head.links?.find((l) => l.rel === "preload");
-    expect(preload).toMatchObject({ as: "image", fetchPriority: "high", imageSizes: "100vw" });
+    expect(preload).toMatchObject({ as: "image", fetchPriority: "high" });
     render(<Home />);
-    const hero = document.querySelector("[data-hero] img")!;
-    expect(preload!.imageSrcSet).toBe(hero.getAttribute("srcset"));
+    expect(document.querySelector("[data-hero]")!.innerHTML).toContain(preload!.href!);
   });
 
   it("gives each occasion tile two widths, a size and a focal point", () => {
@@ -80,7 +64,7 @@ describe("Home", () => {
     expect(within(hero).getByText("Printed in Namibia")).toBeTruthy();
     const buttons = within(hero).getAllByRole("link");
     expect(buttons).toHaveLength(2);
-    expect(within(hero).getByRole("link", { name: "Shop photo books" }).className).toContain("bg-primary");
+    expect(within(hero).getByRole("link", { name: "Create your book" }).className).toContain("bg-primary");
     const sample = within(hero).getByRole("link", { name: /flip through a sample/i });
     expect(sample.getAttribute("href")).toBe("#sample-book");
     expect(sample.className).not.toContain("bg-primary");

@@ -146,7 +146,7 @@ export function buildNamibiaMagazine(): SampleBook {
     ]),
     pageOf("text", [], {}, [
       clip("line-flourish", { x: 30, y: 34, w: 40, h: 8 }),
-      textItem("Made with Namibian Memory Books", { x: 8, y: 46, w: 84, h: 16, size: 5.2, italic: true, align: "center" }),
+      textItem("Made with Goodness Bindery", { x: 8, y: 46, w: 84, h: 16, size: 5.2, italic: true, align: "center" }),
       textItem("Your photos, your words.", { x: 12, y: 66, w: 76, h: 8, font: "sans", size: 2.8, letterSpacing: 0.2, align: "center" }),
     ]),
   ];

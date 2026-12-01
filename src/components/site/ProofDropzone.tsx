@@ -26,7 +26,7 @@ const useOnline = () => {
   return online;
 };
 
-const TARGET = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-border px-4 text-sm font-medium hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]";
+const TARGET = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] border border-border px-4 text-sm font-medium hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** Upload your proof of payment: camera or file on a phone, drag and drop on a computer. No sign-in. */
 export function ProofDropzone({ order, token, onUploaded, upload = uploadProof, list = listProofs }: Props) {

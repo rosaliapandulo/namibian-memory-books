@@ -19,7 +19,7 @@ describe("order emails", () => {
       expect(e.subject, kind).toContain("NMB-1042");
       expect(e.text, kind).toContain("NMB-1042");
       expect(e.html, kind).toContain("NMB-1042");
-      expect(e.text.endsWith("Namibian Memory Books"), kind).toBe(true);
+      expect(e.text.endsWith("Goodness Bindery"), kind).toBe(true);
     }
   });
 

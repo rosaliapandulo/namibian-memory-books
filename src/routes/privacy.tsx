@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/site/LegalPage";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => legalHead("Privacy policy", "What information Namibian Memory Books collects, why, and who sees it."),
+  head: () => legalHead("Privacy policy", "What information Goodness Bindery collects, why, and who sees it."),
   component: PrivacyPage,
 });
 

@@ -19,13 +19,13 @@ export const Route = createFileRoute("/pricing")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Photo book sizes and prices in N$ | Namibian Memory Books" },
+      { title: "Photo book sizes and prices in N$ | Goodness Bindery" },
       {
         name: "description",
         content:
           "Prices in Namibian dollars for every photo book size, cover and page count, plus nationwide courier delivery.",
       },
-      { property: "og:title", content: "Photo book sizes and prices | Namibian Memory Books" },
+      { property: "og:title", content: "Photo book sizes and prices | Goodness Bindery" },
       { property: "og:description", content: "Book sizes, cover types, page counts and delivery options." },
     ],
   }),
@@ -39,7 +39,7 @@ function PricingPage() {
     <div className={`${PAGE_WIDTH} ${PAGE_PAD}`}>
       <p className="eyebrow text-xs! text-primary-deep">Sizes and pricing</p>
       <h1 className="mt-3 text-5xl md:text-6xl">Sizes and prices, in N$</h1>
-      <p className="mt-4 max-w-xl text-muted-foreground">
+      <p className="mt-4 max-w-[65ch] text-lg text-muted-foreground">
         Every photo book starts with {MIN_PAGES} pages. Add pages in blocks of {PAGE_STEP}, up to {MAX_PAGES}. A children&apos;s book has {describeCounts(PAGE_COUNTS.children)} pages.
         {pricesShown ? "" : " Prices are not set yet."}
       </p>

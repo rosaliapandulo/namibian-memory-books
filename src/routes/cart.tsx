@@ -39,9 +39,9 @@ import { kindForPages } from "@/lib/book/trims";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Cart | Namibian Memory Books" },
+      { title: "Cart | Goodness Bindery" },
       { name: "description", content: "Your photo-book shopping cart." },
-      { property: "og:title", content: "Cart | Namibian Memory Books" },
+      { property: "og:title", content: "Cart | Goodness Bindery" },
       { property: "og:description", content: "Your photo-book shopping cart." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -140,7 +140,8 @@ function CartPage() {
   if (items.length === 0) {
     return (
       <section className="container-page py-16">
-        <h1 className="text-4xl">Your cart is empty</h1>
+        <p className="eyebrow text-xs! text-primary-deep">Cart</p>
+        <h1 className="mt-4 text-[clamp(2.5rem,6vw,4rem)] font-medium leading-[1.05]">Your cart is empty</h1>
         <p className="mt-4 max-w-md text-muted-foreground">
           Design a book, then add it to your cart from My books.
         </p>
@@ -217,10 +218,26 @@ function CartPage() {
 
   return (
     <div className="container-page py-12 md:py-16">
-      <h1 className="text-4xl md:text-5xl">Your cart</h1>
+      <p className="eyebrow text-xs! text-primary-deep">Cart</p>
+      <h1 className="mt-4 text-[clamp(2.5rem,6vw,4rem)] font-medium leading-[1.05]">Your cart</h1>
+      <div data-cart-status className="mt-6 max-w-2xl border-l-2 border-foreground pl-4">
+        <p className="font-medium">Not ordered yet</p>
+        <p className="mt-1 text-[15px] leading-[1.6] text-muted-foreground">
+          These books are saved as a draft. Nothing is ordered, and nothing is due, until you press Place order at the end of this page.
+        </p>
+      </div>
+      <ol aria-label="Steps to order" className="mt-8 grid max-w-2xl grid-cols-3 gap-4 text-sm">
+        {["Your books", "Delivery and details", "Payment"].map((label, i) => (
+          <li key={label} className="border-t border-foreground/30 pt-3">
+            <span aria-hidden="true" className="tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+            <span className="mt-1 block leading-[1.3]">{label}</span>
+          </li>
+        ))}
+      </ol>
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div className="space-y-8">
-          <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+          <h2 className="-mb-4 text-2xl">Your books ({items.length})</h2>
+          <ul className="divide-y divide-border rounded-[4px] border border-border bg-card">
             {items.map((item, idx) => {
               const p = item.projects!;
               return (
@@ -283,11 +300,11 @@ function CartPage() {
 
           <form id="checkout" onSubmit={onSubmit} className="space-y-8">
             <fieldset className="space-y-3">
-              <legend className="text-2xl">Delivery</legend>
+              <legend className="mb-1 text-2xl">Delivery</legend>
               {DELIVERY_OPTIONS.map((d) => (
                 <label
                   key={d.id}
-                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 has-[:checked]:border-primary"
+                  className="flex cursor-pointer items-start gap-3 rounded-[4px] border border-border bg-card p-4 has-[:checked]:border-foreground"
                 >
                   <input
                     type="radio"
@@ -335,7 +352,7 @@ function CartPage() {
                       name="region"
                       required
                       defaultValue=""
-                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      className="h-10 w-full rounded-[4px] border border-input bg-background px-3 text-sm"
                     >
                       <option value="" disabled>
                         Choose a region
@@ -361,11 +378,12 @@ function CartPage() {
             </fieldset>
 
             <fieldset className="space-y-3">
-              <legend className="text-2xl">Payment</legend>
+              <legend className="mb-1 text-2xl">Payment</legend>
+              <p className="max-w-xl text-[15px] leading-[1.6] text-muted-foreground">You pay after you place the order, by bank transfer. Nothing is taken from you on this page.</p>
               {PAYMENT_METHODS.map((m) => (
                 <label
                   key={m.id}
-                  className={`flex items-start gap-3 rounded-lg border border-border bg-card p-4 ${m.available ? "cursor-pointer has-[:checked]:border-primary" : "opacity-60"}`}
+                  className={`flex items-start gap-3 rounded-[4px] border border-border bg-card p-4 ${m.available ? "cursor-pointer has-[:checked]:border-foreground" : "bg-secondary/40 text-muted-foreground"}`}
                 >
                   <input
                     type="radio"
@@ -376,18 +394,24 @@ function CartPage() {
                     onChange={() => setPayment(m.id)}
                     className="mt-1"
                   />
-                  <span>
-                    <span className="block font-medium">{m.name}</span>
+                  <span className="flex-1">
+                    <span className="block font-medium">{m.name}{!m.available && <span className="ml-2 text-xs font-normal uppercase tracking-[0.14em]">Coming soon</span>}</span>
                     <span className="block text-sm text-muted-foreground">{m.description}</span>
                   </span>
                 </label>
               ))}
+              <ol data-pay-steps className="mt-2 grid gap-3 border-t border-border pt-4 text-[15px] leading-[1.5] sm:grid-cols-3">
+                <li><span className="tabular-nums text-muted-foreground">01 </span>Place your order.</li>
+                <li><span className="tabular-nums text-muted-foreground">02 </span>We send our bank details. Pay by transfer.</li>
+                <li><span className="tabular-nums text-muted-foreground">03 </span>Your book goes to print once we confirm your payment.</li>
+              </ol>
             </fieldset>
           </form>
         </div>
 
-        <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
-          <h2 className="text-2xl">Order summary</h2>
+        <aside className="h-fit rounded-[4px] border border-border bg-card p-6 lg:sticky lg:top-24">
+          <p className="eyebrow text-xs! text-muted-foreground">Not placed yet</p>
+          <h2 className="mt-1 text-2xl">Order summary</h2>
           {pricing.complete ? (
             <>
               <dl className="mt-4 space-y-2 text-sm">

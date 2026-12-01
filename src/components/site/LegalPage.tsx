@@ -16,9 +16,10 @@ export function LegalPage({ eyebrow, title, intro, sections }: { eyebrow: string
       )}
       <p className="eyebrow text-xs! text-primary-deep">{eyebrow}</p>
       <h1 className="mt-3 text-4xl md:text-5xl">{title}</h1>
-      <p className="mt-5 text-muted-foreground">{intro}</p>
-      <nav aria-label="On this page" className="mt-8">
-        <ol className="list-decimal space-y-0 pl-5 text-sm">
+      <p className="mt-5 max-w-[65ch] text-lg text-muted-foreground">{intro}</p>
+      <nav aria-label="On this page" className="mt-8 rounded-[4px] border border-border bg-card p-5">
+        <p className="eyebrow text-xs! text-muted-foreground">On this page</p>
+        <ol className="mt-2 list-decimal space-y-0 pl-5 text-sm">
           {sections.map((s, i) => (
             <li key={s.title}>
               <a href={`#s${i + 1}`} className={`${LINK_HIT} underline underline-offset-2 hover:text-primary`}>{s.title}</a>
@@ -27,9 +28,9 @@ export function LegalPage({ eyebrow, title, intro, sections }: { eyebrow: string
         </ol>
       </nav>
       {sections.map((s, i) => (
-        <section key={s.title} id={`s${i + 1}`} className="mt-10 scroll-mt-24 border-t border-border pt-8">
+        <section key={s.title} id={`s${i + 1}`} className="mt-12 scroll-mt-24 border-t border-border pt-8 md:mt-14">
           <h2 className="text-2xl md:text-3xl">{s.title}</h2>
-          <div className="mt-3 space-y-3 leading-relaxed text-muted-foreground">{s.body}</div>
+          <div className="mt-3 max-w-[65ch] space-y-3 leading-relaxed text-muted-foreground">{s.body}</div>
         </section>
       ))}
       <p className="mt-12 text-sm text-muted-foreground">
@@ -42,9 +43,9 @@ export function LegalPage({ eyebrow, title, intro, sections }: { eyebrow: string
 /** Page title and description tags for a legal page. */
 export const legalHead = (title: string, description: string) => ({
   meta: [
-    { title: `${title} | Namibian Memory Books` },
+    { title: `${title} | Goodness Bindery` },
     { name: "description", content: description },
-    { property: "og:title", content: `${title} | Namibian Memory Books` },
+    { property: "og:title", content: `${title} | Goodness Bindery` },
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
