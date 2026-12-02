@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Proposed book editor, tablet</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+button{font-family:Jost,sans-serif}
+.tool{height:64px;border:0;background:none;color:#2E1D10;border-radius:4px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em}
+.lay{aspect-ratio:1/1;background:#FFFDF9;border:1px solid #E2D9CC;border-radius:3px;padding:8px;box-sizing:border-box;display:grid;gap:4px}
+.lay span{background:#D8CBB8;border-radius:1px}
+.thumb{flex:none;width:120px;height:64px;display:flex;background:#fff;border:1px solid #E2D9CC;border-radius:3px;overflow:hidden}
+.thumb img{width:50%;height:100%;object-fit:cover}
+</style>
+</helmet>
+<div style="width:768px;height:1100px;box-sizing:border-box;background:#EFE8DE;color:#2E1D10;font-family:Jost,sans-serif;display:flex;flex-direction:column;position:relative;overflow:hidden">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:8px 16px;text-align:center;font-size:12px;letter-spacing:0.12em;text-transform:uppercase">Proposed new design · editor on a tablet</div>
+
+  <header style="height:64px;flex:none;background:#FFFDF9;border-bottom:1px solid #E2D9CC;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px">
+    <button style="background:none;border:0;font-size:15px;height:44px;padding:0;color:#2E1D10">Back to shop</button>
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500">Our wedding</span>
+      <span style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;border:1px solid #8B7D70;border-radius:4px;padding:2px 8px;color:#66574A">Draft</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button style="background:#FFFDF9;border:1px solid #8B7D70;border-radius:4px;font-size:15px;height:44px;padding:0 14px;color:#2E1D10">Preview</button>
+      <button style="background:#2E1D10;color:#F9F5EE;border:0;border-radius:4px;font-size:15px;font-weight:500;height:44px;padding:0 14px">Add to cart</button>
+    </div>
+  </header>
+
+  <div style="height:44px;flex:none;background:#F9F5EE;border-bottom:1px solid #E2D9CC;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:14px;color:#66574A">
+    <span>Saved on this device · 14:32</span><span>Cover and 4 of 20 pages filled</span>
+  </div>
+
+  <div style="flex:1;display:flex;min-height:0">
+    <nav aria-label="Tools" style="width:84px;flex:none;background:#FFFDF9;border-right:1px solid #E2D9CC;display:flex;flex-direction:column;padding:8px 6px;gap:2px">
+      <button class="tool">Photos</button><button class="tool">Text</button><button class="tool" style="background:#2E1D10;color:#F9F5EE">Layouts</button><button class="tool">Cover</button><button class="tool">Pages</button><button class="tool">More</button>
+    </nav>
+    <main style="flex:1;display:flex;flex-direction:column;align-items:center;padding-top:40px;gap:16px;background:#E6DCCB">
+      <div style="display:flex;width:520px;height:340px;background:#FFFDF9;box-shadow:0 24px 26px -14px rgba(46,29,16,0.35);border-radius:2px;position:relative">
+        <div style="width:50%;height:100%;overflow:hidden"><img src="assets/photo-04.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+        <div style="width:50%;height:100%;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;outline:2px solid #2E1D10;outline-offset:-2px">
+          <div style="flex:1;overflow:hidden"><img src="assets/photo-02.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:17px;color:#5B4630">Sundays on the veranda.</div>
+        </div>
+        <div style="position:absolute;left:49%;width:2%;top:0;bottom:0;background:linear-gradient(90deg,rgba(46,29,16,0),rgba(46,29,16,0.2),rgba(46,29,16,0))"></div>
+      </div>
+      <span style="font-size:14px;color:#66574A">Pages 6 and 7 · right page selected</span>
+    </main>
+  </div>
+
+  <div style="position:absolute;left:84px;right:0;bottom:0;height:390px;background:#FFFDF9;border-top:1px solid #E2D9CC;border-radius:8px 8px 0 0;box-shadow:0 -12px 26px -14px rgba(46,29,16,0.3);padding:12px 24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+    <div style="width:40px;height:4px;background:#C9BBA8;border-radius:2px;align-self:center"></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500">Layouts for page 7</span><span style="font-size:14px;color:#66574A">Your photos stay; only the arrangement changes</span></div>
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px">
+      <div class="lay" style="grid-template-columns:1fr"><span></span></div>
+      <div class="lay" style="grid-template-columns:1fr;grid-template-rows:3fr 1fr;border:2px solid #2E1D10"><span></span><span style="background:#EFE8DE"></span></div>
+      <div class="lay" style="grid-template-columns:1fr 1fr"><span></span><span></span></div>
+      <div class="lay" style="grid-template-columns:1fr;grid-template-rows:1fr 1fr"><span></span><span></span></div>
+      <div class="lay" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><span></span><span></span><span></span><span></span></div>
+      <div class="lay" style="grid-template-columns:2fr 1fr"><span></span><span style="background:#EFE8DE"></span></div>
+    </div>
+    <div style="font-size:13px;color:#66574A;letter-spacing:0.06em;text-transform:uppercase;margin-top:4px">Pages · tap to jump, hold to reorder</div>
+    <div style="display:flex;gap:10px;overflow:hidden">
+      <div class="thumb" style="width:64px;background:#EFE6D3;align-items:center;justify-content:center;font-size:12px;color:#5B4630">Cover</div>
+      <div class="thumb"><img src="assets/photo-06.webp" alt=""><img src="assets/photo-05.webp" alt=""></div>
+      <div class="thumb"><img src="assets/photo-08.webp" alt=""><img src="assets/photo-01.webp" alt=""></div>
+      <div class="thumb" style="outline:2px solid #2E1D10;outline-offset:2px"><img src="assets/photo-04.webp" alt=""><img src="assets/photo-02.webp" alt=""></div>
+      <div class="thumb" style="background:#F1EBE2;border-style:dashed;border-color:#8B7D70;align-items:center;justify-content:center;font-size:12px;color:#66574A">Empty</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

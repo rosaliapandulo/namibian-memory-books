@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop and occasions</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+a{color:#2E1D10}
+.card-name{margin:14px 0 0;font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:500;line-height:1.25}
+.card-meta{margin:4px 0 0;font-size:14px;color:#66574A}
+.stage{aspect-ratio:4/5;background:#EFE8DE;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.cover{width:56%;aspect-ratio:1/1;position:relative;border-radius:2px;box-shadow:0 18px 16px -10px rgba(46,29,16,0.4)}
+.cover::before{content:"";position:absolute;left:0;top:1%;bottom:1%;width:5%;background:rgba(46,29,16,0.16)}
+.photo{position:absolute;left:14%;right:12%;top:12%;height:54%;padding:3%;box-sizing:border-box}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.chip{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:1px solid #8B7D70;border-radius:4px;font-size:15px}
+</style>
+</helmet>
+<div style="width:100%;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:10px 24px;text-align:center;font-size:12px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase">Proposed new design · the shop</div>
+  <header style="border-bottom:1px solid #E2D9CC">
+    <div style="max-width:1216px;margin:0 auto;padding:0 32px;height:72px;display:flex;align-items:center;justify-content:space-between">
+      <img src="assets/logo-ink.svg" alt="Goodness Bindery" style="height:52px;width:auto">
+      <nav style="display:flex;gap:32px;font-size:15px"><a href="#" style="text-decoration:underline;text-underline-offset:6px">Shop</a><a href="#" style="text-decoration:none">Occasions</a><a href="#" style="text-decoration:none">Pricing</a><a href="#" style="text-decoration:none">How it works</a><a href="#" style="text-decoration:none">FAQ</a></nav>
+      <span style="font-size:15px">Cart</span>
+    </div>
+  </header>
+
+  <div style="max-width:1216px;margin:0 auto;padding:64px 32px 80px">
+    <p style="margin:0;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#66574A">Shop</p>
+    <h1 style="margin:14px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:64px;line-height:1.02;letter-spacing:-0.015em;max-width:760px">Photo books for the moments worth keeping</h1>
+    <p style="margin:20px 0 0;max-width:560px;font-size:17px;line-height:1.65;color:#66574A">Choose a cover, add your photos, and see every page before you order.</p>
+
+    <div style="margin-top:36px;display:flex;flex-wrap:wrap;gap:10px">
+      <span class="chip" style="background:#2E1D10;color:#F9F5EE;border-color:#2E1D10">All</span><span class="chip">Weddings</span><span class="chip">Anniversaries</span><span class="chip">Babies</span><span class="chip">Birthdays</span><span class="chip">Graduation</span><span class="chip">Family</span><span class="chip">Travel</span><span class="chip">Memorial</span>
+    </div>
+
+    <div style="margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px">
+      <div><div class="stage"><div class="cover" style="background:#EFE6D3"><div class="photo" style="background:#FFFDF9"><img src="assets/photo-03.webp" alt=""></div></div></div><p class="card-name">Cream and gold wedding book</p><p class="card-meta">Weddings and anniversaries</p></div>
+      <div><div class="stage"><div class="cover" style="background:#EBD9D6"><div class="photo" style="background:#FFFDF9"><img src="assets/photo-02.webp" alt=""></div></div></div><p class="card-name">Soft rose anniversary book</p><p class="card-meta">Weddings and anniversaries</p></div>
+      <div><div class="stage"><div class="cover" style="background:#F3DDD8"><div class="photo" style="background:#FFFDF9"><img src="assets/photo-05.webp" alt=""></div></div></div><p class="card-name">Pale pink baby book</p><p class="card-meta">Babies and children</p></div>
+      <div><div class="stage"><div class="cover" style="background:#F4E3CF"><div class="photo" style="background:#FFFDF9"><img src="assets/photo-08.webp" alt=""></div></div></div><p class="card-name">Orange and cream birthday book</p><p class="card-meta">Birthdays</p></div>
+      <div><div class="stage"><div class="cover" style="background:#1E2A4A"><div class="photo" style="background:#EDE3D2"><img src="assets/photo-09.webp" alt=""></div></div></div><p class="card-name">Navy and gold graduation book</p><p class="card-meta">School and graduation</p></div>
+      <div><div class="stage"><div class="cover" style="background:#E5E8D5"><div class="photo" style="background:#FFFDF9"><img src="assets/photo-04.webp" alt=""></div></div></div><p class="card-name">Cream and green family book</p><p class="card-meta">Family memories</p></div>
+      <div><div class="stage"><div class="cover" style="background:#2B2B2B"><div class="photo" style="background:#3A3A3A"><img src="assets/photo-01.webp" alt=""></div></div></div><p class="card-name">Charcoal album</p><p class="card-meta">General photo album</p></div>
+      <div><div class="stage" style="background:transparent;border:1px dashed #8B7D70"><div style="text-align:center;padding:0 24px"><p style="margin:0;font-size:15px;line-height:1.5;color:#66574A">Design your own from scratch.</p></div></div><p class="card-name">Blank book</p><p class="card-meta">Any occasion</p></div>
+    </div>
+    <p style="margin:32px 0 0;font-size:13px;color:#66574A">Prices appear on each book once they are confirmed. Photographs are demonstration images.</p>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

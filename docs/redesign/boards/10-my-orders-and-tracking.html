@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My orders and tracking</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1280px;height:940px;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif;display:flex;flex-direction:column">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:14px 56px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:0.16em;text-transform:uppercase">
+    <span style="font-weight:500">Proposed new design · orders and tracking</span>
+    <span style="color:#D9BA9E">Order names, dates and amounts below are examples</span>
+  </div>
+
+  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;padding:48px 56px">
+    <section style="display:flex;flex-direction:column;gap:22px">
+      <div>
+        <p style="margin:0;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#66574A">My orders</p>
+        <h1 style="margin:10px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:44px;line-height:1.05">Where your books are</h1>
+      </div>
+      <article style="background:#FFFDF9;border:1px solid #E2D9CC;border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500">Order [number]</span><span style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;background:#2E1D10;color:#F9F5EE;border-radius:4px;padding:3px 9px">Proof of payment received</span></div>
+        <p style="margin:0;font-size:15px;line-height:1.55;color:#66574A">1 × Graduation, hardcover. [Size and page count from the order]</p>
+        <a href="#" style="font-size:15px;color:#2E1D10">Track order</a>
+      </article>
+      <article style="background:#FFFDF9;border:1px solid #E2D9CC;border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500">Order [number]</span><span style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;border:1px solid #8B7D70;border-radius:4px;padding:3px 9px">Awaiting payment</span></div>
+        <p style="margin:0;font-size:15px;line-height:1.55;color:#66574A">1 × Our wedding, hardcover.</p>
+        <a href="#" style="font-size:15px;color:#2E1D10">Track order</a>
+      </article>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#66574A;border-top:1px solid #E2D9CC;padding-top:16px">A draft is not an order. Drafts live under My books. An order appears here only after you place it.</p>
+    </section>
+
+    <section style="background:#FFFDF9;border:1px solid #E2D9CC;border-radius:4px;padding:36px;display:flex;flex-direction:column;gap:24px">
+      <div>
+        <p style="margin:0;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#66574A">Tracking · no sign-in needed with your private link</p>
+        <h2 style="margin:10px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:34px;line-height:1.1">Order [number]</h2>
+      </div>
+      <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:0;font-size:16px">
+        <li style="display:flex;gap:14px;align-items:center;padding:10px 0;color:#66574A"><span style="width:12px;height:12px;border-radius:50%;background:#2E1D10;display:inline-block"></span>Order placed</li>
+        <li style="display:flex;gap:14px;align-items:center;padding:10px 0;font-weight:500"><span style="width:12px;height:12px;border-radius:50%;border:3px solid #2E1D10;display:inline-block;box-sizing:border-box"></span>Proof of payment received · we are checking it</li>
+        <li style="display:flex;gap:14px;align-items:center;padding:10px 0;color:#66574A"><span style="width:12px;height:12px;border-radius:50%;border:1px solid #8B7D70;display:inline-block;box-sizing:border-box"></span>Paid</li>
+        <li style="display:flex;gap:14px;align-items:center;padding:10px 0;color:#66574A"><span style="width:12px;height:12px;border-radius:50%;border:1px solid #8B7D70;display:inline-block;box-sizing:border-box"></span>In print</li>
+        <li style="display:flex;gap:14px;align-items:center;padding:10px 0;color:#66574A"><span style="width:12px;height:12px;border-radius:50%;border:1px solid #8B7D70;display:inline-block;box-sizing:border-box"></span>On its way</li>
+        <li style="display:flex;gap:14px;align-items:center;padding:10px 0;color:#66574A"><span style="width:12px;height:12px;border-radius:50%;border:1px solid #8B7D70;display:inline-block;box-sizing:border-box"></span>Delivered</li>
+      </ol>
+      <div style="border-top:1px solid #E2D9CC;padding-top:20px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#66574A">Still to pay by bank transfer</span><span style="font-variant-numeric:tabular-nums">[Amount from the order]</span></div>
+        <p style="margin:0;font-size:14px;line-height:1.55;color:#66574A">Bank details show here once the shop has added them. Until then they arrive by email after you order.</p>
+      </div>
+      <div style="border:1px dashed #8B7D70;border-radius:4px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+        <span style="font-size:15px;line-height:1.5">Send your proof of payment. A photo or a PDF, up to 8 MB.</span>
+        <span style="background:#2E1D10;color:#F9F5EE;height:48px;padding:0 20px;border-radius:4px;display:inline-flex;align-items:center;font-size:15px;font-weight:500;white-space:nowrap">Choose a file</span>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

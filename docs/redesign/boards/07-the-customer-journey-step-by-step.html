@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The customer journey, step by step</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+.row{display:grid;grid-template-columns:48px 220px minmax(0,1fr) minmax(0,1fr) 190px;gap:20px;padding:13px 0;border-top:1px solid #E2D9CC;font-size:14px;line-height:1.5;align-items:start}
+.num{color:#66574A}
+.name{font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:500;line-height:1.2}
+.tag{display:inline-block;border:1px solid #8B7D70;border-radius:4px;padding:3px 8px;font-size:12px;line-height:1.3}
+.tag-new{background:#2E1D10;color:#F9F5EE;border-color:#2E1D10}
+.tag-need{background:#F2D79A;color:#5C3F00;border-color:#F2D79A}
+.head{display:grid;grid-template-columns:48px 220px minmax(0,1fr) minmax(0,1fr) 190px;gap:20px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#66574A;padding-bottom:10px}
+</style>
+</helmet>
+<div style="width:1280px;height:1040px;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif;display:flex;flex-direction:column">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:14px 56px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:0.16em;text-transform:uppercase">
+    <span style="font-weight:500">Proposed new design · the customer journey</span>
+    <span style="color:#D9BA9E">Checked against the code on 1 December 2026</span>
+  </div>
+
+  <div style="padding:36px 56px 0;display:flex;flex-direction:column;gap:22px">
+    <h1 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:44px;line-height:1.05">From the first photo to the book in the post</h1>
+
+    <div>
+      <div class="head"><span></span><span>Step</span><span>What happens today</span><span>What I would change</span><span>Status</span></div>
+
+      <div class="row"><span class="num">01</span><span class="name">Choose an occasion</span><span>Occasion pages and a themes gallery.</span><span>Start from the occasion, then one clear Start button.</span><span><span class="tag">Exists · restyle</span></span></div>
+      <div class="row"><span class="num">02</span><span class="name">Pick the book</span><span>Sizes, cover types and page counts in the order flow.</span><span>A plain "what you will receive" panel with the real specification.</span><span><span class="tag tag-need">Needs your information</span></span></div>
+      <div class="row"><span class="num">03</span><span class="name">Add photographs</span><span>Upload from the computer, or send from a phone with a link.</span><span>Upload first, with visible progress and a clear retry.</span><span><span class="tag">Exists · restyle</span></span></div>
+      <div class="row"><span class="num">04</span><span class="name">Optional suggestions</span><span>No AI is connected. Automatic layout exists, without AI.</span><span>Groupings, order and captions as suggestions to apply, edit or dismiss.</span><span><span class="tag tag-new">New · needs an AI service</span></span></div>
+      <div class="row"><span class="num">05</span><span class="name">Choose a theme</span><span>17 templates, each previewed on sample photos.</span><span>See the theme on your own photos before you commit.</span><span><span class="tag">Exists · improve</span></span></div>
+      <div class="row"><span class="num">06</span><span class="name">Cover and spine</span><span>A cover editor and a spine editor exist.</span><span>One cover panel for front, spine and back, side by side.</span><span><span class="tag">Exists · improve</span></span></div>
+      <div class="row"><span class="num">07</span><span class="name">Edit the pages</span><span>A full editor: layouts, crop, reorder, text, undo.</span><span>A page strip along the bottom to jump anywhere, and calmer tools.</span><span><span class="tag">Exists · improve</span></span></div>
+      <div class="row"><span class="num">08</span><span class="name">Preview the whole book</span><span>Book view and a preview exist.</span><span>One full-book preview that opens before ordering, not after.</span><span><span class="tag">Exists · improve</span></span></div>
+      <div class="row"><span class="num">09</span><span class="name">Review and confirm</span><span>An order dialog. Prices are test values until you confirm real ones.</span><span>One review screen: specification, price, delivery, terms.</span><span><span class="tag tag-need">Needs your information</span></span></div>
+      <div class="row"><span class="num">10</span><span class="name">Place the order</span><span>Bank transfer only. Card payment cannot be chosen yet.</span><span>Clear bank-transfer steps. Card payment is a later decision.</span><span><span class="tag">Exists · card needs a provider</span></span></div>
+      <div class="row"><span class="num">11</span><span class="name">Follow the order</span><span>A tracking page and My orders. Email notices are off until set up.</span><span>Plain status steps, and a place to send proof of payment.</span><span><span class="tag">Exists · emails need setup</span></span></div>
+    </div>
+
+    <p style="margin:0;border-top:1px solid #E2D9CC;padding-top:18px;font-size:14px;line-height:1.6;color:#66574A;max-width:980px">At every step the page says whether the customer is editing a draft or placing a paid order. Reviews of the finished book are asked for after delivery. Earlier, we ask only how easy the editor was. No review, rating or sales figure will be shown that a real customer did not give.</p>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

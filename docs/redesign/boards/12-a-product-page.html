@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A product page</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+a{color:#2E1D10}
+.spec{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid #E2D9CC;font-size:15px;line-height:1.5}
+.spec dt{color:#66574A}
+.spec dd{margin:0}
+.tbc{display:inline-block;background:#F2D79A;color:#5C3F00;border-radius:4px;padding:1px 8px;font-size:13px}
+</style>
+</helmet>
+<div style="width:100%;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:10px 24px;text-align:center;font-size:12px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase">Proposed new design · a product page</div>
+  <header style="border-bottom:1px solid #E2D9CC">
+    <div style="max-width:1216px;margin:0 auto;padding:0 32px;height:72px;display:flex;align-items:center;justify-content:space-between">
+      <img src="assets/logo-ink.svg" alt="Goodness Bindery" style="height:52px;width:auto">
+      <nav style="display:flex;gap:32px;font-size:15px"><a href="#" style="text-decoration:none">Shop</a><a href="#" style="text-decoration:none">Occasions</a><a href="#" style="text-decoration:none">Pricing</a><a href="#" style="text-decoration:none">How it works</a><a href="#" style="text-decoration:none">FAQ</a></nav>
+      <span style="font-size:15px">Cart</span>
+    </div>
+  </header>
+
+  <div style="max-width:1216px;margin:0 auto;padding:56px 32px 80px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:72px;align-items:start">
+    <div style="background:#EFE8DE;border-radius:4px;padding:72px 56px;display:flex;align-items:center;justify-content:center;position:sticky;top:24px">
+      <div style="width:70%;aspect-ratio:1/1;background:#EFE6D3;position:relative;border-radius:2px 4px 4px 2px;box-shadow:0 30px 28px -14px rgba(46,29,16,0.4)">
+        <div style="position:absolute;left:0;top:1%;bottom:1%;width:5%;background:rgba(46,29,16,0.16)"></div>
+        <div style="position:absolute;left:14%;right:12%;top:12%;height:55%;background:#FFFDF9;padding:3%;box-sizing:border-box"><img src="assets/photo-03.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+        <div style="position:absolute;left:14%;right:12%;top:74%;text-align:center;color:#5B4630;font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1.1">Our wedding</div>
+      </div>
+    </div>
+
+    <div>
+      <p style="margin:0;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#66574A">Weddings and anniversaries</p>
+      <h1 style="margin:14px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:56px;line-height:1.04;letter-spacing:-0.015em">Cream and gold wedding book</h1>
+      <p style="margin:20px 0 0;font-size:17px;line-height:1.65;color:#66574A;max-width:520px">A wedding book on cream pages with gold lines. Room for the big photos and a few words.</p>
+      <div style="margin-top:28px;display:flex;align-items:center;gap:28px">
+        <a href="#" style="background:#2E1D10;color:#F9F5EE;text-decoration:none;height:52px;padding:0 32px;border-radius:4px;display:inline-flex;align-items:center;font-size:16px;font-weight:500">Start this book</a>
+        <a href="#" style="font-size:16px">Flip through a sample</a>
+      </div>
+      <p style="margin:14px 0 0;font-size:14px;color:#66574A">Starting a book makes a draft. Nothing is ordered or paid until you place an order.</p>
+
+      <h2 style="margin:48px 0 8px;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px">What you will receive</h2>
+      <dl style="margin:0;border-bottom:1px solid #E2D9CC">
+        <div class="spec"><dt>Binding</dt><dd>Hardcover</dd></div>
+        <div class="spec"><dt>Pages</dt><dd>You choose. This book starts with 20 pages.</dd></div>
+        <div class="spec"><dt>Size</dt><dd><span class="tbc">To be confirmed with the printer</span></dd></div>
+        <div class="spec"><dt>Cover finish</dt><dd><span class="tbc">To be confirmed with the printer</span></dd></div>
+        <div class="spec"><dt>Paper</dt><dd><span class="tbc">To be confirmed with the printer</span></dd></div>
+        <div class="spec"><dt>Printed</dt><dd>In Namibia</dd></div>
+        <div class="spec"><dt>Delivery</dt><dd>Courier or collect. <span class="tbc">Production time to be confirmed</span></dd></div>
+        <div class="spec"><dt>Price</dt><dd><span class="tbc">Shown once confirmed</span></dd></div>
+      </dl>
+      <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#66574A">Anything marked "to be confirmed" is not guessed. It appears on the page as soon as it is confirmed.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

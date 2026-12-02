@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Words we use</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+h2{margin:0 0 14px;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:30px}
+.cap{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#66574A}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+th{text-align:left;font-weight:500;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#66574A;padding:0 16px 10px 0}
+td{border-top:1px solid #E2D9CC;padding:10px 16px 10px 0;vertical-align:top}
+.say{font-weight:500}
+.not{color:#66574A;text-decoration:line-through;text-decoration-color:#B9A48A}
+.msg{background:#FFFDF9;border:1px solid #E2D9CC;border-radius:4px;padding:16px 18px}
+.msg .t{font-weight:500;font-size:16px}
+.msg p{margin:6px 0 0;font-size:15px;line-height:1.55;color:#66574A}
+.btns{margin-top:12px;display:flex;gap:8px;font-size:14px}
+.b1{background:#2E1D10;color:#F9F5EE;border-radius:4px;height:40px;padding:0 14px;display:inline-flex;align-items:center}
+.b2{border:1px solid #8B7D70;border-radius:4px;height:40px;padding:0 14px;display:inline-flex;align-items:center}
+</style>
+</helmet>
+<div style="width:1280px;height:2000px;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif;display:flex;flex-direction:column">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:14px 56px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:0.16em;text-transform:uppercase">
+    <span style="font-weight:500">Proposed new design · words we use</span>
+    <span style="color:#D9BA9E">The same words for the same things, on every screen</span>
+  </div>
+
+  <div style="padding:40px 56px;display:flex;flex-direction:column;gap:44px">
+    <section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:56px">
+      <div>
+        <h1 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:48px;line-height:1.05">How Goodness Bindery speaks</h1>
+        <p style="margin:16px 0 0;font-size:17px;line-height:1.65;color:#66574A">Plain, warm and quiet, like a good bookbinder talking you through it. People bring us their weddings and their losses, so we never hurry them, joke at them or oversell.</p>
+      </div>
+      <table>
+        <tr><th>We do</th><th>We don't</th></tr>
+        <tr><td>Say what happens next: "Your book goes to print once your payment is confirmed."</td><td class="not">"Sit back and relax, we've got this!"</td></tr>
+        <tr><td>Say what we do not know: "Production time to be confirmed."</td><td class="not">"Fast delivery." with no number behind it</td></tr>
+        <tr><td>Put the action in the button: "Delete page".</td><td class="not">"OK", "Submit", "Yes"</td></tr>
+        <tr><td>Use British spelling: colour, personalised, organise.</td><td class="not">color, personalized</td></tr>
+        <tr><td>Keep memorial books gentle: "In loving memory".</td><td class="not">Cheerful prompts on a memorial theme</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Glossary</h2>
+      <table>
+        <tr><th style="width:220px">Say</th><th style="width:300px">Not</th><th>Because</th></tr>
+        <tr><td class="say">book</td><td class="not">project, product, design file</td><td>It is a book to the customer from the first click.</td></tr>
+        <tr><td class="say">draft</td><td class="not">project, saved design</td><td>A book that is not ordered yet. Always say so in the editor.</td></tr>
+        <tr><td class="say">order</td><td class="not">purchase, checkout (as a noun)</td><td>Only after the customer presses Place order.</td></tr>
+        <tr><td class="say">saved on this device</td><td class="not">synced, saved to the cloud</td><td>That is what really happens. A copy goes online only on Save or Add to cart.</td></tr>
+        <tr><td class="say">photos</td><td class="not">images, assets, media</td><td>The customer's own word.</td></tr>
+        <tr><td class="say">page, spread</td><td class="not">canvas, slide</td><td>"Spread" only when both facing pages show.</td></tr>
+        <tr><td class="say">coming soon</td><td class="not">beta, new</td><td>Only for something planned and not available. Never for something that works.</td></tr>
+        <tr><td class="say">to be confirmed</td><td class="not">a guessed number</td><td>Prices, sizes, finishes and times until the printer confirms them.</td></tr>
+        <tr><td class="say">bank transfer</td><td class="not">EFT (on its own)</td><td>Clear to everyone. "EFT" can follow in brackets.</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Buttons</h2>
+      <table>
+        <tr><th style="width:220px">Label</th><th style="width:300px">Where</th><th>Never use instead</th></tr>
+        <tr><td class="say">Create a book</td><td>Header, home page, empty states</td><td class="not">Get started, Create your book, Start now</td></tr>
+        <tr><td class="say">Start this book</td><td>A product page</td><td class="not">Buy, Customise</td></tr>
+        <tr><td class="say">Continue editing</td><td>My books, cart</td><td class="not">Edit this book, Open</td></tr>
+        <tr><td class="say">Add to cart</td><td>The editor</td><td class="not">Review and order, Buy now</td></tr>
+        <tr><td class="say">Place order</td><td>The cart, once only</td><td class="not">Pay now (nothing is charged here)</td></tr>
+        <tr><td class="say">Track order</td><td>My books, My orders, emails</td><td class="not">Open tracking page, View status</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Messages</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+        <div class="msg"><span class="cap">Saving</span><div class="t" style="margin-top:6px">Saving… · Saved on this device</div><p>Shown under the book title. Never "All changes synced".</p></div>
+        <div class="msg" style="border-color:#B3261E"><span class="cap" style="color:#8E1B15">Not saved</span><div class="t" style="margin-top:6px">Not saved. This device is out of storage.</div><p>Your book is still on screen and nothing is lost yet. Remove photos you are not using, then press Save.</p></div>
+        <div class="msg"><span class="cap">Offline</span><div class="t" style="margin-top:6px">You are offline.</div><p>Your changes still save on this device. Preview and ordering come back when you are online.</p></div>
+        <div class="msg"><span class="cap">Upload failed</span><div class="t" style="margin-top:6px">That photo did not upload.</div><p>It may be too large or not a photo. Try again, or choose a JPG or PNG.</p></div>
+        <div class="msg"><span class="cap">Print check</span><div class="t" style="margin-top:6px">This photo may print blurry at this size.</div><p>Use it smaller or choose a sharper one. You can still order.</p></div>
+        <div class="msg"><span class="cap">Loading</span><div class="t" style="margin-top:6px">Opening your book</div><p>Getting your pages and photos ready. For uploads: "Adding 12 of 40 photos".</p></div>
+        <div class="msg"><span class="cap">Confirm</span><div class="t" style="margin-top:6px">Delete page 7?</div><p>Its photos stay in your photo list. You can undo this.</p><div class="btns"><span class="b1">Delete page</span><span class="b2">Keep page</span></div></div>
+        <div class="msg"><span class="cap">Confirm</span><div class="t" style="margin-top:6px">Change the cover to Navy and gold?</div><p>Your pages and photos stay as they are.</p><div class="btns"><span class="b1">Change cover</span><span class="b2">Keep this cover</span></div></div>
+        <div class="msg"><span class="cap">Order placed</span><div class="t" style="margin-top:6px">Thank you. Your order is placed.</div><p>Next, pay by bank transfer. Your book goes to print once your payment is confirmed.</p></div>
+        <div class="msg"><span class="cap">Empty · My books</span><div class="t" style="margin-top:6px">No saved books yet.</div><p>Books you save appear here.</p><div class="btns"><span class="b1">Create a book</span></div></div>
+        <div class="msg"><span class="cap">Empty · My orders</span><div class="t" style="margin-top:6px">No orders yet.</div><p>An order appears here after you place it. Drafts are under My books.</p></div>
+        <div class="msg"><span class="cap">Empty · cart</span><div class="t" style="margin-top:6px">Your cart is empty.</div><p>Books you add from the editor appear here.</p><div class="btns"><span class="b1">Create a book</span></div></div>
+      </div>
+    </section>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:56px">
+      <div>
+        <h2>Home page headline: options</h2>
+        <table>
+          <tr><th>Option</th><th>Tone</th><th>Best for</th></tr>
+          <tr><td class="say" style="font-family:'Cormorant Garamond',serif;font-size:20px">Your photographs, beautifully bound. <span class="cap" style="font-family:Jost,sans-serif">Chosen</span></td><td>Calm, crafted</td><td>The brand: it names the craft.</td></tr>
+          <tr><td style="font-family:'Cormorant Garamond',serif;font-size:20px">The moments worth keeping, in a book.</td><td>Warm</td><td>Gift and family campaigns.</td></tr>
+          <tr><td style="font-family:'Cormorant Garamond',serif;font-size:20px">Make a book you will keep for life.</td><td>Direct</td><td>Adverts that must say what we sell.</td></tr>
+        </table>
+      </div>
+      <div>
+        <h2>For translation later</h2>
+        <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.65;color:#66574A">
+          <li>Leave a third more room in buttons for Afrikaans or German.</li>
+          <li>Dates as "14 June 2026". Money as "N$" before the number.</li>
+          <li>No words inside pictures, so every word can be translated.</li>
+          <li>Avoid idioms such as "nail it" or "piece of cake".</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

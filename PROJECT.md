@@ -129,7 +129,9 @@ From the 28 November audit (`docs/tech-debt-audit.md`). "Checked" means looked a
 | Proposed design, 19 boards: brand, home, editor (desktop, tablet, phone), sign-in, orders, shop, product, cart, information pages, design system, ideas, words, status | https://claude.ai/artifact/5jHVSHm62QuUKkfFsa3sVG | Private. The published page is the only copy of the boards |
 | Logo on objects: covers, packaging, stationery, merchandise | https://claude.ai/artifact/Wnyuj5nLpeRnWaciBGr1mQ | **Anyone with the link can view it** |
 | Earlier design options (the current "Dune Paper" look came from these) | https://claude.ai/artifact/2LdR1USPpPHLtpR49MmxAa | History |
+| **Copy of the 19 boards, as pictures and pages** | `docs/redesign/boards/` | Use these; no private link needed |
 | The owner's written brief | `docs/redesign/brief-2026-12-01.md` | Later decisions here override it |
+| Developer handover | `docs/HANDOVER.md` | Read first when taking over |
 | Logo files and brand notes | `C:\dev\goodness-bindery\docs\brand\README.md` | Traced artwork; redraw before large or embossed print |
 
 **Settled so far**
@@ -148,7 +150,6 @@ From the 28 November audit (`docs/tech-debt-audit.md`). "Checked" means looked a
 - **Priorities:** is the order in section 3 right?
 - **Design ideas:** which of the ideas marked "Now" and "Next" come first?
 - **Database:** the brief says to continue without Supabase, but accounts, saved books and orders use it today. Which is it?
-- **Roles:** the design helper (Codex) reported that you gave it the look and feel, and gave the code to the build sessions. Is that right?
 - **Printer:** bleed (3 mm assumed), safe margin (5 mm), resolution (150 and 100 DPI), book sizes, paper, PDF as page pictures or live text, PDF/X, one cover file or several.
 - **Business facts:** prices, delivery time, order deadlines, collection point, paper and binding claims, finishing service wording and price, bank details, contact details.
 - **Assets:** real photographs for the home page; the "UI/UX redesign" folder named in the brief was not found on this PC.
@@ -160,6 +161,7 @@ From the 28 November audit (`docs/tech-debt-audit.md`). "Checked" means looked a
 
 | Date | Decision |
 |---|---|
+| 2 Dec | A ChatGPT session takes over development and builds the redesign from the approved boards |
 | 2 Dec | This page is the single source of truth |
 | 2 Dec | The owner approved the proposed design for building |
 | 2 Dec | Launch name is Goodness Bindery. The renaming happens later |
@@ -198,8 +200,8 @@ From the 28 November audit (`docs/tech-debt-audit.md`). "Checked" means looked a
 
 | Worker | Job |
 |---|---|
-| Build session | Code, tests, this page |
-| Redesign session | Design proposals; runs from the app or a terminal, so use only one copy at a time |
+| **ChatGPT session (developer)** | Takes over development and builds the redesign. Starts from `docs/HANDOVER.md` |
+| Earlier build and redesign sessions | Handed over on 2 December. They change nothing unless the owner asks |
 | Tester session | Site map and clip art audit |
 | Development helper (`C:\dev\namibian-dev-queue`) | Switched off on 2 December at the owner's request. Only the website and its public link run on this PC |
 | Any other session or tool | Agrees its job and files here first |

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign-in and My books</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1280px;height:880px;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif;display:flex;flex-direction:column">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:14px 56px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:0.16em;text-transform:uppercase">
+    <span style="font-weight:500">Proposed new design · sign-in and My books</span>
+    <span style="color:#D9BA9E">Sign-in works exactly as it does today. Only the look changes.</span>
+  </div>
+
+  <div style="flex:1;display:grid;grid-template-columns:500px minmax(0,1fr);gap:0">
+    <section style="background:#FFFDF9;border-right:1px solid #E2D9CC;padding:56px 64px;display:flex;flex-direction:column;gap:22px">
+      <img src="assets/logo-ink.svg" alt="Goodness Bindery" style="height:72px;width:auto;align-self:flex-start">
+      <div>
+        <h1 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:44px;line-height:1.05">Sign in</h1>
+        <p style="margin:10px 0 0;font-size:16px;line-height:1.6;color:#66574A">Sign in to keep your books and follow your orders. You can design a book without an account.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:14px">Email</label>
+        <div style="border:1px solid #8B7D70;border-radius:4px;height:48px;display:flex;align-items:center;padding:0 14px;font-size:16px;color:#66574A">name@example.com</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;font-size:14px"><label>Password</label><a href="#" style="color:#2E1D10">Forgot your password?</a></div>
+        <div style="border:2px solid #A4502F;border-radius:4px;height:48px;display:flex;align-items:center;padding:0 14px;font-size:16px;color:#66574A;outline:0">••••••••••</div>
+        <span style="font-size:13px;color:#A4502F">Focus ring shown here in rust, for keyboard users.</span>
+      </div>
+      <button style="background:#2E1D10;color:#F9F5EE;border:0;border-radius:4px;height:48px;font-family:Jost,sans-serif;font-size:16px;font-weight:500">Sign in</button>
+      <div style="border:1px solid #B3261E;background:#FBEDEC;color:#8E1B15;border-radius:4px;padding:10px 14px;font-size:14px;line-height:1.5">That email and password do not match. Check them, or reset your password.</div>
+      <p style="margin:0;font-size:15px;color:#66574A">New here? <a href="#" style="color:#2E1D10">Create an account</a></p>
+    </section>
+
+    <section style="padding:48px 56px;display:flex;flex-direction:column;gap:28px">
+      <div>
+        <p style="margin:0;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#66574A">My books</p>
+        <h2 style="margin:10px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:44px;line-height:1.05">Your books, saved</h2>
+        <p style="margin:10px 0 0;max-width:560px;font-size:16px;line-height:1.6;color:#66574A">A book is a draft until you place an order. Drafts you save to your account appear here.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+        <article>
+          <div style="aspect-ratio:1/1;background:#EFE8DE;border-radius:4px;display:flex;align-items:center;justify-content:center"><div style="width:62%;aspect-ratio:1/1;background:#EFE6D3;position:relative;box-shadow:0 14px 14px -8px rgba(46,29,16,0.35);border-radius:2px"><div style="position:absolute;left:14%;right:12%;top:12%;height:52%;background:#FFFDF9;padding:3%;box-sizing:border-box"><img src="assets/photo-03.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div></div></div>
+          <p style="margin:12px 0 0;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500">Our wedding</p>
+          <p style="margin:6px 0 0"><span style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;border:1px solid #8B7D70;border-radius:4px;padding:2px 8px">Draft</span></p>
+          <a href="#" style="display:inline-block;margin-top:12px;font-size:15px;color:#2E1D10">Continue editing</a>
+        </article>
+        <article>
+          <div style="aspect-ratio:1/1;background:#EFE8DE;border-radius:4px;display:flex;align-items:center;justify-content:center"><div style="width:62%;aspect-ratio:1/1;background:#1E2A4A;position:relative;box-shadow:0 14px 14px -8px rgba(46,29,16,0.35);border-radius:2px"><div style="position:absolute;left:14%;right:12%;top:12%;height:52%;background:#EDE3D2;padding:3%;box-sizing:border-box"><img src="assets/photo-09.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div></div></div>
+          <p style="margin:12px 0 0;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500">Graduation</p>
+          <p style="margin:6px 0 0"><span style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;background:#2E1D10;color:#F9F5EE;border-radius:4px;padding:2px 8px">Ordered · awaiting payment</span></p>
+          <a href="#" style="display:inline-block;margin-top:12px;font-size:15px;color:#2E1D10">Track order</a>
+        </article>
+        <article style="border:1px dashed #8B7D70;border-radius:4px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:12px">
+          <p style="margin:0;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;line-height:1.2">Start another book</p>
+          <p style="margin:0;font-size:15px;line-height:1.55;color:#66574A">Pick an occasion and a theme. Your photos stay on your device while you design.</p>
+          <a href="#" style="background:#2E1D10;color:#F9F5EE;text-decoration:none;height:44px;padding:0 20px;border-radius:4px;display:inline-flex;align-items:center;align-self:flex-start;font-size:15px;font-weight:500">Choose a theme</a>
+        </article>
+      </div>
+
+      <div style="border-top:1px solid #E2D9CC;padding-top:20px;max-width:620px">
+        <p style="margin:0;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;color:#66574A">When there is nothing yet</p>
+        <p style="margin:10px 0 0;font-size:16px;line-height:1.6">You have no saved books yet. Start one and press Save to keep it here. <a href="#" style="color:#2E1D10">Start a book</a></p>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Proposed book editor, desktop</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+button{font-family:Jost,sans-serif}
+</style>
+</helmet>
+<div style="width:1440px;height:1000px;box-sizing:border-box;background:#EFE8DE;color:#2E1D10;font-family:Jost,sans-serif;display:flex;flex-direction:column">
+
+  <div style="background:#2E1D10;color:#F9F5EE;padding:10px 24px;display:flex;justify-content:space-between;font-size:12px;letter-spacing:0.14em;text-transform:uppercase">
+    <span style="font-weight:500">Proposed new design · the book editor</span>
+    <span style="color:#D9BA9E">A picture of the idea. The editor on the real site has not been changed.</span>
+  </div>
+
+  <header style="height:64px;flex:none;background:#FFFDF9;border-bottom:1px solid #E2D9CC;display:flex;align-items:center;justify-content:space-between;padding:0 24px">
+    <div style="display:flex;align-items:center;gap:16px;width:360px">
+      <img src="assets/logo-g-mark.svg" alt="Goodness Bindery" style="height:36px;width:36px;border-radius:4px;display:block">
+      <button style="background:none;border:0;font-size:15px;color:#2E1D10;height:44px;padding:0">Back to shop</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <span style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500">Our wedding</span>
+      <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;border:1px solid #8B7D70;border-radius:4px;padding:5px 9px">Draft · not ordered</span>
+      <span style="font-size:14px;color:#66574A;display:inline-flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#2E1D10;display:inline-block"></span>Saved on this device · 14:32</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;width:360px;justify-content:flex-end">
+      <button style="background:none;border:0;font-size:15px;height:44px;padding:0 8px">Undo</button>
+      <button style="background:none;border:0;font-size:15px;height:44px;padding:0 8px">Redo</button>
+      <button style="background:#FFFDF9;border:1px solid #8B7D70;border-radius:4px;font-size:15px;height:44px;padding:0 18px">Preview</button>
+      <button style="background:#2E1D10;color:#F9F5EE;border:0;border-radius:4px;font-size:15px;font-weight:500;height:44px;padding:0 20px">Add to cart</button>
+    </div>
+  </header>
+
+  <div style="height:48px;flex:none;background:#F9F5EE;border-bottom:1px solid #E2D9CC;display:flex;align-items:center;justify-content:space-between;padding:0 24px">
+    <ol style="margin:0;padding:0;list-style:none;display:flex;gap:28px;font-size:14px">
+      <li style="color:#66574A">1 Photos · done</li>
+      <li style="font-weight:500;border-bottom:2px solid #2E1D10;padding:13px 0 11px">2 Cover</li>
+      <li style="color:#66574A">3 Pages · 4 of 20 filled</li>
+      <li style="color:#66574A">4 Preview</li>
+      <li style="color:#66574A">5 Order</li>
+    </ol>
+    <span style="font-size:14px;color:#66574A">The front cover still needs a photo.</span>
+  </div>
+
+  <div style="flex:1;min-height:0;display:flex">
+    <nav aria-label="Tools" style="width:88px;flex:none;background:#FFFDF9;border-right:1px solid #E2D9CC;display:flex;flex-direction:column;align-items:stretch;padding:12px 8px;gap:4px;font-size:13px;text-align:center">
+      <button style="height:56px;border:0;background:none;color:#2E1D10;border-radius:4px">Photos</button>
+      <button style="height:56px;border:0;background:none;color:#2E1D10;border-radius:4px">Text</button>
+      <button style="height:56px;border:0;background:none;color:#2E1D10;border-radius:4px">Layouts</button>
+      <button style="height:56px;border:0;background:#2E1D10;color:#F9F5EE;border-radius:4px;font-weight:500">Cover</button>
+      <button style="height:56px;border:0;background:none;color:#2E1D10;border-radius:4px">Pages</button>
+      <button style="height:56px;border:0;background:none;color:#2E1D10;border-radius:4px">More</button>
+    </nav>
+
+    <aside style="width:300px;flex:none;background:#FFFDF9;border-right:1px solid #E2D9CC;padding:24px;display:flex;flex-direction:column;gap:22px;overflow:hidden">
+      <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:26px">Cover</h2>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:13px;color:#66574A">Title</label>
+        <div style="border:1px solid #8B7D70;border-radius:4px;height:44px;display:flex;align-items:center;padding:0 12px;font-size:15px">Our wedding</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:13px;color:#66574A">Names and date</label>
+        <div style="border:1px solid #8B7D70;border-radius:4px;height:44px;display:flex;align-items:center;padding:0 12px;font-size:15px">Naomi and Peter · 14 June 2026</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:13px;color:#66574A">Cover cloth</span>
+        <div style="display:flex;gap:10px">
+          <span style="width:36px;height:36px;border-radius:50%;background:#EFE6D3;border:3px solid #2E1D10;display:inline-block"></span>
+          <span style="width:36px;height:36px;border-radius:50%;background:#1E2A4A;border:1px solid #E2D9CC;display:inline-block"></span>
+          <span style="width:36px;height:36px;border-radius:50%;background:#2E1D10;border:1px solid #E2D9CC;display:inline-block"></span>
+          <span style="width:36px;height:36px;border-radius:50%;background:#7C8A74;border:1px solid #E2D9CC;display:inline-block"></span>
+          <span style="width:36px;height:36px;border-radius:50%;background:#B9A48A;border:1px solid #E2D9CC;display:inline-block"></span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:13px;color:#66574A">Finish</span>
+        <div style="display:flex;border:1px solid #8B7D70;border-radius:4px;overflow:hidden;height:44px;font-size:15px">
+          <span style="flex:1;display:flex;align-items:center;justify-content:center;background:#2E1D10;color:#F9F5EE">Matte</span>
+          <span style="flex:1;display:flex;align-items:center;justify-content:center">Gloss</span>
+        </div>
+        <span style="font-size:12px;line-height:1.5;color:#66574A">Shown only for finishes the printer has confirmed. [Finishes to be confirmed]</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:13px;color:#66574A">Spine</label>
+        <div style="border:1px solid #8B7D70;border-radius:4px;height:44px;display:flex;align-items:center;padding:0 12px;font-size:15px">Our wedding</div>
+        <span style="font-size:12px;color:#66574A">Spine width follows the page count. [Width to be confirmed]</span>
+      </div>
+    </aside>
+
+    <main style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#E6DCCB">
+      <div style="display:flex;align-items:stretch;filter:drop-shadow(0 22px 22px rgba(46,29,16,0.28))">
+        <div style="width:300px;height:420px;background:#EFE6D3;border-radius:3px 0 0 3px;position:relative">
+          <div style="position:absolute;left:50%;top:58%;transform:translateX(-50%);width:120px;opacity:0.9"><img src="assets/logo-ink.svg" alt="" style="width:100%;display:block"></div>
+          <span style="position:absolute;left:12px;bottom:10px;font-size:11px;color:#66574A;letter-spacing:0.08em;text-transform:uppercase">Back</span>
+        </div>
+        <div style="width:30px;height:420px;background:#E3D8C2;position:relative;box-shadow:inset 6px 0 8px -6px rgba(46,29,16,0.25),inset -6px 0 8px -6px rgba(46,29,16,0.25)">
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font-family:'Cormorant Garamond',serif;font-size:16px;color:#5B4630">Our wedding</div>
+        </div>
+        <div style="width:300px;height:420px;background:#EFE6D3;border-radius:0 3px 3px 0;position:relative;outline:2px solid #2E1D10;outline-offset:3px">
+          <div style="position:absolute;left:14%;right:12%;top:12%;height:55%;background:#FFFDF9;padding:6px;box-sizing:border-box"><img src="assets/photo-03.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+          <div style="position:absolute;left:14%;right:12%;top:74%;text-align:center;color:#5B4630;font-family:'Cormorant Garamond',serif;font-size:28px;line-height:1.1">Our wedding</div>
+          <div style="position:absolute;left:14%;right:12%;top:86%;text-align:center;color:#66574A;font-size:12px;letter-spacing:0.1em;text-transform:uppercase">Naomi and Peter</div>
+          <span style="position:absolute;right:12px;bottom:-26px;font-size:11px;color:#66574A;letter-spacing:0.08em;text-transform:uppercase">Front · selected</span>
+        </div>
+      </div>
+      <div style="display:flex;border:1px solid #8B7D70;border-radius:4px;overflow:hidden;height:40px;font-size:14px;background:#FFFDF9;margin-top:14px">
+        <span style="padding:0 18px;display:flex;align-items:center;background:#2E1D10;color:#F9F5EE">Front</span>
+        <span style="padding:0 18px;display:flex;align-items:center">Spine</span>
+        <span style="padding:0 18px;display:flex;align-items:center">Back</span>
+        <span style="padding:0 18px;display:flex;align-items:center">Whole cover</span>
+      </div>
+    </main>
+
+    <aside style="width:320px;flex:none;background:#FFFDF9;border-left:1px solid #E2D9CC;padding:24px;display:flex;flex-direction:column;gap:16px;overflow:hidden">
+      <div>
+        <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:26px">Suggestions</h2>
+      </div>
+      <div style="border:1px dashed #8B7D70;border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:#66574A">Coming soon</span>
+        <span style="font-size:14px;line-height:1.55;color:#66574A">Help with grouping photos, ordering the story and writing captions is not available yet. Autofill, which works today, arranges photos automatically, without AI.</span>
+      </div>
+      <div style="border-top:1px solid #E2D9CC;padding-top:16px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;color:#66574A;letter-spacing:0.08em;text-transform:uppercase">Print check</span>
+        <span style="font-size:14px;line-height:1.5">2 photos are small for the printed size. Nothing is blocked; you decide.</span>
+      </div>
+    </aside>
+  </div>
+
+  <div style="height:132px;flex:none;background:#FFFDF9;border-top:1px solid #E2D9CC;padding:14px 24px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:#66574A"><span>Pages · drag to reorder, or jump straight to any page</span><span>Jump to page 18</span></div>
+    <div style="display:flex;gap:12px;overflow:hidden">
+      <div style="flex:none;width:96px;height:72px;background:#EFE6D3;border-radius:3px;outline:2px solid #2E1D10;outline-offset:2px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5B4630">Cover</div>
+      <div style="flex:none;width:168px;height:72px;display:flex;background:#fff;border-radius:3px;border:1px solid #E2D9CC"><img src="assets/photo-04.webp" alt="" style="width:50%;height:100%;object-fit:cover"><img src="assets/photo-02.webp" alt="" style="width:50%;height:100%;object-fit:cover"></div>
+      <div style="flex:none;width:168px;height:72px;display:flex;background:#fff;border-radius:3px;border:1px solid #E2D9CC"><img src="assets/photo-06.webp" alt="" style="width:50%;height:100%;object-fit:cover"><div style="width:50%;background:#FFFDF9;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:11px">Rings and flowers.</div></div>
+      <div style="flex:none;width:168px;height:72px;display:flex;background:#fff;border-radius:3px;border:1px solid #E2D9CC"><img src="assets/photo-05.webp" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+      <div style="flex:none;width:168px;height:72px;background:#F1EBE2;border:1px dashed #8B7D70;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#66574A">Empty · add photos</div>
+      <div style="flex:none;width:168px;height:72px;background:#F1EBE2;border:1px dashed #8B7D70;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#66574A">Empty · add photos</div>
+      <div style="flex:none;width:168px;height:72px;background:#F1EBE2;border:1px dashed #8B7D70;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#66574A">Empty · add photos</div>
+      <div style="flex:none;width:168px;height:72px;background:#F1EBE2;border:1px dashed #8B7D70;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#66574A">Empty · add photos</div>
+    </div>
+  </div>
+
+  <div style="flex:none;background:#2E1D10;color:#F9F5EE;padding:20px 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;font-size:14px;line-height:1.55">
+    <div><strong style="font-weight:500;color:#D9BA9E">A draft is never an order.</strong> The page says "Draft · not ordered" until the customer places an order.</div>
+    <div><strong style="font-weight:500;color:#D9BA9E">Saving says exactly what happened.</strong> Saved on this device, Saving, or "Not saved: storage is full. Your book is still on screen." Never "synced" while it is not.</div>
+    <div><strong style="font-weight:500;color:#D9BA9E">Upgrade in place.</strong> Same editor engine, so saved books and every existing tool keep working. Suggestions show as "coming soon" until an AI service is chosen.</div>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

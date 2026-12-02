@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design system: type, spacing, components and motion</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+h2{margin:0;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:30px}
+.cap{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#66574A}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 190px;gap:20px;align-items:baseline;border-top:1px solid #E2D9CC;padding:12px 0}
+.mono{font-size:13px;color:#66574A}
+.btn{display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:4px;font-size:16px;font-weight:500}
+.field{border:1px solid #8B7D70;border-radius:4px;height:48px;display:flex;align-items:center;padding:0 14px;font-size:16px;color:#66574A;background:#FFFDF9}
+.badge{font-size:12px;letter-spacing:0.08em;text-transform:uppercase;border:1px solid #8B7D70;border-radius:4px;padding:3px 9px;display:inline-block}
+.tbc{display:inline-block;background:#F2D79A;color:#5C3F00;border-radius:4px;padding:1px 8px;font-size:13px}
+</style>
+</helmet>
+<div style="width:1280px;height:1560px;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif;display:flex;flex-direction:column">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:14px 56px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:0.16em;text-transform:uppercase">
+    <span style="font-weight:500">Proposed new design · the design system</span>
+    <span style="color:#D9BA9E">Rules the whole site follows</span>
+  </div>
+
+  <div style="padding:40px 56px;display:flex;flex-direction:column;gap:44px">
+    <h1 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:48px;line-height:1.05">One quiet set of rules</h1>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px">
+      <div>
+        <h2 style="margin-bottom:12px">Type scale</h2>
+        <div class="row"><span class="cap">Display</span><span style="font-family:'Cormorant Garamond',serif;font-size:56px;line-height:1.02;font-weight:500">Beautifully bound</span><span class="mono">Cormorant 80 · phone 44</span></div>
+        <div class="row"><span class="cap">Page title</span><span style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1.05;font-weight:500">Sizes and prices</span><span class="mono">Cormorant 52 to 64 · phone 40</span></div>
+        <div class="row"><span class="cap">Section</span><span style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:500">Shop by occasion</span><span class="mono">Cormorant 30</span></div>
+        <div class="row"><span class="cap">Card title</span><span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500">Pale pink baby book</span><span class="mono">Cormorant 22</span></div>
+        <div class="row"><span class="cap">Body</span><span style="font-size:17px;line-height:1.65;color:#66574A">Choose an occasion, add your photos and see every page.</span><span class="mono">Jost 17 and 16 · 1.65</span></div>
+        <div class="row"><span class="cap">Small</span><span style="font-size:14px;color:#66574A">Printed in Namibia</span><span class="mono">Jost 14 and 13</span></div>
+        <div class="row"><span class="cap">Eyebrow</span><span class="cap" style="letter-spacing:0.18em">Printed in Namibia</span><span class="mono">Jost 12, caps, 0.18em</span></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:28px">
+        <div>
+          <h2 style="margin-bottom:12px">Space and shape</h2>
+          <div class="row" style="grid-template-columns:130px minmax(0,1fr)"><span class="cap">Base unit</span><span style="font-size:15px">4 px. Gaps of 8, 16, 24, 32, 48.</span></div>
+          <div class="row" style="grid-template-columns:130px minmax(0,1fr)"><span class="cap">Page width</span><span style="font-size:15px">1216 px plus 32 px sides.</span></div>
+          <div class="row" style="grid-template-columns:130px minmax(0,1fr)"><span class="cap">Sections</span><span style="font-size:15px">80 px apart on desktop, 48 on a phone.</span></div>
+          <div class="row" style="grid-template-columns:130px minmax(0,1fr)"><span class="cap">Corners</span><span style="font-size:15px">4 px everywhere. No pills.</span></div>
+          <div class="row" style="grid-template-columns:130px minmax(0,1fr)"><span class="cap">Lines</span><span style="font-size:15px">1 px, #E2D9CC. Used to separate, never to decorate.</span></div>
+        </div>
+        <div>
+          <h2 style="margin-bottom:12px">Shadow</h2>
+          <div style="display:flex;gap:24px;align-items:center">
+            <div style="width:110px;height:72px;background:#FFFDF9;border:1px solid #E2D9CC;border-radius:4px"></div>
+            <div style="width:72px;height:72px;background:#EFE6D3;border-radius:2px 4px 4px 2px;box-shadow:0 22px 20px -10px rgba(46,29,16,0.4)"></div>
+            <p style="margin:0;font-size:14px;line-height:1.55;color:#66574A;max-width:280px">Cards have a line, no shadow. Only books, which are objects, cast a shadow.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="margin-bottom:16px">Components</h2>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px">
+        <div style="display:flex;flex-direction:column;gap:14px"><span class="cap">Buttons</span>
+          <span class="btn" style="background:#2E1D10;color:#F9F5EE;align-self:flex-start">Create a book</span>
+          <span class="btn" style="border:1px solid #8B7D70;align-self:flex-start">Preview</span>
+          <span style="font-size:16px;border-bottom:1px solid #2E1D10;align-self:flex-start;padding-bottom:2px">Flip through a sample</span>
+          <span class="btn" style="background:#EFE8DE;color:#8B7D70;align-self:flex-start">Disabled</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px"><span class="cap">Fields</span>
+          <div class="field">Email</div>
+          <div class="field" style="border:2px solid #A4502F">Focused, with rust ring</div>
+          <div class="field" style="border-color:#B3261E;color:#8E1B15">Error: say what is wrong</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px"><span class="cap">Status and labels</span>
+          <span class="badge" style="align-self:flex-start">Draft</span>
+          <span class="badge" style="align-self:flex-start;background:#2E1D10;color:#F9F5EE;border-color:#2E1D10">Ordered · awaiting payment</span>
+          <span class="tbc" style="align-self:flex-start">To be confirmed</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#66574A"><span style="width:8px;height:8px;border-radius:50%;background:#2E1D10"></span>Saved on this device</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px"><span class="cap">Filters and cards</span>
+          <div style="display:flex;gap:8px"><span style="display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:4px;background:#2E1D10;color:#F9F5EE;font-size:15px">All</span><span style="display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:4px;border:1px solid #8B7D70;font-size:15px">Weddings</span></div>
+          <div style="background:#FFFDF9;border:1px solid #E2D9CC;border-radius:4px;padding:18px"><div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500">A card</div><div style="margin-top:4px;font-size:14px;color:#66574A">Line, no shadow.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px">
+      <div>
+        <h2 style="margin-bottom:12px">Motion</h2>
+        <div class="row" style="grid-template-columns:200px minmax(0,1fr)"><span class="cap">Hover, press</span><span style="font-size:15px">120 ms. Colour change only.</span></div>
+        <div class="row" style="grid-template-columns:200px minmax(0,1fr)"><span class="cap">Panels, menus</span><span style="font-size:15px">200 ms, ease out.</span></div>
+        <div class="row" style="grid-template-columns:200px minmax(0,1fr)"><span class="cap">Phone tool sheet</span><span style="font-size:15px">280 ms slide up.</span></div>
+        <div class="row" style="grid-template-columns:200px minmax(0,1fr)"><span class="cap">Page turn</span><span style="font-size:15px">Up to 600 ms, only in book view.</span></div>
+        <div class="row" style="grid-template-columns:200px minmax(0,1fr)"><span class="cap">Cover to editor</span><span style="font-size:15px">The cover lifts and opens, 400 ms.</span></div>
+        <div class="row" style="grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid #E2D9CC"><span class="cap">Loading</span><span style="font-size:15px">A still outline of the page. No spinners.</span></div>
+      </div>
+      <div>
+        <h2 style="margin-bottom:12px">Always true</h2>
+        <ul style="margin:0;padding-left:20px;font-size:16px;line-height:1.65">
+          <li>If a visitor asks their device for reduced motion, nothing animates.</li>
+          <li>No action ever waits for an animation to finish.</li>
+          <li>Every tap target is at least 44 px.</li>
+          <li>Every text pair passes the contrast checks, in light and dark.</li>
+          <li>Focus is always visible, in rust.</li>
+          <li>No emoji, no decorative icons, no gradients.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

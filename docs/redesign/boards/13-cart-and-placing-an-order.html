@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cart and placing an order</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+a{color:#2E1D10}
+.field{border:1px solid #8B7D70;border-radius:4px;height:48px;display:flex;align-items:center;padding:0 14px;font-size:16px;color:#66574A;background:#FFFDF9}
+.lab{font-size:14px;margin-bottom:6px;display:block}
+.sum{display:flex;justify-content:space-between;font-size:15px;padding:8px 0}
+.tbc{display:inline-block;background:#F2D79A;color:#5C3F00;border-radius:4px;padding:1px 8px;font-size:13px}
+</style>
+</helmet>
+<div style="width:100%;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:10px 24px;text-align:center;font-size:12px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase">Proposed new design · cart and placing an order</div>
+  <header style="border-bottom:1px solid #E2D9CC">
+    <div style="max-width:1216px;margin:0 auto;padding:0 32px;height:72px;display:flex;align-items:center;justify-content:space-between">
+      <img src="assets/logo-ink.svg" alt="Goodness Bindery" style="height:52px;width:auto">
+      <span style="font-size:15px">Cart · 1</span>
+    </div>
+  </header>
+
+  <div style="max-width:1216px;margin:0 auto;padding:48px 32px 72px">
+    <p style="margin:0;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#66574A">Cart</p>
+    <h1 style="margin:12px 0 0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:52px;line-height:1.04">Your order</h1>
+
+    <div style="margin-top:36px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:36px">
+        <section>
+          <div style="display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:center;border-top:1px solid #E2D9CC;border-bottom:1px solid #E2D9CC;padding:20px 0">
+            <div style="width:96px;height:96px;background:#EFE8DE;border-radius:4px;display:flex;align-items:center;justify-content:center"><div style="width:62%;aspect-ratio:1/1;background:#EFE6D3;position:relative;box-shadow:0 8px 8px -5px rgba(46,29,16,0.4)"><div style="position:absolute;left:14%;right:12%;top:12%;height:52%;background:#FFFDF9;padding:3%;box-sizing:border-box"><img src="assets/photo-03.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div></div></div>
+            <div><div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500">Our wedding</div><div style="margin-top:4px;font-size:14px;color:#66574A">Cream and gold wedding book · hardcover · 1 copy</div><div style="margin-top:8px;font-size:14px"><a href="#">Continue editing</a> · <a href="#">Remove</a></div></div>
+            <div style="font-size:16px;font-variant-numeric:tabular-nums"><span class="tbc">Price when confirmed</span></div>
+          </div>
+        </section>
+
+        <section>
+          <h2 style="margin:0 0 14px;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:28px">Delivery</h2>
+          <div style="display:flex;gap:12px;margin-bottom:16px">
+            <span style="flex:1;border:2px solid #2E1D10;border-radius:4px;padding:14px 16px;font-size:15px;line-height:1.5"><strong style="font-weight:500">Courier</strong><br><span style="color:#66574A">To your address in Namibia</span></span>
+            <span style="flex:1;border:1px solid #8B7D70;border-radius:4px;padding:14px 16px;font-size:15px;line-height:1.5"><strong style="font-weight:500">Collect</strong><br><span style="color:#66574A">Pick up your book</span></span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div><label class="lab">Name</label><div class="field">Full name</div></div>
+            <div><label class="lab">Phone</label><div class="field">Phone number</div></div>
+            <div style="grid-column:1/-1"><label class="lab">Address</label><div class="field">Street, town</div></div>
+          </div>
+        </section>
+
+        <section>
+          <h2 style="margin:0 0 14px;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:28px">Payment</h2>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="border:2px solid #2E1D10;border-radius:4px;padding:16px 18px"><strong style="font-weight:500;font-size:16px">Bank transfer</strong><p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#66574A">You are not charged now. After you place the order we send you our bank details, and your book goes to print once your payment is confirmed.</p></div>
+            <div style="border:1px solid #E2D9CC;border-radius:4px;padding:16px 18px;color:#66574A;display:flex;justify-content:space-between"><span>Card payment</span><span style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase">Coming soon</span></div>
+          </div>
+        </section>
+      </div>
+
+      <aside style="background:#FFFDF9;border:1px solid #E2D9CC;border-radius:4px;padding:28px;display:flex;flex-direction:column;gap:14px;position:sticky;top:24px">
+        <p style="margin:0;font-size:12px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;border:1px solid #8B7D70;border-radius:4px;padding:6px 10px;align-self:flex-start">This is an order, not a draft</p>
+        <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:28px">Summary</h2>
+        <div><div class="sum"><span style="color:#66574A">Books</span><span><span class="tbc">When confirmed</span></span></div><div class="sum"><span style="color:#66574A">Delivery</span><span><span class="tbc">When confirmed</span></span></div><div class="sum" style="border-top:1px solid #E2D9CC;font-weight:500;margin-top:6px;padding-top:14px"><span>Total to pay by bank transfer</span><span><span class="tbc">When confirmed</span></span></div></div>
+        <div style="display:flex;gap:8px"><div class="field" style="flex:1">Coupon or gift card code</div><span style="border:1px solid #8B7D70;border-radius:4px;height:48px;padding:0 16px;display:inline-flex;align-items:center;font-size:15px">Apply</span></div>
+        <a href="#" style="background:#2E1D10;color:#F9F5EE;text-decoration:none;height:52px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500">Place order</a>
+        <p style="margin:0;font-size:13px;line-height:1.55;color:#66574A">By placing the order you accept the terms and the returns policy.</p>
+      </aside>
+    </div>
+
+    <section style="margin-top:56px;border-top:1px solid #E2D9CC;padding-top:28px;max-width:720px">
+      <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:26px">Saved for later</h2>
+      <p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:#66574A">Books you set aside stay on this device and are not part of the order above. Nothing here is charged.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>

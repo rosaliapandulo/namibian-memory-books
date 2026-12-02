@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ideas worth building, and when</title>
+
+<style>x-dc,helmet{display:block}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:300 700;src:url(assets/cormorant-garamond.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:100 900;src:url(assets/jost.woff2) format("woff2")}
+body{margin:0}
+.head,.row{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,1fr) 150px;gap:22px}
+.head{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#66574A;padding-bottom:10px}
+.row{border-top:1px solid #E2D9CC;padding:12px 0;font-size:14px;line-height:1.5;align-items:start}
+.name{font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:500;line-height:1.2}
+.when{display:inline-block;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;border-radius:4px;padding:3px 8px;border:1px solid #8B7D70}
+.now{background:#2E1D10;color:#F9F5EE;border-color:#2E1D10}
+.exists{background:#EFE8DE;border-color:#EFE8DE}
+.later{border-style:dashed}
+</style>
+</helmet>
+<div style="width:1280px;height:1420px;box-sizing:border-box;background:#F9F5EE;color:#2E1D10;font-family:Jost,sans-serif;display:flex;flex-direction:column">
+  <div style="background:#2E1D10;color:#F9F5EE;padding:14px 56px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:0.16em;text-transform:uppercase">
+    <span style="font-weight:500">Proposed new design · ideas worth building, and when</span>
+    <span style="color:#D9BA9E">Not everything that is possible is worth doing now</span>
+  </div>
+
+  <div style="padding:36px 56px;display:flex;flex-direction:column;gap:22px">
+    <h1 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:44px;line-height:1.05">What to build first, and what to leave for later</h1>
+    <div style="display:flex;gap:18px;font-size:13px;color:#66574A;align-items:center">
+      <span class="when exists">In the site</span><span>already works</span>
+      <span class="when now">Now</span><span>small, clear value</span>
+      <span class="when">Next</span><span>worth it, needs some work</span>
+      <span class="when later">Later</span><span>needs a service, money or a business decision</span>
+    </div>
+
+    <div>
+      <div class="head"><span>Idea</span><span>Why a customer cares</span><span>What it takes</span><span>When</span></div>
+      <div class="row"><span class="name">Print-readiness checks</span><span>Warns about small photos and empty pages before ordering.</span><span>Already built. Make the wording calmer and clearer.</span><span><span class="when exists">In the site</span></span></div>
+      <div class="row"><span class="name">Themes for each occasion</span><span>A good start without design skills.</span><span>17 templates exist. Show them on the customer's own photos.</span><span><span class="when exists">In the site</span></span></div>
+      <div class="row"><span class="name">Optional extras</span><span>Help to finish a book, priced by the shop.</span><span>The finishing service exists. Show it at the review step.</span><span><span class="when exists">In the site</span></span></div>
+      <div class="row"><span class="name">Gift cards</span><span>An easy present for someone else's memories.</span><span>Gift card codes exist in the cart. Needs a page to buy one.</span><span><span class="when">Next</span></span></div>
+      <div class="row"><span class="name">Unfinished book recovery</span><span>Come back and carry on where you stopped.</span><span>Drafts already save on the device. Add a clear "Carry on" on return.</span><span><span class="when now">Now</span></span></div>
+      <div class="row"><span class="name">Order status updates</span><span>Knowing where the book is.</span><span>Tracking works. Emails need the email service set up by the shop.</span><span><span class="when now">Now</span></span></div>
+      <div class="row"><span class="name">Order again</span><span>A second copy for grandparents in one tap.</span><span>An "Order again" button in My orders. The order history exists.</span><span><span class="when">Next</span></span></div>
+      <div class="row"><span class="name">Timelines and chapters</span><span>Baby years, travel and anniversaries told in order.</span><span>New page layouts and a date on each page. No new service.</span><span><span class="when">Next</span></span></div>
+      <div class="row"><span class="name">Family history pages</span><span>Names, dates and stories next to old photos.</span><span>Text-led page layouts exist. Add simple prompts.</span><span><span class="when">Next</span></span></div>
+      <div class="row"><span class="name">Shareable preview</span><span>Show the family before ordering.</span><span>Needs a safe online copy of the book and a private link.</span><span><span class="when">Next</span></span></div>
+      <div class="row"><span class="name">Reminders the customer sets</span><span>"Make the birthday book in March."</span><span>Needs accounts and email. Customer chooses when, or switches off.</span><span><span class="when later">Later</span></span></div>
+      <div class="row"><span class="name">Referral links</span><span>A thank-you for telling a friend.</span><span>Coupon codes exist. Needs rules, tracking and a business decision.</span><span><span class="when later">Later</span></span></div>
+      <div class="row"><span class="name">Making a book together</span><span>A wedding party or family adding photos to one book.</span><span>Accounts, sharing and live updates. Phone upload is a first step.</span><span><span class="when later">Later</span></span></div>
+      <div class="row"><span class="name">AI help with the story</span><span>Groups photos, suggests an order and captions.</span><span>An AI service, a cost per book, and a privacy review for photos.</span><span><span class="when later">Later</span></span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+</body>
+</html>
