@@ -1,4 +1,4 @@
-| Sessions, with links | `docs/sessions.md` (on this PC only, not on GitHub) || Saved | Committed and pushed on 2 December. The owner asks before anything is committed or pushed || GitHub | `dev` and the redesign branch are on GitHub (2 December). `main` was last updated 13 November and is more than 110 commits behind || Saved | Everything is committed on this PC (2 December). Pushing is the owner's step || GitHub | **Not pushed:** `dev` is 4 commits ahead of GitHub (editor checkpoint, source of truth, notes). The redesign branch exists only on this PC. `main` was last updated 13 November and is more than 110 commits behind |# Project source of truth
+# Project source of truth
 
 Last updated: 2 December 2026.
 
@@ -27,8 +27,8 @@ A website where people design printed books online (photo books, magazines, chil
 | Tests | **Full pass on 1 December: 2,410 tests in 201 files**, on the code saved as checkpoint `bd27c0a`. Site code is unchanged since |
 | Real phone test | Not done |
 | Seen by eye | Quick toolbar, drag ghost, progress line, frame presets and phone tool sheet have not been looked at |
-| GitHub | `dev` has 1 commit not pushed (`bd27c0a`). `main` was last updated 13 November and is more than 110 commits behind |
-| Not committed | This page, `docs/redesign/`, `docs/tester-handover.md`, pointer lines in `README.md` and `docs/roadmap-board.md`, regenerated notes in `vault/` |
+| GitHub | All branches published on 2 December, including backups, the redesign branch and `archive/old-copies-2026-12-02`. `main` was last updated 13 November and is more than 110 commits behind |
+| Moving to another PC | Steps in `docs/new-pc.md`. **Saved books exist only in this PC's browser** and must be copied separately |
 | New design | **Approved for building on 2 December.** Stage 1 (colours and corners) is committed on the redesign branch: 202 contrast and page style tests pass; full suite not run there. Not in the demo. Known fault: the main home page button barely shows against the dark photo panel |
 | Rename | **Parked.** A first pass (name and logo) is committed on the redesign branch: type check clean, 70 affected tests pass, home page seen |
 
@@ -38,7 +38,7 @@ Order proposed 2 December; **awaiting the owner's yes**. Work from the top.
 
 | # | Next step | Who | Blocked by |
 |---|---|---|---|
-| 1 | Look at the new editor screens, then commit and push | Build session; owner commits | |
+| 1 | Look at the new editor screens | Build session | |
 | 2 | Build the approved design in the redesign copy, one stage at a time (section 5) | Build session | |
 | 3 | Send the printer one list of questions (section 6) | Owner | |
 | 4 | Make real orders safe: block orders while prices, bank details or print values are unconfirmed; set up order emails and error alerts | Build session | Business facts |
@@ -218,7 +218,8 @@ From the 28 November audit (`docs/tech-debt-audit.md`). "Checked" means looked a
 
 | Topic | File |
 |---|---|
-| Sessions, with links | `docs/sessions.md` |
+| Sessions, with links | `docs/sessions.md` (on this PC only, not on GitHub) |
+| Setting up on another PC | `docs/new-pc.md` |
 | Features, one folder each | `docs/features/` |
 | Architecture and rules for tools | `AGENTS.md` |
 | Going live | `docs/environments-and-go-live.md` |
