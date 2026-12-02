@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/site/LegalPage";
 
 export const Route = createFileRoute("/terms")({
-  head: () => legalHead("Terms of service", "The terms for designing and ordering a photo book from Namibian Memory Books."),
+  head: () => legalHead("Terms of service", "The terms for designing and ordering a photo book from Goodness Bindery."),
   component: TermsPage,
 });
 
@@ -13,7 +13,7 @@ function TermsPage() {
       title="Terms of service"
       intro="These terms explain how designing, ordering, paying for and receiving a book works. By placing an order you agree to them."
       sections={[
-        { title: "Who we are", body: <p>Namibian Memory Books makes personalised photo books, printed in Namibia and delivered nationwide. You can design a book without an account; you need an account to order.</p> },
+        { title: "Who we are", body: <p>Goodness Bindery makes personalised photo books, printed in Namibia and delivered nationwide. You can design a book without an account; you need an account to order.</p> },
         { title: "Designing your book", body: <>
           <p>Your design is saved in your browser while you work. Clearing your browser data removes it, so save it to your account (Save draft while signed in) before you do.</p>
           <p>You are responsible for checking your photos, spelling, names and dates in the preview before you order. We print what you approve.</p>

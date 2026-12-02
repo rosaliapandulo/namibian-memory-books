@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { BTN_FLAT, LINK_HIT, PAGE_NARROW } from "@/components/site/layout";
 
-export const NOT_FOUND_TITLE = "Page not found | Namibian Memory Books";
+export const NOT_FOUND_TITLE = "Page not found | Goodness Bindery";
 
 /** The 404 page: one plain sentence, one button, three places to go next. */
 export function NotFound() {

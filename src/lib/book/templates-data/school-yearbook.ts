@@ -1115,7 +1115,7 @@ export const SCHOOL_YEARBOOK: StudioTemplateData = {
      "w": 84,
      "h": 16,
      "rotation": 0,
-     "text": "Made with Namibian Memory Books",
+     "text": "Made with Goodness Bindery",
      "font": "sans",
      "size": 5.2,
      "colour": "ink",

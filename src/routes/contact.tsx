@@ -7,9 +7,9 @@ import { SuggestButton } from "@/components/site/SuggestButton";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact us | Namibian Memory Books" },
+      { title: "Contact us | Goodness Bindery" },
       { name: "description", content: "Get help with your photo book or order." },
-      { property: "og:title", content: "Contact us | Namibian Memory Books" },
+      { property: "og:title", content: "Contact us | Goodness Bindery" },
       { property: "og:description", content: "Get help with your photo book or order." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

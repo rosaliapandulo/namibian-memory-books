@@ -12,7 +12,7 @@ const cap = (o: Partial<CaptionStyle> = {}): CaptionStyle => ({ font: "serif", s
 const NOTE = "The pictures in this book were made with AI, to show what a book can look like.";
 const closing = (colour: "ink" | "ivory" = "ink", font: "serif" | "sans" = "serif", tagSize = 2.8): BookPageData => pageOf("text", [], {}, [
   clip("line-flourish", { x: 30, y: 34, w: 40, h: 8, colour }),
-  textItem("Made with Namibian Memory Books", { font, x: 8, y: 46, w: 84, h: 16, size: 5.2, italic: font === "serif", align: "center", colour }),
+  textItem("Made with Goodness Bindery", { font, x: 8, y: 46, w: 84, h: 16, size: 5.2, italic: font === "serif", align: "center", colour }),
   textItem("Your photos, your words.", { ...SANS, x: 12, y: 66, w: 76, h: 8, size: tagSize, letterSpacing: 0.2, align: "center", colour }),
 ]);
 const coverOf = (c: Pick<StudioCover, "style" | "font" | "title" | "subtitle" | "imageId" | "crop">): StudioCover => ({

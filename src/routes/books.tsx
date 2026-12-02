@@ -19,9 +19,9 @@ import { getCover, getSize } from "@/lib/catalog";
 export const Route = createFileRoute("/books")({
   head: () => ({
     meta: [
-      { title: "My books | Namibian Memory Books" },
+      { title: "My books | Goodness Bindery" },
       { name: "description", content: "Your personalised memory books." },
-      { property: "og:title", content: "My books | Namibian Memory Books" },
+      { property: "og:title", content: "My books | Goodness Bindery" },
       { property: "og:description", content: "Your personalised memory books." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

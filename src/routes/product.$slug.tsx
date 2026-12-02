@@ -24,7 +24,7 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.product.name ?? "Photo book"} | Namibian Memory Books` },
+      { title: `${loaderData?.product.name ?? "Photo book"} | Goodness Bindery` },
       { name: "description", content: loaderData?.product.short ?? "" },
     ],
   }),

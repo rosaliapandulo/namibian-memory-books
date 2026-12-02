@@ -15,9 +15,9 @@ import { PAYMENT_STATUS_LABEL, statusLabel, statusTone } from "@/lib/order-statu
 export const Route = createFileRoute("/orders")({
   head: () => ({
     meta: [
-      { title: "My orders | Namibian Memory Books" },
+      { title: "My orders | Goodness Bindery" },
       { name: "description", content: "Your photo-book orders." },
-      { property: "og:title", content: "My orders | Namibian Memory Books" },
+      { property: "og:title", content: "My orders | Goodness Bindery" },
       { property: "og:description", content: "Your photo-book orders." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

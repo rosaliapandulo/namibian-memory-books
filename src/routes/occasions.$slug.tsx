@@ -13,9 +13,9 @@ export const Route = createFileRoute("/occasions/$slug")({
   head: ({ loaderData }) => {
     const o = loaderData ? getOccasion(loaderData.occasionId) : undefined;
     if (!o) return { meta: [
-      { title: "Occasion not found | Namibian Memory Books" },
+      { title: "Occasion not found | Goodness Bindery" },
       { name: "description", content: "This photo-book occasion is unavailable." },
-      { property: "og:title", content: "Occasion not found | Namibian Memory Books" },
+      { property: "og:title", content: "Occasion not found | Goodness Bindery" },
       { property: "og:description", content: "This photo-book occasion is unavailable." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -25,9 +25,9 @@ export const Route = createFileRoute("/occasions/$slug")({
       meta: [
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        { title: `${o.name} photo books | Namibian Memory Books` },
+        { title: `${o.name} photo books | Goodness Bindery` },
         { name: "description", content: o.description },
-        { property: "og:title", content: `${o.name} photo books | Namibian Memory Books` },
+        { property: "og:title", content: `${o.name} photo books | Goodness Bindery` },
         { property: "og:description", content: o.tagline },
       ],
     };

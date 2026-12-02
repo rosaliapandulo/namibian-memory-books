@@ -8,7 +8,7 @@ export const Route = createFileRoute("/phone-upload")({
     const s = search["s"];
     return typeof s === "string" && s ? { s } : {};
   },
-  head: () => ({ meta: [{ title: "Send photos from your phone | Namibian Memory Books" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Send photos from your phone | Goodness Bindery" }, { name: "robots", content: "noindex" }] }),
   component: PhoneUploadRoute,
 });
 
@@ -107,7 +107,7 @@ export function PhoneUploadPage({ code, relay, resize = resizeForUpload }: PageP
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 bg-background px-5 py-8">
-      <p className="font-display text-2xl text-muted-foreground">Namibian Memory Books</p>
+      <p className="font-display text-2xl text-muted-foreground">Goodness Bindery</p>
       <h1 className="text-4xl">Send photos to your book</h1>
       {children}
     </main>

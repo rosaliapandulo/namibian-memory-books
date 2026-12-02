@@ -27,7 +27,7 @@ export const Route = createFileRoute("/themes")({
   }),
   head: () => ({
     meta: [
-      { title: "Choose a theme | Namibian Memory Books" },
+      { title: "Choose a theme | Goodness Bindery" },
       { name: "description", content: "Pick a theme for your photo book, or start from a blank book." },
     ],
   }),

@@ -9,7 +9,7 @@ import { PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
-      { title: "Shop photo books | Namibian Memory Books" },
+      { title: "Shop photo books | Goodness Bindery" },
       { name: "description", content: "Hardcover, softcover and linen photo books, plus books for every occasion." },
     ],
   }),

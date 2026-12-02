@@ -42,9 +42,9 @@ export function LegalPage({ eyebrow, title, intro, sections }: { eyebrow: string
 /** Page title and description tags for a legal page. */
 export const legalHead = (title: string, description: string) => ({
   meta: [
-    { title: `${title} | Namibian Memory Books` },
+    { title: `${title} | Goodness Bindery` },
     { name: "description", content: description },
-    { property: "og:title", content: `${title} | Namibian Memory Books` },
+    { property: "og:title", content: `${title} | Goodness Bindery` },
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

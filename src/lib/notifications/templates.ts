@@ -113,7 +113,7 @@ export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): Re
     ...(data.ordersUrl ? ["", `See your order: ${data.ordersUrl}`] : []),
     ...(footer ? ["", footer] : []),
     "",
-    "Namibian Memory Books",
+    "Goodness Bindery",
   ];
   const p = (s: string) => `<p style="margin:0 0 12px">${escapeHtml(s)}</p>`;
   const htmlParts = [
@@ -123,7 +123,7 @@ export function renderOrderEmail(kind: OrderEmailKind, data: OrderEmailData): Re
     ...(includeSummary ? [`<p style="margin:16px 0 6px"><strong>Your order</strong></p><ul style="margin:0 0 12px;padding-left:20px">${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`, ...(finishingText ? [p(finishingText)] : []), ...discountText.map(p), ...(total ? [p(total)] : [])] : []),
     ...(data.ordersUrl ? [`<p style="margin:0 0 12px"><a href="${escapeHtml(data.ordersUrl)}">See your order</a></p>`] : []),
     ...(footer ? [`<p style="margin:16px 0 0;color:#666;font-size:13px">${escapeHtml(footer)}</p>`] : []),
-    `<p style="margin:16px 0 0;color:#666;font-size:13px">Namibian Memory Books</p>`,
+    `<p style="margin:16px 0 0;color:#666;font-size:13px">Goodness Bindery</p>`,
   ];
   return {
     subject: b.subject,

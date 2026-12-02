@@ -41,7 +41,7 @@ export function SiteHeader() {
     <header className="site-header sticky top-0 z-40 border-b border-border bg-background">
       <PromoBar />
       <div data-header-bar className={`${PAGE_WIDTH} flex h-[72px] items-center justify-between gap-3 sm:gap-6`}>
-        <Logo />
+        <Logo markClassName="h-[52px]" />
 
         <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
           {NAV_LINKS.map((n) => (

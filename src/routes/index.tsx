@@ -16,13 +16,13 @@ export const Route = createFileRoute("/")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Namibian Memory Books | Personalised photo books, printed in Namibia" },
+      { title: "Goodness Bindery | Personalised photo books, printed in Namibia" },
       {
         name: "description",
         content:
           "Turn your photos into a printed photo book. Weddings, birthdays, babies, graduations, travel and family, designed online, delivered across Namibia.",
       },
-      { property: "og:title", content: "Namibian Memory Books | Personalised photo books" },
+      { property: "og:title", content: "Goodness Bindery | Personalised photo books" },
       {
         property: "og:description",
         content: "Design your photo book online in minutes. Printed in Namibia, priced in N$.",

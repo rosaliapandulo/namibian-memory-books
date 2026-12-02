@@ -69,8 +69,8 @@ export function applyMeta(doc: PDFDocument, meta: PdfMeta): void {
   doc.setTitle(slugSafe(meta.title) || "Book");
   doc.setSubject(meta.subject ?? "Print file (draft for the printer)");
   doc.setKeywords(meta.keywords ?? []);
-  doc.setCreator("Namibian Memory Books");
-  doc.setProducer("Namibian Memory Books print file builder");
+  doc.setCreator("Goodness Bindery");
+  doc.setProducer("Goodness Bindery print file builder");
   doc.setCreationDate(now);
   doc.setModificationDate(now);
 }

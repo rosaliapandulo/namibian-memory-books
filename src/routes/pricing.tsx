@@ -19,13 +19,13 @@ export const Route = createFileRoute("/pricing")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Photo book sizes and prices in N$ | Namibian Memory Books" },
+      { title: "Photo book sizes and prices in N$ | Goodness Bindery" },
       {
         name: "description",
         content:
           "Prices in Namibian dollars for every photo book size, cover and page count, plus nationwide courier delivery.",
       },
-      { property: "og:title", content: "Photo book sizes and prices | Namibian Memory Books" },
+      { property: "og:title", content: "Photo book sizes and prices | Goodness Bindery" },
       { property: "og:description", content: "Book sizes, cover types, page counts and delivery options." },
     ],
   }),

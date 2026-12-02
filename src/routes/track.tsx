@@ -20,7 +20,7 @@ export const Route = createFileRoute("/track")({
   },
   head: () => ({
     meta: [
-      { title: "Track your order | Namibian Memory Books" },
+      { title: "Track your order | Goodness Bindery" },
       { name: "description", content: "See where your order is and send your proof of payment." },
       { name: "robots", content: "noindex" },
     ],
