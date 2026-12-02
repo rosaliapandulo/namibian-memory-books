@@ -1,4 +1,4 @@
-| Saved | Everything is committed on this PC (2 December). Pushing is the owner's step || GitHub | **Not pushed:** `dev` is 4 commits ahead of GitHub (editor checkpoint, source of truth, notes). The redesign branch exists only on this PC. `main` was last updated 13 November and is more than 110 commits behind |# Project source of truth
+| Sessions, with links | `docs/sessions.md` (on this PC only, not on GitHub) || Saved | Committed and pushed on 2 December. The owner asks before anything is committed or pushed || GitHub | `dev` and the redesign branch are on GitHub (2 December). `main` was last updated 13 November and is more than 110 commits behind || Saved | Everything is committed on this PC (2 December). Pushing is the owner's step || GitHub | **Not pushed:** `dev` is 4 commits ahead of GitHub (editor checkpoint, source of truth, notes). The redesign branch exists only on this PC. `main` was last updated 13 November and is more than 110 commits behind |# Project source of truth
 
 Last updated: 2 December 2026.
 
@@ -218,6 +218,7 @@ From the 28 November audit (`docs/tech-debt-audit.md`). "Checked" means looked a
 
 | Topic | File |
 |---|---|
+| Sessions, with links | `docs/sessions.md` |
 | Features, one folder each | `docs/features/` |
 | Architecture and rules for tools | `AGENTS.md` |
 | Going live | `docs/environments-and-go-live.md` |
