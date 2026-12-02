@@ -1,3 +1,5 @@
+> **History only since 2 December 2026.** Status and priorities are in [PROJECT.md](PROJECT.md).
+
 ## Editor redesign
 - [x] Migrate existing local drafts without losing photos or layouts.
 - [x] Build visual covers, facing-page canvas, contextual tools and navigation.

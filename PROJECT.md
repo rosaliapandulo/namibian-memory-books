@@ -1,4 +1,4 @@
-# Project source of truth
+| Saved | Everything is committed on this PC (2 December). Pushing is the owner's step || GitHub | **Not pushed:** `dev` is 4 commits ahead of GitHub (editor checkpoint, source of truth, notes). The redesign branch exists only on this PC. `main` was last updated 13 November and is more than 110 commits behind |# Project source of truth
 
 Last updated: 2 December 2026.
 
@@ -29,8 +29,8 @@ A website where people design printed books online (photo books, magazines, chil
 | Seen by eye | Quick toolbar, drag ghost, progress line, frame presets and phone tool sheet have not been looked at |
 | GitHub | `dev` has 1 commit not pushed (`bd27c0a`). `main` was last updated 13 November and is more than 110 commits behind |
 | Not committed | This page, `docs/redesign/`, `docs/tester-handover.md`, pointer lines in `README.md` and `docs/roadmap-board.md`, regenerated notes in `vault/` |
-| New design | **Approved for building on 2 December.** Stage 1 (colours and corners) is in the redesign copy: 202 contrast and page style tests pass. Not in the demo, not committed. Known fault: the main home page button barely shows against the dark photo panel |
-| Rename | **Parked.** A first pass (name and logo) waits uncommitted in the redesign copy: type check clean, 70 affected tests pass, home page seen |
+| New design | **Approved for building on 2 December.** Stage 1 (colours and corners) is committed on the redesign branch: 202 contrast and page style tests pass; full suite not run there. Not in the demo. Known fault: the main home page button barely shows against the dark photo panel |
+| Rename | **Parked.** A first pass (name and logo) is committed on the redesign branch: type check clean, 70 affected tests pass, home page seen |
 
 ## 3. Priorities
 
@@ -226,6 +226,6 @@ From the 28 November audit (`docs/tech-debt-audit.md`). "Checked" means looked a
 | Bug detail | `docs/bug-hunt-2026-11-29.md` (dashboard: https://claude.ai/artifact/UFHymXUzHLChX9JsMdC1Lt) |
 | Risk detail | `docs/tech-debt-audit.md` |
 | Phone editor and safety decisions | `docs/ideas/confidence-and-phone-editor.md` |
-| History | `docs/roadmap-board.md`, `vault/`, `git log` |
+| History | `docs/roadmap-board.md`, `roadmap.md`, `vault/`, `git log` |
 
 **Read for this page on 2 December:** the latest messages of the redesign session, the earlier website and audit sessions and the Photobubble research sessions, and the proposal boards for brand, status, ideas and journey. Setup and antivirus sessions were not read. Older sessions' claims were not re-tested.
