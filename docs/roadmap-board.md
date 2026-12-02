@@ -1,5 +1,7 @@
 # Roadmap board
 
+> **History only since 2 December 2026.** Status and priorities are in [PROJECT.md](../PROJECT.md).
+
 Updated 28 Nov 2026. Every feature has an agent, a status and the files it owns, so two agents never edit the same file at once. Order of the publication work (owner): A photo book and magazine, B children's book, C text book, D print-ready PDF last. The print contract (A1) comes first so nothing built later can break printing.
 
 Status: RUNNING (agent working), QUEUED (waits for the named trigger), WAITING (needs the owner), DONE.
