@@ -4,7 +4,7 @@ area: api
 status: generated
 tags: [area/api, api-route]
 path: src/routes/api/shop.prices.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

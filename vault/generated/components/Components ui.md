@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, folder]
 path: src/components/ui/
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -18,7 +18,7 @@ Shadcn-style UI primitives (buttons, dialogs, inputs). Plain building blocks wit
 | File | Main exports | Purpose | Used by |
 | --- | --- | --- | --- |
 | `accordion.tsx` | Accordion, AccordionItem, AccordionTrigger, AccordionContent |  | 2 |
-| `alert-dialog.tsx` |  |  | 2 |
+| `alert-dialog.tsx` |  |  | 4 |
 | `alert.tsx` | Alert, AlertTitle, AlertDescription |  | 0 |
 | `aspect-ratio.tsx` | AspectRatio |  | 0 |
 | `avatar.tsx` | Avatar, AvatarImage, AvatarFallback |  | 0 |

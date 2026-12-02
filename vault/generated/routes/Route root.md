@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, route]
 path: src/routes/__root.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/__root.tsx`
 - URL path: `(root layout)`
-- Size: 136 lines
+- Size: 138 lines
 
 **Purpose.** Page titled "Namibian Memory Books / Personalised photo books, printed in Namibia".
 

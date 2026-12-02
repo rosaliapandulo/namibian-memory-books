@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/NamibiaClipart.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -55,6 +55,7 @@ generated: true
 
 ### Other modules
 - [[Component book ClipartPicker]]
+- [[Component book KitArt]]
 - [[Component book StudioBook]]
 
 ## Tests

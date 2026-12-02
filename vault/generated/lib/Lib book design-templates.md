@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/design-templates.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/design-templates.ts`
 - Folder: [[Lib folder book]]
-- Size: 343 lines
+- Size: 375 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -32,6 +32,8 @@ generated: true
 | `hasCustomStyling` | function | True when the customer has changed styling that applying a new template would replace. |
 | `designSampleImages` | const | The sample pictures a design points at (ids s1, s2, ...), found through its template. |
 | `applyDesignTemplate` | function | Applies a template's colours, fonts and layouts; keeps the title, every placed photo (in order) and captions. |
+| `applyLook` | function | "Change look": the colours, fonts, paper texture and corner art of a template with a look kit, on the book as it is. |
+| `lookWouldOverwrite` | function | True when changing the look would replace colour or font choices the customer made by hand (so ask first). |
 
 ## Imports
 
@@ -54,6 +56,7 @@ generated: true
 - [[Lib book templates-data childrens-story-book]]
 - [[Lib book templates-data family-cookbook]]
 - [[Lib book templates-data school-yearbook]]
+- [[Lib book look-kit]]
 
 ## Imported by
 
@@ -75,6 +78,7 @@ generated: true
 ## Tests
 
 - [[Test components book art-clipart-render]]
+- [[Test components book look-kit-render]]
 - [[Test lib book cover-journey]]
 - [[Test lib book design-templates]]
 - [[Test lib book sample-templates]]
@@ -82,5 +86,6 @@ generated: true
 - [[Test lib book trim-pages]]
 - [[Test lib print contract-invariants]]
 - [[Test lib print kids-text-size]]
+- [[Test styles contrast]]
 
 Back to [[Lib index]].

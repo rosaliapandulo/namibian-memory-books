@@ -4,14 +4,14 @@ area: tests
 status: generated
 tags: [area/tests, test]
 path: src/components/book/book-studio-shell.test.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
 # book-studio-shell.test.tsx
 
 - File: `src/components/book/book-studio-shell.test.tsx`
-- Test cases: 18
+- Test cases: 19
 
 ## Subject
 
@@ -36,6 +36,6 @@ generated: true
 - offers a skip link to the book
 - empty cover
 - invites a cover photo beside the canvas, not over it
-- ...and 11 more
+- ...and 13 more
 
 Back to [[Tests map]].

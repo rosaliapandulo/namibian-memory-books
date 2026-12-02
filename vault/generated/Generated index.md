@@ -4,7 +4,7 @@ area: meta
 status: generated
 tags: [area/meta, index]
 path: .
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, route]
 path: src/routes/reset-password.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

@@ -4,7 +4,7 @@ area: tests
 status: generated
 tags: [area/tests, test]
 path: src/lib/book/template-lineup.test.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

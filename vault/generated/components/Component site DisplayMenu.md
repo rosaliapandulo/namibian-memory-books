@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/site]
 path: src/components/site/DisplayMenu.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/site/DisplayMenu.tsx`
 - Folder: [[Components site]]
-- Size: 106 lines
+- Size: 124 lines
 
 **Purpose.** No file comment yet (see the exports below).
 

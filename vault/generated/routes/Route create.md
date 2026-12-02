@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, route]
 path: src/routes/create.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/routes/create.tsx`
 - URL path: `/create`
-- Size: 399 lines
+- Size: 419 lines
 
 **Purpose.** Page titled "Start your book / Namibian Memory Books".
 
@@ -46,8 +46,9 @@ generated: true
 - [[Lib book local-draft]]
 - [[Lib book storage-quota]]
 - [[Lib book studio-shell]]
+- [[Lib book design-history]]
 
-Packages: `@tanstack/react-router`, `react`, `lucide-react`
+Packages: `@tanstack/react-router`, `react`, `lucide-react`, `sonner`
 
 ## Tests
 

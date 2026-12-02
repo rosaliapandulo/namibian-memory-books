@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/DesignGallery.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/DesignGallery.tsx`
 - Folder: [[Components book]]
-- Size: 103 lines
+- Size: 105 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -37,6 +37,7 @@ generated: true
 - [[Lib book design-templates]]
 - [[Lib book themes]]
 - [[Lib book studio]]
+- [[Lib book look-kit]]
 - [[Lib utils]]
 - [[Lib prefs personal-hooks]]
 - [[Lib prefs personal]]
@@ -54,6 +55,6 @@ Packages: `react`, `lucide-react`
 
 ## Tests
 
-- none mapped (no test file named after it or importing it)
+- [[Test components book design-gallery-look]]
 
 Back to [[Components book]] and [[Components index]].

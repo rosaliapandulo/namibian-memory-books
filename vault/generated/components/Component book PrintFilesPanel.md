@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/PrintFilesPanel.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/PrintFilesPanel.tsx`
 - Folder: [[Components book]]
-- Size: 141 lines
+- Size: 142 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -34,6 +34,7 @@ generated: true
 - [[Lib book studio]]
 - [[Lib print issues]]
 - [[Lib print pdf manifest]]
+- [[Lib book progress-steps]]
 - [[Lib print pdf build]]
 - [[Lib print pdf generate]]
 

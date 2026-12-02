@@ -4,7 +4,7 @@ area: server
 status: generated
 tags: [area/server, index]
 path: "src/lib/**/*.server.ts"
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

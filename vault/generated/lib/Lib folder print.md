@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, folder]
 path: src/lib/print/
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -16,9 +16,9 @@ generated: true
 | --- | --- | --- | --- |
 | [[Lib print contract]] | Exports TrimRow, PRINT_CONTRACT, PrintBinding, trimFor, ... | 8 | 2 |
 | [[Lib print geometry]] | Exports MM_PER_INCH, MM_PER_PT, PageMm, pageMm, ... | 5 | 1 |
-| [[Lib print issues]] | Exports PrintSeverity, PrintRule, PrintIssue, ImageSizes, ... | 4 | 3 |
+| [[Lib print issues]] | Exports PrintSeverity, PrintRule, PrintIssue, ImageSizes, ... | 5 | 3 |
 | [[Lib print pdf boxes]] | Page box maths for the print PDF. | 5 | 1 |
-| [[Lib print pdf build]] | Exports Rgb, RenderedImage, BuildProgress, BuildOptions, ... | 3 | 0 |
+| [[Lib print pdf build]] | Exports Rgb, RenderedImage, BuildProgress, BuildOptions, ... | 4 | 0 |
 | [[Lib print pdf cover-wrap]] | Exports MmRect, CoverWrapLayout, coverWrapLayout | 3 | 1 |
 | [[Lib print pdf generate]] | Exports RASTER_DPI, SpineRequest, PrintRasterizer, GenerateInput, ... | 3 | 2 |
 | [[Lib print pdf manifest]] | Exports BuiltFileInfo, JobTicketInput, JobTicketIssue, JobTicket, ... | 2 | 1 |

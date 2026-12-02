@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/ReorganizePages.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/ReorganizePages.tsx`
 - Folder: [[Components book]]
-- Size: 106 lines
+- Size: 122 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -50,6 +50,7 @@ Packages: `react`, `lucide-react`
 
 ## Tests
 
+- [[Test components book reorganize-pages]]
 - [[Test components book visual-build]]
 
 Back to [[Components book]] and [[Components index]].

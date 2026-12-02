@@ -4,7 +4,7 @@ area: data
 status: generated
 tags: [area/data, table, d1]
 path: cloudflare/schema.sql
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

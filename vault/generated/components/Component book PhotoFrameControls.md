@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/PhotoFrameControls.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -26,11 +26,11 @@ generated: true
 
 ### Components
 - [[Components ui]]
+- [[Component book PhotoBorderChoices]]
 - [[Component book page-shape]]
 
 ### Lib modules
 - [[Lib book types]]
-- [[Lib book photo-borders]]
 - [[Lib book studio]]
 
 Packages: `lucide-react`

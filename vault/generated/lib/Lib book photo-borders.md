@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/photo-borders.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,18 +12,21 @@ generated: true
 
 - File: `src/lib/book/photo-borders.ts`
 - Folder: [[Lib folder book]]
-- Size: 24 lines
+- Size: 41 lines
 
-**Purpose.** Photo borders and shapes.
+**Purpose.** Photo frames.
 
 ## Exports
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `PHOTO_BORDERS` | const | Photo borders and shapes. |
+| `PHOTO_BORDERS` | const | Photo frames. |
+| `PHOTO_BORDER_GROUPS` | const |  |
 | `PhotoBorderId` | type |  |
+| `PhotoBorderGroupId` | type |  |
 | `isPhotoBorderId` | const |  |
 | `photoBorderName` | const |  |
+| `photoBordersIn` | const |  |
 
 ## Imports
 
@@ -39,14 +42,15 @@ generated: true
 - none
 
 ### Other modules
-- [[Component book BookStudio]]
-- [[Component book PhotoFrameControls]]
+- [[Component book PhotoBorderChoices]]
 - [[Lib book design-templates]]
 - [[Lib book studio]]
 - [[Lib book types]]
 
 ## Tests
 
+- [[Test components book photo-frames]]
 - [[Test lib book photo-borders]]
+- [[Test lib book photo-frames]]
 
 Back to [[Lib index]].

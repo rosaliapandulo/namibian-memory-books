@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/PreflightBlock.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/PreflightBlock.tsx`
 - Folder: [[Components book]]
-- Size: 77 lines
+- Size: 78 lines
 
 **Purpose.** No file comment yet (see the exports below).
 

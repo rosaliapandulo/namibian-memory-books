@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/BookStudio.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,11 +12,11 @@ generated: true
 
 - File: `src/components/book/BookStudio.tsx`
 - Folder: [[Components book]]
-- Size: 808 lines
+- Size: 907 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
-**Props** (`Props`): `design`, `photos`, `order`, `saveStatus`, `onChange`, `onOrderChange`, `onSave`, `onBack`, `onDesigns`, `draftsSlot?`, `onAddPhotos?`, `onOrder?`, `shell?`, `onLeave?`
+**Props** (`Props`): `design`, `photos`, `order`, `saveStatus`, `onChange`, `onOrderChange`, `onSave`, `onBack`, `onDesigns`, `draftsSlot?`, `onAddPhotos?`, `onOrder?`, `shell?`, `onLeave?`, `history?`
 
 ## Exports
 
@@ -46,6 +46,8 @@ generated: true
 - [[Component book WordImportPanel]]
 - [[Component book ArrangePanel]]
 - [[Component book EditorSkeleton]]
+- [[Component book ItemToolbar]]
+- [[Component book PhotoBorderChoices]]
 - [[Component book page-shape]]
 - [[Component book TrimPicker]]
 - [[Component book PhotoQualityBadge]]
@@ -55,7 +57,7 @@ generated: true
 - [[Component book BookPhotoPicker]]
 - [[Component book PhoneUploadDialog]]
 - [[Component book ClipartPicker]]
-- [[Component book FlipBook]]
+- ...and 1 more
 
 ### Lib modules
 - [[Lib prefs personal-hooks]]
@@ -70,9 +72,13 @@ generated: true
 - [[Lib book local-draft]]
 - [[Lib book editor-panels]]
 - [[Lib book readable-colour]]
+- [[Lib book editor-shortcuts]]
 - [[Lib book simple-mode]]
 - [[Lib book sample-photo-files]]
-- [[Lib book photo-borders]]
+- [[Lib book phone-sheet]]
+- [[Lib book design-history]]
+- [[Lib book free-slot]]
+- [[Lib book editor-progress]]
 - [[Lib book creation-draft]]
 - [[Lib book types]]
 - [[Lib utils]]
@@ -93,5 +99,7 @@ Packages: `react`, `lucide-react`, `sonner`
 ## Tests
 
 - [[Test components book book-studio-shell]]
+- [[Test components book editor-quick-tools]]
+- [[Test components book phone-sheet-studio]]
 
 Back to [[Components book]] and [[Components index]].

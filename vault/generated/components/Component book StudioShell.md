@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/StudioShell.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

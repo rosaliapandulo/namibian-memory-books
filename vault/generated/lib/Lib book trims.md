@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/trims.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -76,6 +76,7 @@ generated: true
 - [[Lib book auto-arrange]]
 - [[Lib book cloud-save]]
 - [[Lib book design-templates]]
+- [[Lib book free-slot]]
 - [[Lib book layout-fit]]
 - [[Lib book print-spec]]
 - [[Lib book spread]]

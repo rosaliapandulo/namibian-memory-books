@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/studio.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/studio.ts`
 - Folder: [[Lib folder book]]
-- Size: 774 lines
+- Size: 776 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -149,7 +149,7 @@ generated: true
 - [[Component book TravelClipart]]
 - [[Component book WeddingClipart]]
 - [[Component book WildlifeStickers]]
-- ...and 36 more
+- ...and 39 more
 
 ## Tests
 
@@ -158,6 +158,7 @@ generated: true
 - [[Test components book birthday-clipart]]
 - [[Test components book book-studio-shell]]
 - [[Test components book clipart-accent]]
+- [[Test components book editor-quick-tools]]
 - [[Test components book family-clipart]]
 - [[Test components book flip-book-narration]]
 - [[Test components book flip-book]]
@@ -166,13 +167,12 @@ generated: true
 - [[Test components book graduation-clipart]]
 - [[Test components book kids-clipart]]
 - [[Test components book kids-text-render]]
+- [[Test components book look-kit-render]]
 - [[Test components book memorial-clipart]]
 - [[Test components book memories-clipart]]
 - [[Test components book more-clipart-render]]
 - [[Test components book narration-ui]]
 - [[Test components book page-text-box]]
-- [[Test components book photo-quality-badge]]
-- [[Test components book preflight-block]]
-- ...and 28 more
+- ...and 34 more
 
 Back to [[Lib index]].

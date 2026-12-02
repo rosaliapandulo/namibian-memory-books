@@ -4,7 +4,7 @@ area: docs
 status: generated
 tags: [area/docs, doc]
 path: docs/features/admin-lock-to-local-pc/README.md
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

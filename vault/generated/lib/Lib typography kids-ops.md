@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/typography]
 path: src/lib/typography/kids-ops.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

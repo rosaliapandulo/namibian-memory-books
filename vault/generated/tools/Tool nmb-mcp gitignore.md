@@ -4,7 +4,7 @@ area: tools
 status: generated
 tags: [area/tools, tool]
 path: tools/nmb-mcp/.gitignore
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

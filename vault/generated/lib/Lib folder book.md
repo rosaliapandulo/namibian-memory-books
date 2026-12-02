@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, folder]
 path: src/lib/book/
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -21,22 +21,30 @@ Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, 
 | [[Lib book bubble-geometry]] | Speech and thought bubbles, drawn in code. | 5 | 1 |
 | [[Lib book cloud-save]] | Saves the browser draft to the signed-in customer's account so it can be ordered: one `projects` row (design JSON) plus `project_images` rows and private files in the `photos` bucket. | 6 | 1 |
 | [[Lib book creation-draft]] | Exports CreationPhoto, CreationDraft, prepareCreationDraft | 5 | 1 |
-| [[Lib book design-templates]] | Exports DESIGN_CATEGORIES, DesignCategory, CoverArt, DesignTemplate, ... | 11 | 8 |
+| [[Lib book design-history]] | The undo and redo lists of the editor. | 2 | 2 |
+| [[Lib book design-templates]] | Exports DESIGN_CATEGORIES, DesignCategory, CoverArt, DesignTemplate, ... | 11 | 10 |
 | [[Lib book editor-panels]] | Loading state and navigation rules for the editor's heavy panels. | 2 | 1 |
+| [[Lib book editor-progress]] | Exports EditorProgress, editorProgress | 1 | 1 |
+| [[Lib book editor-shortcuts]] | Keyboard shortcuts for the book editor. | 1 | 1 |
 | [[Lib book flip-pages]] | Exports FlipSheet, flipSheets, visibleSheetIndexes, flipLabel, ... | 1 | 1 |
 | [[Lib book fonts]] | Registry of the self-hosted fonts (files in public/fonts, rules in src/styles.css). | 2 | 1 |
+| [[Lib book free-slot]] | Exports removeFreeSlot, duplicateFreeSlot, shiftFreeSlotLayer | 1 | 1 |
+| [[Lib book item-toolbar]] | Where the quick toolbar of a selected free item (clip art, text, free photo) goes. | 1 | 1 |
 | [[Lib book justified-layout d]] |  | 0 | 0 |
 | [[Lib book kids-clipart]] | Kids clip art: 24 simple, friendly pieces for children's books, drawn in code on a 100 x 100 canvas. | 2 | 1 |
 | [[Lib book layout-fit]] | Exports MIN_SLOT_MM, MAX_SLOT_RATIO, layoutFitProblems, layoutsForTrim | 1 | 0 |
 | [[Lib book layouts]] | Exports LAYOUT_CATEGORIES, LayoutCategory, LAYOUTS, getLayoutCategories, ... | 12 | 1 |
 | [[Lib book local-draft]] | Exports PageLayout, StoredPhoto, StoredDraft, buildPages, ... | 12 | 2 |
+| [[Lib book look-kit]] | Exports KIT_TEXTURES, KitTexture, KitRole, KitArt, ... | 5 | 2 |
 | [[Lib book page-extras]] | Exports resolvePageBackground, pageNumberFor | 4 | 1 |
 | [[Lib book page-flip-loader]] | Loads the page-turn engine (StPageFlip 2.0.7, MIT, see public/vendor/page-flip.LICENSE.txt) the first time a flip book is shown. | 1 | 2 |
 | [[Lib book page-sound]] | Plays a recorded page-turn clip for the flip book. | 1 | 1 |
-| [[Lib book photo-borders]] | Photo borders and shapes. | 5 | 1 |
+| [[Lib book phone-sheet]] | Exports PHONE_QUERY, SheetState, sheetAfterToolTap, toggleSheetSize, ... | 1 | 1 |
+| [[Lib book photo-borders]] | Photo frames. | 4 | 3 |
 | [[Lib book placeholder-words]] | Exports PLACEHOLDER_WORDS, isSampleOnlyText, placeholderCaption, placeholderForItem | 1 | 1 |
 | [[Lib book preflight]] | Exports PreflightLocation, PreflightItem, PreflightResult, runPreflight | 2 | 2 |
 | [[Lib book print-spec]] | Exports PRINT_SPEC_CONFIRMED, BLEED_OPTIONS_MM, DEFAULT_BLEED_MM, isPrintSize, ... | 6 | 3 |
+| [[Lib book progress-steps]] | Exports orderProgressLine, printProgressLine | 2 | 1 |
 | [[Lib book readable-colour]] | Exports STUDIO_COLOUR_VALUES, STUDIO_PAPER, STUDIO_DARK, parseColour, ... | 6 | 1 |
 | [[Lib book sample-book-more]] | Exports SKELETON_BASE, buildCoastMagazine, CHARCOAL_BASE, buildGalleryPortraits | 1 | 0 |
 | [[Lib book sample-book-new]] | Exports STORY_BASE, buildStoryBook, COOKBOOK_BASE, buildCookbook, ... | 1 | 0 |
@@ -50,7 +58,7 @@ Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, 
 | [[Lib book spread]] | Exports SpreadSide, SpreadData, SpreadHalf, SPREAD_WIDTH, ... | 8 | 3 |
 | [[Lib book storage-quota]] | Storage-full handling for the IndexedDB drafts and photos (browser-storage rules: handle QuotaExceededError, ask for persistent storage). | 3 | 2 |
 | [[Lib book studio-shell]] | Rules for the full-screen editor shell. | 2 | 1 |
-| [[Lib book studio]] | Exports defaultCaptionStyle, STUDIO_COLOURS, StudioColour, StudioPalette, ... | 79 | 48 |
+| [[Lib book studio]] | Exports defaultCaptionStyle, STUDIO_COLOURS, StudioColour, StudioPalette, ... | 82 | 54 |
 | [[Lib book task-outlines]] | Plain-language outlines for the heavy tasks (slice S4 of workstation personalisation). | 1 | 2 |
 | [[Lib book template-aliases]] | Old template ids that still work. | 2 | 1 |
 | [[Lib book template-data]] | Exports TemplateSlot, TemplatePage, TemplateImage, StudioTemplateData, ... | 10 | 4 |
@@ -62,8 +70,8 @@ Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, 
 | [[Lib book templates-data travel-magazine]] | Exports TRAVEL_MAGAZINE | 1 | 0 |
 | [[Lib book text-panel]] | Exports TextPanel, PANEL_PAD_CQW, PANEL_OPACITY, PANEL_RADIUS, ... | 6 | 1 |
 | [[Lib book themes]] | Exports BookTheme, BOOK_THEMES, getThemeTemplates, themeForTemplate, ... | 3 | 4 |
-| [[Lib book trims]] | Trims: the finished page shapes a book can have, and the page counts each kind of book can have. | 36 | 5 |
-| [[Lib book types]] | Versioned photo-book design document stored in projects.design (jsonb). | 36 | 4 |
+| [[Lib book trims]] | Trims: the finished page shapes a book can have, and the page counts each kind of book can have. | 37 | 5 |
+| [[Lib book types]] | Versioned photo-book design document stored in projects.design (jsonb). | 37 | 4 |
 
 ## Tests in this folder
 
@@ -76,21 +84,30 @@ Book studio model (StudioDesign), layouts, templates, renderer helpers, drafts, 
 - [[Test lib book cover-items]]
 - [[Test lib book cover-journey]]
 - [[Test lib book creation-draft]]
+- [[Test lib book design-history]]
 - [[Test lib book design-templates]]
 - [[Test lib book editor-panels]]
+- [[Test lib book editor-progress]]
+- [[Test lib book editor-shortcuts]]
 - [[Test lib book flip-pages]]
 - [[Test lib book fonts]]
+- [[Test lib book free-slot]]
+- [[Test lib book item-toolbar]]
 - [[Test lib book layouts]]
 - [[Test lib book local-draft]]
+- [[Test lib book look-kit]]
 - [[Test lib book more-clipart]]
 - [[Test lib book page-navigation]]
 - [[Test lib book page-sound]]
+- [[Test lib book phone-sheet]]
 - [[Test lib book photo-borders]]
+- [[Test lib book photo-frames]]
 - [[Test lib book photo-insertion]]
 - [[Test lib book photo-transforms]]
 - [[Test lib book placeholder-words]]
 - [[Test lib book preflight]]
 - [[Test lib book print-spec]]
+- [[Test lib book progress-steps]]
 - [[Test lib book readable-colour]]
 - [[Test lib book sample-book-gaps]]
 - [[Test lib book sample-photo-files]]

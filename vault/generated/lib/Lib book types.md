@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/types.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/lib/book/types.ts`
 - Folder: [[Lib folder book]]
-- Size: 151 lines
+- Size: 153 lines
 
 **Purpose.** Versioned photo-book design document stored in projects.design (jsonb).
 
@@ -74,6 +74,7 @@ generated: true
 - [[Lib book design-templates]]
 - [[Lib book layout-fit]]
 - [[Lib book layouts]]
+- [[Lib book look-kit]]
 - [[Lib book placeholder-words]]
 - [[Lib book readable-colour]]
 - [[Lib book sample-book-more]]

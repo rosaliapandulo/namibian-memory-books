@@ -4,7 +4,7 @@ area: data
 status: generated
 tags: [area/data, index]
 path: "cloudflare/schema.sql, drizzle/schema.ts"
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

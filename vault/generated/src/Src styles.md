@@ -4,14 +4,14 @@ area: config
 status: generated
 tags: [area/config, styles]
 path: src/styles.css
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
 # styles.css
 
 - File: `src/styles.css`
-- Size: 695 lines
+- Size: 772 lines
 
 Global styles and design tokens. See [[05 Design system]].
 

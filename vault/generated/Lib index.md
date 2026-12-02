@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, index]
 path: src/lib/
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -57,6 +57,6 @@ Every module in `src/lib/`. Grouped by folder; root files first.
 | [[Lib shop]] | Storefront product list: the shop grid, product pages and home-page popular books. | 8 |
 | [[Lib site-images]] | Site picture set: the hero and one picture per occasion, calendars and prints-and-boxes. | 3 |
 | [[Lib size-outline]] | Exports SizeOutline, OUTLINE_SCALE_CM, sizeOutline | 1 |
-| [[Lib utils]] | Exports cn | 68 |
+| [[Lib utils]] | Exports cn | 70 |
 
 Back to [[Generated index]] and [[01 Architecture]].

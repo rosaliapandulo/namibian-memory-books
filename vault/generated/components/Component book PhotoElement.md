@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/book]
 path: src/components/book/PhotoElement.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/book/PhotoElement.tsx`
 - Folder: [[Components book]]
-- Size: 104 lines
+- Size: 120 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -50,6 +50,6 @@ Packages: `react`, `lucide-react`
 
 ## Tests
 
-- none mapped (no test file named after it or importing it)
+- [[Test components book PhotoElement]]
 
 Back to [[Components book]] and [[Components index]].

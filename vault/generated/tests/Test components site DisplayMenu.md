@@ -4,14 +4,14 @@ area: tests
 status: generated
 tags: [area/tests, test]
 path: src/components/site/DisplayMenu.test.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
 # DisplayMenu.test.tsx
 
 - File: `src/components/site/DisplayMenu.test.tsx`
-- Test cases: 6
+- Test cases: 7
 
 ## Subject
 
@@ -23,7 +23,8 @@ generated: true
 - opens a panel with every control in plain words
 - marks the current text size and changes it
 - picks a theme and flips each switch
-- resets to the defaults
+- asks first, says what is lost, then resets to the defaults
+- keeps the settings when the reset is cancelled
 - closes with Escape and returns focus to the button
 - gives every row a 44px target
 

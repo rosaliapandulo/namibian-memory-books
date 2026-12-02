@@ -4,7 +4,7 @@ area: components
 status: generated
 tags: [area/components, component, folder/site]
 path: src/components/site/sample-design.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -12,7 +12,7 @@ generated: true
 
 - File: `src/components/site/sample-design.ts`
 - Folder: [[Components site]]
-- Size: 63 lines
+- Size: 64 lines
 
 **Purpose.** No file comment yet (see the exports below).
 
@@ -30,6 +30,7 @@ generated: true
 - [[Component site StudioTemplatePreview]]
 
 ### Lib modules
+- [[Lib book look-kit]]
 - [[Lib book design-templates]]
 - [[Lib book studio]]
 - [[Lib book layouts]]

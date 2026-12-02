@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/print]
 path: src/lib/print/pdf/build.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -50,6 +50,7 @@ Packages: `@cantoo/pdf-lib`
 
 ### Other modules
 - [[Component book PrintFilesPanel]]
+- [[Lib book progress-steps]]
 - [[Lib print pdf generate]]
 - [[Lib print pdf rasterize]]
 

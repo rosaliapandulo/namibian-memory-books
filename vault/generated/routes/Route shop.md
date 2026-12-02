@@ -4,7 +4,7 @@ area: routes
 status: generated
 tags: [area/routes, route]
 path: src/routes/shop.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

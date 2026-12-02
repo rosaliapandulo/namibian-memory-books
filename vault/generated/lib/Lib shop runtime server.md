@@ -4,7 +4,7 @@ area: server
 status: generated
 tags: [area/server, server-module, folder/shop]
 path: src/lib/shop/runtime.server.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

@@ -4,7 +4,7 @@ area: docs
 status: generated
 tags: [area/docs, index]
 path: docs/
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -68,6 +68,7 @@ One line for each document in `docs/` plus the root files. Each links to a note 
 
 | Document | Summary |
 | --- | --- |
+| [[Doc ideas confidence-and-phone-editor]] | Decided 29 Nov 2026 with the owner, after reviewing five consultant documents. |
 | [[Doc ideas publication-capabilities]] | How might we let customers make a magazine-quality photo book, a children's book and a text book in our own editor, using free tools, and still hand a Namibian printer files... |
 | [[Doc ideas shared-data-and-local-first-drafts]] | How might we let an admin enter prices, coupons and gift cards once, so every visitor sees them (nothing shown until set), while customers' drafts and photos stay fast and safe... |
 | [[Doc ideas workstation-personalisation]] | How might we let every visitor and every editor user set up the site and the editor the way they work (light or dark, readable, their favourite things close at hand, panels... |

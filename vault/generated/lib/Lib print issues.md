@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/print]
 path: src/lib/print/issues.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
@@ -49,6 +49,7 @@ generated: true
 
 ### Other modules
 - [[Component book PrintFilesPanel]]
+- [[Lib book editor-progress]]
 - [[Lib book preflight]]
 - [[Lib print pdf generate]]
 - [[Lib print pdf manifest]]

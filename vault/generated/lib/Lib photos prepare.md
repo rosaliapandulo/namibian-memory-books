@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/photos]
 path: src/lib/photos/prepare.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

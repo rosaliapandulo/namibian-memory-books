@@ -4,14 +4,14 @@ area: tests
 status: generated
 tags: [area/tests, test]
 path: src/lib/book/preflight.test.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
 # preflight.test.ts
 
 - File: `src/lib/book/preflight.test.ts`
-- Test cases: 7
+- Test cases: 10
 
 ## Subject
 
@@ -19,6 +19,10 @@ generated: true
 
 ## What it checks
 
+- preflight tally
+- counts every check as ready for a good book
+- counts what needs a look and keeps ready plus look equal to the total
+- never goes below zero
 - preflight
 - is clear for a good book and always allows ordering
 - groups sample pictures, empty pages and a missing cover photo with the pages to visit

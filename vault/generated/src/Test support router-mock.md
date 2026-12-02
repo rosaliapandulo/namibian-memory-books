@@ -4,7 +4,7 @@ area: src
 status: generated
 tags: [area/src, src]
 path: src/test/router-mock.tsx
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 

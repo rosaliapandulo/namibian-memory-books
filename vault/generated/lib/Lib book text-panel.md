@@ -4,7 +4,7 @@ area: lib
 status: generated
 tags: [area/lib, lib, folder/book]
 path: src/lib/book/text-panel.ts
-updated: 2026-11-29
+updated: 2026-11-30
 generated: true
 ---
 
