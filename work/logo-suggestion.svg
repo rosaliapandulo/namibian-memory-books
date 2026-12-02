@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-label="Namibian Memory Books logo">
+  <rect width="680" height="260" fill="#FBF3E6"/>
+  <!-- sun rising over the book -->
+  <circle cx="130" cy="82" r="34" fill="#C2603A"/>
+  <!-- open book -->
+  <path d="M30 122 Q80 102 130 124 L130 206 Q80 186 30 204 Z" fill="#FFFFFF" stroke="#3B2A20" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M230 122 Q180 102 130 124 L130 206 Q180 186 230 204 Z" fill="#FFFFFF" stroke="#3B2A20" stroke-width="4" stroke-linejoin="round"/>
+  <!-- dunes on the pages -->
+  <path d="M34 170 Q72 146 130 174 L130 202 Q80 184 34 200 Z" fill="#E3A57A"/>
+  <path d="M226 170 Q190 140 130 174 L130 202 Q180 184 226 200 Z" fill="#C2603A"/>
+  <!-- spine -->
+  <line x1="130" y1="124" x2="130" y2="206" stroke="#3B2A20" stroke-width="4" stroke-linecap="round"/>
+  <!-- wordmark -->
+  <text x="270" y="130" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" fill="#3B2A20">Namibian</text>
+  <text x="272" y="172" font-family="Georgia, 'Times New Roman', serif" font-size="22" letter-spacing="9" fill="#C2603A">MEMORY BOOKS</text>
+  <line x1="272" y1="192" x2="560" y2="192" stroke="#E3A57A" stroke-width="2"/>
+</svg>
