@@ -306,3 +306,18 @@
   .home-sample-product dl { display: grid; gap: 0.6rem; }
   .home-sample-actions-links { display: grid; justify-items: start; gap: 0.25rem; }
 }
+
+/* The homepage has a real gutter for a turning leaf, not a card edge.
+   Narrow screens contain the motion at the section boundary, not at the book. */
+#sample-book .flipbook-reader-stage {
+  overflow: visible;
+  z-index: 1;
+}
+#sample-book .flipbook-reader-turn,
+#sample-book .flipbook-reader-tools {
+  position: relative;
+  z-index: 2;
+}
+@media (width < 80rem) {
+  #sample-book { overflow-x: clip; }
+}
