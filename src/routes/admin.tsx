@@ -13,6 +13,8 @@ import { OrdersPanel } from "@/components/admin/OrdersPanel";
 import { PriceSettingsPanel } from "@/components/admin/PriceSettingsPanel";
 
 // Overview, Launch and Diagnose do their data work only when opened, so first paint stays light.
+const AssetsPanel = lazy(() => import("@/components/admin/AssetsPanel"));
+const TemplatesPanel = lazy(() => import("@/components/admin/TemplatesPanel"));
 const OverviewPanel = lazy(() => import("@/components/admin/OverviewPanel"));
 const LaunchPanel = lazy(() => import("@/components/admin/LaunchPanel"));
 const DiagnosePanel = lazy(() => import("@/components/admin/DiagnosePanel"));
@@ -75,6 +77,10 @@ function AdminPage() {
             );
           case "orders":
             return <OrdersPanel orders={orders.data} loading={orders.isLoading} failed={!!orders.error} status={filter} onStatus={setFilter} />;
+          case "templates":
+            return <Suspense fallback={<SectionFallback />}><TemplatesPanel /></Suspense>;
+          case "assets":
+            return <Suspense fallback={<SectionFallback />}><AssetsPanel /></Suspense>;
           case "prices":
             return <PriceSettingsPanel />;
           case "coupons":

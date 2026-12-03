@@ -66,6 +66,28 @@ describe("full-screen studio, Simple mode", () => {
   });
 });
 
+it("offers ready-to-use photos and imports one without changing the design", async () => {
+  const fetchPhoto = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(new Blob(["image"], { type: "image/jpeg" })),
+  );
+  try {
+    const onAddPhotos = vi.fn<NonNullable<React.ComponentProps<typeof BookStudio>["onAddPhotos"]>>(() => ["sample-id"]);
+    const onChange = vi.fn();
+    mount({ onAddPhotos, onChange });
+    fireEvent.click(within(rail()).getByRole("button", { name: "Photos" }));
+    const samples = screen.getByRole("region", { name: "Sample photos" });
+    expect(within(samples).getAllByRole("button")).toHaveLength(9);
+    expect(onAddPhotos).not.toHaveBeenCalled();
+    fireEvent.click(within(samples).getByRole("button", { name: "Add sample photo: Sand dunes" }));
+    await vi.waitFor(() => expect(onAddPhotos).toHaveBeenCalledTimes(1));
+    expect(fetchPhoto).toHaveBeenCalledWith("/samples/dunes.jpg");
+    expect(onAddPhotos.mock.calls[0]?.[0][0]?.name).toBe("Sample - Sand dunes.jpg");
+    expect(onChange).not.toHaveBeenCalled();
+  } finally {
+    fetchPhoto.mockRestore();
+  }
+});
+
 describe("top bar", () => {
   it("has Back to shop, the book name, the save status, Preview and Add to cart", () => {
     mount({ saveStatus: "Saved on this device at 10:00." });

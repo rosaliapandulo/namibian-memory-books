@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Boxes, ClipboardList, LayoutDashboard, Lightbulb, ListChecks, Stethoscope, Tag } from "lucide-react";
+import { Boxes, ClipboardList, LayoutDashboard, Image, LibraryBig, Lightbulb, ListChecks, Stethoscope, Tag } from "lucide-react";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { unsavedGuard, useUnsaved } from "@/lib/admin/unsaved-guard";
 import { Pill, focusRing, outlineBtn, primaryBtn } from "./admin-ui";
@@ -7,6 +7,8 @@ import { Pill, focusRing, outlineBtn, primaryBtn } from "./admin-ui";
 export const SECTIONS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "orders", label: "Orders", icon: ClipboardList },
+  { id: "templates", label: "Templates", icon: LibraryBig },
+  { id: "assets", label: "Assets", icon: Image },
   { id: "prices", label: "Prices", icon: Tag },
   { id: "coupons", label: "Coupons and gift cards", icon: Boxes },
   { id: "launch", label: "Launch checklist", icon: ListChecks },
@@ -26,7 +28,7 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
   const [section, setSection] = useState<SectionId>(fromHash);
   const [visited, setVisited] = useState<Set<SectionId>>(() => new Set([fromHash()]));
   const [pending, setPending] = useState<SectionId | null>(null);
-  const pricesDirty = useUnsaved("prices");
+  const sectionDirty = useUnsaved(section);
 
   const show = useCallback((s: SectionId) => {
     setSection(s);
@@ -37,7 +39,7 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
   }, []);
 
   const go = useCallback((s: SectionId) => {
-    if (s !== section && section === "prices" && unsavedGuard.has("prices")) { setPending(s); return; }
+    if (s !== section && unsavedGuard.has(section)) { setPending(s); return; }
     show(s);
   }, [section, show]);
 
@@ -75,7 +77,7 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden />
                     {l}
-                    {id === "prices" && pricesDirty && <span className="rounded-[4px] border border-warning bg-warning/25 px-1.5 text-xs text-warning-foreground dark:text-warning">Unsaved</span>}
+                    {active && sectionDirty && <span className="rounded-[4px] border border-warning bg-warning/25 px-1.5 text-xs text-warning-foreground dark:text-warning">Unsaved</span>}
                   </a>
                 </li>
               );
@@ -86,10 +88,10 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
         <main id="admin-main" aria-label={label} className="min-w-0">
           {pending && (
             <div role="alertdialog" aria-labelledby="leave-title" className="mb-6 rounded-[4px] border border-warning bg-warning/15 p-4">
-              <p id="leave-title" className="font-medium">You have price changes that are not saved.</p>
-              <p className="mt-1 text-sm text-muted-foreground">They stay on the Prices page while you look elsewhere, but reloading the page would lose them.</p>
+              <p id="leave-title" className="font-medium">You have unsaved changes.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Your changes stay here while you visit another section. Reloading the page discards them.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" className={primaryBtn} onClick={() => setPending(null)}>Stay on Prices</button>
+                <button type="button" className={primaryBtn} onClick={() => setPending(null)}>Keep editing</button>
                 <button type="button" className={outlineBtn} onClick={() => show(pending)}>Continue anyway</button>
               </div>
             </div>

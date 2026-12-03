@@ -31,8 +31,10 @@ import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as ApiBookAssetsRouteImport } from './routes/api/book-assets'
 import { Route as ApiOrderProofsRouteImport } from './routes/api/order-proofs'
 import { Route as ApiSuggestionsRouteImport } from './routes/api/suggestions'
+import { Route as ApiTemplatesRouteImport } from './routes/api/templates'
 import { Route as OccasionsIndexRouteImport } from './routes/occasions.index'
 import { Route as OccasionsSlugRouteImport } from './routes/occasions.$slug'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
@@ -157,6 +159,11 @@ const TrackRoute = TrackRouteImport.update({
   path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBookAssetsRoute = ApiBookAssetsRouteImport.update({
+  id: '/api/book-assets',
+  path: '/api/book-assets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrderProofsRoute = ApiOrderProofsRouteImport.update({
   id: '/api/order-proofs',
   path: '/api/order-proofs',
@@ -165,6 +172,11 @@ const ApiOrderProofsRoute = ApiOrderProofsRouteImport.update({
 const ApiSuggestionsRoute = ApiSuggestionsRouteImport.update({
   id: '/api/suggestions',
   path: '/api/suggestions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTemplatesRoute = ApiTemplatesRouteImport.update({
+  id: '/api/templates',
+  path: '/api/templates',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OccasionsIndexRoute = OccasionsIndexRouteImport.update({
@@ -258,8 +270,10 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
   '/track': typeof TrackRoute
+  '/api/book-assets': typeof ApiBookAssetsRoute
   '/api/order-proofs': typeof ApiOrderProofsRouteWithChildren
   '/api/suggestions': typeof ApiSuggestionsRoute
+  '/api/templates': typeof ApiTemplatesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/occasions/': typeof OccasionsIndexRoute
@@ -297,8 +311,10 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
   '/track': typeof TrackRoute
+  '/api/book-assets': typeof ApiBookAssetsRoute
   '/api/order-proofs': typeof ApiOrderProofsRouteWithChildren
   '/api/suggestions': typeof ApiSuggestionsRoute
+  '/api/templates': typeof ApiTemplatesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/occasions': typeof OccasionsIndexRoute
@@ -337,8 +353,10 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/themes': typeof ThemesRoute
   '/track': typeof TrackRoute
+  '/api/book-assets': typeof ApiBookAssetsRoute
   '/api/order-proofs': typeof ApiOrderProofsRouteWithChildren
   '/api/suggestions': typeof ApiSuggestionsRoute
+  '/api/templates': typeof ApiTemplatesRoute
   '/occasions/$slug': typeof OccasionsSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/occasions/': typeof OccasionsIndexRoute
@@ -378,8 +396,10 @@ export interface FileRouteTypes {
     | '/terms'
     | '/themes'
     | '/track'
+    | '/api/book-assets'
     | '/api/order-proofs'
     | '/api/suggestions'
+    | '/api/templates'
     | '/occasions/$slug'
     | '/product/$slug'
     | '/occasions/'
@@ -417,8 +437,10 @@ export interface FileRouteTypes {
     | '/terms'
     | '/themes'
     | '/track'
+    | '/api/book-assets'
     | '/api/order-proofs'
     | '/api/suggestions'
+    | '/api/templates'
     | '/occasions/$slug'
     | '/product/$slug'
     | '/occasions'
@@ -456,8 +478,10 @@ export interface FileRouteTypes {
     | '/terms'
     | '/themes'
     | '/track'
+    | '/api/book-assets'
     | '/api/order-proofs'
     | '/api/suggestions'
+    | '/api/templates'
     | '/occasions/$slug'
     | '/product/$slug'
     | '/occasions/'
@@ -496,8 +520,10 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ThemesRoute: typeof ThemesRoute
   TrackRoute: typeof TrackRoute
+  ApiBookAssetsRoute: typeof ApiBookAssetsRoute
   ApiOrderProofsRoute: typeof ApiOrderProofsRouteWithChildren
   ApiSuggestionsRoute: typeof ApiSuggestionsRoute
+  ApiTemplatesRoute: typeof ApiTemplatesRoute
   OccasionsSlugRoute: typeof OccasionsSlugRoute
   ProductSlugRoute: typeof ProductSlugRoute
   OccasionsIndexRoute: typeof OccasionsIndexRoute
@@ -666,6 +692,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/book-assets': {
+      id: '/api/book-assets'
+      path: '/api/book-assets'
+      fullPath: '/api/book-assets'
+      preLoaderRoute: typeof ApiBookAssetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/order-proofs': {
       id: '/api/order-proofs'
       path: '/api/order-proofs'
@@ -678,6 +711,13 @@ declare module '@tanstack/react-router' {
       path: '/api/suggestions'
       fullPath: '/api/suggestions'
       preLoaderRoute: typeof ApiSuggestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/templates': {
+      id: '/api/templates'
+      path: '/api/templates'
+      fullPath: '/api/templates'
+      preLoaderRoute: typeof ApiTemplatesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/occasions/': {
@@ -834,8 +874,10 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ThemesRoute: ThemesRoute,
   TrackRoute: TrackRoute,
+  ApiBookAssetsRoute: ApiBookAssetsRoute,
   ApiOrderProofsRoute: ApiOrderProofsRouteWithChildren,
   ApiSuggestionsRoute: ApiSuggestionsRoute,
+  ApiTemplatesRoute: ApiTemplatesRoute,
   OccasionsSlugRoute: OccasionsSlugRoute,
   ProductSlugRoute: ProductSlugRoute,
   OccasionsIndexRoute: OccasionsIndexRoute,

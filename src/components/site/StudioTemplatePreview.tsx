@@ -23,15 +23,58 @@ const leadFor = (template: DesignTemplate): SamplePhoto | undefined => template.
 /** The six pictures a template's cover and pages use (s1 is the cover). A cover art choice leads with its own picture. */
 export const samplePhotoKeys = (template: DesignTemplate): SamplePhoto[] => samplePhotosFor(template.id, FALLBACK_BY_SAMPLE[template.sample], leadFor(template));
 
-export const sampleImages = (template: DesignTemplate, quality: SampleQuality = "preview"): Record<string, RenderImage> => {
-  if (template.interior) {
-    const images = templateImages(template.interior);
-    return quality === "full" ? images : Object.fromEntries(Object.entries(images).map(([id, img]) => [id, { ...img, url: previewUrlFor(img.url) }]));
+const GENERATED_PREVIEWS: Readonly<Record<string, string>> = {
+  wedding: "wedding",
+  birthday: "birthday",
+  "adult-birthday-friends": "friends",
+  graduation: "graduation",
+  "graduation-cap-toss": "graduation",
+  family: "family",
+  "hero-album": "family",
+  "older-couple": "anniversary",
+  travel: "friends",
+  memorial: "keepsakes",
+  "prints-and-boxes": "keepsakes",
+  calendars: "keepsakes",
+};
+
+const LICENSED_PREVIEWS: Readonly<Record<string, SamplePhoto>> = {
+  baby: "baby-foot",
+  "toddler-first-steps": "baby-feet-held",
+  "red-dune-crest-sunrise": "dunes",
+};
+
+function previewImage(image: RenderImage, quality: SampleQuality): RenderImage {
+  // Only the rendered sample changes. Keep the stored image ID and template source.
+  const key = image.url.split("/").pop()?.replace(/\.(jpe?g|webp)$/i, "") ?? "";
+  const generated = GENERATED_PREVIEWS[key];
+  if (generated) {
+    return {
+      ...image,
+      url: `/samples/themes/${generated}${quality === "preview" ? "-640" : ""}.webp`,
+      width: quality === "preview" ? 640 : 1536,
+      height: quality === "preview" ? 427 : 1024,
+    };
   }
-  return Object.fromEntries(samplePhotoKeys(template).map((key, n) => {
-    const [width, height] = quality === "full" ? SAMPLE_PHOTOS[key] : thumbSize(key);
-    return [`s${n + 1}`, { id: `s${n + 1}`, url: quality === "full" ? photoUrl(key) : thumbUrl(key), width, height } as RenderImage];
-  }));
+  const licensed = LICENSED_PREVIEWS[key];
+  if (licensed) {
+    const [width, height] = quality === "full" ? SAMPLE_PHOTOS[licensed] : thumbSize(licensed);
+    return { ...image, url: quality === "full" ? photoUrl(licensed) : thumbUrl(licensed), width, height };
+  }
+  if (quality === "full") return image;
+  const url = previewUrlFor(image.url);
+  const [width, height] = key in SAMPLE_PHOTOS ? thumbSize(key as SamplePhoto) : [image.width, image.height];
+  return { ...image, url, width, height };
+}
+
+export const sampleImages = (template: DesignTemplate, quality: SampleQuality = "preview"): Record<string, RenderImage> => {
+  const images = template.interior
+    ? Object.values(templateImages(template.interior))
+    : samplePhotoKeys(template).map((key, n): RenderImage => {
+      const [width, height] = SAMPLE_PHOTOS[key];
+      return { id: `s${n + 1}`, url: photoUrl(key), width, height };
+    });
+  return Object.fromEntries(images.map((image) => [image.id, previewImage(image, quality)]));
 };
 
 export const sampleCover = (template: DesignTemplate, back = false): StudioCover => {

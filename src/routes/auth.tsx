@@ -2,10 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { safeRedirect, useAuth } from "@/lib/auth";
@@ -51,12 +51,19 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState<string | null>(null);
   const [forgot, setForgot] = useState(false);
+  const [signInError, setSignInError] = useState("");
+  const [mode, setMode] = useState(search.mode ?? "signin");
 
   // Once a session exists (password, Google, or email link), go where the user was heading.
   useEffect(() => {
     if (!ready || !user) return;
-    const stored = sessionStorage.getItem(POST_AUTH_KEY);
-    sessionStorage.removeItem(POST_AUTH_KEY);
+    let stored: string | null = null;
+    try {
+      stored = sessionStorage.getItem(POST_AUTH_KEY);
+      sessionStorage.removeItem(POST_AUTH_KEY);
+    } catch {
+      // Use the route's return link if storage is unavailable.
+    }
     navigate({ to: safeRedirect(search.redirect ?? stored), replace: true });
   }, [ready, user, search.redirect, navigate]);
 
@@ -75,13 +82,23 @@ function AuthPage() {
   const signIn = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    setSignInError("");
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: String(f.get("email")),
-      password: String(f.get("password")),
-    });
-    setBusy(false);
-    if (error) toast.error(error.message);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: String(f.get("email")).trim(),
+        password: String(f.get("password")),
+      });
+      if (error) {
+        setSignInError(error.code === "invalid_credentials"
+          ? "That email and password do not match. Check them or reset your password."
+          : error.message);
+      }
+    } catch {
+      setSignInError("We couldn’t sign you in. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const signUp = async (e: FormEvent<HTMLFormElement>) => {
@@ -116,8 +133,9 @@ function AuthPage() {
   };
 
   return (
-    <div className="container-page flex min-h-[80vh] items-center justify-center py-12">
-      <div className="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-soft sm:p-8">
+    <div className="container-page flex min-h-[70vh] items-start justify-center py-10 sm:py-16">
+      <div className="w-full max-w-[30rem] rounded-sm border border-border bg-card p-6 sm:p-10">
+        <div className="mb-7"><Logo markClassName="h-14" /></div>
         {checkEmail ? (
           <div className="text-center">
             <h1 className="text-4xl">Check your email</h1>
@@ -135,9 +153,9 @@ function AuthPage() {
             <p className="text-sm text-muted-foreground">We'll email you a link to choose a new password.</p>
             <div className="space-y-2">
               <Label htmlFor="reset-email">Email</Label>
-              <Input id="reset-email" name="email" type="email" autoComplete="email" required />
+              <Input id="reset-email" name="email" type="email" autoComplete="email" required className="min-h-12" />
             </div>
-            <Button type="submit" className="w-full" disabled={busy}>
+            <Button type="submit" className="min-h-11 w-full bg-foreground text-background hover:bg-foreground/85" disabled={busy}>
               {busy && <Loader2 className="animate-spin" />} Send reset link
             </Button>
             <Button type="button" variant="link" className="w-full" onClick={() => setForgot(false)}>
@@ -146,72 +164,72 @@ function AuthPage() {
           </form>
         ) : (
           <>
-            <h1 className="text-center text-4xl">Welcome</h1>
-            <p className="mt-2 text-center text-sm text-muted-foreground">
-              Sign in to save your designs and order your books.
+            <h1 className="text-5xl">{mode === "signup" ? "Create an account" : "Sign in"}</h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              {mode === "signup" ? "Create an account to save books you can return to." : "Sign in to find your saved books and follow your orders."}
             </p>
+            {mode === "signin" ? (
+                <form onSubmit={signIn} className="mt-6 space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="si-email">Email</Label>
+                    <Input id="si-email" name="email" type="email" autoComplete="email" required className="min-h-12" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3">
+                      <Label htmlFor="si-password">Password</Label>
+                      <button type="button" onClick={() => setForgot(true)} className="min-h-11 text-sm underline underline-offset-4">
+                        Forgot your password?
+                      </button>
+                    </div>
+                    <Input id="si-password" name="password" type="password" autoComplete="current-password" aria-describedby={signInError ? "signin-error" : undefined} className="min-h-12" required />
+                  </div>
+                  <Button type="submit" className="min-h-11 w-full bg-foreground text-background hover:bg-foreground/85" disabled={busy}>
+                    {busy && <Loader2 className="animate-spin" />} Sign in
+                  </Button>
+                </form>
+            ) : (
+                <form onSubmit={signUp} className="mt-6 space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="su-name">Full name</Label>
+                    <Input id="su-name" name="name" autoComplete="name" required className="min-h-12" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="su-email">Email</Label>
+                    <Input id="su-email" name="email" type="email" autoComplete="email" required className="min-h-12" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="su-password">Password</Label>
+                    <Input id="su-password" name="password" type="password" autoComplete="new-password" minLength={8} required className="min-h-12" />
+                  </div>
+                  <Button type="submit" className="min-h-11 w-full bg-foreground text-background hover:bg-foreground/85" disabled={busy}>
+                    {busy && <Loader2 className="animate-spin" />} Create account
+                  </Button>
+                </form>
+            )}
+            {signInError && mode === "signin" && (
+              <p id="signin-error" role="alert" className="mt-4 rounded-sm border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">{signInError}</p>
+            )}
+            <div className="my-5 flex items-center gap-3 text-sm text-muted-foreground">
+              <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
+            </div>
             <button
               type="button"
               onClick={google}
               disabled={busy}
-              className="google-button mt-6 flex h-10 w-full items-center justify-center gap-2.5 rounded-md disabled:opacity-60"
+              className="google-button flex min-h-11 w-full items-center justify-center gap-2.5 rounded-[4px] disabled:opacity-60"
             >
               <GoogleLogo />
               Continue with Google
             </button>
-            <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-              <div className="h-px flex-1 bg-border" /> or with email <div className="h-px flex-1 bg-border" />
+            <div className="mt-5 space-y-2 border-t border-border pt-4 text-sm text-muted-foreground">
+              <p>{mode === "signin" ? "New here? " : "Already have an account? "}
+                <button type="button" className="min-h-11 text-foreground underline underline-offset-4" disabled={busy} onClick={() => {
+                  setSignInError("");
+                  setMode(mode === "signin" ? "signup" : "signin");
+                }}>{mode === "signin" ? "Create an account" : "Sign in"}</button>
+              </p>
+              <p>You can <Link to="/themes" search={{}} className="text-foreground underline underline-offset-4">start designing</Link> without an account.</p>
             </div>
-            <Tabs defaultValue={search.mode ?? "signin"}>
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="signin">Sign in</TabsTrigger>
-                <TabsTrigger value="signup">Create account</TabsTrigger>
-              </TabsList>
-              <TabsContent value="signin">
-                <form onSubmit={signIn} className="mt-4 space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="si-email">Email</Label>
-                    <Input id="si-email" name="email" type="email" autoComplete="email" required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="si-password">Password</Label>
-                    <Input id="si-password" name="password" type="password" autoComplete="current-password" required />
-                  </div>
-                  <Button type="submit" className="w-full" disabled={busy}>
-                    {busy && <Loader2 className="animate-spin" />} Sign in
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={() => setForgot(true)}
-                    className="w-full text-center text-sm text-muted-foreground hover:text-foreground"
-                  >
-                    Forgot your password?
-                  </button>
-                </form>
-              </TabsContent>
-              <TabsContent value="signup">
-                <form onSubmit={signUp} className="mt-4 space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="su-name">Full name</Label>
-                    <Input id="su-name" name="name" autoComplete="name" required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="su-email">Email</Label>
-                    <Input id="su-email" name="email" type="email" autoComplete="email" required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="su-password">Password</Label>
-                    <Input id="su-password" name="password" type="password" autoComplete="new-password" minLength={8} required />
-                  </div>
-                  <Button type="submit" className="w-full" disabled={busy}>
-                    {busy && <Loader2 className="animate-spin" />} Create account
-                  </Button>
-                </form>
-              </TabsContent>
-            </Tabs>
-            <p className="mt-6 text-center text-xs text-muted-foreground">
-              Your photos are private to your account. <Link to="/how-it-works" className="underline">Learn more</Link>
-            </p>
           </>
         )}
       </div>

@@ -689,6 +689,29 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
 .studio-rail-btn[data-rail-dragging="true"] { z-index: 5; cursor: grabbing; background: var(--secondary); color: var(--foreground); box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); transition: none; will-change: transform; user-select: none; }
 .studio-rail-btn[data-rail-dragging="true"] .rail-grip { opacity: 1; }
 
+.studio-thumbnail[data-rail-id] { position: relative; cursor: grab; }
+.studio-thumbnail[data-rail-id] .rail-grip {
+  top: 2px;
+  right: 2px;
+  bottom: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--card);
+  opacity: 1;
+}
+.studio-thumbnail[data-rail-dragging="true"] {
+  z-index: 5;
+  cursor: grabbing;
+  background: var(--card);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  transition: none;
+  user-select: none;
+}
+@media (pointer: coarse) {
+  .studio-thumbnail[data-rail-id] .rail-grip { width: 32px; height: 40px; }
+}
+
 /* Read-aloud narration (B3): the word being read. No animation, so reduced motion needs nothing special. */
 ::highlight(narration-word) {
   background-color: #f2c14e;
@@ -746,6 +769,124 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
 }
 @media (max-width: 1023px) {
   .studio-photo-rotate { top: 10px; }
+}
+
+/* Studio chrome follows the book workspace at each screen size. */
+.studio-editor-header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.5rem 1rem;
+}
+.studio-editor-mark { display: none; flex: none; }
+.dark .studio-editor-mark { filter: brightness(0) invert(1); }
+.studio-editor-identity { flex: 1 1 10rem; min-width: 0; }
+.studio-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.studio-editor-actions button { min-height: 44px; }
+[data-studio-shell] .studio-rail-btn { min-height: 44px; text-transform: none; font-size: 0.75rem; }
+[data-studio-shell] .studio-rail-btn[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+[data-studio-shell] .studio-rail-btn[aria-pressed="true"] .rail-grip { color: inherit; }
+.studio-canvas-tools { padding-block: 0.5rem; border-bottom: 1px solid var(--border); }
+.studio-section-tabs {
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+}
+.studio-section-tabs button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.studio-page-strip { background: var(--card); }
+@media (min-width: 640px) {
+  .studio-editor-mark { display: block; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  [data-studio-shell] .studio-properties {
+    inset-inline: max(1rem, calc((100% - 48rem) / 2));
+  }
+}
+@media (pointer: coarse) {
+  .studio-canvas-tools button { min-height: 44px; min-width: 44px; }
+}
+[data-studio-shell] .studio-progress { flex-shrink: 0; background: var(--muted); }
+[data-studio-shell] .studio-progress-track { background: var(--background); }
+@media (max-width: 639px) {
+  .studio-editor-header { padding-inline: 0.75rem; gap: 0.25rem 0.75rem; }
+  .studio-editor-actions { width: 100%; }
+  [data-studio-shell] .studio-progress { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+  [data-studio-shell] .studio-progress-track { flex: none; height: 4px; }
+}
+
+.studio-reading-status {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+}
+[data-studio-shell] .studio-reading-status .studio-progress { flex: 1; min-width: 0; border-bottom: 0; }
+.studio-print-check { padding-inline: 0.75rem; }
+.studio-print-check summary { white-space: nowrap; }
+.studio-print-check-menu {
+  position: absolute;
+  top: 100%;
+  right: 0.75rem;
+  width: min(29rem, calc(100vw - 1.5rem));
+  max-height: min(19rem, 45dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+}
+@media (max-width: 639px) {
+  .studio-reading-status { flex-wrap: wrap; }
+  [data-studio-shell] .studio-reading-status .studio-progress { flex-basis: 100%; }
+}
+@media (min-width: 1024px) {
+  .studio-canvas-viewport { container-type: size; }
+  .studio-canvas-viewport .studio-fit-cover { max-width: min(100%, 430px, calc(max(100px, 100cqh - 1.5rem) * var(--cover-k))); }
+  .studio-canvas-viewport .studio-fit-spread { max-width: min(100%, 860px, calc(max(100px, 100cqh - 1.5rem) * var(--book-k))); }
+}
+@media (min-width: 1024px) and (max-height: 690px) {
+  .studio-page-strip { padding-block: 0.4rem; }
+  .studio-page-strip .studio-thumbnail { width: 66px; padding: 0.35rem; gap: 0.25rem; }
+  .studio-spread-navigation { gap: 0.5rem; }
+}
+
+[data-studio-shell] #studio-canvas { background: var(--muted); }
+[data-studio-shell] .studio-page-strip { padding-block: 0.625rem; }
+[data-studio-shell] .studio-page-strip .studio-thumbnail { border-radius: 4px; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-studio-shell] .studio-workspace {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+  }
+  [data-studio-shell] .studio-rail {
+    flex-direction: column;
+    overflow-x: hidden;
+    border-right: 1px solid var(--border);
+    border-bottom: 0;
+  }
+  [data-studio-shell] .studio-rail-btn {
+    flex: none;
+    min-width: 0;
+    padding-inline: 0.25rem;
+  }
+  [data-studio-shell] .studio-rail-btn span { white-space: normal; }
+  [data-studio-shell] .studio-properties {
+    inset-inline-start: max(6.75rem, calc((100% - 48rem) / 2));
+  }
+}
+@media (max-width: 767px) {
+  [data-studio-shell] .studio-rail { scroll-padding-inline: 0.5rem; }
+  [data-studio-shell] .studio-section-tabs button { min-height: 44px; }
 }
 
 /* Progress line above the editor: a thin bar and a plain sentence. It never animates. */

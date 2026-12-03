@@ -7,8 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EditorSkeleton, PanelSkeleton } from "@/components/book/EditorSkeleton";
 import { createPanelLoader } from "@/lib/book/editor-panels";
-import { applyLook, getDesignTemplate, lookWouldOverwrite, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
-import { getBookTheme, getThemeTemplates } from "@/lib/book/themes";
+import { catalogTemplate, catalogTemplates } from "@/lib/book/template-catalog";
+import { useTemplateCatalog } from "@/lib/book/template-catalog-client";
+import { applyLook, lookWouldOverwrite, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
+import { getBookTheme } from "@/lib/book/themes";
 import { migrateStudio, padStudioPages, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
 import { isBookKind, isTrimId, bookLimits, PAGE_COUNTS } from "@/lib/book/trims";
 import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
@@ -58,6 +60,7 @@ export const Route = createFileRoute("/create")({
 
 function CreateBookPage() {
   const search = Route.useSearch();
+  const { catalog, ready: templatesReady } = useTemplateCatalog(!!search.template);
   const navigate = useNavigate();
   /** ?shell=classic keeps the older editor layout; it is carried through the clean-up navigations below. */
   const keepShell = search.shell === "classic" ? { shell: "classic" as const } : {};
@@ -127,13 +130,13 @@ function CreateBookPage() {
 
   // Wait for the browser draft before applying a linked cover: never overwrite customer work silently.
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || !templatesReady) return;
     const theme = getBookTheme(search.occasion);
-    const template = getDesignTemplate(search.template);
+    const template = catalogTemplate(search.template, catalog);
     const key = `${search.occasion ?? ""}:${search.template ?? ""}:${search.blank ? "blank" : ""}`;
     if (handledSelection.current === key) return;
     handledSelection.current = key;
-    if (!theme || !template || !getThemeTemplates(theme).some((t) => t.id === template.id)) {
+    if (!theme || !template || !catalogTemplates(catalog, theme).some((t) => t.id === template.id)) {
       if (search.blank) {
         // The theme picker already asked before replacing a draft in progress.
         // A blank book starts with the minimum page count, all empty, like a fresh printed book.
@@ -164,7 +167,7 @@ function CreateBookPage() {
     void navigate({ to: "/create", search: keepShell, replace: true });
     // Apply the incoming selection once, after draft restoration.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, search.occasion, search.template, search.blank]);
+  }, [loaded, templatesReady, catalog, search.occasion, search.template, search.blank]);
 
   const persist = async (manual: boolean) => {
     if (!manual && loadFailed.current) return;

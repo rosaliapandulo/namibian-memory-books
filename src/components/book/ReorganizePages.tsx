@@ -53,13 +53,13 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="Reorganize pages">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4">
-        <h2 className="font-sans text-base font-medium">Reorganize pages</h2>
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-card px-4 py-2">
+        <h2 className="font-display text-2xl leading-tight">Reorganize pages</h2>
         <span className="text-xs text-muted-foreground">{pages.length} pages</span>
-        <p className="ml-4 hidden text-xs text-muted-foreground md:block">
+        <p role="status" className="order-last basis-full text-sm text-muted-foreground md:order-none md:basis-auto">
           {picked === null ? "Tap a page to pick it up, then tap where it should go." : `Page ${picked + 1} picked up. Tap "Move here" on another page, or tap it again to cancel.`}
         </p>
-        <Button className="ml-auto" onClick={onClose}><X />Done</Button>
+        <Button className="ml-auto min-h-11" onClick={onClose}><X />Done</Button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto bg-studio-canvas p-4 md:p-8">
         <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">

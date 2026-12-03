@@ -10,11 +10,13 @@ import { PAGE_COUNTS, trimById, trimDimensions, trimsForKind } from "@/lib/book/
 import { TrimPicker } from "@/components/book/TrimPicker";
 import { usePriceSettings } from "@/lib/pricing/price-store";
 import { bookPriceLabel } from "@/lib/pricing/price-display";
+import { BookCoverArtwork, OCCASION_COVERS } from "@/components/site/BookCoverArtwork";
+import { getOccasion } from "@/lib/occasions";
 import { ProductCard } from "@/components/site/ShopBits";
 import { STUDIO_ORDER_SIZES } from "@/lib/book/cloud-save";
 import { cn } from "@/lib/utils";
 import { SuggestButton } from "@/components/site/SuggestButton";
-import { BTN_FLAT, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
+import { BTN_FLAT, BTN_INK, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: ({ params }) => {
@@ -37,6 +39,8 @@ export const Route = createFileRoute("/product/$slug")({
 
 function ProductPage() {
   const { product } = Route.useLoaderData();
+  const occasion = product.occasion ? getOccasion(product.occasion) : undefined;
+  const coverArtwork = occasion ? OCCASION_COVERS[occasion.id] : { title: product.name, tone: "linen" as const };
   const kind = product.kind ?? "photo";
   const kindSizes: SizeId[] = trimsForKind(kind).map((t) => t.id);
   const navigate = useNavigate();
@@ -84,32 +88,45 @@ function ProductPage() {
 
   return (
     <>
-      <div className={`${PAGE_WIDTH} grid gap-8 py-6 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-12`}>
+      <div className={`${PAGE_WIDTH} grid gap-8 py-8 md:grid-cols-[1.05fr_1fr] md:gap-16 md:py-14`}>
         <div>
-          <div className="overflow-hidden rounded-[4px] bg-muted">
-            <img src={product.images[image]!.src} srcSet={product.images[image]!.srcSet} sizes="(min-width: 768px) 55vw, 100vw" alt={product.name} style={{ objectPosition: product.images[image]!.position }} className="aspect-square w-full object-cover" />
-          </div>
-          <div className="mt-3 grid grid-cols-4 gap-3">
-            {product.images.map((img, i) => (
-              <button
-                key={img.src + i}
-                onClick={() => setImage(i)}
-                aria-label={`Show image ${i + 1}`}
-                className={cn("overflow-hidden rounded-[4px] border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", i === image ? "border-foreground" : "border-transparent opacity-70 hover:opacity-100")}
-              >
-                <img src={img.src} alt="" style={{ objectPosition: img.position }} className="aspect-square w-full object-cover" />
-              </button>
-            ))}
-          </div>
+          <figure className="grid aspect-[6/5] place-items-center rounded-[4px] bg-muted">
+            <BookCoverArtwork {...coverArtwork} className="w-[57%]" />
+            <figcaption className="sr-only">Sample cover design for {product.name}</figcaption>
+          </figure>
+          <details className="mt-4 border-b border-border pb-3">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm underline underline-offset-4">
+              View product illustrations
+            </summary>
+            <p className="mb-3 text-sm text-muted-foreground">These illustrations include generated images.</p>
+            <div className="overflow-hidden rounded-[4px] bg-muted">
+              <img src={product.images[image]!.src} srcSet={product.images[image]!.srcSet} sizes="(min-width: 768px) 55vw, 100vw" alt={product.name} loading="lazy" decoding="async" style={{ objectPosition: product.images[image]!.position }} className="aspect-square w-full object-cover" />
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-3">
+              {product.images.map((img, i) => (
+                <button
+                  key={img.src + i}
+                  onClick={() => setImage(i)}
+                  aria-label={`Show image ${i + 1}`}
+                  className={cn("overflow-hidden rounded-[4px] border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", i === image ? "border-foreground" : "border-transparent opacity-70 hover:opacity-100")}
+                >
+                  <img src={img.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: img.position }} className="aspect-square w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
 
-        <div className="md:sticky md:top-24 md:self-start">
+        <div className="md:self-start">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
             <Link to="/" className="inline-flex min-h-11 items-center hover:text-foreground">Home</Link><span aria-hidden="true">/</span><Link to="/shop" className="inline-flex min-h-11 items-center hover:text-foreground">Photo books</Link>
           </nav>
-          <h1 className="text-4xl leading-[1.1] tracking-tight md:text-5xl">{product.name}</h1>
-          <div className="my-5 h-px w-12 bg-foreground" />
-          <p className="text-muted-foreground">{product.short}</p>
+          {occasion && <p className="mt-2 text-xs uppercase tracking-[0.14em] text-muted-foreground">{occasion.name}</p>}
+          <h1 className="mt-3 text-5xl leading-[0.98] tracking-tight md:text-6xl">{product.name}</h1>
+          <p className="mt-5 max-w-lg text-muted-foreground">{product.short}</p>
+          <Link to="/" hash="sample-book" className="mt-3 inline-flex min-h-11 items-center underline underline-offset-4">
+            Flip through a sample
+          </Link>
 
           <div className="mt-6 border-b border-border pb-5">
             <p className="text-xs font-semibold uppercase tracking-wider">
@@ -175,11 +192,12 @@ function ProductPage() {
               <span className="w-8 text-center text-sm tabular-nums" aria-live="polite">{qty}</span>
               <Button variant="ghost" size="icon-sm" className="h-11 w-11" aria-label="More copies" disabled={qty >= MAX_QUANTITY} onClick={() => setQty(qty + 1)}><Plus /></Button>
             </div>
-            <Button size="lg" className={`flex-1 ${BTN_FLAT}`} disabled={!ready} onClick={start}>
-              Start creating
+            <Button size="lg" className={`flex-1 ${BTN_FLAT} ${BTN_INK}`} disabled={!ready} onClick={start}>
+              Start this book
             </Button>
           </div>
 
+          <p className="mt-3 text-sm text-muted-foreground">Starting a book makes a draft. You can review it before placing an order.</p>
           <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
             <li className="rounded-[4px] border border-border p-3"><Truck className="mx-auto mb-1 size-4" />Nationwide delivery</li>
             <li className="rounded-[4px] border border-border p-3"><ShieldCheck className="mx-auto mb-1 size-4" />Checked before print</li>
@@ -195,31 +213,29 @@ function ProductPage() {
                 </ul>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="specs">
-              <AccordionTrigger className="text-xs font-semibold uppercase tracking-wider">Specifications</AccordionTrigger>
-              <AccordionContent>
-                <dl className="divide-y divide-border text-sm">
-                  {product.specs.map((s) => (
-                    <div key={s.label} className="flex justify-between gap-4 py-2">
-                      <dt className="text-muted-foreground">{s.label}</dt>
-                      <dd className="text-right">{s.value}</dd>
-                    </div>
-                  ))}
-                  <div className="flex justify-between gap-4 py-2">
-                    <dt className="text-muted-foreground">Sizes</dt>
-                    <dd className="text-right">{shownTrims.map((t) => trimDimensions(t)).join(", ")}</dd>
-                  </div>
-                </dl>
-              </AccordionContent>
-            </AccordionItem>
           </Accordion>
+          <section className="mt-8" aria-labelledby="product-specs">
+            <h2 id="product-specs" className="mb-3 text-3xl">What you will receive</h2>
+            <dl className="divide-y divide-border text-sm">
+              {product.specs.map((s) => (
+                <div key={s.label} className="flex justify-between gap-4 py-2">
+                  <dt className="text-muted-foreground">{s.label}</dt>
+                  <dd className="text-right">{s.value}</dd>
+                </div>
+              ))}
+              <div className="flex justify-between gap-4 py-2">
+                <dt className="text-muted-foreground">Sizes</dt>
+                <dd className="text-right">{shownTrims.map((t) => trimDimensions(t)).join(", ")}</dd>
+              </div>
+            </dl>
+          </section>
         </div>
       </div>
 
       <section className={`${PAGE_WIDTH} border-t border-border ${SECTION_RHYTHM}`}>
         <h2 className="mb-6 text-3xl md:text-4xl">Related products</h2>
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-          {related.map((p) => <ProductCard key={p.slug} product={p} />)}
+          {related.map((p) => <ProductCard key={p.slug} product={p} showImage={false} />)}
         </div>
       </section>
     </>
