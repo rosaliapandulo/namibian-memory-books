@@ -18,7 +18,7 @@ describe("Home", () => {
     render(<Home />);
     const h1s = screen.getAllByRole("heading", { level: 1 });
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]!.textContent).toBe("Your photographs, beautifully bound.");
+    expect(h1s[0]!.textContent).toBe("Your photos, beautifully bound.");
     expect(h1s[0]!.className).toContain("font-display");
     expect(h1s[0]!.className).not.toMatch(/uppercase|italic/);
   });
@@ -34,7 +34,7 @@ describe("Home", () => {
   it("offers one button and one text link in the hero, with the eyebrow", () => {
     render(<Home />);
     const hero = document.querySelector("[data-hero]") as HTMLElement;
-    expect(within(hero).getByText("Printed in Namibia")).toBeTruthy();
+    expect(within(hero).getByText("Personalised photo books")).toBeTruthy();
     const buttons = within(hero).getAllByRole("link");
     expect(buttons).toHaveLength(2);
     expect(within(hero).getByRole("link", { name: "Create a book" }).getAttribute("href")).toBe("/themes");
@@ -65,15 +65,14 @@ describe("Home", () => {
     expect(container.innerHTML).not.toMatch(/opacity-0/);
   });
 
-  it("shows the steps as plain numbers over hairlines, with no icons", () => {
+  it("shows the process as a numbered list with descriptive step headings", () => {
     render(<Home />);
-    const steps = document.querySelectorAll("[data-step]");
+    const process = screen.getByRole("region", { name: "How it works" });
+    const steps = within(within(process).getByRole("list")).getAllByRole("listitem");
     expect(steps.length).toBeGreaterThanOrEqual(3);
     expect(steps.length).toBeLessThanOrEqual(4);
     steps.forEach((s, i) => {
-      expect(s.className).toContain("border-t");
-      expect(s.className).not.toMatch(/shadow|rounded/);
-      expect(s.querySelector("svg")).toBeNull();
+      expect(within(s).getByRole("heading", { level: 3 })).toBeTruthy();
       expect(s.textContent).toContain(String(i + 1).padStart(2, "0"));
     });
   });

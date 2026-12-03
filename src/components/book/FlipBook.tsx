@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { ChevronLeft, ChevronRight, List, BookOpen, Volume2, VolumeX, ZoomIn, ZoomOut, Play, Pause } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, Volume2, VolumeX, ZoomIn, ZoomOut, Play, Pause, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StudioCoverView, StudioPageView } from "./StudioBook";
@@ -11,42 +12,15 @@ import { loadPageFlip, type PageFlipApi } from "@/lib/book/page-flip-loader";
 import type { StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
-import { createPageTurnPlayer } from "@/lib/book/page-sound";
+import { createPaperFoley } from "./paper-foley";
+import "./flipbook-reader.css";
 import { useBookFlow } from "./useBookFlow";
 import { PageShape } from "./page-shape";
 import { trimAspect } from "@/lib/book/trims";
 import { ReadToMe, type ReadToMeHandle } from "./ReadToMe";
 import { hasNarration } from "@/lib/narration/data";
 
-const SOUND_KEY = "nmb-flip-sound";
-
-const playRecordedTurn = createPageTurnPlayer("/sounds/page-turn.mp3");
-
-/** A page-turn sound (and a short buzz on phones). Silent until the visitor turns sound on. Uses the recorded clip and falls back to a synthesised paper sound if the browser blocks it. */
-function whoosh(hard: boolean, ctxRef: { current: AudioContext | null }) {
-  try { navigator.vibrate?.(hard ? 18 : 9); } catch { /* no haptics on this device */ }
-  void playRecordedTurn(hard).then((played) => { if (!played) synthesisedWhoosh(hard, ctxRef); });
-}
-
-function synthesisedWhoosh(hard: boolean, ctxRef: { current: AudioContext | null }) {
-  try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ac = (ctxRef.current ??= new Ctx());
-    const length = Math.floor(ac.sampleRate * (hard ? 0.34 : 0.26));
-    const buffer = ac.createBuffer(1, length, ac.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-    const source = ac.createBufferSource(), filter = ac.createBiquadFilter(), gain = ac.createGain();
-    source.buffer = buffer;
-    filter.type = hard ? "lowpass" : "bandpass";
-    filter.frequency.setValueAtTime(hard ? 700 : 1400, ac.currentTime);
-    filter.frequency.linearRampToValueAtTime(hard ? 300 : 3600, ac.currentTime + 0.25);
-    gain.gain.setValueAtTime(0.0001, ac.currentTime);
-    gain.gain.exponentialRampToValueAtTime(hard ? 0.35 : 0.16, ac.currentTime + 0.05);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.3);
-    source.connect(filter); filter.connect(gain); gain.connect(ac.destination); source.start();
-  } catch { /* audio blocked: stay silent */ }
-}
+const MANUAL_TURN_WINDOW_MS = 1500;
 
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -73,6 +47,8 @@ type Props = {
   autoStart?: boolean;
   label?: string;
   className?: string;
+  /** Optional footer owned by the sample dialog. Other readers retain their inline controls. */
+  controlsContainer?: HTMLElement | null;
   /** Sheet the book opens on (0 is the front cover). */
   initialPosition?: number;
   /** Told whenever the visitor turns to a new place: the first visible sheet and the sheet count. */
@@ -86,13 +62,19 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump }: Props) {
+export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const bedRef = useRef<HTMLDivElement>(null);
+  const pageListRef = useRef<HTMLOListElement>(null);
+  const toolsSummaryRef = useRef<HTMLElement>(null);
+  const zoomOpenerRef = useRef<HTMLElement | null>(null);
   const aspect = trimAspect(design.sizeId);
   const pf = useRef<PageFlipApi | null>(null);
   const drawRef = useRef<((centre: number) => void) | null>(null);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
-  const audio = useRef<AudioContext | null>(null);
+  const audio = useRef<ReturnType<typeof createPaperFoley> | null>(null);
+  const manualTurnUntil = useRef(0);
+  const pointerOnBook = useRef<number | null>(null);
   const soundRef = useRef(false);
   const readRef = useRef<ReadToMeHandle>(null);
   const tour = useRef<{ on: boolean; step: number; timer: ReturnType<typeof setTimeout> | null }>({ on: false, step: 0, timer: null });
@@ -115,13 +97,26 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   changedRef.current = onPositionChange;
 
   useEffect(() => {
-    try { const on = localStorage.getItem(SOUND_KEY) === "1"; setSound(on); soundRef.current = on; } catch { /* storage blocked */ }
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== pointerOnBook.current) return;
+      pointerOnBook.current = null;
+      manualTurnUntil.current = event.type === "pointerup" ? performance.now() + MANUAL_TURN_WINDOW_MS : 0;
+    };
+    window.addEventListener("pointerup", release, true);
+    window.addEventListener("pointercancel", release, true);
+    return () => {
+      window.removeEventListener("pointerup", release, true);
+      window.removeEventListener("pointercancel", release, true);
+      audio.current?.dispose();
+    };
   }, []);
+
   const toggleSound = () => {
-    const next = !sound;
-    setSound(next); soundRef.current = next;
-    try { localStorage.setItem(SOUND_KEY, next ? "1" : "0"); } catch { /* storage blocked */ }
-    if (next) whoosh(false, audio);
+    const enabled = !soundRef.current;
+    soundRef.current = enabled;
+    setSound(enabled);
+    if (enabled) (audio.current ??= createPaperFoley()).enable();
+    else audio.current?.mute();
   };
 
   const stopTour = useCallback(() => {
@@ -152,6 +147,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
       const elements = sheetList.map((sheet) => {
         const el = document.createElement("div");
         el.className = "flip-page";
+        el.dataset.materialSheet = sheet.kind;
         if (sheet.kind === "front" || sheet.kind === "back") el.setAttribute("data-density", "hard");
         const root = createRoot(el);
         roots.push(root);
@@ -165,17 +161,56 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
       const reduced = prefersReducedMotion();
       const api = new PageFlip(wrap, {
         width: Math.round(400 * aspect), height: 400, size: "stretch", minWidth: Math.round(180 * aspect), maxWidth: Math.round(700 * aspect), minHeight: 180, maxHeight: 700,
-        showCover: true, maxShadowOpacity: 0.55, drawShadow: true, flippingTime: reduced ? 250 : 900, usePortrait: true,
+        showCover: true, maxShadowOpacity: 0.20, drawShadow: true, flippingTime: reduced ? 160 : 620, usePortrait: true,
         startZIndex: 0, autoSize: true, mobileScrollSupport: false, swipeDistance: 24, clickEventForward: true, showPageCorners: true,
       });
       api.loadFromHTML(elements);
-      api.on("flip", (e) => { drawNear(Number(e.data)); setPosition(Number(e.data)); setOrientation(api.getOrientation()); changedRef.current?.(Number(e.data), elements.length); });
-      api.on("changeOrientation", () => setOrientation(api.getOrientation()));
-      api.on("changeState", (e) => { if (e.data === "flipping" && soundRef.current) whoosh(false, audio); });
+      const measuredApi = api as PageFlipApi & { getBoundsRect?: () => { left: number; top: number; pageWidth: number; height: number } };
+      const syncBookBed = () => {
+        const rect = measuredApi.getBoundsRect?.();
+        const bed = bedRef.current;
+        if (!bed || !rect || !(rect.pageWidth > 0 && rect.height > 0)) return;
+        bed.style.setProperty("--paper-left", rect.left + "px");
+        bed.style.setProperty("--paper-top", rect.top + "px");
+        bed.style.setProperty("--paper-width", rect.pageWidth + "px");
+        bed.style.setProperty("--paper-height", rect.height + "px");
+      };
+      api.on("update", syncBookBed);
+      api.on("changeState", (event) => {
+        if (bedRef.current) bedRef.current.dataset.turning = String(event.data !== "read");
+      });
+      // The engine also emits "flip" for initialization, resizing and programmatic jumps.
+      // Compare the previous spread and consume one fresh manual intent for a committed turn.
+      let previous = api.getCurrentPageIndex();
+      api.on("flip", (e) => {
+        const nextPosition = Number(e.data);
+        if (nextPosition !== previous) {
+          const manual = manualTurnUntil.current > performance.now() && !tour.current.on;
+          manualTurnUntil.current = 0;
+          if (manual && soundRef.current) {
+            const hardcover = design.binding !== "softcover" &&
+              (previous === 0 || nextPosition === 0 || previous === elements.length - 1 || nextPosition === elements.length - 1);
+            audio.current?.turn(hardcover, nextPosition < previous);
+          }
+        }
+        previous = nextPosition;
+        drawNear(nextPosition);
+        setPosition(nextPosition);
+        setOrientation(api.getOrientation());
+        syncBookBed();
+        changedRef.current?.(nextPosition, elements.length);
+      });
+      api.on("changeOrientation", () => {
+        manualTurnUntil.current = 0;
+        setOrientation(api.getOrientation());
+        syncBookBed();
+      });
       pf.current = api;
       if (startRef.current > 0) { try { api.turnToPage(Math.min(startRef.current, elements.length - 1)); } catch { /* stay on the cover */ } }
       setPosition(api.getCurrentPageIndex());
       setOrientation(api.getOrientation());
+      syncBookBed();
+      if (bedRef.current) bedRef.current.dataset.turning = "false";
       setState("ready");
     }).catch(() => { if (!cancelled) setState("failed"); });
     return () => {
@@ -198,6 +233,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
     const target = jump.to < 0 ? total - 1 : Math.min(jump.to, total - 1);
     if (visibleSheetIndexes(api.getCurrentPageIndex(), total, api.getOrientation()).includes(target)) return;
     stopTour();
+    manualTurnUntil.current = 0;
     drawRef.current?.(target);
     api.flip(target);
   }, [jump, state, total, stopTour]);
@@ -223,14 +259,31 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
     return () => { io.disconnect(); document.removeEventListener("visibilitychange", onHide); if (t.timer) clearTimeout(t.timer); t.on = false; };
   }, [autoplay, autoStart, state, stopTour]);
 
-  const next = () => { stopTour(); pf.current?.flipNext(); };
-  const prev = () => { stopTour(); pf.current?.flipPrev(); };
-  const goTo = (i: number) => { stopTour(); drawRef.current?.(i); setListOn(false); window.setTimeout(() => { try { pf.current?.update(); pf.current?.turnToPage(i); setPosition(i); } catch { /* engine resizing */ } }, 60); };
-  const showList = (on: boolean) => { stopTour(); setListOn(on); if (!on) window.setTimeout(() => { try { pf.current?.update(); } catch { /* engine resizing */ } }, 60); };
+  const step = (forward: boolean) => {
+    const api = pf.current;
+    if (!api || state !== "ready" || listOn) return;
+    const current = api.getCurrentPageIndex();
+    if (forward ? current >= total - 1 : current <= 0) return;
+    stopTour();
+    manualTurnUntil.current = performance.now() + MANUAL_TURN_WINDOW_MS;
+    if (soundRef.current) audio.current?.enable();
+    if (forward) api.flipNext();
+    else api.flipPrev();
+  };
+  const next = () => step(true);
+  const prev = () => step(false);
+  const goTo = (i: number) => { toolsSummaryRef.current?.focus(); stopTour(); manualTurnUntil.current = 0; drawRef.current?.(i); setListOn(false); window.setTimeout(() => { try { pf.current?.update(); pf.current?.turnToPage(i); setPosition(i); } catch { /* engine resizing */ } }, 60); };
+  const showList = (on: boolean) => { if (!on) toolsSummaryRef.current?.focus(); stopTour(); manualTurnUntil.current = 0; setListOn(on); if (!on) window.setTimeout(() => { try { pf.current?.update(); } catch { /* engine resizing */ } }, 60); };
+  useEffect(() => {
+    if (!listOn) return;
+    const list = pageListRef.current;
+    (list?.querySelector<HTMLButtonElement>("[aria-current='page']") ?? list?.querySelector("button"))?.focus();
+  }, [listOn]);
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.target instanceof HTMLElement && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
     // Space reads the page aloud when the book has recordings (a focused button keeps its own Space).
     if (e.key === " " && hasNarration(design.narration) && !(e.target instanceof HTMLElement && /^(button|a|summary)$/i.test(e.target.tagName))) { e.preventDefault(); readRef.current?.toggle(); return; }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented || e.repeat) return;
     if (e.key === "ArrowRight") { e.preventDefault(); next(); } else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
   };
 
@@ -238,7 +291,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   const pinch = useRef<{ d: number; s: number } | null>(null);
   const dist = (t: React.TouchList) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
   /* Double-click or double-tap the book to zoom in; double-tap again inside the zoom to come back out. */
-  const openZoom = () => { if (state !== "ready" || listOn) return; stopTour(); setZoom(2); setZoomOpen(true); };
+  const openZoom = () => { if (state !== "ready" || listOn) return; zoomOpenerRef.current = toolsSummaryRef.current; stopTour(); setZoom(2); setZoomOpen(true); };
   const onBookTouchEnd = (e: React.TouchEvent) => {
     const t = e.changedTouches[0]; if (!t) return;
     const before = lastTap.current, now = Date.now();
@@ -247,52 +300,93 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   };
   const labelText = flipLabel(position, total, orientation);
   const inView = visibleSheetIndexes(position, total, orientation);
+  const progress = state === "ready" && total > 1 ? (inView[inView.length - 1] ?? position) / (total - 1) : 0;
   const readIds = inView.flatMap((i) => { const sh = sheets[i]; return sh?.kind === "page" && design.pages[sh.index] ? [design.pages[sh.index]!.id] : []; });
   const shift = state === "ready" && orientation === "landscape" ? (position <= 0 ? "-25%" : position >= total - 1 ? "25%" : "0") : "0";
+
+  const readingPosition = (
+    <div className="flipbook-reader-place" aria-label="Reading position">
+      <span className="flipbook-reader-location" role="status" aria-live="polite">{state === "ready" ? labelText : "Opening book"}</span>
+      <span className="flipbook-reader-track" aria-hidden="true"><span style={{ width: (progress * 100) + "%" }} /></span>
+    </div>
+  );
+  const readingTools = (
+    <div className="flipbook-reader-tools">
+      <details className="flipbook-reader-disclosure">
+        <summary ref={toolsSummaryRef} className="flipbook-reader-summary">
+          <SlidersHorizontal aria-hidden="true" />
+          <span>Reading tools</span>
+          <ChevronDown aria-hidden="true" />
+        </summary>
+        <div className="flipbook-reader-options" role="group" aria-label="Reading tools">
+          <Button type="button" variant="ghost" className="h-11 rounded-lg" aria-pressed={listOn} onClick={() => showList(!listOn)}><List aria-hidden="true" />Page list</Button>
+          <Button type="button" variant="ghost" className="h-11 rounded-lg" disabled={state !== "ready" || listOn} onClick={(event) => { zoomOpenerRef.current = event.currentTarget; stopTour(); setZoom(1); setZoomOpen(true); }}><ZoomIn aria-hidden="true" />Zoom</Button>
+          <Button type="button" variant="ghost" className="h-11 rounded-lg aria-pressed:bg-primary/10" aria-pressed={sound} disabled={state !== "ready" || listOn} onClick={toggleSound}>{sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}Page-turn sound</Button>
+        </div>
+      </details>
+      {autoplay && !prefersReducedMotion() && (
+        <Button type="button" variant="outline" className="h-11 rounded-full" aria-pressed={tourOn} onClick={() => {
+          if (tourOn) { stopTour(); return; }
+          manualTurnUntil.current = 0;
+          const t = tour.current; t.on = true; t.step = 0; setTourOn(true); pf.current?.flip(0);
+          t.timer = setTimeout(function tick() {
+            const api = pf.current; if (!api || !t.on) return;
+            if (t.step < 6) { api.flipNext(); t.step++; t.timer = setTimeout(tick, 2300); }
+            else { t.timer = setTimeout(stopTour, 1500); }
+          }, 1400);
+        }}>{tourOn ? <Pause /> : <Play />}{tourOn ? "Pause tour" : "Play tour"}</Button>
+      )}
+      {hasNarration(design.narration) && state === "ready" && !listOn && <ReadToMe ref={readRef} design={design} pageIds={readIds} getRoot={() => hostRef.current} />}
+    </div>
+  );
 
   if (state === "failed") return <>{fallback ?? <p role="alert" className="text-sm text-muted-foreground">The page-turning preview could not load. Please reload the page.</p>}</>;
 
   return (
-    <div className={cn("flipbook", className)} role="region" aria-roledescription="book" aria-label={label} onKeyDown={onKeyDown}>
-      <div hidden={listOn} className="relative overflow-x-clip" onDoubleClick={openZoom} onTouchEnd={onBookTouchEnd}>
-        <div className="transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
-          <div ref={hostRef} className="h-[calc(100vw-2rem)] max-h-[560px] w-full sm:h-auto sm:aspect-[var(--spread-aspect)]" style={{ "--spread-aspect": String(2 * aspect) } as React.CSSProperties} aria-hidden={state !== "ready"} />
+    <div data-book-materials={design.binding} className={cn("flipbook", className)} role="region" aria-roledescription="book" aria-label={label} onKeyDown={onKeyDown}>
+      <div className="flipbook-reader-layout" data-list-view={listOn}>
+        <div hidden={listOn} className="flipbook-reader-stage relative overflow-x-clip" data-book-view={state !== "ready" ? "loading" : position <= 0 ? "front" : position >= total - 1 ? "back" : orientation === "landscape" ? "spread" : "single"} data-book-orientation={orientation} onDoubleClick={openZoom} onTouchEnd={onBookTouchEnd}>
+          <div ref={bedRef} className="flipbook-paper-bed relative transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
+            <div className="flipbook-paper-depth" aria-hidden="true" />
+            <div className="flipbook-paper-fold" aria-hidden="true" />
+            <div ref={hostRef} onPointerDownCapture={(event) => {
+              if (state !== "ready" || event.button !== 0 || !event.isPrimary) return;
+              stopTour();
+              manualTurnUntil.current = 0;
+              pointerOnBook.current = event.pointerId;
+              if (soundRef.current) audio.current?.enable();
+            }} className="h-[calc(100vw-2rem)] max-h-[560px] w-full sm:h-auto sm:aspect-[var(--spread-aspect)]" style={{ "--spread-aspect": String(2 * aspect) } as React.CSSProperties} aria-hidden={state !== "ready"} />
+          </div>
+          {state === "loading" && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Opening the book…</p>}
         </div>
-        {state === "loading" && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Opening the book…</p>}
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-3 left-1/2 h-5 -translate-x-1/2 rounded-[50%] bg-black/25 blur-md transition-[width] duration-500 motion-reduce:transition-none" style={{ width: shift === "0" ? "86%" : "44%" }} />
-      </div>
-      {listOn && (
-        <ol aria-label="Pages in this book" className="grid gap-1 rounded-md border border-border bg-card p-4 pl-10 text-sm">
-          {sheets.map((sheet, i) => (
-            <li key={i}><button type="button" className="min-h-11 text-left text-primary underline underline-offset-4" onClick={() => goTo(i)}>{describeSheet(design, sheet)}</button></li>
-          ))}
-        </ol>
-      )}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-label="Previous page" disabled={state !== "ready" || listOn || position <= 0} onClick={prev}><ChevronLeft /></Button>
-        <span className="min-w-[9ch] text-center text-sm tabular-nums text-muted-foreground" role="status" aria-live="polite">{labelText}</span>
-        <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-label="Next page" disabled={state !== "ready" || listOn || position >= total - 1} onClick={next}><ChevronRight /></Button>
-        <span className="flex-1" />
-        {autoplay && !prefersReducedMotion() && (
-          <Button type="button" variant="outline" className="h-11 rounded-full" aria-pressed={tourOn} onClick={() => {
-            if (tourOn) { stopTour(); return; }
-            const t = tour.current; t.on = true; t.step = 0; setTourOn(true); pf.current?.flip(0);
-            t.timer = setTimeout(function tick() {
-              const api = pf.current; if (!api || !t.on) return;
-              if (t.step < 6) { api.flipNext(); t.step++; t.timer = setTimeout(tick, 2300); }
-              else { t.timer = setTimeout(stopTour, 1500); }
-            }, 1400);
-          }}>{tourOn ? <Pause /> : <Play />}{tourOn ? "Pause tour" : "Play tour"}</Button>
+        {listOn && (
+          <ol ref={pageListRef} aria-label="Pages in this book" className="flipbook-reader-list grid gap-1 rounded-md border border-border bg-card p-4 pl-10 text-sm">
+            {sheets.map((sheet, i) => (
+              <li key={i}><button type="button" className="min-h-11 text-left text-primary underline underline-offset-4" aria-current={i === position ? "page" : undefined} onClick={() => goTo(i)}>{describeSheet(design, sheet)}</button></li>
+            ))}
+          </ol>
         )}
-        {hasNarration(design.narration) && state === "ready" && !listOn && <ReadToMe ref={readRef} design={design} pageIds={readIds} getRoot={() => hostRef.current} />}
-        <Button type="button" variant="outline" className="h-11 rounded-full" aria-pressed={listOn} onClick={() => showList(!listOn)}>{listOn ? <BookOpen /> : <List />}{listOn ? "Book view" : "List view"}</Button>
-        <Button type="button" variant="outline" className="h-11 rounded-full" disabled={state !== "ready" || listOn} onClick={() => { stopTour(); setZoom(1); setZoomOpen(true); }}><ZoomIn />Zoom</Button>
-        <Button type="button" variant="outline" size="icon" className="size-11 rounded-full" aria-pressed={sound} aria-label={sound ? "Turn page sound off" : "Turn page sound on"} onClick={toggleSound}>{sound ? <Volume2 /> : <VolumeX />}</Button>
+        {!listOn && (
+          <>
+            <Button type="button" variant="outline" size="icon" className="flipbook-reader-turn flipbook-reader-prev size-11 rounded-full" aria-label="Previous page" disabled={state !== "ready"} aria-disabled={position <= 0} onClick={prev}><ChevronLeft aria-hidden="true" /></Button>
+            {!controlsContainer && readingPosition}
+            <Button type="button" variant="outline" size="icon" className="flipbook-reader-turn flipbook-reader-next size-11 rounded-full" aria-label="Next page" disabled={state !== "ready"} aria-disabled={position >= total - 1} onClick={next}><ChevronRight aria-hidden="true" /></Button>
+          </>
+        )}
+        {!controlsContainer && readingTools}
       </div>
-      {autoplay && state === "ready" && !prefersReducedMotion() && <p className="mt-2 text-sm text-muted-foreground" role="status">{tourOn ? "Tour playing. Touch the book, press an arrow key or Pause tour to take over." : "Tour paused. Use the arrows, drag a page corner, or press Play tour."}</p>}
+      {controlsContainer && createPortal(<>{!listOn && readingPosition}{readingTools}</>, controlsContainer)}
+      {autoplay && state === "ready" && !prefersReducedMotion() && <p className="mt-2 text-center text-sm text-muted-foreground" role="status">{tourOn ? "Tour playing. Touch the book, press an arrow key or Pause tour to take over." : "Tour paused. Use the arrows, drag a page corner, or press Play tour."}</p>}
 
       <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
-        <DialogContent className="max-h-[92vh] max-w-[96vw] overflow-hidden p-4 sm:max-w-5xl">
+        <DialogContent className="max-h-[92vh] max-w-[96vw] overflow-hidden p-4 sm:max-w-5xl" onCloseAutoFocus={(event) => {
+          const opener = zoomOpenerRef.current;
+          const target = opener?.isConnected ? opener : toolsSummaryRef.current;
+          if (!target?.isConnected) return;
+          event.preventDefault();
+          target.focus();
+          zoomOpenerRef.current = null;
+        }}>
           <DialogHeader>
             <DialogTitle>{labelText}</DialogTitle>
             <DialogDescription>Drag to move. Double-tap, pinch or use the buttons to zoom.</DialogDescription>

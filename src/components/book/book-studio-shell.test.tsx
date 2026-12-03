@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { assetLibraryKey } from "@/lib/book/asset-library-client";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { BookStudio } from "./BookStudio";
 import { StudioShell } from "./StudioShell";
@@ -9,8 +11,14 @@ import { migrateStudio, newStudioPage } from "@/lib/book/studio";
 const blank = () => ({ ...migrateStudio({ title: "Dune walk", order: [], layouts: [] }), pages: [newStudioPage("full"), newStudioPage("full")] });
 const noop = () => undefined;
 
+function renderEditor(ui: React.ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } } });
+  client.setQueryData(assetLibraryKey, []);
+  return render(ui, { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
+}
+
 function mount(over: Partial<React.ComponentProps<typeof BookStudio>> = {}) {
-  return render(<BookStudio design={blank()} photos={[]} order={[]} saveStatus="" onChange={noop} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" {...over} />);
+  return renderEditor(<BookStudio design={blank()} photos={[]} order={[]} saveStatus="" onChange={noop} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" {...over} />);
 }
 const rail = () => screen.getByRole("navigation", { name: "Editor tools" });
 const railNames = () => within(rail()).getAllByRole("button").map((b) => b.textContent);
@@ -48,7 +56,7 @@ describe("full-screen studio, Simple mode", () => {
     mount();
     fireEvent.click(within(rail()).getByRole("button", { name: "More" }));
     fireEvent.click(within(rail()).getByRole("button", { name: "Product" }));
-    expect(screen.getByRole("heading", { name: "Your book" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Book settings" })).toBeInTheDocument();
     fireEvent.click(within(rail()).getByRole("button", { name: "More" }));
     expect(within(rail()).getByRole("button", { name: "Product" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -75,7 +83,9 @@ it("offers ready-to-use photos and imports one without changing the design", asy
     const onChange = vi.fn();
     mount({ onAddPhotos, onChange });
     fireEvent.click(within(rail()).getByRole("button", { name: "Photos" }));
-    const samples = screen.getByRole("region", { name: "Sample photos" });
+    const summary = screen.getByText("Sample photos", { selector: "summary" });
+    const samples = summary.closest("details")!;
+    fireEvent.click(summary);
     expect(within(samples).getAllByRole("button")).toHaveLength(9);
     expect(onAddPhotos).not.toHaveBeenCalled();
     fireEvent.click(within(samples).getByRole("button", { name: "Add sample photo: Sand dunes" }));
@@ -86,6 +96,34 @@ it("offers ready-to-use photos and imports one without changing the design", asy
   } finally {
     fetchPhoto.mockRestore();
   }
+});
+
+it("shows the front and back independently in Whole cover and can open the spine", () => {
+  const d = blank();
+  mount({ design: { ...d, front: { ...d.front, title: "Front test cover" }, back: { ...d.back, title: "Back test cover" } } });
+  fireEvent.click(screen.getByRole("button", { name: "Whole cover" }));
+  expect(within(screen.getByRole("button", { name: "Edit front cover" })).getByText("Front test cover")).toBeInTheDocument();
+  expect(within(screen.getByRole("button", { name: "Edit back cover" })).getByText("Back test cover")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Edit spine" }));
+  expect(screen.getByRole("heading", { name: "Spine" })).toBeInTheDocument();
+});
+
+it("jumps directly to a specific page and stays in sync with thumbnails and covers", () => {
+  const design = blank();
+  const onChange = vi.fn();
+  mount({ design, onChange });
+  const jump = screen.getByRole("combobox", { name: "Go to page" });
+  const thumbnails = screen.getByRole("navigation", { name: "Book page thumbnails" });
+  expect(jump).toHaveValue("front");
+  fireEvent.change(jump, { target: { value: `page:${design.pages[1].id}` } });
+  expect(within(thumbnails).getByRole("button", { name: "Select page 2" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(within(thumbnails).getByRole("button", { name: "Select page 1" }));
+  expect(jump).toHaveValue(`page:${design.pages[0].id}`);
+  fireEvent.change(jump, { target: { value: "back" } });
+  expect(within(thumbnails).getByRole("button", { name: "Select back cover" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.change(jump, { target: { value: "front" } });
+  expect(within(thumbnails).getByRole("button", { name: "Select front cover" })).toHaveAttribute("aria-pressed", "true");
+  expect(onChange).not.toHaveBeenCalled();
 });
 
 describe("top bar", () => {
@@ -115,6 +153,41 @@ describe("top bar", () => {
     const skip = screen.getByRole("link", { name: "Skip to the book" });
     expect(skip).toHaveAttribute("href", "#studio-canvas");
     expect(document.getElementById("studio-canvas")).not.toBeNull();
+  });
+});
+
+it("makes thumbnails optional while keeping the page jump available", () => {
+  mount();
+  const hide = screen.getByRole("button", { name: "Hide page thumbnails" });
+  expect(hide).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(hide);
+  expect(screen.queryByRole("navigation", { name: "Book page thumbnails" })).toBeNull();
+  expect(screen.getByRole("combobox", { name: "Go to page" })).toBeInTheDocument();
+  const show = screen.getByRole("button", { name: "Show page thumbnails" });
+  expect(show).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(show);
+  expect(screen.getByRole("navigation", { name: "Book page thumbnails" })).toBeInTheDocument();
+});
+
+describe("first spread invitation", () => {
+  it("takes the user from a ready cover to the first spread and opens its photo picker without editing", async () => {
+    const d = blank();
+    const onChange = vi.fn();
+    mount({ design: { ...d, front: { ...d.front, imageId: "cover-photo" } }, onChange });
+    fireEvent.click(screen.getByRole("button", { name: "Edit first spread" }));
+    expect(screen.getByRole("combobox", { name: "Go to page" })).toHaveValue(`page:${d.pages[0].id}`);
+    fireEvent.click(screen.getByRole("button", { name: "Add a photo to the first spread" }));
+    expect(await screen.findByRole("dialog", { name: "Add photo" })).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("does not add another prompt once a first-spread frame already contains a photo", () => {
+    const d = blank();
+    const pages = [newStudioPage("full", ["first-photo"]), d.pages[1]!];
+    mount({ design: { ...d, pages, front: { ...d.front, imageId: "cover-photo" } } });
+    expect(screen.queryByRole("button", { name: "Edit first spread" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    expect(screen.queryByRole("button", { name: "Add a photo to the first spread" })).toBeNull();
   });
 });
 
@@ -185,7 +258,7 @@ describe("Clip art tool on the cover, adding several pieces", () => {
       const [d, setD] = useState(blank());
       return <BookStudio design={d} photos={[]} order={[]} saveStatus="" onChange={(n: any) => { latest = n; setD(n); }} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" />;
     }
-    render(<Harness />);
+    renderEditor(<Harness />);
     fireEvent.click(within(rail()).getByRole("button", { name: "More" }));
     fireEvent.click(within(rail()).getByRole("button", { name: "Clip art" }));
     await screen.findByLabelText("Search clip art", {}, { timeout: 15000 });
@@ -200,11 +273,12 @@ describe("Clip art tool on the cover, adding several pieces", () => {
 });
 
 describe("Photos panel with no photos", () => {
-  it("says why Autofill and Re-arrange are off", () => {
+  it("asks for photos before offering arrangement controls", () => {
     mount();
     fireEvent.click(within(rail()).getByRole("button", { name: "Photos" }));
-    expect(screen.getByRole("button", { name: "Autofill" })).toBeDisabled();
-    expect(screen.getAllByText(/Add photos first/i).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Autofill" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Arrangement options")).not.toBeInTheDocument();
+    expect(screen.getByText(/Upload photos from this device/i)).toBeInTheDocument();
   });
 });
 
@@ -216,7 +290,7 @@ describe("Keyboard shortcuts", () => {
       const [d, setD] = useState(blank());
       return <><input aria-label="scratch" /><BookStudio design={d} photos={[]} order={[]} saveStatus="" onChange={(n: any) => { latest = n; setD(n); }} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" /></>;
     }
-    render(<Harness />);
+    renderEditor(<Harness />);
     fireEvent.click(within(rail()).getByRole("button", { name: "More" }));
     fireEvent.click(within(rail()).getByRole("button", { name: "Clip art" }));
     await screen.findByLabelText("Search clip art", {}, { timeout: 15000 });

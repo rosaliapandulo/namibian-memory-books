@@ -1,0 +1,18 @@
+/* Keep these tokens on editor tabs only so they cannot tint the book renderer. */
+@media screen and (forced-colors: none) {
+  :root:not([data-contrast="high"]) [data-tab-palette] :is(.studio-ribbon .studio-rail-btn[data-rail-id], .studio-section-tabs button):not(:disabled):not([data-rail-dragging="true"]) {
+    background-color: var(--editor-tab-tint);
+    color: var(--editor-tab-ink);
+  }
+  :root:not([data-contrast="high"]) [data-tab-palette] :is(.studio-ribbon .studio-rail-btn[data-rail-id], .studio-section-tabs button):not(:disabled):not([data-rail-dragging="true"]):hover {
+    background-color: color-mix(in srgb, var(--editor-tab-tint) 84%, var(--editor-tab-accent));
+  }
+  :root:not([data-contrast="high"]) [data-tab-palette] :is(.studio-ribbon .studio-rail-btn[data-rail-id], .studio-section-tabs button):not(:disabled):not([data-rail-dragging="true"])[aria-pressed="true"] {
+    background-color: var(--editor-tab-accent);
+    color: var(--editor-tab-on-accent);
+  }
+  :root:not([data-contrast="high"]) [data-tab-palette] :is(.studio-ribbon .studio-rail-btn[data-rail-id], .studio-section-tabs button):not(:disabled):not([data-rail-dragging="true"]):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}

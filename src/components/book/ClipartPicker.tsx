@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Check, ChevronDown, Search } from "lucide-react";
+import "./clipart-picker.css";
 import { NamibiaClipart } from "./NamibiaClipart";
 import { CLIPART_CATEGORIES, clipartCategoryForTheme, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
@@ -53,22 +55,61 @@ export function ClipartPicker({ current, onPick, themeId }: { current?: string |
     watcher.observe(node);
     return () => watcher.disconnect();
   }, [hasMore, visible, found.namibia.length]);
-  return <div className="space-y-3">
-    <input type="search" aria-label="Search clip art" placeholder="Search clip art" value={query} onChange={(e) => setQuery(e.target.value)}
-      className="touch-target h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground" />
+  return <div className="clipart-gallery">
+    <div className="clipart-gallery-intro">
+      <div>
+        <p className="clipart-gallery-kicker">The studio collection</p>
+        <h3 className="clipart-gallery-title">Clip Art Gallery</h3>
+        <p className="clipart-gallery-desc">Find a little detail for your story.</p>
+      </div>
+      <div className="clipart-gallery-collage" aria-hidden="true">
+        <span className="clipart-gallery-swatch"><NamibiaClipart id="wc-wed-bouquet" /></span>
+        <span className="clipart-gallery-swatch"><NamibiaClipart id="wc-trv-balloon" /></span>
+      </div>
+    </div>
+    <div className="clipart-gallery-search">
+      <Search aria-hidden="true" className="size-4 text-muted-foreground" />
+      <input type="search" aria-label="Search clip art" placeholder="Search clip art" value={query} onChange={(e) => setQuery(e.target.value)}
+        className="touch-target h-11 w-full rounded-sm border border-input bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground" />
+    </div>
     <QuickRow pinned={quick(pins)} recent={quick(recentsShown(recents, (id) => library.has(id)))} />
+    <details className="clipart-gallery-filters">
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-sm px-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-ring">
+        <span>Filters</span><span className="clipart-gallery-filter-caption">{searching ? "Every category" : categoryName} · {styleName}</span>
+        <ChevronDown aria-hidden="true" className="size-3.5 shrink-0" />
+      </summary>
     <CollapsibleSection id="clipart-categories" title="Categories" summary={`Showing: ${[searching ? "every category" : categoryName, artStyle !== "all" ? styleName : ""].filter(Boolean).join(", ")}`}><div role="group" aria-label="Clip art categories" className="flex flex-wrap gap-1.5">
       {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={!searching && category === c.id} onClick={() => { setQuery(""); setCategory(c.id); setArtStyle("all"); }}
-        className={cn("touch-target rounded-sm border px-3 py-1 text-xs", category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
+        className={cn("touch-target rounded-sm border px-3 py-1 text-xs", !searching && category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
     </div></CollapsibleSection>
     <CollapsibleSection id="clipart-styles" title="Art styles" summary={`Showing: ${styleName}`}><div role="group" aria-label="Clip art styles" className="flex flex-wrap gap-1.5">
       {CLIPART_STYLES.map((st) => <button key={st.id} type="button" aria-pressed={artStyle === st.id} onClick={() => { setArtStyle(st.id); if (st.id === "open") setCategory("all"); }}
         className={cn("touch-target rounded-md border px-2.5 py-1 text-xs", artStyle === st.id ? "border-foreground bg-secondary font-medium text-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{st.name}</button>)}
     </div></CollapsibleSection>
-    {!!found.namibia.length && <div className="grid grid-cols-2 gap-2">{found.namibia.slice(0, visible).map((c) => <div key={c.id} className="relative min-w-0"><PinStar name={`${c.name} clip art`} pressed={pins.includes(c.id)} onToggle={() => togglePinned(c.id)} /><button type="button" aria-label={`${c.name} clip art`} aria-pressed={current === c.id} title={c.name}
-      className={cn("flex w-full min-w-0 flex-col items-center gap-1 rounded-md border bg-card p-1.5 transition-colors hover:border-foreground/40", current === c.id ? "border-primary ring-2 ring-primary" : "border-border")} onClick={() => pick(c.id)}>
-      <span className="flex aspect-square w-full items-center justify-center rounded-sm border border-border/60 bg-muted text-foreground"><NamibiaClipart id={c.id} className="size-[76px]" /></span>
-      <span className="line-clamp-2 w-full whitespace-normal text-center text-xs leading-tight text-muted-foreground">{c.name}</span></button></div>)}</div>}
+    </details>
+    {!!found.namibia.length && <div className="clipart-gallery-summary">
+      <h3 className="clipart-gallery-heading">{searching ? "Search results" : category === "all" ? "Browse artwork" : categoryName}</h3>
+      <p className="clipart-gallery-count">{found.namibia.length} {found.namibia.length === 1 ? "piece" : "pieces"}</p>
+    </div>}
+    {!!found.namibia.length && <div className="clipart-tiles">{found.namibia.slice(0, visible).map((c) => {
+      const selected = current === c.id;
+      const style = clipartStyleOf(c.id);
+      const label = CLIPART_STYLES.find((st) => st.id === style)?.name;
+      return <div key={c.id} className="relative min-w-0">
+        <PinStar className="mr-1.5 mt-1.5" name={`${c.name} clip art`} pressed={pins.includes(c.id)} onToggle={() => togglePinned(c.id)} />
+        <button type="button" aria-label={`${c.name} clip art`} aria-pressed={selected} title={c.name} data-art-style={style}
+          className="clipart-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => pick(c.id)}>
+          <span className="clipart-tile-art">
+            <NamibiaClipart id={c.id} />
+            {selected && <span className="clipart-tile-check" aria-hidden="true"><Check /></span>}
+          </span>
+          <span className="clipart-tile-caption">
+            <span className="clipart-tile-name">{c.name}</span>
+            {label && <span className="clipart-tile-style">{label}</span>}
+          </span>
+        </button>
+      </div>;
+    })}</div>}
     {hasMore && <div ref={end} aria-hidden="true" className="h-8" />}
     {!!found.shapes.length && <div className="flex flex-wrap gap-2">{found.shapes.map((d) => <Button key={d} size="sm" variant={current === d ? "secondary" : "outline"} aria-pressed={current === d} onClick={() => onPick(d)} className="capitalize">{d}</Button>)}</div>}
     {searching && !empty && <p role="status" className="text-xs text-muted-foreground">Showing matches from every category. Tap a category to browse it.</p>}

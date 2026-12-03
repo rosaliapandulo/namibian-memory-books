@@ -8,6 +8,7 @@ import { SampleBook } from "@/components/site/SampleBook";
 import { DeliveryStrip } from "@/components/site/DeliveryStrip";
 import { BTN_INK, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 import { POPULAR_BOOKS } from "@/lib/shop";
+import "./home-book-hero.css";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -36,6 +37,7 @@ const FEATURED = FEATURED_OCCASIONS.map((id) => OCCASIONS.find((o) => o.id === i
 
 const OCCASION_PHOTOS: Record<string, string> = {
   wedding: "wedding-field",
+  birthday: "birthday",
   baby: "baby-feet-held",
   travel: "dune-hikers",
 };
@@ -48,37 +50,48 @@ const STEPS = [
 ];
 
 const SECTION_HEAD = "flex items-end justify-between gap-4";
-const SECTION_LINK = "inline-flex h-11 items-center gap-1 text-[15px] text-primary underline-offset-4 hover:underline";
+const SECTION_LINK = "home-section-link inline-flex min-h-11 shrink-0 items-center gap-1 text-[15px] text-primary underline underline-offset-4";
 
 function Home() {
   return (
     <>
-      <section data-hero className="border-b border-border bg-card">
-        <div className={`${PAGE_WIDTH} grid items-center gap-8 py-10 md:grid-cols-2 md:gap-16 md:py-[5.5rem]`}>
+      <section data-hero className="home-editorial-hero border-b border-border bg-card">
+        <div className={`${PAGE_WIDTH} home-editorial-grid`}>
           <div>
-            <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Printed in Namibia</p>
-            <h1 className="mt-4 max-w-xl text-balance font-display text-[clamp(2.85rem,6.2vw,5.25rem)] font-medium leading-[0.93] tracking-[-0.035em]">
-              Your photographs, beautifully bound.
+            <p className="home-editorial-label">Personalised photo books</p>
+            <h1 className="home-editorial-title mt-4 max-w-xl font-display font-medium">
+              Your photos, beautifully bound.
             </h1>
-            <p className="mt-6 max-w-sm text-base leading-relaxed text-muted-foreground">
-              Choose a cover, add your photos and turn through every page before you order.
+            <p className="home-editorial-intro mt-6 max-w-sm text-base leading-relaxed text-muted-foreground">
+              Design your photo book online. We print it in Namibia and deliver it anywhere in the country.
             </p>
-            <div className="mt-8 flex flex-col items-start gap-x-6 gap-y-2 sm:flex-row sm:items-center">
-              <Button asChild size="lg" className={BTN_INK}>
-                <Link to="/themes" search={{}}>Create a book</Link>
+            <div className="home-editorial-actions mt-8 flex flex-col items-start gap-x-6 gap-y-2 sm:flex-row sm:items-center">
+              <Button asChild size="lg" className={`${BTN_INK} home-editorial-primary`}>
+                <Link to="/themes" search={{}}>Create a book <ArrowRight aria-hidden="true" className="size-4" /></Link>
               </Button>
-              <a href="#sample-book" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              <a href="#sample-book" className="home-editorial-text-link inline-flex min-h-11 items-center underline underline-offset-4">
                 Flip through a sample
               </a>
             </div>
           </div>
           <figure className="w-full">
-            <div className="relative isolate aspect-[6/5] rounded-[4px] md:bg-muted">
-              <BookCoverArtwork title="Our travels" photo="/samples/thumb/dunes.webp" tone="ink" className="absolute left-[8%] top-[14%] w-[45%] -rotate-5" />
-              <BookCoverArtwork title="Our wedding" photo="/samples/thumb/wedding-field.webp" tone="linen" className="absolute bottom-[8%] right-[11%] w-[48%] rotate-2" />
+            <div className="home-book-stage" aria-hidden="true">
+              <span className="home-book-stage-label">The photo book</span>
+              <BookCoverArtwork title="Our wedding" photo="/samples/thumb/wedding-field.webp" tone="linen" className="home-book-support" />
+              <div className="home-book-spread">
+                <div className="home-book-leaf home-book-leaf-left">
+                  <img src="/samples/thumb/dunes.webp" alt="" width={640} height={426} decoding="async" fetchPriority="high" />
+                  <span className="home-book-folio">02</span>
+                </div>
+                <div className="home-book-leaf home-book-leaf-right">
+                  <div className="home-book-leaf-title">Our travels</div>
+                  <img src="/samples/thumb/dune-hikers.webp" alt="" width={640} height={426} decoding="async" />
+                  <span className="home-book-folio">03</span>
+                </div>
+              </div>
             </div>
-            <figcaption className="mt-3 text-center text-xs text-muted-foreground">
-              Sample cover designs with photographs by lineknipst and ISKRA Photography.
+            <figcaption className="home-book-credit mt-3 text-foreground">
+              Sample cover designs and an open spread, with photographs by lineknipst, Joshua Kettle and ISKRA Photography.
             </figcaption>
           </figure>
         </div>
@@ -90,7 +103,8 @@ function Home() {
       <section data-section className={SECTION_RHYTHM}>
         <div className={PAGE_WIDTH}>
           <div className={SECTION_HEAD}>
-            <h2 className="text-[1.75rem] leading-[1.2]">Shop by occasion</h2>
+            <div><p className="home-editorial-label">The collections</p>
+              <h2 className="home-editorial-heading">Shop by occasion</h2></div>
             <Link to="/occasions" className={SECTION_LINK}>
               All occasions <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -104,7 +118,7 @@ function Home() {
                 params={{ slug: o.id }}
                 className="group block rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
               >
-                <div className="aspect-[4/5] overflow-hidden rounded-[4px] bg-muted">
+                <div className="home-occasion-picture aspect-[4/5] overflow-hidden rounded-[4px] bg-muted">
                   {OCCASION_PHOTOS[o.id] ? (
                     <img src={`/samples/thumb/${OCCASION_PHOTOS[o.id]}.webp`} alt="" width={640} height={426} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   ) : (
@@ -120,27 +134,30 @@ function Home() {
         </div>
       </section>
 
+      <div className="home-editorial-sample"><SampleBook /></div>
+
       {/* Steps: plain numbers over hairlines */}
-      <section data-section className={SECTION_RHYTHM}>
+      <section data-section aria-labelledby="home-process-title" className={SECTION_RHYTHM}>
         <div className={PAGE_WIDTH}>
-          <h2 className="text-[1.75rem] leading-[1.2]">How it works</h2>
-          <ol className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <p className="home-editorial-label">From screen to shelf</p>
+          <h2 id="home-process-title" className="home-editorial-heading">How it works</h2>
+          <ol role="list" className="home-process-grid mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
-              <li key={step.title} data-step className="border-t border-foreground/30 pt-5">
-                <span aria-hidden="true" className="text-sm tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-3 font-display text-[22px] font-medium leading-[1.25]">{step.title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{step.text}</p>
+              <li key={step.title} data-step className="home-process-card">
+                <span aria-hidden="true" className="home-process-number">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-3 font-display text-[23px] font-medium leading-[1.2]">{step.title}</h3>
+                <p className="mt-2 text-base leading-relaxed text-muted-foreground">{step.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <SampleBook />
+
 
       <section data-section className={`${SECTION_RHYTHM} bg-ink text-ink-foreground`}>
         <div className={PAGE_WIDTH}>
-          <h2 className="text-[1.75rem] leading-tight">After you order</h2>
+          <h2 className="home-editorial-heading">After you order</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <p className="border-t border-current/30 pt-4">Pay by bank transfer</p>
             <p className="border-t border-current/30 pt-4">We confirm your payment</p>
@@ -154,32 +171,28 @@ function Home() {
       <section data-section className={SECTION_RHYTHM}>
         <div className={PAGE_WIDTH}>
           <div className={SECTION_HEAD}>
-            <h2 className="text-[1.75rem] leading-[1.2]">Popular books</h2>
+            <div><p className="home-editorial-label">Find your format</p>
+              <h2 id="home-popular-title" className="home-editorial-heading">Popular books</h2></div>
             <Link to="/shop" className={SECTION_LINK}>
-              Shop all <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Shop all books <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <details className="mt-4 border-t border-border">
-            <summary className="min-h-11 cursor-pointer py-3 underline-offset-4 hover:underline">
-              Browse featured books
-            </summary>
-            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
-              {POPULAR_BOOKS.map((p) => <ProductCard key={p.slug} product={p} showImage={false} />)}
-            </div>
-          </details>
+          <ul aria-labelledby="home-popular-title" role="list" className="home-popular-grid mt-6 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4 md:gap-x-6">
+            {POPULAR_BOOKS.map((p) => <li key={p.slug}><ProductCard product={p} /></li>)}
+          </ul>
         </div>
       </section>
 
       {/* Closing call */}
       <section data-section className={SECTION_RHYTHM}>
         <div className={PAGE_WIDTH}>
-          <div className="border-t border-border pt-12 md:flex md:items-end md:justify-between md:gap-8">
+          <div className="home-editorial-end md:flex md:items-end md:justify-between md:gap-8">
             <div className="max-w-xl">
-              <h2 className="text-[1.75rem] leading-[1.2]">Ready to make your book?</h2>
+              <h2 className="home-editorial-heading">Ready to make your book?</h2>
               <p className="mt-3 text-muted-foreground">Pick a theme, add your photos and see every page before you order.</p>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 md:mt-0">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className={BTN_INK}>
                 <Link to="/themes" search={{}}>Choose a theme</Link>
               </Button>
               <Link to="/pricing" className="inline-flex h-11 items-center text-[15px] underline-offset-4 hover:underline">See sizes and prices</Link>

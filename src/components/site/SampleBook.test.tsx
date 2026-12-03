@@ -1,11 +1,10 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 const seen = vi.hoisted(() => ({ props: null as Record<string, unknown> | null }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
-vi.mock("./LazyMount", () => ({ LazyMount: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("@/components/book/FlipBook", () => ({
   FlipBook: (p: Record<string, unknown>) => { seen.props = p; return <div data-testid="flip" />; },
 }));
@@ -18,5 +17,7 @@ describe("SampleBook", () => {
     await vi.waitFor(() => expect(seen.props).not.toBeNull());
     expect(seen.props!["autoplay"]).toBe(true);
     expect(seen.props!["autoStart"]).toBe(false);
+    expect(screen.getByRole("heading", { name: "See what your book will look like" })).toBeTruthy();
+    expect(screen.getByText(/Joshua Kettle, Bernd Dittrich and Chris Stenger/)).toBeTruthy();
   });
 });
