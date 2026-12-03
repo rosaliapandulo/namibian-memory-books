@@ -5,8 +5,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { loadLocalDraft, startNewDraft } from "@/lib/book/local-draft";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
-import { DESIGN_TEMPLATES, withCoverArt, type DesignTemplate } from "@/lib/book/design-templates";
-import { BOOK_THEMES, getBookTheme, getThemeTemplates, themeForTemplate } from "@/lib/book/themes";
+import { withCoverArt, type DesignTemplate } from "@/lib/book/design-templates";
+import { BOOK_THEMES, getBookTheme, themeForTemplate } from "@/lib/book/themes";
 import { sampleImages, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import { StudioPageView } from "@/components/book/StudioBook";
 import { LazyMount } from "@/components/site/LazyMount";
@@ -17,6 +17,8 @@ import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
 import { parseStoredChoice, resolveChoice } from "@/lib/order-choice";
 import { cn } from "@/lib/utils";
 import { BTN_FLAT, BTN_INK } from "@/components/site/layout";
+import { catalogTemplates } from "@/lib/book/template-catalog";
+import { useTemplateCatalog } from "@/lib/book/template-catalog-client";
 import { SuggestButton } from "@/components/site/SuggestButton";
 
 export const Route = createFileRoute("/themes")({
@@ -50,6 +52,7 @@ function SampleSpread({ template, flip }: { template: DesignTemplate; flip?: boo
 
 function ThemePicker() {
   const search = Route.useSearch();
+  const { catalog, ready: templatesReady } = useTemplateCatalog();
   const navigate = useNavigate();
   const [themeId, setThemeId] = useState<string>(getBookTheme(search.occasion)?.id ?? "all");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -75,10 +78,10 @@ function ThemePicker() {
   // A book in progress is put away in My books (never replaced) after asking, using an in-page dialog.
   const guard = (label: string, go: () => void) => (draft ? setPending({ label, go }) : go());
   const theme = getBookTheme(themeId);
-  const templates = (theme ? getThemeTemplates(theme) : DESIGN_TEMPLATES).map((t) => (art[t.id] && withCoverArt(t, art[t.id]!)) || t);
+  const templates = (templatesReady ? catalogTemplates(catalog, theme) : []).map((t) => (art[t.id] && withCoverArt(t, art[t.id]!)) || t);
 
   function choose(t: DesignTemplate) {
-    const owner = theme && theme.templateIds.includes(t.id) ? theme : themeForTemplate(t.id);
+    const owner = theme ?? getBookTheme(catalog[t.id]?.themeIds[0]) ?? themeForTemplate(t.id);
     if (!owner) return;
     guard(t.name, () => void navigate({ to: "/create", search: { occasion: owner.id, template: linkIdFor(t), fresh: true } }));
   }

@@ -50,3 +50,11 @@ CREATE TABLE IF NOT EXISTS coupon_redemptions (
   created_at  TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (code, order_ref)
 );
+
+-- Published template overrides and removals.
+CREATE TABLE IF NOT EXISTS template_catalog (id TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+-- Public editor artwork uploaded by administrators.
+CREATE TABLE IF NOT EXISTS book_assets (
+  id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, mime TEXT NOT NULL, data TEXT NOT NULL
+);

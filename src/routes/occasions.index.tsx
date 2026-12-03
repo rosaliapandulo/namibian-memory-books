@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { OCCASIONS } from "@/lib/occasions";
-import { CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
+import { BookCoverArtwork, OCCASION_COVERS } from "@/components/site/BookCoverArtwork";
+import { PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 
 export const Route = createFileRoute("/occasions/")({
   head: () => ({
@@ -29,29 +30,22 @@ function OccasionsPage() {
       <p className="mt-4 max-w-xl text-muted-foreground">
         Every occasion comes with cover designs. You can switch later.
       </p>
-      <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
         {OCCASIONS.map((o) => (
           <Link
             key={o.id}
             to="/occasions/$slug"
             params={{ slug: o.id }}
-            className={`${CARD} group overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
+            className="group block rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            <img
-              src={o.image.src}
-              srcSet={o.image.srcSet}
-              sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"
-              alt={`${o.name} photo book`}
-              width={o.image.width}
-              height={o.image.height}
-              loading="lazy"
-              className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            />
-            <div className="p-6">
+            <div className="grid aspect-[4/5] place-items-center rounded-[4px] bg-muted">
+              <BookCoverArtwork {...OCCASION_COVERS[o.id]} className="w-[58%]" />
+            </div>
+            <div className="pt-3">
               <h2 className="text-2xl md:text-3xl">{o.name}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{o.description}</p>
-              <span className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm text-primary-deep underline-offset-4 group-hover:underline">
-                Browse cover designs <ArrowRight className="h-4 w-4" />
+              <span className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm text-primary-deep underline-offset-4 group-hover:underline">
+                Browse cover designs <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
               </span>
             </div>
           </Link>

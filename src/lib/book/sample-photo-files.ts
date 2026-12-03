@@ -2,8 +2,8 @@
 export const SAMPLE_PHOTO_URLS = ["/samples/dunes.jpg", "/samples/deadvlei.jpg", "/samples/etosha-elephants.jpg", "/samples/dune-hikers.jpg"] as const;
 
 /** Fetches the sample pictures as files. A picture that fails is skipped; no network gives an empty list. */
-export async function loadSamplePhotos(fetcher: typeof fetch = (...a) => fetch(...a)): Promise<File[]> {
-  const files = await Promise.all(SAMPLE_PHOTO_URLS.map(async (url) => {
+export async function loadSamplePhotos(fetcher: typeof fetch = (...a) => fetch(...a), urls: readonly string[] = SAMPLE_PHOTO_URLS): Promise<File[]> {
+  const files = await Promise.all(urls.map(async (url) => {
     try {
       const res = await fetcher(url);
       if (!res.ok) return null;

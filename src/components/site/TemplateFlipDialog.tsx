@@ -14,7 +14,7 @@ export function TemplateFlipDialog({ template, onClose, onSelect }: { template: 
       <DialogContent className="max-h-[94vh] max-w-[96vw] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{template?.name}</DialogTitle>
-          <DialogDescription>Flip through a sample book in this design. The pictures are samples. Your own photos go in the same places.</DialogDescription>
+          <DialogDescription>Flip through a sample book in this design. The preview uses sample imagery, including generated illustrations. Your own photos go in the same places.</DialogDescription>
         </DialogHeader>
         {template && sample && (
           <Suspense fallback={<p role="status" className="py-20 text-center text-sm text-muted-foreground">Opening the book…</p>}>

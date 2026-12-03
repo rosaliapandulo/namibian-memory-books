@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { StudioCoverDisplay, StudioPageView } from "./StudioBook";
 import { sampleCover, sampleImages, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import type { DesignTemplate } from "@/lib/book/design-templates";
-import { BOOK_THEMES, getBookTheme, getThemeTemplates, themeForTemplate, type BookTheme } from "@/lib/book/themes";
+import { BOOK_THEMES, getBookTheme, themeForTemplate, type BookTheme } from "@/lib/book/themes";
 import { newStudioPage } from "@/lib/book/studio";
 import { LOOK_KITS } from "@/lib/book/look-kit";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,8 @@ import { PinStar } from "./PinStar";
 import { QuickRow, type QuickItem } from "./QuickRow";
 import { usePinsAndRecents } from "@/lib/prefs/personal-hooks";
 import { recentsShown } from "@/lib/prefs/personal";
+import { catalogTemplates } from "@/lib/book/template-catalog";
+import { useTemplateCatalog } from "@/lib/book/template-catalog-client";
 import { TaskOutline } from "./TaskOutline";
 
 function Spine({ t }: { t: DesignTemplate }) {
@@ -24,10 +26,11 @@ function Spine({ t }: { t: DesignTemplate }) {
 
 export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false, onUse, onLook, onBack, onThemeChange }: { currentId?: string | undefined; initialThemeId?: string | undefined; fixedOccasion?: boolean; onUse: (t: DesignTemplate) => void; /** Changes only the colours, fonts, paper and corner art (look-kit.ts). Given only inside the editor. */ onLook?: ((t: DesignTemplate) => void) | undefined; onBack: () => void; onThemeChange?: (id: string) => void }) {
   const [theme, setTheme] = useState<BookTheme | null>(() => getBookTheme(initialThemeId) ?? themeForTemplate(currentId) ?? null);
+  const { catalog, ready } = useTemplateCatalog();
   const [preview, setPreview] = useState<DesignTemplate | null>(null);
   const themePrefs = usePinsAndRecents("theme");
   const templatePrefs = usePinsAndRecents("template");
-  const allTemplates = useMemo(() => new Map(BOOK_THEMES.flatMap((t) => getThemeTemplates(t)).map((t) => [t.id, t] as const)), []);
+  const allTemplates = useMemo(() => new Map(catalogTemplates(catalog).map((t) => [t.id, t] as const)), [catalog]);
   // A recent is saved when a design is really used or a theme is really opened, never on hover.
   const use = (t: DesignTemplate) => { templatePrefs.addRecent(t.id); onUse(t); };
   const chooseTheme = (t: BookTheme) => { themePrefs.addRecent(t.id); setTheme(t); onThemeChange?.(t.id); window.scrollTo({ top: 0 }); };
@@ -38,13 +41,13 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
     <Button variant="ghost" size="sm" onClick={onBack}><ArrowLeft />Back</Button>
     <h1 className="mt-4 text-4xl sm:text-5xl">Choose a theme</h1>
     <p className="mt-3 max-w-xl text-sm text-muted-foreground">What is your book about? Each theme has its own collection of cover designs.</p>
-    <p role="note" className="mt-3 max-w-xl rounded-md border border-border bg-secondary/60 px-3 py-2 text-sm">Your photos, title and captions are kept. Back returns to the editor.</p>
+    <p role="note" className="mt-3 max-w-xl text-sm text-muted-foreground">Your photos, title and captions are kept. Back returns to the editor.</p>
     <div className="mt-6 max-w-xl"><QuickRow pinned={themeItems(themePrefs.pins)} recent={themeItems(recentsShown(themePrefs.recents, (id) => !!getBookTheme(id)))} /></div>
     <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {BOOK_THEMES.map((t) => <li key={t.id} className="relative">
         <PinStar name={`${t.name} theme`} pressed={themePrefs.pins.includes(t.id)} onToggle={() => themePrefs.togglePinned(t.id)} className="right-1 top-1" />
         <Button variant="ghost" onClick={() => chooseTheme(t)} className="group flex h-full w-full flex-col items-stretch gap-0 overflow-hidden whitespace-normal rounded-md border border-border bg-card p-0 text-left transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="pointer-events-none flex aspect-[4/3] w-full items-center justify-center bg-secondary/60 p-4">{getThemeTemplates(t)[0] && <span className="block w-1/2"><StudioTemplatePreview template={getThemeTemplates(t)[0]!} /></span>}</span>
+          <span className="pointer-events-none flex aspect-[4/3] w-full items-center justify-center bg-secondary/60 p-4">{catalogTemplates(catalog, t)[0] && <span className="block w-1/2"><StudioTemplatePreview template={catalogTemplates(catalog, t)[0]!} /></span>}</span>
           <span className="block p-3"><span className="block text-lg leading-tight">{t.name}</span><span className="mt-1 block text-xs text-muted-foreground">{t.description}</span></span>
         </Button>
       </li>)}
@@ -52,16 +55,16 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
     <div className="mt-6"><SuggestButton label="Missing a theme or style?" panel="Themes panel" kind="template" /></div>
   </section>;
 
-  const shown = getThemeTemplates(theme);
+  const shown = ready ? catalogTemplates(catalog, theme) : [];
   return <section className="container-page py-8 md:py-12">
     <Button variant="ghost" size="sm" onClick={() => fixedOccasion ? onBack() : setTheme(null)}><ArrowLeft />{fixedOccasion ? "All occasions" : "All themes"}</Button>
-    <p className="mt-4 text-[11px] uppercase text-primary">{theme.name}</p>
+    <p className="mt-4 text-sm text-muted-foreground">{theme.name}</p>
     <h1 className="mt-1 text-4xl sm:text-5xl">Choose a cover design</h1>
     <p className="mt-2 text-sm text-muted-foreground">Your photos, title and captions are kept. Page layouts switch to this design's style.</p>
     <TaskOutline id="apply-template" current={0} className="mt-3 max-w-xl" />
     <div className="mt-6 max-w-xl"><QuickRow pinned={templateItems(templatePrefs.pins)} recent={templateItems(recentsShown(templatePrefs.recents, (id) => allTemplates.has(id)))} /></div>
     <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {shown.map((t) => <li key={t.id} className={cn("relative flex flex-col overflow-hidden rounded-md border bg-card", currentId === t.id ? "border-primary shadow-soft ring-2 ring-primary/40" : "border-border")}>
+      {shown.map((t) => <li key={t.id} className={cn("relative flex flex-col overflow-hidden rounded-sm border bg-card", currentId === t.id ? "border-foreground ring-1 ring-foreground" : "border-border")}>
         <PinStar name={`${t.name} cover`} pressed={templatePrefs.pins.includes(t.id)} onToggle={() => templatePrefs.togglePinned(t.id)} className="right-2 top-2" />
         <Button variant="ghost" aria-label={`Select ${t.name} cover`} className="studio-canvas h-auto w-full rounded-none px-8 pb-2 pt-8" onClick={() => use(t)}><div className="w-full max-w-[240px]"><StudioTemplatePreview template={t} /></div></Button>
         <div className="flex flex-1 flex-col p-4">
@@ -77,7 +80,7 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
       </li>)}
     </ul>
     {preview && <div role="dialog" aria-modal="true" aria-label={`${preview.name} preview`} className="fixed inset-0 z-50 overflow-y-auto bg-background">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
         <div><h2 className="text-2xl">{preview.name}</h2><p className="text-xs text-muted-foreground">{preview.category} · sample photos shown</p></div>
         <Button variant="ghost" size="icon" aria-label="Close preview" onClick={() => setPreview(null)}><X /></Button>
       </div>

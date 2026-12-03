@@ -33,8 +33,8 @@ export function LayoutLibrary({ selectedId, pageNumber, onApply, sizeId }: { sel
   const quick = (ids: string[]): QuickItem[] => ids.flatMap((id) => { const l = LAYOUTS.find((x) => x.id === id); return l ? [{ id, label: `${l.name} layout`, onUse: () => apply(l.id), content: <div className="w-10"><LayoutThumbnail layout={l} /></div> }] : []; });
   const layouts = category ? LAYOUTS.filter(l => getLayoutCategories(l).includes(category)) : [];
   return <div className="space-y-4">
-    <div><p className="text-[10px] uppercase text-primary">Page {pageNumber} · {pageNumber % 2 ? "Left page" : "Right page"}</p><h2 className="mt-1 text-2xl">{category ?? "Layouts"}</h2></div>
-    <Hint id="layouts-swap">Pick a layout, then tap a photo to swap it.</Hint>
+    <div><p className="text-xs text-muted-foreground">Page {pageNumber} · {pageNumber % 2 ? "Left page" : "Right page"}</p><h2 className="mt-1 text-2xl">{category ?? "Layouts"}</h2></div>
+    <Hint id="layouts-swap">Choose a layout for this page. Select a photo afterward to adjust its placement.</Hint>
     <QuickRow pinned={quick(pins)} recent={quick(recentsShown(recents, (id) => LAYOUTS.some((l) => l.id === id)))} />
     {category && <Button variant="ghost" size="sm" onClick={() => setCategory(null)}><ArrowLeft />All categories</Button>}
     <div className="max-h-[540px] overflow-y-auto overscroll-contain p-1" aria-label="Layout library">
@@ -45,7 +45,7 @@ export function LayoutLibrary({ selectedId, pageNumber, onApply, sizeId }: { sel
       </Button></div>)}</div> : <div className="space-y-2">{LAYOUT_CATEGORIES.map(name => {
         const options = LAYOUTS.filter(l => getLayoutCategories(l).includes(name));
         const example = options[0];
-        return <Button key={name} variant="outline" className="h-auto w-full justify-start gap-3 p-2" onClick={() => setCategory(name)} aria-label={`Open ${name} layouts`}>
+        return <Button key={name} variant="outline" className="h-auto min-h-11 w-full justify-start gap-3 p-2" onClick={() => setCategory(name)} aria-label={`Open ${name} layouts`}>
           {example && <div className="w-12 shrink-0"><LayoutThumbnail layout={example} /></div>}
           <span className="min-w-0 flex-1 whitespace-normal text-left">{name}<span className="block text-[11px] text-muted-foreground">{options.length} layouts</span></span><ChevronRight className="shrink-0" />
         </Button>;
