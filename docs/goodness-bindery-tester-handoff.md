@@ -1,6 +1,6 @@
 # Goodness Bindery: independent acceptance check
 
-Use the local preview on the Windows development PC: http://127.0.0.1:8091/. Work on branch `redesign/goodness-bindery-homepage`. This handoff does not authorize publication, payments, changes to live data, or network uploads. Use a fresh browser profile and the photographs in `public/samples`, not a real customer's book.
+Use branch `test/goodness-bindery-integration`. For the storefront and local editor, use the [restricted design preview](goodness-bindery-preview.md). For checks needing the full Windows development preview, use http://127.0.0.1:8091/ on that PC only. This handoff does not authorize publication, payments, changes to live data, or network uploads. Use a fresh browser profile and the photographs in `public/samples`, not a real customer's book.
 
 ## 1. See the product
 
