@@ -50,7 +50,7 @@ const STEPS = [
 ];
 
 const SECTION_HEAD = "flex items-end justify-between gap-4";
-const SECTION_LINK = "inline-flex h-11 items-center gap-1 text-[15px] text-primary underline-offset-4 hover:underline";
+const SECTION_LINK = "home-section-link inline-flex min-h-11 shrink-0 items-center gap-1 text-[15px] text-primary underline underline-offset-4";
 
 function Home() {
   return (
@@ -90,7 +90,7 @@ function Home() {
                 </div>
               </div>
             </div>
-            <figcaption className="home-book-credit mt-3 text-xs text-muted-foreground">
+            <figcaption className="home-book-credit mt-3 text-foreground">
               Sample cover designs and an open spread, with photographs by lineknipst, Joshua Kettle and ISKRA Photography.
             </figcaption>
           </figure>
@@ -137,16 +137,16 @@ function Home() {
       <div className="home-editorial-sample"><SampleBook /></div>
 
       {/* Steps: plain numbers over hairlines */}
-      <section data-section className={SECTION_RHYTHM}>
+      <section data-section aria-labelledby="home-process-title" className={SECTION_RHYTHM}>
         <div className={PAGE_WIDTH}>
           <p className="home-editorial-label">From screen to shelf</p>
-          <h2 className="home-editorial-heading">How it works</h2>
-          <ol className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 id="home-process-title" className="home-editorial-heading">How it works</h2>
+          <ol role="list" className="home-process-grid mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
-              <li key={step.title} data-step className="border-t border-foreground/30 pt-5">
-                <span aria-hidden="true" className="text-sm tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-3 font-display text-[22px] font-medium leading-[1.25]">{step.title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{step.text}</p>
+              <li key={step.title} data-step className="home-process-card">
+                <span aria-hidden="true" className="home-process-number">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-3 font-display text-[23px] font-medium leading-[1.2]">{step.title}</h3>
+                <p className="mt-2 text-base leading-relaxed text-muted-foreground">{step.text}</p>
               </li>
             ))}
           </ol>
@@ -172,14 +172,14 @@ function Home() {
         <div className={PAGE_WIDTH}>
           <div className={SECTION_HEAD}>
             <div><p className="home-editorial-label">Find your format</p>
-              <h2 className="home-editorial-heading">Popular books</h2></div>
+              <h2 id="home-popular-title" className="home-editorial-heading">Popular books</h2></div>
             <Link to="/shop" className={SECTION_LINK}>
-              Shop all <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Shop all books <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
-            {POPULAR_BOOKS.map((p) => <ProductCard key={p.slug} product={p} />)}
-          </div>
+          <ul aria-labelledby="home-popular-title" role="list" className="home-popular-grid mt-6 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4 md:gap-x-6">
+            {POPULAR_BOOKS.map((p) => <li key={p.slug}><ProductCard product={p} /></li>)}
+          </ul>
         </div>
       </section>
 

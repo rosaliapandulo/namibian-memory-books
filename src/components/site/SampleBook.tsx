@@ -6,10 +6,8 @@ import { PageShape } from "@/components/book/page-shape";
 import { trimAspect } from "@/lib/book/trims";
 import type { StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
-import { buildSampleDesign } from "./sample-design";
+import { buildHomeSample } from "./home-sample-design";
 import { PAGE_WIDTH, SECTION_RHYTHM } from "./layout";
-import { DESIGN_TEMPLATES, getDesignTemplate } from "@/lib/book/design-templates";
-import { photoUrl, SAMPLE_PHOTOS } from "@/lib/book/sample-photos";
 
 // The flip book (and the page-turn engine) is downloaded only when this section nears the screen.
 const FlipBook = lazy(() => import("@/components/book/FlipBook").then((m) => ({ default: m.FlipBook })));
@@ -29,7 +27,7 @@ function SampleStill({ sample: { design, images }, status }: { sample: Sample; s
       </div>
       <figcaption className="mt-5 min-h-[62px] rounded-xl border border-border bg-card px-3 py-2 text-sm text-muted-foreground">
         {status && <p role="status">{status === "failed" ? "The interactive preview is unavailable. You can still see the sample cover." : "Opening the interactive sample."}</p>}
-        <p>Sample cover photograph by lineknipst.</p>
+        <p>Cover: lineknipst.</p>
       </figcaption>
     </figure>
   );
@@ -63,34 +61,16 @@ export function SampleBook() {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  const sample = useMemo(() => {
-    const template = getDesignTemplate("dune-red-travel") ?? DESIGN_TEMPLATES[0]!;
-    const { design } = buildSampleDesign({
-      ...template,
-      coverTitle: "Across the dunes",
-      captions: ["Footsteps in the sand.", "Dead trees at Deadvlei.", "Elephants at Etosha.", "Zebras at the waterhole.", "Light over the dunes."],
-    });
-    // Credited photographs from public/samples/CREDITS.md, keyed to the cover and page slots.
-    const photos = ["dunes", "dune-hikers", "deadvlei", "etosha-elephants", "zebra-waterhole", "dunes"] as const;
-    const images = Object.fromEntries(photos.map((photo, index) => {
-      const id = `s${index + 1}`;
-      const [width, height] = SAMPLE_PHOTOS[photo];
-      return [id, { id, url: photoUrl(photo), width, height }];
-    }));
-    return { design, images };
-  }, []);
+  const sample = useMemo(buildHomeSample, []);
   return (
-    <section id="sample-book" data-section aria-labelledby="sample-book-title" className={`scroll-mt-24 ${SECTION_RHYTHM}`}>
-      <div className={`${PAGE_WIDTH} grid items-center gap-10 md:grid-cols-[minmax(0,24rem)_minmax(0,38rem)] md:justify-between md:gap-12`}>
-        <div>
+    <section id="sample-book" data-section aria-labelledby="sample-book-title" className={`scroll-mt-36 ${SECTION_RHYTHM}`}>
+      <div className={`${PAGE_WIDTH} home-sample-layout grid justify-items-center`}>
+        <header className="home-sample-intro text-center">
+          <p className="home-editorial-label justify-center">Inside the book</p>
           <h2 id="sample-book-title" className="text-[1.75rem] leading-[1.2]">See what your book will look like</h2>
-          <p className="mt-4 max-w-md text-muted-foreground">Turn the pages of this sample book using the arrows or by dragging a page corner. Zoom in to see the detail.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Button asChild variant="outline"><Link to="/themes">Choose a theme</Link></Button>
-            <Link to="/create" search={{ blank: true }} className="inline-flex h-11 items-center text-[15px] underline-offset-4 hover:underline">Start a blank book</Link>
-          </div>
-        </div>
-        <div ref={preview}>
+          <p className="mx-auto mt-3 max-w-lg leading-relaxed text-muted-foreground">Use the arrows to turn the pages, or choose Zoom to look closer.</p>
+        </header>
+        <div ref={preview} className="home-sample-viewer min-w-0 w-full">
           {nearViewport ? (
             <SamplePreviewBoundary sample={sample}>
               <Suspense fallback={<SampleStill sample={sample} status="loading" />}>
@@ -98,6 +78,13 @@ export function SampleBook() {
               </Suspense>
             </SamplePreviewBoundary>
           ) : <SampleStill sample={sample} />}
+        </div>
+        <p className="home-sample-credit text-center text-sm text-muted-foreground">
+          Photographs: lineknipst (cover); Joshua Kettle, Bernd Dittrich and Chris Stenger (inside).
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          <Button asChild variant="outline" className="min-h-11"><Link to="/themes">Choose a theme</Link></Button>
+          <Link to="/create" search={{ blank: true }} className="home-section-link inline-flex h-11 items-center text-[15px] underline underline-offset-4">Start a blank book</Link>
         </div>
       </div>
     </section>

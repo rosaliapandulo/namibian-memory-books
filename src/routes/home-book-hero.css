@@ -233,3 +233,34 @@
   .home-editorial-intro { margin-top: 1.25rem; }
   .home-editorial-actions { margin-top: 1.5rem; }
 }
+.home-sample-layout { gap: clamp(1rem, 2.35vw, 1.75rem); }
+.home-sample-viewer { max-width: 52rem; }
+.home-editorial-sample { background: var(--card); }
+.home-editorial-sample #sample-book { padding-block: clamp(2rem, 4.5vw, 3.75rem); }
+.home-book-credit { font-size: 0.875rem; }
+.home-section-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.home-process-card {
+  padding: clamp(1rem, 2.1vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-top-color: var(--foreground);
+  border-radius: 3px;
+  background: var(--card);
+}
+.home-process-number {
+  display: inline-grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.home-popular-grid > li { min-width: 0; }
+.home-popular-grid a { height: 100%; }
+.home-popular-grid a > h3 { font-size: clamp(1.12rem, 2.15vw, 1.47rem); }
