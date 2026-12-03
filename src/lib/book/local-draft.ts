@@ -122,17 +122,28 @@ export async function saveLocalDraft(d: StoredDraft): Promise<void> {
   storedPhotoIds = known;
 }
 
+/** Read only the originals for the book being opened, not every book in the browser. */
+async function readDraftOriginals(photoStore: IDBObjectStore, record: StoredDraftRecord) {
+  const ids = [...new Set(record.photos.filter((p) => !p.file).map((p) => p.id))];
+  const originalEntries = await Promise.all(ids.map(async (id) => {
+    const value = (await req(photoStore.get(id))) as Blob | undefined;
+    return [id, value] as const;
+  }));
+  return new Map(originalEntries.filter((pair): pair is readonly [string, Blob] => pair[1] instanceof Blob));
+}
+
 export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
   const db = await open();
   const tx = db.transaction([STORE, PHOTOS], "readonly");
   const finished = done(tx, db);
   const record = (await req(tx.objectStore(STORE).get(KEY))) as StoredDraftRecord | undefined;
   const photoStore = tx.objectStore(PHOTOS);
-  const keys = (await req(photoStore.getAllKeys())).map(String);
-  const values = (await req(photoStore.getAll())) as Blob[];
+  if (!record) { await finished; return undefined; }
+  const [keys, blobs] = await Promise.all([
+    req(photoStore.getAllKeys()).then((values) => values.map(String)),
+    readDraftOriginals(photoStore, record),
+  ]);
   await finished;
-  if (!record) return undefined;
-  const blobs = new Map(keys.map((k, i) => [k, values[i]!]));
   const draft = restoreCompleteDraft(record, blobs);
   storedPhotoIds = new Set(keys);
   // Migration from v1: blobs were inside the record. Re-save once in the split format.
@@ -224,12 +235,14 @@ export async function openSavedDraft(id: string): Promise<StoredDraft | undefine
   const target = (await req(store.get(SAVED + id))) as StoredDraftRecord | undefined;
   if (!target) { await finished; return undefined; }
   const photoStore = tx.objectStore(PHOTOS);
-  const keys = (await req(photoStore.getAllKeys())).map(String);
-  const values = (await req(photoStore.getAll())) as Blob[];
-  // Check all original photos before parking the active book or changing either record.
+  const [keys, blobs] = await Promise.all([
+    req(photoStore.getAllKeys()).then((values) => values.map(String)),
+    readDraftOriginals(photoStore, target),
+  ]);
+  // Check every required original before changing either record.
   let draft: StoredDraft;
   try {
-    draft = restoreCompleteDraft(target, new Map(keys.map((k, i) => [k, values[i]!])));
+    draft = restoreCompleteDraft(target, blobs);
   } catch (error) {
     await finished;
     throw error;
