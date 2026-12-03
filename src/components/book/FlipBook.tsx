@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { ChevronLeft, ChevronRight, List, Volume2, VolumeX, ZoomIn, ZoomOut, Play, Pause, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,8 @@ type Props = {
   autoStart?: boolean;
   label?: string;
   className?: string;
+  /** Optional footer owned by the sample dialog. Other readers retain their inline controls. */
+  controlsContainer?: HTMLElement | null;
   /** Sheet the book opens on (0 is the front cover). */
   initialPosition?: number;
   /** Told whenever the visitor turns to a new place: the first visible sheet and the sheet count. */
@@ -59,7 +62,7 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump }: Props) {
+export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const bedRef = useRef<HTMLDivElement>(null);
   const pageListRef = useRef<HTMLOListElement>(null);
@@ -301,6 +304,42 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   const readIds = inView.flatMap((i) => { const sh = sheets[i]; return sh?.kind === "page" && design.pages[sh.index] ? [design.pages[sh.index]!.id] : []; });
   const shift = state === "ready" && orientation === "landscape" ? (position <= 0 ? "-25%" : position >= total - 1 ? "25%" : "0") : "0";
 
+  const readingPosition = (
+    <div className="flipbook-reader-place" aria-label="Reading position">
+      <span className="flipbook-reader-location" role="status" aria-live="polite">{state === "ready" ? labelText : "Opening book"}</span>
+      <span className="flipbook-reader-track" aria-hidden="true"><span style={{ width: (progress * 100) + "%" }} /></span>
+    </div>
+  );
+  const readingTools = (
+    <div className="flipbook-reader-tools">
+      <details className="flipbook-reader-disclosure">
+        <summary ref={toolsSummaryRef} className="flipbook-reader-summary">
+          <SlidersHorizontal aria-hidden="true" />
+          <span>Reading tools</span>
+          <ChevronDown aria-hidden="true" />
+        </summary>
+        <div className="flipbook-reader-options" role="group" aria-label="Reading tools">
+          <Button type="button" variant="ghost" className="h-11 rounded-lg" aria-pressed={listOn} onClick={() => showList(!listOn)}><List aria-hidden="true" />Page list</Button>
+          <Button type="button" variant="ghost" className="h-11 rounded-lg" disabled={state !== "ready" || listOn} onClick={(event) => { zoomOpenerRef.current = event.currentTarget; stopTour(); setZoom(1); setZoomOpen(true); }}><ZoomIn aria-hidden="true" />Zoom</Button>
+          <Button type="button" variant="ghost" className="h-11 rounded-lg aria-pressed:bg-primary/10" aria-pressed={sound} disabled={state !== "ready" || listOn} onClick={toggleSound}>{sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}Page-turn sound</Button>
+        </div>
+      </details>
+      {autoplay && !prefersReducedMotion() && (
+        <Button type="button" variant="outline" className="h-11 rounded-full" aria-pressed={tourOn} onClick={() => {
+          if (tourOn) { stopTour(); return; }
+          manualTurnUntil.current = 0;
+          const t = tour.current; t.on = true; t.step = 0; setTourOn(true); pf.current?.flip(0);
+          t.timer = setTimeout(function tick() {
+            const api = pf.current; if (!api || !t.on) return;
+            if (t.step < 6) { api.flipNext(); t.step++; t.timer = setTimeout(tick, 2300); }
+            else { t.timer = setTimeout(stopTour, 1500); }
+          }, 1400);
+        }}>{tourOn ? <Pause /> : <Play />}{tourOn ? "Pause tour" : "Play tour"}</Button>
+      )}
+      {hasNarration(design.narration) && state === "ready" && !listOn && <ReadToMe ref={readRef} design={design} pageIds={readIds} getRoot={() => hostRef.current} />}
+    </div>
+  );
+
   if (state === "failed") return <>{fallback ?? <p role="alert" className="text-sm text-muted-foreground">The page-turning preview could not load. Please reload the page.</p>}</>;
 
   return (
@@ -330,41 +369,13 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
         {!listOn && (
           <>
             <Button type="button" variant="outline" size="icon" className="flipbook-reader-turn flipbook-reader-prev size-11 rounded-full" aria-label="Previous page" disabled={state !== "ready"} aria-disabled={position <= 0} onClick={prev}><ChevronLeft aria-hidden="true" /></Button>
-            <div className="flipbook-reader-place" aria-label="Reading position">
-              <span className="flipbook-reader-location" role="status" aria-live="polite">{state === "ready" ? labelText : "Opening book"}</span>
-              <span className="flipbook-reader-track" aria-hidden="true"><span style={{ width: (progress * 100) + "%" }} /></span>
-            </div>
+            {!controlsContainer && readingPosition}
             <Button type="button" variant="outline" size="icon" className="flipbook-reader-turn flipbook-reader-next size-11 rounded-full" aria-label="Next page" disabled={state !== "ready"} aria-disabled={position >= total - 1} onClick={next}><ChevronRight aria-hidden="true" /></Button>
           </>
         )}
-        <div className="flipbook-reader-tools">
-          <details className="flipbook-reader-disclosure">
-            <summary ref={toolsSummaryRef} className="flipbook-reader-summary">
-              <SlidersHorizontal aria-hidden="true" />
-              <span>Reading tools</span>
-              <ChevronDown aria-hidden="true" />
-            </summary>
-            <div className="flipbook-reader-options" role="group" aria-label="Reading tools">
-              <Button type="button" variant="ghost" className="h-11 rounded-lg" aria-pressed={listOn} onClick={() => showList(!listOn)}><List aria-hidden="true" />Page list</Button>
-              <Button type="button" variant="ghost" className="h-11 rounded-lg" disabled={state !== "ready" || listOn} onClick={(event) => { zoomOpenerRef.current = event.currentTarget; stopTour(); setZoom(1); setZoomOpen(true); }}><ZoomIn aria-hidden="true" />Zoom</Button>
-              <Button type="button" variant="ghost" className="h-11 rounded-lg aria-pressed:bg-primary/10" aria-pressed={sound} disabled={state !== "ready" || listOn} onClick={toggleSound}>{sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}Page-turn sound</Button>
-            </div>
-          </details>
-          {autoplay && !prefersReducedMotion() && (
-            <Button type="button" variant="outline" className="h-11 rounded-full" aria-pressed={tourOn} onClick={() => {
-              if (tourOn) { stopTour(); return; }
-              manualTurnUntil.current = 0;
-              const t = tour.current; t.on = true; t.step = 0; setTourOn(true); pf.current?.flip(0);
-              t.timer = setTimeout(function tick() {
-                const api = pf.current; if (!api || !t.on) return;
-                if (t.step < 6) { api.flipNext(); t.step++; t.timer = setTimeout(tick, 2300); }
-                else { t.timer = setTimeout(stopTour, 1500); }
-              }, 1400);
-            }}>{tourOn ? <Pause /> : <Play />}{tourOn ? "Pause tour" : "Play tour"}</Button>
-          )}
-          {hasNarration(design.narration) && state === "ready" && !listOn && <ReadToMe ref={readRef} design={design} pageIds={readIds} getRoot={() => hostRef.current} />}
-        </div>
+        {!controlsContainer && readingTools}
       </div>
+      {controlsContainer && createPortal(<>{!listOn && readingPosition}{readingTools}</>, controlsContainer)}
       {autoplay && state === "ready" && !prefersReducedMotion() && <p className="mt-2 text-center text-sm text-muted-foreground" role="status">{tourOn ? "Tour playing. Touch the book, press an arrow key or Pause tour to take over." : "Tour paused. Use the arrows, drag a page corner, or press Play tour."}</p>}
 
       <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
