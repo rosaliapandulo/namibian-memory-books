@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import { StorageFullError, requestPersistence } from "@/lib/book/storage-quota";
 import { DraftsButton } from "@/components/book/DraftsButton";
 import { StudioShell } from "@/components/book/StudioShell";
 import { shellFromSearch } from "@/lib/book/studio-shell";
+import { resolveStudioLocation, type StudioLocation } from "@/lib/book/studio-location";
 import { TaskOutline } from "@/components/book/TaskOutline";
 import { clearHistory, createHistory, recordChange, undoTo, type History } from "@/lib/book/design-history";
 
@@ -78,6 +79,11 @@ function CreateBookPage() {
   const [loaded, setLoaded] = useState(false);
   const loadFailed = useRef(false);
   const [studio, setStudio] = useState<StudioDesign | null>(null);
+  const [studioLocation, setStudioLocation] = useState<StudioLocation>();
+  const [editorGeneration, setEditorGeneration] = useState(0);
+  const rememberStudioLocation = useCallback((next: StudioLocation) => {
+    setStudioLocation((previous) => previous?.section === next.section && previous?.pageId === next.pageId && previous?.pageIndex === next.pageIndex ? previous : next);
+  }, []);
   const [cloudProjectId, setCloudProjectId] = useState<string | undefined>();
   const [orderOpen, setOrderOpen] = useState(false);
   const [orderSeen, setOrderSeen] = useState(false);
@@ -105,6 +111,8 @@ function CreateBookPage() {
     setStep(d.step);
     const migrated = migrateStudio(d);
     clearHistory(history.current); // a different book: Undo must never bring back the old one
+    setStudioLocation(resolveStudioLocation(migrated.pages, d.studioLocation));
+    setEditorGeneration((generation) => generation + 1);
     setStudio(migrated);
     setThemeId(migrated.occasionId);
     setCloudProjectId(d.cloudProjectId);
@@ -143,6 +151,8 @@ function CreateBookPage() {
         const blank = migrateStudio({ title: "", order: [], layouts: [] });
         const chosen = { ...blank, ...productChoice() };
         clearHistory(history.current);
+        setStudioLocation(undefined);
+        setEditorGeneration((generation) => generation + 1);
         setStudio({ ...chosen, pages: padStudioPages([], startPagesFor(chosen)) });
         setTitle("");
         setStep("editor");
@@ -159,7 +169,11 @@ function CreateBookPage() {
     const shaped = isNew ? { ...base, ...productChoice() } : base;
     const themed = selectCoverDesign(shaped, template, theme.id, order);
     const next = isNew ? { ...themed, pages: padStudioPages(themed.pages, startPagesFor(themed)) } : themed;
-    if (isNew) clearHistory(history.current); else if (studio) recordChange(history.current, studio);
+    if (isNew) {
+      clearHistory(history.current);
+      setStudioLocation(undefined);
+      setEditorGeneration((generation) => generation + 1);
+    } else if (studio) recordChange(history.current, studio);
     setStudio(next);
     setTitle(next.front.title);
     setThemeId(theme.id);
@@ -175,6 +189,7 @@ function CreateBookPage() {
       await saveLocalDraft({
         title, step, order, layouts,
         ...(studio ? { studio } : {}),
+        ...(studioLocation ? { studioLocation } : {}),
         ...(cloudProjectId ? { cloudProjectId } : {}),
         photos: photos.map((p) => ({ id: p.id, name: p.name, file: p.file })),
         savedAt: new Date().toISOString(),
@@ -270,7 +285,7 @@ function CreateBookPage() {
     if (pendingSave.current) clearTimeout(pendingSave.current);
     pendingSave.current = setTimeout(() => { pendingSave.current = null; void persistRef.current(false); }, 400);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, title, photos, order, layouts, step, studio, cloudProjectId]);
+  }, [loaded, title, photos, order, layouts, step, studio, studioLocation, cloudProjectId]);
   /** Writes any unsaved change now, so a book is complete in the store before it is put away or swapped. */
   const saveNow = async () => {
     if (pendingSave.current) { clearTimeout(pendingSave.current); pendingSave.current = null; }
@@ -341,7 +356,7 @@ function CreateBookPage() {
     return <>
       <Frame>
       <Suspense fallback={<EditorSkeleton />}>
-      <BookStudio history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
+      <BookStudio key={editorGeneration} initialLocation={studioLocation} onLocationChange={rememberStudioLocation} history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
       onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setThemesOpen(true)} onAddPhotos={addPhotos} onOrder={() => { setOrderSeen(true); setOrderOpen(true); }}
       draftsSlot={<DraftsButton beforeSwitch={saveNow} onOpened={(d) => { applyDraft(d); setSaveStatus(`Opened "${d.studio?.front.title || d.title || "Untitled book"}".`); }} onNew={async () => { await saveNow(); await startNewDraft(); void navigate({ to: "/themes" }); }} />} />

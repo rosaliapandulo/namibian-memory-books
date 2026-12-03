@@ -37,6 +37,7 @@ import { designSampleImages } from "@/lib/book/design-templates";
 import { ArrangeSummary, useArrange } from "./ArrangePanel";
 import { addStudioPhotoAt, AUTOFILL_STYLES, studioUsedImageIds, type AutofillStyle } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
+import { resolveStudioLocation, type StudioLocation } from "@/lib/book/studio-location";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { isNamibiaClipart, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
@@ -115,6 +116,8 @@ type Props = {
   onLeave?: () => void;
   /** The undo and redo lists. The page passes its own so that changes made outside the editor (Themes, Change look) can be undone here too. */
   history?: History<StudioDesign>;
+  initialLocation?: StudioLocation | undefined;
+  onLocationChange?: (location: StudioLocation) => void;
 };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -141,7 +144,7 @@ function PhotoAdjustments({ onStart }: { onStart: () => void }) {
   return <Button variant="outline" className="w-full" onClick={onStart}>Adjust crop</Button>;
 }
 
-export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder, draftsSlot, shell = "classic", onLeave, history: historyProp }: Props) {
+export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder, draftsSlot, shell = "classic", onLeave, history: historyProp, initialLocation, onLocationChange }: Props) {
   const studioShell = shell === "studio";
   const status = saveStatusLine(saveStatus);
   const [simple, setSimple] = useState(readSimpleMode);
@@ -168,9 +171,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [pageEl, setPageEl] = useState<string | null>(null);
   /** The selected picture across the fold (an id in the pair's spread items). */
   const [spreadEl, setSpreadEl] = useState<string | null>(null);
-  const [section, setSection] = useState<"front" | "pages" | "back">("front");
-  const [pageIndex, setPageIndex] = useState(0);
-  const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
+  const [startLocation] = useState(() => resolveStudioLocation(design.pages, initialLocation));
+  const [section, setSection] = useState<StudioLocation["section"]>(startLocation.section);
+  const [pageIndex, setPageIndex] = useState(startLocation.pageIndex ?? 0);
+  const [selectedPageId, setSelectedPageId] = useState<string | null>(startLocation.pageId ?? null);
   const thumbnailStrip = useRef<HTMLElement>(null);
   const thumbnailGesture = useRef<{ x: number; y: number; scroll: number; moved: boolean } | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
@@ -249,6 +253,13 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const bookFlow = useBookFlow(design);
   const currentIndex = studioPageIndex(design.pages, selectedPageId, pageIndex);
   const page = design.pages[currentIndex];
+  const locationPageId = page?.id;
+  useEffect(() => {
+    const location: StudioLocation = section === "pages" && locationPageId !== undefined
+      ? { section, pageId: locationPageId, pageIndex: currentIndex }
+      : { section: section === "back" ? "back" : "front" };
+    onLocationChange?.(location);
+  }, [section, locationPageId, currentIndex, onLocationChange]);
   const setCurrentPage = (index: number) => {
     const valid = studioPageIndex(design.pages, null, index);
     setPageIndex(valid); setSelectedPageId(design.pages[valid]?.id ?? null); setSpreadEl(null);
