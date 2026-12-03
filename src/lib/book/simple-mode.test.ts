@@ -71,13 +71,26 @@ describe("which rail button is lit", () => {
 });
 
 describe("save status line", () => {
-  it("says where the book is kept when nothing was reported", () => { expect(saveStatusLine("")).toEqual({ bar: "Saved on this device", notice: "" }); });
+  it("says where the book is kept when nothing was reported", () => { expect(saveStatusLine("")).toEqual({ bar: "Autosaves on this device", notice: "" }); });
   it("keeps a short message in the bar", () => { expect(saveStatusLine("Saved on this device at 10:00.")).toEqual({ bar: "Saved on this device at 10:00.", notice: "" }); });
   it("shows the first sentence in the bar and the whole message in a notice", () => {
     const msg = "Saved to your account at 10:00. Open it from My books on any device.";
     expect(saveStatusLine(msg)).toEqual({ bar: "Saved to your account at 10:00.", notice: msg });
     const half = "Saved on this device only. Account save failed: network error";
     expect(saveStatusLine(half).bar).toBe("Saved on this device only.");
+  });
+  it("keeps upload progress instead of pretending the save is finished", () => {
+    const msg = "Uploading photos to your account: 2 of 8";
+    expect(saveStatusLine(msg)).toEqual({ bar: "Uploading photos: 2 of 8", notice: "" });
+  });
+  it("does not mistake a partial save or a book title for a complete failure", () => {
+    for (const msg of [
+      "Saved on this device only. Could not save to your account.",
+      "Saved to your account at 10:00. Could not save on this device.",
+      'Opened "We could not stop laughing".',
+    ]) {
+      expect(saveStatusLine(msg).bar).toBe(msg.split(".")[0] + ".");
+    }
   });
   it("turns the failed-load and out-of-space warnings into Not saved, with the full text kept visible", () => {
     for (const msg of ["Your saved draft could not be loaded in this browser. Autosave is off so it is not overwritten. Reload the page to try again.", "Could not save your draft. Your browser may be out of space or in private mode."]) {

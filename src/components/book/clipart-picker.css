@@ -1,0 +1,143 @@
+/* Local to the clip-art gallery; the book artwork and editor controls are unchanged. */
+.clipart-gallery {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.clipart-gallery-intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4.25rem, 31%);
+  align-items: center;
+  min-height: 7rem;
+  overflow: hidden;
+  border: 1px solid #73543d;
+  border-radius: 0.25rem;
+  padding: 0.85rem;
+  color: #fff8eb;
+  background: radial-gradient(ellipse at 100% 0%, #60412d 0%, #332115 67%, #281a12 100%);
+}
+.clipart-gallery-intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.3rem;
+  border: 1px solid #ead6b633;
+  border-radius: 0.15rem;
+}
+.clipart-gallery-kicker {
+  color: #e5c8a8;
+  font-size: 0.66rem;
+  line-height: 1.5;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.clipart-gallery-title {
+  margin: 0.12rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1;
+}
+.clipart-gallery-desc {
+  margin-top: 0.45rem;
+  color: #f2dfca;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.clipart-gallery-collage { position: relative; min-height: 4.9rem; }
+.clipart-gallery-swatch {
+  position: absolute;
+  display: grid;
+  width: 74%;
+  aspect-ratio: 0.9;
+  place-items: center;
+  border: 1px solid #fff2dc;
+  border-radius: 0.15rem;
+  background: #f5ebd6;
+  color: #332115;
+  box-shadow: 0 4px 10px #150d08a8;
+}
+.clipart-gallery-swatch:first-child { left: 0; top: 8%; transform: rotate(-12deg); }
+.clipart-gallery-swatch:last-child { right: -4%; bottom: 3%; transform: rotate(9deg); }
+.clipart-gallery-swatch svg { width: 83%; height: 83%; }
+.clipart-gallery-search { position: relative; }
+.clipart-gallery-search > svg { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.clipart-gallery-filters { display: grid; gap: 0.15rem; border-block: 1px solid var(--border); padding-block: 0.2rem; }
+.clipart-gallery-filters section > div { padding-block-end: 0.55rem; }
+.clipart-gallery-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.6rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+.clipart-gallery-heading { font: 600 1.45rem/1.08 var(--font-display); }
+.clipart-gallery-count { font-size: 0.68rem; color: var(--muted-foreground); }
+.clipart-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.clipart-tile {
+  display: grid;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--card);
+  text-align: left;
+}
+.clipart-tile:hover { border-color: var(--foreground); }
+.clipart-tile[aria-pressed="true"] {
+  border-color: var(--primary);
+  outline: 1px solid var(--primary);
+  outline-offset: -2px;
+}
+.clipart-tile-art {
+  position: relative;
+  display: grid;
+  margin: 0.25rem;
+  aspect-ratio: 1.18;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.14rem;
+  background: radial-gradient(ellipse at 48% 40%, #fffdf5 10%, #f0e5d3 100%);
+  color: #39271c;
+}
+.clipart-tile-art::before {
+  content: "";
+  position: absolute;
+  inset: 0.28rem;
+  border: 1px solid #72583a26;
+  border-radius: 0.12rem;
+}
+.clipart-tile-art > svg { position: relative; width: 86%; height: 86%; max-width: 9rem; max-height: 9rem; }
+.clipart-tile[data-art-style="sticker"] .clipart-tile-art { background: radial-gradient(ellipse, #fff9f1 12%, #f0ddd0 100%); }
+.clipart-tile[data-art-style="open"] .clipart-tile-art { background: radial-gradient(ellipse, #fdfcf6 11%, #e4e8da 100%); }
+.clipart-tile-caption { display: grid; gap: 0.2rem; padding: 0.35rem 0.52rem 0.55rem; min-width: 0; }
+.clipart-tile-name { color: var(--foreground); font-size: 0.74rem; line-height: 1.24; overflow-wrap: anywhere; }
+.clipart-tile-style { font-size: 0.59rem; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.075em; line-height: 1.25; }
+.clipart-tile-check {
+  position: absolute;
+  bottom: 0.22rem;
+  right: 0.22rem;
+  display: grid;
+  width: 1.28rem;
+  height: 1.28rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #352317;
+  color: #fff6e5;
+}
+.clipart-tile-check svg { width: 0.75rem; height: 0.75rem; }
+@media (forced-colors: active) {
+  .clipart-gallery-intro::before, .clipart-tile-art::before { display: none; }
+  .clipart-tile[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+
+.clipart-gallery-filters > summary::-webkit-details-marker { display: none; }
+.clipart-gallery-filters[open] > summary > svg { rotate: 180deg; }
+.clipart-gallery-filters[open] > section { padding-inline: 0.45rem; }
+.clipart-gallery-filter-caption { margin-inline-start: auto; color: var(--muted-foreground); text-align: right; }

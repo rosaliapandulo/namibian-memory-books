@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { migrateStudio, newStudioPage } from "@/lib/book/studio";
 
@@ -54,9 +54,18 @@ describe("FlipBook", () => {
     loader.loadPageFlip.mockResolvedValue(FakeEngine);
     render(<FlipBook design={design(2)} images={{}} />);
     await waitFor(() => expect(FakeEngine.last).not.toBeNull());
-    screen.getByRole("button", { name: "List view" }).click();
+    const summary = screen.getByText("Reading tools").closest("summary")!;
+    const disclosure = summary.closest("details")!;
+    expect(disclosure.open).toBe(false);
+    fireEvent.click(summary);
+    expect(disclosure.open).toBe(true);
+    expect(screen.getByRole("button", { name: "Page-turn sound" }).getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Page list" }));
     await waitFor(() => expect(screen.getByRole("list", { name: "Pages in this book" })).toBeTruthy());
-    expect(screen.getByText("Page 1: no photos")).toBeTruthy();
+    const page = screen.getByRole("button", { name: "Page 1: no photos" });
+    expect(document.activeElement?.getAttribute("aria-current")).toBe("page");
+    fireEvent.click(page);
+    expect(document.activeElement).toBe(summary);
   });
 
   it("tears the engine down when it is removed", async () => {

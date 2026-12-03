@@ -62,9 +62,13 @@ const WARNING = /could not|out of space|autosave is off/i;
 /** A short line for the top bar, plus the full text when it is too long or is a warning (so it is never cut off or hidden). */
 export function saveStatusLine(status: string): { bar: string; notice: string } {
   const text = status.trim();
-  if (!text) return { bar: "Saved on this device", notice: "" };
-  if (WARNING.test(text)) return { bar: "Not saved", notice: text };
+  if (!text) return { bar: "Autosaves on this device", notice: "" };
   const first = text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+  // A confirmed destination still counts when the other one failed.
+  const saved = first.match(/^Saved (?:on this device|to your account)/i)?.[0];
+  if (!saved && !first.startsWith('Opened "') && WARNING.test(text)) return { bar: "Not saved", notice: text };
+  const upload = text.match(/^Uploading photos to your account: (\d+ of \d+)$/i);
+  if (upload) return { bar: `Uploading photos: ${upload[1]}`, notice: "" };
   if (first.length <= 48) return { bar: first, notice: first.length < text.length ? text : "" };
-  return { bar: "Saved on this device", notice: text };
+  return { bar: saved ?? "Draft status", notice: text };
 }

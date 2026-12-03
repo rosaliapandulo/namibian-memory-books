@@ -1,0 +1,102 @@
+/* Screen-only book materials. The shared print and storefront renderers stay untouched. */
+@media screen {
+  .studio-canvas .studio-book-3d[data-material-binding] {
+    --binding-depth: 9px;
+    --binding-shadow: #34231745;
+  }
+
+  .studio-canvas .studio-book-3d[data-material-binding="softcover"] {
+    --binding-depth: 5px;
+    --binding-shadow: #34231730;
+  }
+
+  /* A close contact shadow makes the book feel placed on the worktop. */
+  .studio-canvas .studio-book-3d[data-material-binding]::after {
+    inset: auto 8% 11px;
+    height: 16px;
+    background: radial-gradient(ellipse at center, var(--binding-shadow) 4%, transparent 72%);
+    filter: blur(3px);
+  }
+
+  .studio-canvas .studio-book-3d[data-material-binding] .studio-book-3d-inner::before {
+    right: calc(-1 * var(--binding-depth));
+    width: var(--binding-depth);
+    top: 1.7%;
+    bottom: 1.7%;
+    background:
+      linear-gradient(90deg, #38281732, transparent 30%, #ffffff69 70%, #3925182b),
+      repeating-linear-gradient(7deg, #f7f0e5 0 1px, #dbcfbd 1px 1.5px, #eee3d2 1.5px 2.6px);
+    box-shadow: 1px 0 0 #5b452b38, 0 2px 2px #33251825;
+    pointer-events: none;
+  }
+
+  .studio-canvas .studio-book-3d-back[data-material-binding] .studio-book-3d-inner::before {
+    left: calc(-1 * var(--binding-depth));
+    right: auto;
+  }
+
+  /* The hinge is a narrow structural detail, not a shading layer over the book design. */
+  .studio-canvas .studio-book-3d[data-material-binding] .studio-book-3d-inner::after {
+    width: 3px;
+    background: linear-gradient(90deg, #30231936, #fff7df58 68%, #34261923);
+  }
+  .studio-canvas .studio-book-3d-back[data-material-binding] .studio-book-3d-inner::after {
+    background: linear-gradient(270deg, #30231936, #fff7df58 68%, #34261923);
+  }
+
+  /* Default to almost-flat light across the editing face. A patterned cover keeps its pattern. */
+  .studio-canvas .studio-book-3d[data-material-binding="hardcover"] .studio-cover {
+    background-image:
+      repeating-linear-gradient(0deg, #160e0906 0 0.5px, transparent 0.5px 2px),
+      repeating-linear-gradient(90deg, #ffffff23 0 0.6px, transparent 0.6px 2.5px);
+  }
+
+  /* The flipbook host and its sheets retain their engine-owned transforms and dimensions.
+     Material gradients are backgrounds, so photos, text and clip art are not tinted. */
+  .studio-canvas .flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="front"] > .studio-cover,
+  .studio-canvas .flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="back"] > .studio-cover {
+    background-image:
+      repeating-linear-gradient(0deg, #160e0911 0 0.6px, transparent 0.6px 2px),
+      repeating-linear-gradient(90deg, #ffffff32 0 0.7px, transparent 0.7px 2.5px),
+      linear-gradient(133deg, #fff9e946, transparent 45%, #38251713);
+  }
+
+  .studio-canvas .flipbook[data-book-materials] .flip-page[data-material-sheet="front"],
+  .studio-canvas .flipbook[data-book-materials] .flip-page[data-material-sheet="back"] {
+    --preview-cover-binding: #30231936;
+  }
+
+  .studio-canvas .flipbook[data-book-materials] .flip-page:is([data-material-sheet="front"], [data-material-sheet="back"])::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: linear-gradient(90deg, var(--preview-cover-binding), #fff7df58 70%, transparent);
+    pointer-events: none;
+  }
+  .studio-canvas .flipbook[data-book-materials] .flip-page[data-material-sheet="back"]::after {
+    inset-inline: auto 0;
+    transform: scaleX(-1);
+  }
+
+  .studio-canvas .flipbook[data-book-materials] .--landscape .flip-page[data-material-sheet="page"]::after,
+  .studio-canvas .flipbook[data-book-materials] .--landscape .flip-page[data-material-sheet="blank"]::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: clamp(3px, 1.15%, 8px);
+    background: linear-gradient(90deg, #3828192e, transparent);
+    pointer-events: none;
+  }
+  .studio-canvas .flipbook[data-book-materials] .--landscape .flip-page.--left::after {
+    inset-inline: auto 0;
+    transform: scaleX(-1);
+  }
+
+  @media (forced-colors: active) {
+    .studio-canvas .studio-book-3d[data-material-binding] .studio-cover,
+    .studio-canvas .flipbook[data-book-materials] .flip-page > .studio-cover {
+      background-image: none;
+    }
+  }
+}

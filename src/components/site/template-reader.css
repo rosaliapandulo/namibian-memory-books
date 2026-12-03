@@ -1,0 +1,146 @@
+/* Sample viewer only. The gallery, editing canvas and printed book are unchanged. */
+.template-reader {
+  width: min(96vw, 76rem);
+  max-width: none;
+  max-height: 95dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  padding: 0;
+  background: var(--card);
+}
+
+.template-reader-heading {
+  text-align: left;
+  padding: clamp(1rem, 2.7vw, 1.75rem) 4.25rem clamp(0.85rem, 2vw, 1.25rem) clamp(1rem, 2.7vw, 1.75rem);
+  border-bottom: 1px solid var(--border);
+}
+.template-reader-heading h2 {
+  font-size: clamp(1.3rem, 2.7vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.template-reader-kicker {
+  color: var(--muted-foreground);
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.template-reader > button:last-child {
+  display: grid;
+  place-items: center;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.template-reader-stage {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(0.5rem, 1.7vw, 1.35rem);
+  background: radial-gradient(ellipse at 50% 36%, var(--card) 5%, var(--muted) 92%);
+}
+
+.template-reader-still {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  margin: 1.5rem auto;
+  max-width: min(18rem, 64vw);
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+.template-reader-still > :first-child { width: 100%; }
+
+.template-reader-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding: 0.55rem clamp(0.85rem, 2.4vw, 1.75rem) max(0.55rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+.template-reader-footer button { min-height: 2.75rem; }
+
+@media (max-width: 575px) {
+  .template-reader {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .template-reader { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .template-reader-stage { background: Canvas; }
+}
+
+/* Leave room for the location and Reading tools on ordinary laptop viewports. */
+@media (min-width: 576px) {
+  .template-reader-stage > .flipbook {
+    width: min(100%, max(29rem, calc((95dvh - 22.5rem) * var(--reader-spread-aspect, 2) + 7rem)));
+    margin-inline: auto;
+  }
+}
+
+/* On desktop, give the paper the room recovered from a shorter masthead and
+   a single reading-controls row. Fit to the usable stage, not the full window. */
+@media (min-width: 800px) and (min-height: 520px) {
+  .template-reader {
+    width: min(97vw, 166dvh, 100rem);
+    height: 96dvh;
+    max-height: 96dvh;
+  }
+  .template-reader-heading {
+    padding-block: 0.85rem 0.75rem;
+  }
+  .template-reader-heading h2 { font-size: clamp(1.4rem, 2.35vw, 2.15rem); }
+  .template-reader-stage {
+    container-type: size;
+    padding: 0.6rem clamp(0.7rem, 1.3vw, 1.25rem);
+  }
+  .template-reader-stage > .flipbook {
+    width: min(100%, max(29rem, calc((100cqh - 3.75rem) * var(--reader-spread-aspect, 2) + 6.5rem)));
+  }
+  .template-reader-stage .flipbook-reader-layout:not([data-list-view="true"]) {
+    grid-template-columns: 2.75rem minmax(0, 1fr) minmax(6.25rem, 11rem) minmax(0, 1fr) 2.75rem;
+    grid-template-areas: "prev stage stage stage next" ". . place tools .";
+    gap: 0.5rem;
+  }
+  .template-reader-stage .flipbook-reader-layout:not([data-list-view="true"]) .flipbook-reader-tools {
+    min-width: 0;
+    justify-content: start;
+  }
+  .template-reader-stage .flipbook-reader-layout:not([data-list-view="true"]) .flipbook-reader-disclosure {
+    position: relative;
+  }
+  .template-reader-stage .flipbook-reader-layout:not([data-list-view="true"]) .flipbook-reader-options {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 0.45rem);
+    left: 0;
+    width: max-content;
+    max-width: 15rem;
+    justify-content: start;
+    margin-top: 0;
+    box-shadow: 0 8px 24px rgb(30 24 16 / 16%);
+  }
+}
+@media (min-width: 800px) and (max-height: 620px) {
+  .template-reader-heading h2 { font-size: 1.5rem; }
+  .template-reader-footer { padding-block: 0.3rem; }
+}

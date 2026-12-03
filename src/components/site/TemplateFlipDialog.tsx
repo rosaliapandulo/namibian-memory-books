@@ -1,29 +1,58 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useMemo, useRef, type CSSProperties } from "react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StudioCoverView } from "@/components/book/StudioBook";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { buildSampleDesign } from "./sample-design";
+import { trimAspect } from "@/lib/book/trims";
 import type { DesignTemplate } from "@/lib/book/design-templates";
+import "./template-reader.css";
 
 const FlipBook = lazy(() => import("@/components/book/FlipBook").then((m) => ({ default: m.FlipBook })));
 
-/** A sample book in one theme's design that the visitor can flip through before choosing it. */
+/** Keep reading chrome separate from the action that opens the editor. */
 export function TemplateFlipDialog({ template, onClose, onSelect }: { template: DesignTemplate | null; onClose: () => void; onSelect: (t: DesignTemplate) => void }) {
   const sample = useMemo(() => (template ? buildSampleDesign(template) : null), [template]);
+  const opener = useRef<HTMLElement | null>(null);
+  const renderStill = (message: string) => sample && (
+    <figure className="template-reader-still">
+      <StudioCoverView cover={sample.design.front} binding={sample.design.binding} images={sample.images} palette={sample.design.palette} small />
+      <figcaption role="status">{message}</figcaption>
+    </figure>
+  );
+
   return (
     <Dialog open={template !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="max-h-[94vh] max-w-[96vw] overflow-y-auto sm:max-w-4xl">
-        <DialogHeader>
+      <DialogContent
+        className="template-reader"
+        onOpenAutoFocus={() => { opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
+        onCloseAutoFocus={(event) => {
+          if (!opener.current?.isConnected) return;
+          event.preventDefault();
+          opener.current.focus();
+          opener.current = null;
+        }}
+      >
+        <DialogHeader className="template-reader-heading">
+          <span className="template-reader-kicker">Design preview</span>
           <DialogTitle>{template?.name}</DialogTitle>
-          <DialogDescription>Flip through a sample book in this design. The preview uses sample imagery, including generated illustrations. Your own photos go in the same places.</DialogDescription>
+          <DialogDescription>Sample photos and illustrations. Use your own photos when you make the book.</DialogDescription>
         </DialogHeader>
-        {template && sample && (
-          <Suspense fallback={<p role="status" className="py-20 text-center text-sm text-muted-foreground">Opening the book…</p>}>
-            <FlipBook design={sample.design} images={sample.images} label={`${template.name} sample book`} />
-          </Suspense>
-        )}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>Back to themes</Button>
-          {template && <Button onClick={() => onSelect(template)}>Select this design</Button>}
+        <div className="template-reader-stage" style={{ "--reader-spread-aspect": 2 * trimAspect(sample?.design.sizeId) } as CSSProperties}>
+          {template && sample && (
+            <Suspense fallback={renderStill("Opening the sample.")}>
+              <FlipBook
+                design={sample.design}
+                images={sample.images}
+                label={`${template.name} sample book`}
+                fallback={renderStill("The interactive sample could not load. You can still use this design.")}
+              />
+            </Suspense>
+          )}
+        </div>
+        <div className="template-reader-footer">
+          <Button type="button" variant="ghost" onClick={onClose}>Back to themes</Button>
+          {template && <Button type="button" onClick={() => onSelect(template)}>Use this design <ArrowRight aria-hidden="true" /></Button>}
         </div>
       </DialogContent>
     </Dialog>

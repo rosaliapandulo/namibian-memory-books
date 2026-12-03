@@ -170,7 +170,7 @@ function CreateBookPage() {
   }, [loaded, templatesReady, catalog, search.occasion, search.template, search.blank]);
 
   const persist = async (manual: boolean) => {
-    if (!manual && loadFailed.current) return;
+    if (!manual && loadFailed.current) return false;
     try {
       await saveLocalDraft({
         title, step, order, layouts,
@@ -183,8 +183,11 @@ function CreateBookPage() {
         setSaveStatus(`Saved on this device at ${new Date().toLocaleTimeString()}.`);
         void requestPersistence(); // asked after a deliberate save, not on page load
       }
+      return true;
     } catch (e) {
-      setSaveStatus(e instanceof StorageFullError ? e.message : "Could not save your draft. Your browser may be out of space or in private mode.");
+      const message = e instanceof StorageFullError ? e.message : "Could not save your draft. Your browser may be out of space or in private mode.";
+      setSaveStatus(message);
+      return false;
     }
   };
 
@@ -213,10 +216,13 @@ function CreateBookPage() {
 
   /** Manual save: always to this browser, and to the account too when the visitor is signed in. */
   const saveEverywhere = async () => {
-    await persist(true);
+    const savedLocally = await persist(true);
     if (!user || AUTH_BYPASS || !studio) return;
     const pages = printedPageCount(studio.pages.length, bookLimits(studio).kind);
-    if (pages === null) { setSaveStatus("Saved on this device. Books over 100 pages can't be saved to your account yet."); return; }
+    if (pages === null) {
+      if (savedLocally) setSaveStatus("Saved on this device. Books over 100 pages can't be saved to your account yet.");
+      return;
+    }
     try {
       setSaveStatus("Saving to your account…");
       const id = await saveDesignToAccount({
@@ -226,9 +232,14 @@ function CreateBookPage() {
         onProgress: ({ done, total }) => total && setSaveStatus(`Uploading photos to your account: ${done} of ${total}`),
       });
       setCloudProjectId(id);
-      setSaveStatus(`Saved to your account at ${new Date().toLocaleTimeString()}. Open it from My books on any device.`);
-    } catch (err) {
-      setSaveStatus(`Saved on this device only. Account save failed: ${err instanceof Error ? err.message : "unknown error"}`);
+      const accountConfirmation = `Saved to your account at ${new Date().toLocaleTimeString()}.`;
+      setSaveStatus(savedLocally
+        ? `${accountConfirmation} Open it from My books on any device.`
+        : `${accountConfirmation} Could not save a copy in this browser. Open the account copy from My books.`);
+    } catch {
+      setSaveStatus(savedLocally
+        ? "Saved on this device only. Could not save to your account. Check your connection and try Save again."
+        : "Could not save this draft on this device or to your account. Keep the editor open, check browser storage and your connection, then try Save again.");
     }
   };
 
