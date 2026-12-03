@@ -156,6 +156,19 @@ describe("top bar", () => {
   });
 });
 
+it("makes thumbnails optional while keeping the page jump available", () => {
+  mount();
+  const hide = screen.getByRole("button", { name: "Hide page thumbnails" });
+  expect(hide).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(hide);
+  expect(screen.queryByRole("navigation", { name: "Book page thumbnails" })).toBeNull();
+  expect(screen.getByRole("combobox", { name: "Go to page" })).toBeInTheDocument();
+  const show = screen.getByRole("button", { name: "Show page thumbnails" });
+  expect(show).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(show);
+  expect(screen.getByRole("navigation", { name: "Book page thumbnails" })).toBeInTheDocument();
+});
+
 describe("first spread invitation", () => {
   it("takes the user from a ready cover to the first spread and opens its photo picker without editing", async () => {
     const d = blank();
