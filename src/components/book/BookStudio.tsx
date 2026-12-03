@@ -414,6 +414,22 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     });
   };
   const selectSection = (next: typeof section, index = 0, fromBook = false) => { setCoverView(null); if (bookView && !fromBook) setJump((j) => ({ to: next === "front" ? 0 : next === "back" ? -1 : index + 1, id: j.id + 1 })); setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); setPageEl(null); };
+  // Offer a next step only for the untouched photo area of the first spread.
+  const firstSpreadPages = design.pages.slice(0, 2);
+  const firstSpreadHasPhoto = firstSpreadPages.some((p) =>
+    p.slots.some((s) => !!s.imageId) || p.items?.some((item) => item.kind === "photo" && !!item.imageId),
+  ) || spreadItemsOf(design, 0).some((item) => item.kind === "photo" && !!item.imageId);
+  const firstSpreadPageIndex = firstSpreadHasPhoto ? -1 : firstSpreadPages.findIndex((p) => p.slots.some((s) => !s.imageId));
+  const firstSpreadPhoto = firstSpreadPages[firstSpreadPageIndex];
+  const openFirstSpreadPhoto = () => {
+    if (!firstSpreadPhoto) return;
+    const firstOpenSlot = firstSpreadPhoto.slots.findIndex((s) => !s.imageId);
+    if (firstOpenSlot < 0) return;
+    selectSection("pages", firstSpreadPageIndex);
+    setSlot(firstOpenSlot);
+    setTool("photos");
+    setPhotoTarget({ pageId: firstSpreadPhoto.id, slot: firstOpenSlot });
+  };
   const navigate = (direction: number) => {
     if (direction > 0) {
       if (section === "front") selectSection(design.pages.length ? "pages" : "back");
@@ -1074,6 +1090,20 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <Button className="min-h-11" onClick={() => { setCoverEl("photo"); setPhotoTarget({ cover: coverKey }); }}><Image aria-hidden="true" />Choose a cover photo</Button>
           {onAddPhotos && <button type="button" disabled={sampling} onClick={() => void trySamplePhotos()} className="inline-flex h-9 items-center text-sm text-foreground underline underline-offset-4 hover:text-primary-deep disabled:opacity-60">{sampling ? "Adding sample photos…" : "Try with sample photos"}</button>}
         </div>}
+        {studioShell && !bookView && !coverView && firstSpreadPhoto &&
+          ((section === "front" && !!design.front.imageId) || (section === "pages" && spreadStart === 0)) && (
+          <div className="studio-cover-invitation mx-auto mb-2 flex max-w-[calc(100%-2rem)] shrink-0 items-center justify-center px-2">
+            {section === "front" ? (
+              <Button className="min-h-11" variant="outline" onClick={() => { selectSection("pages", 0); backToCanvas(); }}>
+                <BookOpen aria-hidden="true" />Edit first spread
+              </Button>
+            ) : (
+              <Button className="min-h-11" onClick={openFirstSpreadPhoto}>
+                <Image aria-hidden="true" />Add a photo to the first spread
+              </Button>
+            )}
+          </div>
+        )}
         <div className={cn("flex items-center justify-center gap-4 pb-5", studioShell && "studio-spread-navigation lg:pb-1", bookView && "hidden")}>
           <Button variant="ghost" size="icon" aria-label="Previous spread" title="Previous spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button>
           {studioShell ? (

@@ -156,6 +156,28 @@ describe("top bar", () => {
   });
 });
 
+describe("first spread invitation", () => {
+  it("takes the user from a ready cover to the first spread and opens its photo picker without editing", async () => {
+    const d = blank();
+    const onChange = vi.fn();
+    mount({ design: { ...d, front: { ...d.front, imageId: "cover-photo" } }, onChange });
+    fireEvent.click(screen.getByRole("button", { name: "Edit first spread" }));
+    expect(screen.getByRole("combobox", { name: "Go to page" })).toHaveValue(`page:${d.pages[0].id}`);
+    fireEvent.click(screen.getByRole("button", { name: "Add a photo to the first spread" }));
+    expect(await screen.findByRole("dialog", { name: "Add photo" })).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("does not add another prompt once a first-spread frame already contains a photo", () => {
+    const d = blank();
+    const pages = [newStudioPage("full", ["first-photo"]), d.pages[1]!];
+    mount({ design: { ...d, pages, front: { ...d.front, imageId: "cover-photo" } } });
+    expect(screen.queryByRole("button", { name: "Edit first spread" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    expect(screen.queryByRole("button", { name: "Add a photo to the first spread" })).toBeNull();
+  });
+});
+
 describe("empty cover", () => {
   it("invites a cover photo beside the canvas, not over it", () => {
     mount();
