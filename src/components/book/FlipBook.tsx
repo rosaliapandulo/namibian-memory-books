@@ -61,6 +61,7 @@ type Props = {
  */
 export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const bedRef = useRef<HTMLDivElement>(null);
   const pageListRef = useRef<HTMLOListElement>(null);
   const toolsSummaryRef = useRef<HTMLElement>(null);
   const zoomOpenerRef = useRef<HTMLElement | null>(null);
@@ -157,10 +158,24 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
       const reduced = prefersReducedMotion();
       const api = new PageFlip(wrap, {
         width: Math.round(400 * aspect), height: 400, size: "stretch", minWidth: Math.round(180 * aspect), maxWidth: Math.round(700 * aspect), minHeight: 180, maxHeight: 700,
-        showCover: true, maxShadowOpacity: 0.46, drawShadow: true, flippingTime: reduced ? 160 : 620, usePortrait: true,
+        showCover: true, maxShadowOpacity: 0.20, drawShadow: true, flippingTime: reduced ? 160 : 620, usePortrait: true,
         startZIndex: 0, autoSize: true, mobileScrollSupport: false, swipeDistance: 24, clickEventForward: true, showPageCorners: true,
       });
       api.loadFromHTML(elements);
+      const measuredApi = api as PageFlipApi & { getBoundsRect?: () => { left: number; top: number; pageWidth: number; height: number } };
+      const syncBookBed = () => {
+        const rect = measuredApi.getBoundsRect?.();
+        const bed = bedRef.current;
+        if (!bed || !rect || !(rect.pageWidth > 0 && rect.height > 0)) return;
+        bed.style.setProperty("--paper-left", rect.left + "px");
+        bed.style.setProperty("--paper-top", rect.top + "px");
+        bed.style.setProperty("--paper-width", rect.pageWidth + "px");
+        bed.style.setProperty("--paper-height", rect.height + "px");
+      };
+      api.on("update", syncBookBed);
+      api.on("changeState", (event) => {
+        if (bedRef.current) bedRef.current.dataset.turning = String(event.data !== "read");
+      });
       // The engine also emits "flip" for initialization, resizing and programmatic jumps.
       // Compare the previous spread and consume one fresh manual intent for a committed turn.
       let previous = api.getCurrentPageIndex();
@@ -179,16 +194,20 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
         drawNear(nextPosition);
         setPosition(nextPosition);
         setOrientation(api.getOrientation());
+        syncBookBed();
         changedRef.current?.(nextPosition, elements.length);
       });
       api.on("changeOrientation", () => {
         manualTurnUntil.current = 0;
         setOrientation(api.getOrientation());
+        syncBookBed();
       });
       pf.current = api;
       if (startRef.current > 0) { try { api.turnToPage(Math.min(startRef.current, elements.length - 1)); } catch { /* stay on the cover */ } }
       setPosition(api.getCurrentPageIndex());
       setOrientation(api.getOrientation());
+      syncBookBed();
+      if (bedRef.current) bedRef.current.dataset.turning = "false";
       setState("ready");
     }).catch(() => { if (!cancelled) setState("failed"); });
     return () => {
@@ -287,8 +306,10 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   return (
     <div data-book-materials={design.binding} className={cn("flipbook", className)} role="region" aria-roledescription="book" aria-label={label} onKeyDown={onKeyDown}>
       <div className="flipbook-reader-layout" data-list-view={listOn}>
-        <div hidden={listOn} className="flipbook-reader-stage relative overflow-x-clip" onDoubleClick={openZoom} onTouchEnd={onBookTouchEnd}>
-          <div className="transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
+        <div hidden={listOn} className="flipbook-reader-stage relative overflow-x-clip" data-book-view={state !== "ready" ? "loading" : position <= 0 ? "front" : position >= total - 1 ? "back" : orientation === "landscape" ? "spread" : "single"} data-book-orientation={orientation} onDoubleClick={openZoom} onTouchEnd={onBookTouchEnd}>
+          <div ref={bedRef} className="flipbook-paper-bed relative transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
+            <div className="flipbook-paper-depth" aria-hidden="true" />
+            <div className="flipbook-paper-fold" aria-hidden="true" />
             <div ref={hostRef} onPointerDownCapture={(event) => {
               if (state !== "ready" || event.button !== 0 || !event.isPrimary) return;
               stopTour();
@@ -298,7 +319,6 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
             }} className="h-[calc(100vw-2rem)] max-h-[560px] w-full sm:h-auto sm:aspect-[var(--spread-aspect)]" style={{ "--spread-aspect": String(2 * aspect) } as React.CSSProperties} aria-hidden={state !== "ready"} />
           </div>
           {state === "loading" && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Opening the book…</p>}
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-3 left-1/2 h-5 -translate-x-1/2 rounded-[50%] bg-black/25 blur-md transition-[width] duration-500 motion-reduce:transition-none" style={{ width: shift === "0" ? "86%" : "44%" }} />
         </div>
         {listOn && (
           <ol ref={pageListRef} aria-label="Pages in this book" className="flipbook-reader-list grid gap-1 rounded-md border border-border bg-card p-4 pl-10 text-sm">

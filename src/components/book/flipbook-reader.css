@@ -133,3 +133,131 @@
     }
   }
 }
+
+/* Material depth around the actual sheet, measured by PageFlip. It is decoration only
+   and remains separate from the engine, the book artwork, and all pointer targets. */
+@media screen {
+  .flipbook-paper-bed { isolation: isolate; }
+  .flipbook-paper-depth,
+  .flipbook-paper-fold {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .flipbook-reader-stage:not([data-book-view="loading"]) .flipbook-paper-depth {
+    display: block;
+    inset-block-start: var(--paper-top);
+    inset-inline-start: var(--paper-left);
+    width: var(--paper-width, 0px);
+    height: var(--paper-height, 0px);
+    border-radius: 0.3rem;
+  }
+
+  .flipbook-reader-stage:is([data-book-view="front"], [data-book-view="single"], [data-book-orientation="portrait"]) .flipbook-paper-depth {
+    inset-inline-start: calc(var(--paper-left) + var(--paper-width));
+  }
+
+  .flipbook-reader-stage[data-book-view="spread"] .flipbook-paper-depth {
+    width: calc(2 * var(--paper-width, 0px));
+  }
+
+  .flipbook-paper-depth::before {
+    content: "";
+    position: absolute;
+    inset: auto 1.5% -0.8rem;
+    height: clamp(1.15rem, 10%, 2.25rem);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 42%, #39271c35 0%, #39271c24 40%, transparent 73%);
+    filter: blur(7px);
+  }
+
+  .flipbook-paper-depth::after {
+    content: "";
+    position: absolute;
+    inset: 0 -3px -4px 0;
+    border-radius: 0.24rem;
+    border: 1px solid #92796040;
+    background: repeating-linear-gradient(0deg, #e7d9c6 0 1px, #f8efe0 1px 2px);
+    box-shadow: 0 2px 2px #49322224;
+  }
+
+  .flipbook[data-book-materials="hardcover"] .flipbook-paper-depth::after {
+    inset: 0 -5px -6px 0;
+    border-bottom: 2px solid #72564749;
+  }
+
+  .flipbook-reader-stage[data-book-view="back"] .flipbook-paper-depth::after {
+    inset-inline-start: -4px;
+    inset-inline-end: 0;
+  }
+
+  /* The deck remains beneath the moving leaf, but don't carry the static crease
+     across a canvas during the engine's corner folds and animated turns. */
+  .flipbook-paper-bed[data-turning="false"] .flipbook-paper-fold {
+    display: block;
+    z-index: 10;
+    top: var(--paper-top);
+    height: var(--paper-height, 0px);
+    left: calc(var(--paper-left) + var(--paper-width));
+  }
+
+  .flipbook-reader-stage[data-book-view="spread"] .flipbook-paper-fold {
+    width: clamp(0.65rem, 3.5%, 1.9rem);
+    transform: translateX(-50%);
+    background: linear-gradient(90deg,
+      transparent, #3e2b1810 34%, #2c1b1921 47%,
+      #31222026 50%, #31222016 55%, #fff8ee34 69%, transparent);
+  }
+
+  .flipbook-reader-stage:is([data-book-view="front"], [data-book-view="back"]) .flipbook-paper-fold {
+    width: clamp(0.28rem, 1.6%, 0.85rem);
+    background: linear-gradient(90deg, #22171442, #28191019 24%, #fff2df3b 56%, transparent);
+  }
+
+  .flipbook-reader-stage[data-book-view="back"][data-book-orientation="landscape"] .flipbook-paper-fold {
+    transform: translateX(-100%) scaleX(-1);
+  }
+
+  .flipbook-reader-stage[data-book-view="back"][data-book-orientation="portrait"] .flipbook-paper-fold {
+    left: calc(var(--paper-left) + 2 * var(--paper-width));
+    transform: translateX(-100%) scaleX(-1);
+  }
+}
+
+/* Leave the vacant halves of the engine usable, but make the controls feel less boxed-in. */
+.flipbook-reader-layout .flipbook-reader-turn {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--card) 65%, transparent);
+  box-shadow: none;
+}
+
+.flipbook-reader-place {
+  padding-block: 0.35rem 0.45rem;
+  background: color-mix(in oklab, var(--card) 82%, transparent);
+}
+
+.flipbook-reader-track { height: 0.2rem; }
+.flipbook-reader-summary {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--card) 68%, transparent);
+}
+
+@container (min-width: 43rem) {
+  .flipbook-reader-layout:not([data-list-view="true"]) { column-gap: 0.35rem; }
+}
+
+@media (forced-colors: active) {
+  .flipbook-reader-stage .flipbook-paper-depth,
+  .flipbook-reader-stage .flipbook-paper-bed .flipbook-paper-fold { display: none; }
+  .flipbook-reader-layout .flipbook-reader-turn,
+  .flipbook-reader-summary { border-color: ButtonText; }
+}
+
+/* The homepage specimen is matte; keep the actual Dune theme's intentional sand grain. */
+@media screen {
+  .home-sample-viewer .flipbook .flip-page .nmb-kit-tex-sand {
+    --kit-tex: var(--kit-tex-paper);
+    --kit-size: 128px;
+  }
+}
