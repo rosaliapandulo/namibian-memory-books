@@ -6,7 +6,7 @@ Use the local preview on the Windows development PC: http://127.0.0.1:8091/. Wor
 
 - Open the homepage. At a wide desktop size, the book is the visual focus, with size/binding and next actions beside it. At a small phone width, supporting content stacks below it and the page does not scroll sideways.
 - Open the sample from the hero. Turn both ways, including from a cover into a spread. The whole turning leaf and soft shadow should remain visible, not be cut at the inset stage. Page turn sound starts off and the tour is opt-in.
-- Open a product detail and a theme's **Flip through** dialog. Confirm artwork stays legible, previous/next buttons are reachable, and choosing the theme is visually distinct from reading tools.
+- Open a product detail and **Anniversaries & couples → Soft rose anniversary book → Flip through**. Turn from the front cover, across a spread, and back the other way. Check that the page edge is not cut off mid-turn, that the arrows sit beside the book on desktop, and that reading position and **Reading tools** stay in the footer. Repeat at a narrow phone width; neither the page nor the dialog should scroll sideways.
 
 ## 2. Make the first spread
 
@@ -23,8 +23,13 @@ Use the local preview on the Windows development PC: http://127.0.0.1:8091/. Wor
 
 ## 4. Save and recover
 
-- Save a test book with its original photos, reopen the browser at the same local origin, and confirm the book, original images, page order, and captions reappear. Open it again from **My books**.
+- Save a test book with its original photos and a caption. Go to page 7 and save, then close and reopen the browser at the same local origin. Confirm it opens on page 7 and that the photos, page order and caption reappear. Switch to a different disposable draft, then reopen the first from the editor's draft list and check it remembers its own place.
 - On a disposable browser profile only, simulate an interrupted or inaccessible draft load. Check that a failed restore cannot overwrite the previous draft and that a failed save does not silently abandon the book when switching. Do not change any real local customer records.
-- Try a larger sample book on an ordinary phone or laptop. Record time to open the editor and responsiveness while changing spreads. Keep device results separate from automated checks.
+
+## 5. Check a large book before optimizing
+
+- Compare a 20-page control book and a 100-page photo book. Use the same trim and sample image set. In the large book, place images and captions near the beginning, middle and end so every jump exercises rendering. Use only test books.
+- On each available device, record the build, browser, viewport, and whether the cache was warm or cold. Time from navigation until the active page and its controls respond; take three comparable runs rather than reporting the fastest one. Keep dev-server measurements separate from production-build measurements.
+- Jump between the middle and last pages, scroll thumbnails, and open and turn the first spread in **Preview**. Repeat the jumps with thumbnails hidden. Note noticeably delayed controls, blank frames, or stalls. Only recommend a thumbnail or reader optimization if this isolates the slowdown. This is not a pass until measured on an ordinary phone or laptop.
 
 Report each failure with preconditions, steps, expected and actual behavior, device/browser and viewport, and a screenshot or short recording if useful. Keep independent findings separate from implementation smoke checks.
