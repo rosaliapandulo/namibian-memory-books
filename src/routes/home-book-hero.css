@@ -234,7 +234,7 @@
   .home-editorial-actions { margin-top: 1.5rem; }
 }
 .home-sample-layout { gap: clamp(1rem, 2.35vw, 1.75rem); }
-.home-sample-viewer { max-width: 52rem; }
+.home-sample-viewer { max-width: var(--home-sample-width, 56rem); }
 .home-editorial-sample { background: var(--card); }
 .home-editorial-sample #sample-book { padding-block: clamp(2rem, 4.5vw, 3.75rem); }
 .home-book-credit { font-size: 0.875rem; }
@@ -285,7 +285,8 @@
 @media (min-width: 80rem) {
   .home-sample-layout {
     max-width: 94rem;
-    grid-template-columns: minmax(9.25rem, 1fr) minmax(0, 52rem) minmax(9.25rem, 1fr);
+    --home-sample-width: 60rem;
+    grid-template-columns: minmax(9.25rem, 1fr) minmax(0, var(--home-sample-width)) minmax(9.25rem, 1fr);
     grid-template-areas: "intro intro intro" "product viewer actions";
     align-items: start;
     column-gap: clamp(0.75rem, 1.5vw, 1.5rem);
