@@ -1,0 +1,93 @@
+/* Product detail only. The paper and shadows are a styling treatment, not material specifications. */
+.product-editorial-grid {
+  display: grid;
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 4rem);
+  padding-block: clamp(1.35rem, 4vw, 3.5rem);
+}
+.product-editorial-visual,
+.product-editorial-info { min-width: 0; }
+.product-editorial-stage {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #85685495;
+  border-radius: 4px;
+  aspect-ratio: 1.17;
+  background: radial-gradient(ellipse at 48% 27%, #b8825c, #744a34 60%, #412c23 100%);
+}
+.product-editorial-stage::before {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(112deg, #fff5d90c 0 1px, transparent 1px 5px);
+  content: "";
+  pointer-events: none;
+}
+.product-editorial-cover {
+  width: 61%;
+  transform: rotate(-7deg) translateY(1%);
+  box-shadow: 3px 5px 0 0 #dfd1ba, 4px 8px 0 #463429, 10px 20px 30px -5px #251407b0;
+}
+.product-editorial-stage[data-cover="softcover"] .product-editorial-cover {
+  box-shadow: 2px 3px 0 #dfd1ba, 4px 5px 0 #463429, 10px 15px 24px -5px #251407b0;
+}
+.product-editorial-stage-label {
+  position: absolute;
+  left: 4%;
+  top: 5%;
+  padding: 0.25rem 0.55rem;
+  background: #3d281f;
+  color: #fff5e9;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.product-editorial-caption {
+  margin-block-start: 0.65rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.product-editorial-kicker {
+  margin-block: 0.6rem 0.7rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.product-editorial-title {
+  font-size: clamp(2.5rem, 5vw, 4.35rem);
+  line-height: 0.97;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.product-editorial-options {
+  margin-block-start: 0.85rem;
+  padding: clamp(0.75rem, 2vw, 1.2rem);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+}
+.product-editorial-info .product-editorial-options > :last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.product-editorial-sample-link:focus-visible,
+.product-editorial-gallery summary:focus-visible,
+.product-editorial-info nav a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (min-width: 820px) {
+  .product-editorial-grid { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+}
+@media (max-width: 819px) {
+  .product-editorial-stage { aspect-ratio: 1.25; }
+  .product-editorial-cover { width: 57%; }
+}
+@media (forced-colors: active) {
+  .product-editorial-cover { border: 1px solid CanvasText; }
+}
