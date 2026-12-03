@@ -264,3 +264,44 @@
 .home-popular-grid > li { min-width: 0; }
 .home-popular-grid a { height: 100%; }
 .home-popular-grid a > h3 { font-size: clamp(1.12rem, 2.15vw, 1.47rem); }
+
+/* Keep the book first on small screens; on wide screens the side space has a job. */
+.home-sample-product,
+.home-sample-actions {
+  width: 100%;
+  max-width: 27rem;
+  text-align: center;
+}
+.home-sample-product dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+}
+.home-sample-product dt { color: var(--muted-foreground); font-size: 0.75rem; }
+.home-sample-product dd { margin-top: 0.125rem; font-size: 0.9375rem; }
+.home-sample-actions-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.375rem 1.25rem; }
+
+@media (min-width: 80rem) {
+  .home-sample-layout {
+    max-width: 94rem;
+    grid-template-columns: minmax(9.25rem, 1fr) minmax(0, 52rem) minmax(9.25rem, 1fr);
+    grid-template-areas: "intro intro intro" "product viewer actions";
+    align-items: start;
+    column-gap: clamp(0.75rem, 1.5vw, 1.5rem);
+  }
+  .home-sample-intro { grid-area: intro; }
+  .home-sample-viewer { grid-area: viewer; }
+  .home-sample-product,
+  .home-sample-actions {
+    margin-block-start: clamp(2.75rem, 7vw - 2.5rem, 6rem);
+    max-width: 13.5rem;
+    text-align: left;
+    border-block-start: 1px solid var(--border);
+    padding-block-start: 0.85rem;
+  }
+  .home-sample-product { grid-area: product; justify-self: start; }
+  .home-sample-actions { grid-area: actions; justify-self: end; }
+  .home-sample-product dl { display: grid; gap: 0.6rem; }
+  .home-sample-actions-links { display: grid; justify-items: start; gap: 0.25rem; }
+}

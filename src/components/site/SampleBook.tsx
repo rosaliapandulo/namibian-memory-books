@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { StudioCoverView } from "@/components/book/StudioBook";
 import { PageShape } from "@/components/book/page-shape";
-import { trimAspect } from "@/lib/book/trims";
+import { trimAspect, trimById, trimDimensions } from "@/lib/book/trims";
 import type { StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { buildHomeSample } from "./home-sample-design";
@@ -62,6 +62,7 @@ export function SampleBook() {
     return () => observer.disconnect();
   }, []);
   const sample = useMemo(buildHomeSample, []);
+  const trim = trimById(sample.design.sizeId);
   return (
     <section id="sample-book" data-section aria-labelledby="sample-book-title" className={`scroll-mt-36 ${SECTION_RHYTHM}`}>
       <div className={`${PAGE_WIDTH} home-sample-layout grid justify-items-center`}>
@@ -79,13 +80,25 @@ export function SampleBook() {
             </SamplePreviewBoundary>
           ) : <SampleStill sample={sample} />}
         </div>
-        <p className="home-sample-credit text-center text-sm text-muted-foreground">
-          Photographs: lineknipst (cover); Joshua Kettle, Bernd Dittrich and Chris Stenger (inside).
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-          <Button asChild variant="outline" className="min-h-11"><Link to="/themes">Choose a theme</Link></Button>
-          <Link to="/create" search={{ blank: true }} className="home-section-link inline-flex h-11 items-center text-[15px] underline underline-offset-4">Start a blank book</Link>
-        </div>
+        <aside className="home-sample-product" aria-labelledby="home-sample-product-title">
+          <h3 id="home-sample-product-title" className="font-display text-lg">About this book</h3>
+          <dl className="mt-3">
+            <div><dt>Format</dt><dd>{trim.name} ({trimDimensions(trim)})</dd></div>
+            <div><dt>Binding</dt><dd className="capitalize">{sample.design.binding}</dd></div>
+            <div><dt>Made in</dt><dd>Namibia</dd></div>
+          </dl>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            Photographs: lineknipst (cover); Joshua Kettle, Bernd Dittrich and Chris Stenger (inside).
+          </p>
+        </aside>
+        <aside className="home-sample-actions" aria-labelledby="home-sample-actions-title">
+          <h3 id="home-sample-actions-title" className="font-display text-lg">Make it yours</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Start with a theme and replace the sample photos with your own, or start with blank pages.</p>
+          <div className="home-sample-actions-links mt-3">
+            <Button asChild variant="outline" className="min-h-11"><Link to="/themes">Choose a theme</Link></Button>
+            <Link to="/create" search={{ blank: true }} className="home-section-link inline-flex min-h-11 items-center text-[15px] underline underline-offset-4">Start a blank book</Link>
+          </div>
+        </aside>
       </div>
     </section>
   );
