@@ -37,6 +37,26 @@ describe("Draft store v2 split", () => {
   });
 });
 
+describe("Safe draft restore", () => {
+  it("keeps legacy embedded and separately stored originals with their existing order", async () => {
+    const { restoreCompleteDraft } = await import("./local-draft");
+    const a = new Blob(["legacy"]), b = new Blob(["separate"]);
+    const record = { title: "T", photos: [{ id: "a", name: "a.jpg", file: a }, { id: "b", name: "b.jpg" }], order: ["b", "a"], layouts: [], step: "editor" as const, savedAt: "now" };
+    expect(restoreCompleteDraft(record, new Map([["b", b]]))).toEqual({
+      ...record,
+      photos: [{ id: "a", name: "a.jpg", file: a }, { id: "b", name: "b.jpg", file: b }],
+    });
+  });
+  it("rejects an incomplete restore without pruning the stored references; a retry can recover them", async () => {
+    const { restoreCompleteDraft } = await import("./local-draft");
+    const original = new Blob(["original"]);
+    const record = { title: "T", photos: [{ id: "a", name: "a.jpg" }], order: ["a"], layouts: [], step: "editor" as const, savedAt: "now" };
+    expect(() => restoreCompleteDraft(record, new Map())).toThrow("Could not restore all");
+    expect(record.order).toEqual(["a"]);
+    expect(restoreCompleteDraft(record, new Map([["a", original]])).photos[0]?.file).toBe(original);
+  });
+});
+
 describe("Several books in one browser", () => {
   const rec = (over: Record<string, unknown> = {}) => ({ title: "Trip", photos: [{ id: "a", name: "a.jpg" }, { id: "b", name: "b.jpg" }], order: ["a", "b"], layouts: [], step: "editor" as const, savedAt: "2026-11-16T10:00:00.000Z", draftId: "d1", ...over });
 

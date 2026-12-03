@@ -119,7 +119,7 @@ function CreateBookPage() {
       .catch(() => {
         // Never autosave over a draft we could not read: the empty editor would replace the real book.
         loadFailed.current = true;
-        setSaveStatus("Your saved draft could not be loaded in this browser. Autosave is off so it is not overwritten. Reload the page to try again.");
+        setSaveStatus("Your saved draft could not be loaded in this browser. Saving is paused to protect it. Reload the page to try again.");
       })
       .finally(() => setLoaded(true));
     return () => {
@@ -170,7 +170,7 @@ function CreateBookPage() {
   }, [loaded, templatesReady, catalog, search.occasion, search.template, search.blank]);
 
   const persist = async (manual: boolean) => {
-    if (!manual && loadFailed.current) return false;
+    if (loadFailed.current) return false;
     try {
       await saveLocalDraft({
         title, step, order, layouts,
@@ -216,6 +216,8 @@ function CreateBookPage() {
 
   /** Manual save: always to this browser, and to the account too when the visitor is signed in. */
   const saveEverywhere = async () => {
+    // Never replace a book (even through a manual Save) after an incomplete restore.
+    if (loadFailed.current) return;
     const savedLocally = await persist(true);
     if (!user || AUTH_BYPASS || !studio) return;
     const pages = printedPageCount(studio.pages.length, bookLimits(studio).kind);
@@ -272,7 +274,9 @@ function CreateBookPage() {
   /** Writes any unsaved change now, so a book is complete in the store before it is put away or swapped. */
   const saveNow = async () => {
     if (pendingSave.current) { clearTimeout(pendingSave.current); pendingSave.current = null; }
-    if (loaded) await persistRef.current(false);
+    if (loaded && !(await persistRef.current(false))) {
+      throw new Error("The active draft could not be saved before switching books.");
+    }
   };
   useEffect(() => {
     const flush = () => {
