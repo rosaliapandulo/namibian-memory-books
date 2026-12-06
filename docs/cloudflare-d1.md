@@ -24,7 +24,15 @@ The tables exist and are empty. Nothing in the site reads or writes them yet: pr
 ## Running commands
 `npx wrangler d1 execute nmb-shop --remote --command "<SQL>"` (needs `npx wrangler login` once on the machine).
 
-## Pending SQL (not applied)
-- `cloudflare/phone-upload.sql`: tables `phone_upload_sessions` and `phone_upload_photos` for the phone upload relay (see `docs/phone-upload-relay.md`). **Not applied** to the live database. Apply with `npx wrangler d1 execute nmb-shop --remote --file cloudflare/phone-upload.sql` when the site runs on Cloudflare.
-- `cloudflare/order-proofs.sql`: table `order_proofs` for payment proof uploads (see `docs/features/payment-proof-and-tracking/README.md`). **Not applied** to the live database. The files go to an R2 bucket bound as `ORDER_PROOFS`, which does not exist yet. Apply with `npx wrangler d1 execute nmb-shop --remote --file cloudflare/order-proofs.sql` when the site runs on Cloudflare.
-- `cloudflare/suggestions.sql`: table `suggestions` for "Suggest something" (see `docs/features/suggest-something/README.md`). **Not applied** to the live database. Apply with `npx wrangler d1 execute nmb-shop --remote --file cloudflare/suggestions.sql` when the site runs on Cloudflare.
+## Applied on 6 December 2026
+Run in the Cloudflare dashboard console for `nmb-shop` (all are `IF NOT EXISTS`, so running them again is harmless):
+- `cloudflare/phone-upload.sql`: tables `phone_upload_sessions` and `phone_upload_photos` for the phone upload relay (see `docs/phone-upload-relay.md`).
+- `cloudflare/order-proofs.sql`: table `order_proofs` for payment proof uploads (see `docs/features/payment-proof-and-tracking/README.md`).
+- `cloudflare/suggestions.sql`: table `suggestions` for "Suggest something" (see `docs/features/suggest-something/README.md`).
+
+## How the site reaches the database
+`wrangler.jsonc` in the project root binds this database as `nmb_shop`. The build (Nitro) merges that file into the generated Cloudflare config, and `src/server.ts` hands the Worker's environment to the shop code. The Worker is named `namibian-memory-books` and Cloudflare rebuilds it from the `main` branch on every push.
+
+## Still to do: payment-proof storage (R2)
+Proof files go to an R2 bucket bound as `ORDER_PROOFS`. R2 is not switched on in the account (it needs a subscription with a card on file, free up to 10 GB a month), so the binding is left out of `wrangler.jsonc`. Until then, uploading a proof answers "unavailable". When the bucket exists, add it to `wrangler.jsonc`:
+`"r2_buckets": [{ "binding": "ORDER_PROOFS", "bucket_name": "<bucket>" }]`

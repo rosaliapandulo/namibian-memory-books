@@ -1,0 +1,16 @@
+{
+  // Read by the build (Nitro merges it into the generated Cloudflare config).
+  // The name must match the Worker in the Cloudflare account.
+  "name": "namibian-memory-books",
+  "d1_databases": [
+    {
+      // The shop database: prices, coupons, gift cards, payment proofs, phone upload, suggestions.
+      // The code looks for env.nmb_shop (src/lib/shop/runtime.server.ts).
+      "binding": "nmb_shop",
+      "database_name": "nmb-shop",
+      "database_id": "ae83b238-69cf-45d9-a64e-79ef2bf30020"
+    }
+  ]
+  // Payment-proof files go to an R2 bucket bound as ORDER_PROOFS. R2 is not switched on in the
+  // account yet, so it is left out here; add it when the bucket exists (docs/cloudflare-d1.md).
+}
