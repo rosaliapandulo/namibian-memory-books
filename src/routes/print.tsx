@@ -19,7 +19,7 @@ export const Route = createFileRoute("/print")({
     ...(typeof search["order"] === "string" ? { order: search["order"] } : {}),
     ...(search["bleed"] !== undefined ? { bleed: clampBleed(search["bleed"]) } : {}),
   }),
-  head: () => ({ meta: [{ title: "Print file | Namibian Memory Books" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Print file | Goodness Bindery" }, { name: "robots", content: "noindex" }] }),
   component: PrintPage,
 });
 

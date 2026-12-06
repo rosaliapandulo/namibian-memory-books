@@ -1,3 +1,4 @@
+import "./book-materials.css";
 import { BookPage } from "./BookPage";
 import { usePageAspect } from "./page-shape";
 import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
@@ -215,7 +216,7 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
   cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; palette?: StudioPalette | undefined; back?: boolean; editing?: CoverEditing | undefined;
 }) {
   return (
-    <div className={cn("studio-book-3d", back && "studio-book-3d-back")}>
+    <div data-material-binding={binding} className={cn("studio-book-3d", back && "studio-book-3d-back")}>
       <div className="studio-book-3d-inner">
         <StudioCoverView cover={cover} images={images} binding={binding} palette={palette} editing={editing} flow={flow} language={language} />
         {spine?.label && <div aria-hidden="true" className={cn("studio-spine3d", back ? "studio-spine3d-back" : "studio-spine3d-front", spine.className)} style={spine.style}><span>{spine.label}</span></div>}

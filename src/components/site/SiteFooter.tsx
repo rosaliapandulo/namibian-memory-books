@@ -76,12 +76,12 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className={`${PAGE_WIDTH} flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between`}>
-          <div className="flex flex-col gap-1">
-            <Logo />
+          <div className="flex flex-col items-start gap-3">
+            <Logo markClassName="h-20" />
             <p className="text-sm text-muted-foreground">Printed in Namibia, for the moments worth keeping.</p>
           </div>
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            <span>© {new Date().getFullYear()} Namibian Memory Books · Windhoek, Namibia</span>
+            <span>© {new Date().getFullYear()} Goodness Bindery · Windhoek, Namibia</span>
             <ThemeToggle />
           </div>
         </div>

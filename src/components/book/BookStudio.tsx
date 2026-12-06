@@ -1,6 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { FlipHorizontal2, Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut, ChevronDown, ChevronUp, Palette, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import "./editor-ribbon.css";
+import "./book-preview-scenes.css";
+import { ROOMS, RoomPicker, useStudioRoom } from "./RoomPicker";
+import "./editor-tab-palettes.css";
+import { TabPalettePicker } from "./TabPalettePicker";
+import { TAB_PALETTES, TAB_PALETTE_ON_ACCENT, readTabPalette, writeTabPalette } from "./editor-tab-palettes";
 import { DisplayMenu } from "@/components/site/DisplayMenu";
 import { Hint } from "./Hint";
 import { QuickRow } from "./QuickRow";
@@ -15,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { StudioCoverDisplay, StudioCoverView, StudioPageView, type CoverElement } from "./StudioBook";
 import { SpineEditor, spineAppearance } from "./SpineEditor";
+import { SharedAssetPicker } from "./SharedAssetPicker";
 import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
 import { SpreadOverlay, SpreadPanel } from "./SpreadEditor";
@@ -30,6 +37,7 @@ import { designSampleImages } from "@/lib/book/design-templates";
 import { ArrangeSummary, useArrange } from "./ArrangePanel";
 import { addStudioPhotoAt, AUTOFILL_STYLES, studioUsedImageIds, type AutofillStyle } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
+import { resolveStudioLocation, type StudioLocation } from "@/lib/book/studio-location";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { isNamibiaClipart, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
@@ -38,14 +46,19 @@ import { PanelSkeleton } from "./EditorSkeleton";
 import { newTextColourFor } from "@/lib/book/readable-colour";
 import { isDialogOpen, isTypingTarget, shortcutFor } from "@/lib/book/editor-shortcuts";
 import { DEFAULT_RAIL_ORDER, TOOL_LABELS, activeRailTool, railGroups, readSimpleMode, saveStatusLine, writeSimpleMode, type EditorTool, type RailTool } from "@/lib/book/simple-mode";
+import { photoUrl, thumbUrl } from "@/lib/book/sample-photos";
 import { loadSamplePhotos } from "@/lib/book/sample-photo-files";
 import { sheetAfterToolTap, toggleSheetSize, usePhoneLayout, type SheetState } from "@/lib/book/phone-sheet";
 import { createHistory, recordChange, redoStep, undoStep, type History } from "@/lib/book/design-history";
 import { duplicateFreeSlot, removeFreeSlot, shiftFreeSlotLayer } from "@/lib/book/free-slot";
+import { runPreflight } from "@/lib/book/preflight";
 import { editorProgress } from "@/lib/book/editor-progress";
 import { ItemToolbar } from "./ItemToolbar";
+import { FirstSpreadSuggestions } from "./FirstSpreadSuggestions";
+import { FIRST_SPREAD_ACCEPT, canSuggestFirstSpread, firstSpreadProposals, isFirstSpreadImage, sameFirstSpread, type FirstSpreadProposal } from "@/lib/book/first-spread-suggestions";
 // Heavy panels load the first time they are opened, not with the editor.
 const loadLayoutLibrary = createPanelLoader(() => import("./LayoutLibrary"));
+const PrintProof = lazy(() => import("./PrintProof").then((m) => ({ default: m.PrintProof })));
 const loadReorganize = createPanelLoader(() => import("./ReorganizePages"));
 const loadCoachMarks = createPanelLoader(() => import("./CoachMarks"));
 const loadPhotoPicker = createPanelLoader(() => import("./BookPhotoPicker"));
@@ -103,6 +116,8 @@ type Props = {
   onLeave?: () => void;
   /** The undo and redo lists. The page passes its own so that changes made outside the editor (Themes, Change look) can be undone here too. */
   history?: History<StudioDesign>;
+  initialLocation?: StudioLocation | undefined;
+  onLocationChange?: (location: StudioLocation) => void;
 };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -129,12 +144,19 @@ function PhotoAdjustments({ onStart }: { onStart: () => void }) {
   return <Button variant="outline" className="w-full" onClick={onStart}>Adjust crop</Button>;
 }
 
-export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder, draftsSlot, shell = "classic", onLeave, history: historyProp }: Props) {
+export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder, draftsSlot, shell = "classic", onLeave, history: historyProp, initialLocation, onLocationChange }: Props) {
   const studioShell = shell === "studio";
   const status = saveStatusLine(saveStatus);
   const [simple, setSimple] = useState(readSimpleMode);
+  const [tabPalette, setTabPalette] = useState<(typeof TAB_PALETTES)[number]>(TAB_PALETTES[0]);
+  useEffect(() => { if (studioShell) setTabPalette(readTabPalette()); }, [studioShell]);
   const [moreOpen, setMoreOpen] = useState(false);
   const [sampling, setSampling] = useState(false);
+  const [firstSpreadBatch, setFirstSpreadBatch] = useState<{ source: BookPageData[]; ids: string[] } | null>(null);
+  const [firstSpreadDragging, setFirstSpreadDragging] = useState(false);
+  const firstSpreadDragDepth = useRef(0);
+  const firstSpreadFiles = useRef<HTMLInputElement>(null);
+  const firstSpreadChoose = useRef<HTMLButtonElement>(null);
   const designRef = useRef(design);
   designRef.current = design;
   /** Page shape of this book (width / height) and the most pages it can have. */
@@ -149,9 +171,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [pageEl, setPageEl] = useState<string | null>(null);
   /** The selected picture across the fold (an id in the pair's spread items). */
   const [spreadEl, setSpreadEl] = useState<string | null>(null);
-  const [section, setSection] = useState<"front" | "pages" | "back">("front");
-  const [pageIndex, setPageIndex] = useState(0);
-  const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
+  const [startLocation] = useState(() => resolveStudioLocation(design.pages, initialLocation));
+  const [section, setSection] = useState<StudioLocation["section"]>(startLocation.section);
+  const [pageIndex, setPageIndex] = useState(startLocation.pageIndex ?? 0);
+  const [selectedPageId, setSelectedPageId] = useState<string | null>(startLocation.pageId ?? null);
   const thumbnailStrip = useRef<HTMLElement>(null);
   const thumbnailGesture = useRef<{ x: number; y: number; scroll: number; moved: boolean } | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
@@ -164,6 +187,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const sheetOpener = useRef<HTMLElement | null>(null);
   const closeSheet = () => { setSheet("closed"); const opener = sheetOpener.current; sheetOpener.current = null; if (opener?.isConnected) opener.focus(); };
   const [preview, setPreview] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"reading" | "proof">("reading");
+  const [previewScene, setPreviewScene] = useStudioRoom();
   // A new tool opens at the top of its panel (tools that scroll to a part of the panel do so after this).
   useEffect(() => { panelRef.current?.scrollTo?.({ top: 0 }); }, [tool]);
   // Work that is not needed for the first paint (tips, photo picker, panels) waits until the browser is idle.
@@ -177,6 +202,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   }, []);
   // Book view: the same book as a page-turning flip book. Editing is paused there so dragging can never turn a page.
   const [bookView, setBookView] = useState(false);
+  const [compactHeader, setCompactHeader] = useState(false);
+  const [pageStripOpen, setPageStripOpen] = useState(true);
+  const [coverView, setCoverView] = useState<"spine" | "whole" | null>(null);
   const [jump, setJump] = useState({ to: 0, id: 0 });
   const [autofillStyle, setAutofillStyle] = useState<AutofillStyle>("mixed");
   // Full-screen preview must close with Escape, like any modal dialog.
@@ -206,6 +234,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const usedIds = studioUsedImageIds(design);
   // How sharp each photo will print (editor shell only): real pixel sizes are read one photo at a time.
   const photoSizes = usePhotoSizes(studioShell ? photos : []);
+  const printCheck = useMemo(() => studioShell ? runPreflight(design, photoSizes) : null, [design, photoSizes, studioShell]);
   const photoQuality = useMemo(() => (studioShell ? qualityByPhoto(design, photoSizes) : {}), [studioShell, design, photoSizes]);
   const [zoom, setZoom] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -224,6 +253,13 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const bookFlow = useBookFlow(design);
   const currentIndex = studioPageIndex(design.pages, selectedPageId, pageIndex);
   const page = design.pages[currentIndex];
+  const locationPageId = page?.id;
+  useEffect(() => {
+    const location: StudioLocation = section === "pages" && locationPageId !== undefined
+      ? { section, pageId: locationPageId, pageIndex: currentIndex }
+      : { section: section === "back" ? "back" : "front" };
+    onLocationChange?.(location);
+  }, [section, locationPageId, currentIndex, onLocationChange]);
   const setCurrentPage = (index: number) => {
     const valid = studioPageIndex(design.pages, null, index);
     setPageIndex(valid); setSelectedPageId(design.pages[valid]?.id ?? null); setSpreadEl(null);
@@ -235,7 +271,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     if (!strip || !active) return;
     const bounds = strip.getBoundingClientRect(), target = active.getBoundingClientRect();
     if (target.left < bounds.left || target.right > bounds.right) strip.scrollLeft += target.left - bounds.left - (bounds.width - target.width) / 2;
-  }, [section, page?.id, currentIndex, design.pages.length]);
+  }, [section, page?.id, currentIndex, design.pages.length, pageStripOpen]);
   const spreadStart = Math.floor(currentIndex / 2) * 2;
   const cover = section === "back" ? design.back : design.front;
   const selectedCrop = slot !== null ? page?.slots[slot]?.crop : undefined;
@@ -282,7 +318,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     else if (selectedItem?.kind === "photo") patchItem({ crop });
     else if (coverEl === "photo") updateCover({ crop });
   };
-  const addItem = (kind: CoverItem["kind"], extra: Partial<CoverItem> = {}, keepTool = false) => { const nth = (cover.items ?? []).length; const step = ((nth % 7) - 3) * 7; const item = newCoverItem(kind, kind === "text" ? { colour: newTextColourFor(design, coverKey), ...extra } : kind === "decoration" ? { x: 40 + step, y: 40 + step, ...extra } : extra); setCover(addCoverItem(cover, item)); setCoverEl(`item:${item.id}`); if (!keepTool) setTool("design"); };
+  const addItem = (kind: CoverItem["kind"], extra: Partial<CoverItem> = {}, keepTool = false) => { const nth = (cover.items ?? []).length; const step = ((nth % 7) - 3) * 7; const item = newCoverItem(kind, kind === "text" ? { colour: newTextColourFor(design, coverKey), ...extra } : kind === "decoration" ? { colour: newTextColourFor(design, coverKey), x: 40 + step, y: 40 + step, ...extra } : extra); setCover(addCoverItem(cover, item)); setCoverEl(`item:${item.id}`); if (!keepTool) setTool("design"); };
   const updatePage = (patch: Partial<BookPageData>) => {
     if (!page) return;
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
@@ -293,8 +329,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const patchPageItem = (patch: Partial<CoverItem>) => { if (page && pageItem) setPageClip(updateCoverItem(page, pageItem.id, patch)); };
   const addPageClip = (decoration: CoverDecoration) => {
     if (!page) return;
-    const item = newCoverItem("decoration", { decoration, colour: "terracotta", x: 38, y: 38, w: 24, h: 24 });
-    setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool("design");
+    const item = newCoverItem("decoration", { decoration, colour: newTextColourFor(design, "page", page), x: 38, y: 38, w: 24, h: 24 });
+    setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool(tool === "text" ? "text" : "design");
   };
   /* Magazine text frames: the selected text item wherever it lives (cover, page or across the fold) and how to add or change one. */
   const spreadLeft = design.pages[spreadStart];
@@ -322,7 +358,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const freeItemOn = section === "pages" ? pageItem : selectedItem;
   const holderItems = (section === "pages" ? page?.items : cover.items) ?? [];
   const freeIndex = freeItemOn ? holderItems.findIndex((i) => i.id === freeItemOn.id) : -1;
-  const toolbarShown = !preview && !bookView && !reorganize && photoMode === "frame" && (freeSlotOn !== null || !!freeItemOn);
+  const toolbarShown = !preview && !bookView && !coverView && !reorganize && photoMode === "frame" && (freeSlotOn !== null || !!freeItemOn);
   const backToCanvas = () => document.getElementById("studio-canvas")?.focus({ preventScroll: true });
   const removeFreeNow = () => {
     if (freeSlotOn !== null && page) { commit(removeFreeSlot(design, page.id, freeSlotOn)); setSlot(null); }
@@ -349,7 +385,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   /* Keyboard shortcuts. The listener is added once and always calls the latest handler. */
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keyHandler.current = (e) => {
-    if (e.defaultPrevented || e.isComposing || preview || bookView || reorganize || isTypingTarget(e.target) || isDialogOpen(document)) return;
+    if (e.defaultPrevented || e.isComposing || preview || bookView || coverView || reorganize || isTypingTarget(e.target) || isDialogOpen(document)) return;
     const action = shortcutFor(e);
     if (!action) return;
     if (action.type === "undo") { if (!history.current.past.length) return; e.preventDefault(); nudgeBurst.current = null; undo(); return; }
@@ -376,7 +412,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const addPageText = () => {
     if (!page) return;
     const item = newCoverItem("text", { x: 15, y: 72, w: 70, h: 14, colour: newTextColourFor(design, "page", page) });
-    setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool("design");
+    setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool(tool === "text" ? "text" : "design");
   };
   const applyLayout = (id: LayoutId) => {
     if (!page || page.layoutId === id) return;
@@ -398,7 +434,63 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       el?.setSelectionRange(pos, pos);
     });
   };
-  const selectSection = (next: typeof section, index = 0, fromBook = false) => { if (bookView && !fromBook) setJump((j) => ({ to: next === "front" ? 0 : next === "back" ? -1 : index + 1, id: j.id + 1 })); setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); setPageEl(null); };
+  const selectSection = (next: typeof section, index = 0, fromBook = false) => { setCoverView(null); if (bookView && !fromBook) setJump((j) => ({ to: next === "front" ? 0 : next === "back" ? -1 : index + 1, id: j.id + 1 })); setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); setPageEl(null); };
+  // Offer a next step only for the untouched photo area of the first spread.
+  const firstSpreadPages = design.pages.slice(0, 2);
+  const firstSpreadHasPhoto = firstSpreadPages.some((p) =>
+    p.slots.some((s) => !!s.imageId) || p.items?.some((item) => item.kind === "photo" && !!item.imageId),
+  ) || spreadItemsOf(design, 0).some((item) => item.kind === "photo" && !!item.imageId);
+  const firstSpreadPageIndex = firstSpreadHasPhoto ? -1 : firstSpreadPages.findIndex((p) => p.slots.some((s) => !s.imageId));
+  const firstSpreadPhoto = firstSpreadPages[firstSpreadPageIndex];
+  const openFirstSpreadPhoto = () => {
+    if (!firstSpreadPhoto) return;
+    const firstOpenSlot = firstSpreadPhoto.slots.findIndex((s) => !s.imageId);
+    if (firstOpenSlot < 0) return;
+    selectSection("pages", firstSpreadPageIndex);
+    setSlot(firstOpenSlot);
+    setTool("photos");
+    setPhotoTarget({ pageId: firstSpreadPhoto.id, slot: firstOpenSlot });
+  };
+  const firstSpreadReady = studioShell && !!onAddPhotos && !bookView && !coverView && !preview && !reorganize
+    && section === "pages" && spreadStart === 0 && !photoTarget && canSuggestFirstSpread(design);
+  const resetFirstSpreadDrag = () => {
+    firstSpreadDragDepth.current = 0;
+    setFirstSpreadDragging(false);
+  };
+  const collectFirstSpread = (files: File[]) => {
+    if (!firstSpreadReady || !canSuggestFirstSpread(designRef.current) || !onAddPhotos) return;
+    if (files.length < 2 || files.length > 4) {
+      setNotice("Choose 2 to 4 photos for a layout, or use Add a photo for one.");
+      return;
+    }
+    if (!files.every(isFirstSpreadImage)) {
+      setNotice("Choose JPEG, PNG, WebP, AVIF, BMP or GIF images for the first spread.");
+      return;
+    }
+    const source = designRef.current.pages.slice(0, 2);
+    const ids = onAddPhotos(files);
+    if (ids.length !== files.length) {
+      setNotice("Some photos could not be imported. Imported files are still in Your photographs.");
+      return;
+    }
+    setPhotoFilter("all");
+    setNotice("");
+    setFirstSpreadBatch({ source, ids });
+  };
+  const applyFirstSpread = (proposal: FirstSpreadProposal) => {
+    const latest = designRef.current;
+    if (!firstSpreadBatch || !firstSpreadReady || !sameFirstSpread(latest, firstSpreadBatch.source)
+        || !firstSpreadBatch.ids.every((id) => images[id])) {
+      setFirstSpreadBatch(null);
+      setNotice("This spread or its photos changed. Nothing was replaced.");
+      return;
+    }
+    commit({ ...latest, pages: [...proposal.pages, ...latest.pages.slice(2)] });
+    setFirstSpreadBatch(null);
+    setSlot(null);
+    setNotice("Layout applied to the first spread. You can keep editing or use Undo.");
+  };
+  const isFileDrag = (event: DragEvent) => Array.from(event.dataTransfer.types).includes("Files");
   const navigate = (direction: number) => {
     if (direction > 0) {
       if (section === "front") selectSection(design.pages.length ? "pages" : "back");
@@ -442,13 +534,67 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     // eslint-disable-next-line react-hooks/exhaustive-deps
   });
 
+  const spine = spineAppearance(design);
+  const coverOverview = coverView === "spine" ? (
+    <section className="mx-auto w-full max-w-sm space-y-3" aria-label="Spine">
+      <h2 className="font-display text-2xl">Spine</h2>
+      <SpineEditor design={design} onChange={(next) => commit({ ...design, spine: next })} />
+    </section>
+  ) : (
+    <div className="mx-auto grid w-full max-w-[40rem] grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] items-stretch gap-1" aria-label="Whole cover preview">
+      <button type="button" className="min-w-0 self-start text-xs" onClick={() => selectSection("back")} aria-label="Edit back cover">
+        <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={design.back} images={images} binding={design.binding} />
+        <span className="mt-2 block">Back cover</span>
+      </button>
+      <button type="button" aria-label="Edit spine" onClick={() => setCoverView("spine")} className={cn("mb-6 grid min-h-0 place-items-center overflow-hidden border border-border", spine.className)} style={{ ...spine.style, background: "var(--cover-colour)", color: "var(--cover-text)" }}>
+        <span className="max-h-full truncate font-display text-xs" style={{ writingMode: "vertical-rl" }}>{spine.label || "Spine"}</span>
+      </button>
+      <button type="button" className="min-w-0 self-start text-xs" onClick={() => selectSection("front")} aria-label="Edit front cover">
+        <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={design.front} images={images} binding={design.binding} />
+        <span className="mt-2 block">Front cover</span>
+      </button>
+    </div>
+  );
   const canvas = (readOnly = false) => section !== "pages" ? (
-    <div className={cn("studio-fit mx-auto w-full max-sm:px-4", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]", studioShell && !zoom && !readOnly && "lg:max-w-[min(370px,max(200px,calc((100dvh_-_380px)*var(--cover-k))))]")} style={{ "--cover-k": 0.88 * aspect } as React.CSSProperties}>
+    <div className={cn("studio-fit mx-auto w-full max-sm:px-4", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]", studioShell && !zoom && !readOnly && "studio-fit-cover")} style={{ "--cover-k": 0.88 * aspect } as React.CSSProperties}>
       <StudioCoverDisplay palette={design.palette} flow={bookFlow} language={design.language} cover={cover} images={images} binding={design.binding} back={section === "back"} spine={spineAppearance(design)}
         editing={readOnly ? undefined : { selected: coverEl, onSelect: (el) => { if (el !== coverEl) setPhotoMode("frame"); setCoverEl(el); setTool("design"); if (el === "photo" && !cover.imageId) setPhotoTarget({ cover: coverKey }); const item = cover.items?.find(i => `item:${i.id}` === el); if (item?.kind === "photo" && !item.imageId) setPhotoTarget({ cover: coverKey, itemId: item.id }); }, onEmptyClick: point => { setCoverEl("background"); setPhotoTarget({ cover: coverKey, point }); }, onText: (field, value) => updateCover({ [field]: value }), onItemChange: (item) => setCover(updateCoverItem(cover, item.id, photoMode === "crop" ? { crop: item.crop ?? { x: 50, y: 50, zoom: 1 } } : item)), photoMode, onPhotoChange: (value) => updateCover(photoMode === "crop" ? { crop: value.crop } : { photoFrame: value.frame, crop: value.crop }) }} />
     </div>
   ) : (
-    <div className={cn("studio-open-book studio-fit mx-auto", zoom || readOnly ? "max-w-[980px]" : "max-w-[740px]", studioShell && !zoom && !readOnly && "lg:max-w-[min(740px,max(440px,calc((100dvh_-_380px)*var(--book-k))))]")} style={{ "--book-k": 2 * aspect } as React.CSSProperties}>
+    <div
+      data-testid={!readOnly && firstSpreadReady ? "first-spread-drop" : undefined}
+      className={cn("studio-open-book studio-fit mx-auto", zoom || readOnly ? "max-w-[980px]" : "max-w-[740px]", studioShell && !zoom && !readOnly && "studio-fit-spread")}
+      style={{ "--book-k": 2 * aspect } as React.CSSProperties}
+      {...(!readOnly && firstSpreadReady ? {
+        onDragEnter: (event: DragEvent<HTMLDivElement>) => {
+          if (!isFileDrag(event)) return;
+          event.preventDefault();
+          firstSpreadDragDepth.current += 1;
+          setFirstSpreadDragging(true);
+        },
+        onDragOver: (event: DragEvent<HTMLDivElement>) => {
+          if (!isFileDrag(event)) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "copy";
+        },
+        onDragLeave: () => {
+          firstSpreadDragDepth.current = Math.max(0, firstSpreadDragDepth.current - 1);
+          if (!firstSpreadDragDepth.current) setFirstSpreadDragging(false);
+        },
+        onDrop: (event: DragEvent<HTMLDivElement>) => {
+          if (!isFileDrag(event)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          resetFirstSpreadDrag();
+          collectFirstSpread(Array.from(event.dataTransfer.files));
+        },
+      } : {})}
+    >
+      {!readOnly && firstSpreadReady && firstSpreadDragging && (
+        <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center rounded-sm border-2 border-dashed border-primary bg-card/85 px-4 text-center font-medium text-foreground">
+          Drop 2 to 4 photos to see two layouts
+        </div>
+      )}
       {[spreadStart, spreadStart + 1].map((index) => {
         const spreadPage = design.pages[index];
         return <div key={spreadPage?.id ?? "blank"} aria-label={spreadPage ? `Page ${index + 1}` : undefined} aria-current={index === currentIndex ? "page" : undefined} className={cn("relative min-w-0", !readOnly && index === currentIndex && "ring-2 ring-primary")}>
@@ -474,8 +620,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const chooseTool = (id: EditorTool) => {
     if (id === "layouts" && section !== "pages" && design.pages.length) selectSection("pages");
     setTool(id);
-    if (section !== "pages") { if (id === "text") setCoverEl("title"); else if (id === "background") setCoverEl("background"); else if (id === "clipart") setCoverEl(null); }
-    const anchor = id === "text" ? (section === "pages" ? "studio-caption" : "studio-text") : id === "background" ? "studio-bg" : id === "clipart" ? "studio-clipart" : null;
+    if (section !== "pages") { if (id === "text") setCoverEl(null); else if (id === "background") setCoverEl("background"); else if (id === "clipart") setCoverEl(null); }
+    if (id === "text") panelRef.current?.scrollTo({ top: 0 });
+    const anchor = id === "background" ? "studio-bg" : id === "clipart" ? "studio-clipart" : null;
     if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
   const chooseRailTool = (id: RailTool) => {
@@ -493,6 +640,44 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const railIcons: Record<RailTool, React.ReactNode> = { photos: <Image />, text: <Type />, layouts: <LayoutGrid />, cover: <BookOpen />, clipart: <Smile />, border: <Square />, background: <Palette />, themes: <Shapes />, product: <Package /> };
   const railBtn = "studio-rail-btn min-h-12 py-1.5! text-xs! normal-case! tracking-normal!";
   const railButton = (id: RailTool) => <button key={id} type="button" className={railBtn} {...rail.bind(id)} aria-pressed={id === "themes" ? undefined : litTool === id} onClick={(e) => { if (phone && id !== "themes") { sheetOpener.current = e.currentTarget; setSheet((s) => sheetAfterToolTap(s, litTool === id)); } chooseRailTool(id); }}>{railIcons[id]}<span>{TOOL_LABELS[id]}</span><RailGrip /></button>;
+  const addSharedClipart = (file: File) => {
+    const [imageId] = onAddPhotos?.([file]) ?? [];
+    if (!imageId) { setNotice("Could not add this artwork."); return; }
+    const current = designRef.current;
+    if (section === "pages") {
+      if (!page || !current.pages.some((item) => item.id === page.id)) return;
+      recordChange(history.current, current);
+      onChange(addStudioPhotoAt(current, page.id, imageId, { x: 50, y: 50 }));
+      setNotice("Artwork added to the page.");
+      return;
+    }
+    const item = newCoverItem("photo", { imageId, x: 38, y: 38, w: 24, h: 24 });
+    recordChange(history.current, current);
+    onChange({ ...current, [coverKey]: addCoverItem(current[coverKey], item) });
+    setCoverEl(`item:${item.id}`);
+    setTool("design");
+    setNotice("Artwork added to the cover.");
+  };
+
+  const addSamplePhoto = async (key: string, label: string) => {
+    if (!onAddPhotos || sampling) return;
+    setSampling(true);
+    try {
+      const [file] = await loadSamplePhotos(fetch, [photoUrl(key)]);
+      if (file) {
+        const sample = new File([file], `Sample - ${label}.jpg`, { type: file.type });
+        if (onAddPhotos([sample]).length) {
+          setPhotoFilter("all");
+          setNotice(`Added ${label} to Your photographs.`);
+          return;
+        }
+      }
+      setNotice("The sample photo could not be added. Please try again.");
+    } finally {
+      setSampling(false);
+    }
+  };
+
   /** "Try with sample photos": adds the shipped pictures to the book and puts the first on the cover. */
   const trySamplePhotos = async () => {
     if (!onAddPhotos || sampling) return;
@@ -508,11 +693,30 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     } finally { setSampling(false); }
   };
 
+  const pageIds = design.pages.map(({ id }) => id);
+  const pageReorder = useRailReorder({
+    order: pageIds,
+    groupOf: () => pageIds,
+    labels: Object.fromEntries(pageIds.map((id, index) => [id, `Page ${index + 1}`])),
+    itemName: "page",
+    onOrder: (ids) => {
+      const byId = new Map(design.pages.map((page) => [page.id, page]));
+      const pages = ids.flatMap((id) => byId.get(id) ?? []);
+      if (pages.length === design.pages.length && pages.some((page, index) => page !== design.pages[index])) {
+        commit({ ...design, pages });
+      }
+    },
+  });
+
   const thumbnail = (kind: "front" | "pages" | "back", index = 0, compact = false) => {
     const active = section === kind && (kind !== "pages" || currentIndex === index);
     const thumbPage = design.pages[index];
     const label = kind === "front" ? "Front cover" : kind === "back" ? "Back cover" : `Page ${index + 1}`;
-    return <Button key={thumbPage && kind === "pages" ? thumbPage.id : kind} variant="ghost" aria-label={`Select ${label.toLowerCase()}`} aria-pressed={active} onKeyDown={() => { thumbnailGesture.current = null; }} onClick={() => {
+    const reorder = compact && kind === "pages" && thumbPage && pageIds.length > 1 ? pageReorder.bind(thumbPage.id) : undefined;
+    return <Button key={thumbPage && kind === "pages" ? thumbPage.id : kind} {...reorder} variant="ghost" aria-label={`Select ${label.toLowerCase()}`} aria-pressed={active} onKeyDown={(event) => {
+      thumbnailGesture.current = null;
+      reorder?.onKeyDown(event);
+    }} onClick={() => {
       const gesture = thumbnailGesture.current;
       if (compact && gesture && (gesture.moved || Math.abs((thumbnailStrip.current?.scrollLeft ?? 0) - gesture.scroll) > 8)) return;
       selectSection(kind, index);
@@ -522,6 +726,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         {kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={thumbPage} images={images} spreadHalf={spreadHalf(design, index)} /> : <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
       </div>
       <span className="text-xs font-normal">{label}</span>
+      {reorder && <RailGrip />}
     </Button>;
   };
 
@@ -532,19 +737,26 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     {idle && <Suspense fallback={null}><BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} /></Suspense>}
     {studioShell ? <>
       <a href="#studio-canvas" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-sm focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background">Skip to the book</a>
-      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-background px-3 py-1.5 sm:px-4 lg:h-14 lg:flex-nowrap lg:py-0">
-        <a href="/shop" onClick={(e) => { if (onLeave) { e.preventDefault(); onLeave(); } }} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm pr-1 text-sm text-foreground hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="size-4" />Back to shop</a>
-        <div className="hidden h-6 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
-        <div className="min-w-0 flex-1 basis-40"><h1 className="truncate font-display text-xl leading-6">{design.front.title || "Untitled book"}</h1><p role="status" className="truncate text-xs leading-4 text-muted-foreground">{status.bar}</p></div>
-        <div className="flex items-center gap-1 max-sm:w-full max-sm:flex-wrap sm:gap-2">
+      <header className="studio-editor-header" data-compact={compactHeader || undefined}>
+        <a href="/shop" data-header-secondary onClick={(e) => { if (onLeave) { e.preventDefault(); onLeave(); } }} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm pr-1 text-sm text-foreground hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="size-4" /><span>Back to shop</span></a>
+        <img src="/brand/goodness-bindery-mark.svg" alt="" width={32} height={32} className="studio-editor-mark" data-header-secondary />
+        <div className="studio-editor-identity">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+            <h1 className="min-w-0 max-w-full truncate font-display text-[1.65rem] leading-none">{design.front.title || "Untitled book"}</h1>
+            <span className="shrink-0 rounded-sm border border-border px-1.5 py-0.5 text-xs text-muted-foreground">Draft</span>
+          </div>
+          <p role="status" className="truncate text-xs leading-5 text-muted-foreground">{status.bar}</p>
+        </div>
+        <div className="studio-editor-actions">
+
           <Button variant="ghost" size="icon" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
           <Button variant="ghost" size="icon" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button>
-          {draftsSlot}
-          <DisplayMenu />
+          <div className="contents" data-header-secondary>{draftsSlot}<DisplayMenu /></div>
+          <Button variant="ghost" size="sm" onClick={() => setCompactHeader((compact) => !compact)} aria-expanded={!compactHeader} aria-controls="studio-reading-status" title={compactHeader ? "Show full header" : "Minimise header"} className="studio-header-toggle">{compactHeader ? <ChevronDown /> : <ChevronUp />}<span>{compactHeader ? "Show header" : "Minimise"}</span></Button>
           <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
             <Button variant="outline" className="max-sm:w-11 max-sm:px-0" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span></Button>
             <Button variant="outline" className="max-sm:w-11 max-sm:px-0" onClick={() => { if (needsNetwork("The preview")) return; setPreview(true); }}><Eye /><span className="max-sm:sr-only">Preview</span></Button>
-            {onOrder && <Button className="studio-cart-btn" onClick={() => { if (needsNetwork("Ordering")) return; onOrder(); }}><ShoppingBag /><span>Add to cart</span></Button>}
+            {onOrder && <Button data-header-secondary className="studio-cart-btn min-h-11" onClick={() => { if (needsNetwork("Ordering")) return; onOrder(); }}><ShoppingBag /><span>Add to cart</span></Button>}
           </div>
         </div>
       </header>
@@ -571,19 +783,48 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <span className="flex items-center gap-2"><BookOpen className="size-3.5" />{trimById(design.sizeId).name} {trimDimensions(trimById(design.sizeId))} · {BOOK_KIND_NAME[bookLimits(design).kind]} · {design.binding === "hardcover" ? "Hardcover" : "Softcover"} · {design.finish === "matte" ? "Matte" : "Gloss"}</span>
       <span role="status">{saveStatus || "Saved on this device"}</span>
     </div></>}
+    <div id="studio-reading-status" className={cn("studio-reading-status", studioShell && compactHeader && "hidden!")}>
     <div className="studio-progress" data-testid="editor-progress">
       <div role="progressbar" aria-label="Book progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} aria-valuetext={progress.label} className="studio-progress-track"><div className="studio-progress-fill" style={{ width: `${progress.percent}%` }} /></div>
       <p className="studio-progress-label">{progress.label}</p>
     </div>
-    <div className={cn("studio-workspace", studioShell && "lg:grid-cols-[6rem_280px_minmax(0,1fr)]! min-[1101px]:grid-cols-[6rem_300px_minmax(0,1fr)]! lg:min-h-0! lg:flex-1 lg:grid-rows-[minmax(0,1fr)]")}>
-      {studioShell ? <nav ref={rail.navRef} className="studio-rail lg:overflow-y-auto" aria-label="Editor tools">
+    {printCheck && <details className="studio-print-check">
+      <summary className="min-h-9 cursor-pointer py-2 text-sm">
+        Print check · {printCheck.problemCount ? `${printCheck.problemCount} to review` : "No issues found"}
+      </summary>
+      <div className="studio-print-check-menu">
+        {printCheck.items.map((item) => <div key={item.id} className="border-t border-border py-2 text-sm">
+          <p className="font-medium">{item.title}</p>
+          <p className="text-muted-foreground">{item.fix}</p>
+          {item.locations.length > 0 && <div className="mt-1 flex flex-wrap gap-x-3">
+            {item.locations.map((location) => <button key={location.pageId} type="button" className="min-h-9 cursor-pointer underline underline-offset-4" onClick={(event) => {
+              const details = event.currentTarget.closest("details");
+              if (details) details.open = false;
+              if (location.pageId === "front" || location.pageId === "back") selectSection(location.pageId);
+              else if (location.pageNumber !== null) selectSection("pages", location.pageNumber - 1);
+              backToCanvas();
+            }}>{location.label}</button>)}
+          </div>}
+        </div>)}
+        {printCheck.unmeasuredPhotos > 0 && <p className="text-sm text-muted-foreground">Some photos are still waiting for a resolution check.</p>}
+        {!printCheck.problemCount && <p className="text-sm text-muted-foreground">Your book passed the available checks. Review the preview before ordering.</p>}
+      </div>
+    </details>}
+    </div>
+    <div data-preview-scene={previewScene} data-tab-palette={studioShell ? tabPalette.id : undefined} style={studioShell ? {
+      "--editor-tab-accent": tabPalette.accent,
+      "--editor-tab-tint": tabPalette.tint,
+      "--editor-tab-ink": tabPalette.ink,
+      "--editor-tab-on-accent": TAB_PALETTE_ON_ACCENT,
+    } as React.CSSProperties : undefined} className={cn("studio-workspace", studioShell && "studio-ribbon-workspace lg:min-h-0! lg:flex-1")}>
+      {studioShell ? <nav ref={rail.navRef} className="studio-rail studio-ribbon" aria-label="Editor tools">
         {rail.liveRegion}
         {groups.main.map(railButton)}
         {groups.more.length > 0 && <>
           <button type="button" className={railBtn} aria-expanded={moreVisible} aria-controls="studio-more-tools" onClick={() => setMoreOpen(!moreVisible)}>{moreVisible ? <ChevronUp /> : <ChevronDown />}<span>More</span></button>
           {moreVisible && <div id="studio-more-tools" role="group" aria-label="More tools" className="contents">{groups.more.map(railButton)}</div>}
         </>}
-        <button type="button" className={cn(railBtn, "mt-auto rounded-none border-t border-border pt-3 max-lg:mt-0 max-lg:border-l max-lg:border-t-0")} onClick={toggleSimple}><span>{simple ? "Show all tools" : "Show fewer tools"}</span></button>
+        <button type="button" className={cn(railBtn, "studio-ribbon-mode mt-auto rounded-none border-t border-border pt-3 max-lg:mt-0 max-lg:border-l max-lg:border-t-0")} onClick={toggleSimple}><span>{simple ? "Show all tools" : "Show fewer tools"}</span></button>
       </nav> : <nav className="studio-rail" aria-label="Editor tools">
         {([
           { id: "product", label: "Product", icon: <BookOpen /> },
@@ -610,19 +851,23 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             {section === "pages" && page && slot !== null && <div className="space-y-1"><Button variant="secondary" className="w-full" disabled={arrange.fitting} onClick={() => void arrange.fitBest(page.id, slot).then((o) => setNotice(o === "done" ? "Moved the photo so the best part shows. Undo puts it back." : "This photo already fits the frame well."))}>{arrange.fitting ? "Looking..." : "Fit the best part"}</Button><p className="text-xs text-muted-foreground">Finds the most interesting part of the photo and keeps it in view. The frame size and zoom stay the same.</p></div>}
           </div> : <>
           {tool === "border" ? <div className="space-y-5" aria-label="Photo borders">
-            <div><p className="text-xs uppercase text-primary">Borders</p><h2 className="mt-1 text-2xl">Photo borders</h2></div>
+            <h2 className="text-2xl">Photo borders</h2>
             {section !== "pages" || !page ? <div className="space-y-3"><p className="text-sm text-muted-foreground">Borders go on the photos inside your book. Open a page to add one.</p>{design.pages.length > 0 && <Button variant="outline" className="w-full" onClick={() => selectSection("pages")}>Go to pages</Button>}</div> : <>
               <p className="text-xs text-muted-foreground">Page {currentIndex + 1}: every photo on this page</p>
               <PhotoBorderChoices value={page.photoBorder} onPick={(id) => commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, photoBorder: id === "none" ? undefined : id } : p) })} />
               <Button variant="outline" className="w-full" onClick={() => commit({ ...design, pages: design.pages.map((p) => ({ ...p, photoBorder: page.photoBorder })) })}>Use this border on every page</Button>
             </>}
           </div> : tool === "product" ? <div className="space-y-5" aria-label="Product">
-            <div><p className="text-xs uppercase text-primary">Product</p><h2 className="mt-1 text-2xl">Your book</h2></div>
+            <div><h2 className="text-2xl">Book settings</h2><p className="mt-1 text-sm text-muted-foreground">Set the title, cover and page shape.</p></div>
             <Field label="Project title"><input className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={design.front.title} placeholder="Add title" onChange={(e) => commit({ ...design, front: { ...design.front, title: e.target.value } })} /></Field>
             <div><Label className="text-xs text-muted-foreground">Cover</Label><div className="mt-2 grid grid-cols-2 gap-2">{(["hardcover", "softcover"] as const).map((b) => <button key={b} type="button" aria-pressed={design.binding === b} onClick={() => commit({ ...design, binding: b })} className={cn("rounded-md border p-3 text-left text-xs capitalize", design.binding === b ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}><BookOpen className="mb-1 size-4" />{b}</button>)}</div></div>
             <div><Label className="text-xs text-muted-foreground">Page shape</Label><TrimPicker className="mt-2" trims={trimsForKind(bookLimits(design).kind)} value={trimById(design.sizeId).id} onChange={(id) => commit({ ...design, sizeId: id })} /><p className="mt-2 text-xs text-muted-foreground">{BOOK_KIND_NAME[bookLimits(design).kind]}: {describeCounts(bookLimits(design).counts)} pages. This book has {design.pages.length}.</p></div>
+            <CollapsibleSection id="book-format-options" title="Page numbering and finish">
+              <div className="space-y-4">
             <div><Label className="text-xs text-muted-foreground">Page numbers</Label><div className="mt-2 grid grid-cols-2 gap-2">{([["Off", undefined], ["On", { position: "outside", style: "plain", skipFirst: true, skipFullBleed: true } as const]] as const).map(([name, value]) => <button key={name} type="button" aria-pressed={!!design.pageNumbers === !!value} onClick={() => commit({ ...design, pageNumbers: value })} className={cn("rounded-md border p-3 text-left text-xs", !!design.pageNumbers === !!value ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}>{name}</button>)}</div></div>
             <div><Label className="text-xs text-muted-foreground">Finish</Label><div className="mt-2 grid grid-cols-2 gap-2">{(["gloss", "matte"] as const).map((f) => <button key={f} type="button" aria-pressed={(design.finish ?? "gloss") === f} onClick={() => commit({ ...design, finish: f })} className={cn("rounded-md border p-3 text-left text-xs capitalize", (design.finish ?? "gloss") === f ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}>{f}</button>)}</div></div>
+              </div>
+            </CollapsibleSection>
             <dl className="divide-y divide-border rounded-md border border-border text-xs">
               <div className="flex justify-between p-3"><dt className="text-muted-foreground">Pages</dt><dd>{design.pages.length} interior</dd></div>
               <div className="flex justify-between p-3"><dt className="text-muted-foreground">Photos</dt><dd>{photos.length} uploaded</dd></div>
@@ -630,27 +875,28 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             </dl>
             <Button variant="outline" className="w-full" onClick={onDesigns}><Shapes />Change theme</Button>
             {onOrder && <Button className="w-full" onClick={() => { if (needsNetwork("Ordering")) return; onOrder(); }}><ShoppingBag />Add to cart</Button>}
-          </div> : tool === "layouts" && section === "pages" && page ? <><SpreadPanel design={design} pageIndex={currentIndex} photos={photos} order={order} selectedId={spreadEl} photoMode={photoMode} onSelect={setSpreadEl} onPhotoMode={setPhotoMode} onChange={commit} /><div className="mt-6 border-t border-border pt-5"><Suspense fallback={<PanelSkeleton label="Opening layouts" />}><LayoutLibrary selectedId={page.layoutId} pageNumber={currentIndex + 1} onApply={applyLayout} sizeId={design.sizeId} /></Suspense></div></> : tool === "photos" ? <div className="space-y-4">
+          </div> : tool === "layouts" && section === "pages" && page ? <div className="space-y-5">
+            <Suspense fallback={<PanelSkeleton label="Opening layouts" />}><LayoutLibrary selectedId={page.layoutId} pageNumber={currentIndex + 1} onApply={applyLayout} sizeId={design.sizeId} /></Suspense>
+            <CollapsibleSection id="spread-tools" title="Spread tools" className="space-y-3">
+              <SpreadPanel design={design} pageIndex={currentIndex} photos={photos} order={order} selectedId={spreadEl} photoMode={photoMode} onSelect={setSpreadEl} onPhotoMode={setPhotoMode} onChange={commit} />
+            </CollapsibleSection>
+          </div> : tool === "photos" ? <div className="space-y-4">
             <h2 className="text-2xl">Your photographs</h2>
-            <Hint id="photos-place">Drag a photo onto a page or tap it to place it.</Hint>
+            {onAddPhotos && <Label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-sm bg-foreground px-3 text-sm font-medium text-background hover:bg-foreground/85 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"><Plus className="size-4" />Upload photos<input type="file" accept="image/*" multiple className="sr-only" aria-label="Upload photos to book" onChange={(event) => { const files = Array.from(event.target.files ?? []).filter(f => f.type.startsWith("image/")); const [id] = onAddPhotos(files); if (id) setPhotoFilter("all"); if (id && section === "pages" && page && slot !== null) commit(placeStudioPhoto(design, id, page.id, slot)); event.target.value = ""; }} /></Label>}
+            {onAddPhotos && <Button size="sm" variant="outline" className="min-h-11 w-full" onClick={() => setPhoneUploadOpen(true)}>From your phone</Button>}
+            {onAddPhotos && phoneUploadOpen && <Suspense fallback={null}><PhoneUploadDialog open={phoneUploadOpen} onOpenChange={setPhoneUploadOpen} onAddPhotos={onAddPhotos} /></Suspense>}
+            {onAddPhotos && <SharedAssetPicker kind="image" onAdd={(file) => { if (onAddPhotos([file]).length) { setPhotoFilter("all"); setNotice("Image added to Your photographs."); } }} />}
+            {order.length === 0 && (
+              <p className="text-sm text-muted-foreground">Upload photos from this device or send them from your phone.</p>
+            )}
+            {order.length > 0 && <>
+              <Hint id="photos-place">Select a photo to place it in your book.</Hint>
             <div className="flex items-center gap-2">
               <div className="flex flex-1 rounded-md border border-border p-0.5 text-xs" role="tablist" aria-label="Show photos">
-                {(["all", "unused", "used"] as const).map((f) => <button key={f} type="button" role="tab" aria-selected={photoFilter === f} onClick={() => setPhotoFilter(f)} className={cn("flex-1 rounded px-2 py-1 capitalize", photoFilter === f ? "bg-secondary font-medium" : "text-muted-foreground")}>{f}</button>)}
+                {(["all", "unused", "used"] as const).map((f) => <button key={f} type="button" role="tab" aria-selected={photoFilter === f} onClick={() => setPhotoFilter(f)} className={cn("flex-1 min-h-11 rounded px-2 py-1 capitalize", photoFilter === f ? "bg-secondary font-medium" : "text-muted-foreground")}>{f}</button>)}
               </div>
-              <Button size="sm" variant="outline" disabled={!order.length} title="Place every unused photo, adding pages if needed" onClick={() => void arrange.ask("fill")}>Autofill</Button>
+              <Button size="sm" variant="outline" className="min-h-11" disabled={!order.length} title="Place every unused photo, adding pages if needed" onClick={() => void arrange.ask("fill")}>Autofill</Button>
             </div>
-            {!order.length && <p className="text-xs text-muted-foreground">Add photos first. Autofill and Re-arrange work once you have uploaded some.</p>}{arrange.phase && <ArrangeSummary phase={arrange.phase} onArrange={() => void arrange.run()} onCancel={arrange.cancel} />}
-            <div className="space-y-2 rounded-md border border-border p-3">
-              <Label className="text-xs text-muted-foreground" htmlFor="autofill-style">Layout style for new pages</Label>
-              <select id="autofill-style" aria-label="Autofill style" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={autofillStyle} onChange={(e) => setAutofillStyle(e.target.value as AutofillStyle)}>
-                {AUTOFILL_STYLES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-              <p className="text-xs text-muted-foreground">{AUTOFILL_STYLES.find((s) => s.id === autofillStyle)?.hint}.</p>
-              <Button size="sm" variant="ghost" className="w-full" disabled={!order.length || !design.pages.length} title="Take every photo off the pages and lay them out again in photo order. Captions, layouts and clip art stay." onClick={() => void arrange.ask("rearrange")}>Re-arrange all photos</Button>
-              <p className="text-xs text-muted-foreground">Autofill keeps your photos where they are. Re-arrange lays them all out again in order, and Undo brings your pages back.</p>
-            </div>
-            {onAddPhotos && <Button size="sm" variant="outline" className="w-full" onClick={() => setPhoneUploadOpen(true)}>From your phone</Button>}
-            {onAddPhotos && phoneUploadOpen && <Suspense fallback={null}><PhoneUploadDialog open={phoneUploadOpen} onOpenChange={setPhoneUploadOpen} onAddPhotos={onAddPhotos} /></Suspense>}
             <p className="text-xs text-muted-foreground">{photos.length} photos · {section === "pages" ? slot !== null ? `Page ${currentIndex + 1}, photo ${slot + 1}` : "No photo slot selected" : section === "front" ? "Front cover photograph" : "Back cover photograph"}</p>
             <div className="grid grid-cols-3 gap-2">
               {order.filter((id) => photoFilter === "all" || (photoFilter === "used") === usedIds.has(id)).map((id) => {
@@ -665,20 +911,59 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                       else { updateCover({ imageId: id, style: cover.style === "minimal" ? "editorial" : cover.style }); }
                     }}><img src={photo.url} alt={`Photo ${photos.indexOf(photo) + 1}`} width={160} height={160} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}{photoQuality[id] && <PhotoQualityBadge quality={photoQuality[id]!} compact className="pointer-events-none absolute bottom-1 left-1" />}</Button>
                   <div className="mt-1 flex justify-center">
-                    <Button size="icon-sm" variant="ghost" aria-label={`Move ${photo.name} up`} title="Earlier in photo strip" disabled={index === 0} onClick={() => { onOrderChange(moveItem(order, index, index - 1)); }}><ChevronLeft /></Button>
-                    <Button size="icon-sm" variant="ghost" aria-label={`Move ${photo.name} down`} title="Later in photo strip" disabled={index === order.length - 1} onClick={() => { onOrderChange(moveItem(order, index, index + 1)); }}><ChevronRight /></Button>
+                    <Button size="icon-sm" variant="ghost" className="pointer-coarse:min-h-11 pointer-coarse:min-w-11" aria-label={`Move ${photo.name} up`} title="Earlier in photo strip" disabled={index === 0} onClick={() => { onOrderChange(moveItem(order, index, index - 1)); }}><ChevronLeft /></Button>
+                    <Button size="icon-sm" variant="ghost" className="pointer-coarse:min-h-11 pointer-coarse:min-w-11" aria-label={`Move ${photo.name} down`} title="Later in photo strip" disabled={index === order.length - 1} onClick={() => { onOrderChange(moveItem(order, index, index + 1)); }}><ChevronRight /></Button>
                   </div>
                 </div>;
               })}
             </div>
-            {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload photos<input type="file" accept="image/*" multiple className="sr-only" aria-label="Upload photos to book" onChange={(event) => { const files = Array.from(event.target.files ?? []).filter(f => f.type.startsWith("image/")); const [id] = onAddPhotos(files); if (id && section === "pages" && page && slot !== null) commit(placeStudioPhoto(design, id, page.id, slot)); event.target.value = ""; }} /></Label>}
+            </>}
+            {arrange.phase && <ArrangeSummary phase={arrange.phase} onArrange={() => void arrange.run()} onCancel={arrange.cancel} />}
             {section === "pages" && page && slot !== null && selectedCrop && <>
               {page.slots[slot]?.imageId && <PhotoAdjustments onStart={() => setPhotoMode("crop")} />}
               {selectedFrame && <PhotoFrameControls frame={selectedFrame} onChange={frame => commit(updateStudioSlot(design, page.id, slot, { frame }))} onReset={() => commit(updateStudioSlot(design, page.id, slot, { frame: page.slots[slot]?.free ? { ...selectedFrame, rotation: 0 } : undefined, crop: { x: 50, y: 50, zoom: 1 } }))} />}
               {page.slots[slot]?.imageId && <Button variant="outline" onClick={() => setPhotoTarget({ pageId: page.id, slot })}><Image />Replace photo</Button>}
               <Button variant="ghost" size="sm" className="text-destructive" disabled={!page.slots[slot]?.imageId} onClick={() => updatePage({ slots: page.slots.map((s, i) => i === slot ? { ...s, imageId: null } : s) })}><Trash2 />Remove page photo</Button>
             </>}
-            <Button variant="outline" className="w-full" onClick={onBack}><Plus />Manage photo library</Button>
+            <Button variant="outline" className="min-h-11 w-full" onClick={onBack}><Plus />Manage photo library</Button>
+            {order.length > 0 && (
+            <details className="border-t border-border">
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Arrangement options</summary>
+              <div className="space-y-2 pb-2">
+              <Label className="text-xs text-muted-foreground" htmlFor="autofill-style">Layout style for new pages</Label>
+              <select id="autofill-style" aria-label="Autofill style" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={autofillStyle} onChange={(e) => setAutofillStyle(e.target.value as AutofillStyle)}>
+                {AUTOFILL_STYLES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <p className="text-xs text-muted-foreground">{AUTOFILL_STYLES.find((s) => s.id === autofillStyle)?.hint}.</p>
+              <Button size="sm" variant="ghost" className="w-full" disabled={!order.length || !design.pages.length} title="Take every photo off the pages and lay them out again in photo order. Captions, layouts and clip art stay." onClick={() => void arrange.ask("rearrange")}>Re-arrange all photos</Button>
+              <p className="text-xs text-muted-foreground">Autofill keeps your photos where they are. Re-arrange lays them all out again in order, and Undo brings your pages back.</p>
+              </div>
+            </details>
+            )}
+            {onAddPhotos && (
+              <details className="border-t border-border">
+                <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Sample photos</summary>
+                <p className="text-xs text-muted-foreground">Tap a sample to add it to Your photographs.</p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {([
+                    ["dunes", "Sand dunes"], ["deadvlei", "Deadvlei"], ["etosha-elephants", "Elephants"],
+                    ["zebra-waterhole", "Zebras"], ["dune-hikers", "Hikers"], ["wedding-field", "Wedding"],
+                    ["wedding-sunset", "Wedding at sunset"], ["baby-foot", "Baby foot"], ["baby-feet-held", "Baby feet"],
+                  ] as const).map(([key, label]) => {
+                    const added = photos.some((photo) => photo.name === `Sample - ${label}.jpg`);
+                    return (
+                      <Button key={key} type="button" variant="outline" disabled={sampling || added}
+                        aria-label={added ? `${label} already added` : `Add sample photo: ${label}`}
+                        onClick={() => void addSamplePhoto(key, label)}
+                        className="relative h-auto min-h-11 overflow-hidden p-0">
+                        <img src={thumbUrl(key)} alt="" width={160} height={160} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+                        {added && <Check aria-hidden="true" className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
           </div> : section !== "pages" ? <div className="space-y-5">
             {(() => {
               const isFront = section === "front";
@@ -724,7 +1009,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               </>; }
               if (coverEl === "title" || coverEl === "subtitle" || coverEl === "date" || coverEl === "dedication") return <>
                 {heading(`Editing the ${coverEl}`)}
-                <p className="text-xs text-muted-foreground">Type directly on the cover. These text settings apply to all cover text.</p>
+                <p className="text-xs text-muted-foreground">Edit the words here or on the cover. Font, position and colour apply to all cover text.</p>
+                <Field label={coverEl === "title" ? "Book title" : coverEl === "subtitle" ? "Subtitle" : coverEl === "date" ? "Date" : "Dedication"}>
+                  <input className="mt-2 min-h-11 w-full rounded-sm border border-input bg-background px-3 text-sm" value={cover[coverEl] ?? ""} onChange={(event) => updateCover({ [coverEl]: event.target.value })} />
+                </Field>
                 {isFront && coverEl === "title" && !cover.title.trim() && <p role="alert" className="text-xs text-destructive">Please enter a book title.</p>}
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Font"><select aria-label="Cover font" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cover.font} onChange={(e) => updateCover({ font: e.target.value as StudioCover["font"] })}><option value="serif">Editorial serif</option><option value="sans">Modern sans</option></select></Field>
@@ -757,30 +1045,61 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               </>;
               return <>
                 {heading(isFront ? "Front cover" : "Back cover")}
-                <p className="rounded-md border border-border bg-secondary/50 p-3 text-sm">Tap anything on the cover to edit it: the title or other text, the photo, or the background.</p>
-                <div data-only="text" className="flex flex-wrap gap-2">
-                  {(["title", "subtitle", "date", "dedication"] as const).filter((f) => !cover[f]).map((f) => <Button key={f} variant="outline" size="sm" onClick={() => setCoverEl(f)}><Plus />Add {f}</Button>)}
-                  <Button variant="outline" size="sm" onClick={() => setCoverEl("photo")}><Image />{cover.imageId ? "Select cover photo" : "Add photo"}</Button>
+                <p className="text-sm text-muted-foreground">Select text, a photo or the background on the cover to edit it.</p>
+                <div data-only="text" className="space-y-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["title", "subtitle", "date", "dedication"] as const).map((field) => (
+                      <Button key={field} variant="outline" size="sm" className="min-h-11" onClick={() => setCoverEl(field)}>
+                        {cover[field] ? "Edit" : "Add"} {field}
+                      </Button>
+                    ))}
+                  </div>
+                  <Button variant="outline" size="sm" className="min-h-11 w-full" onClick={() => addItem("text")}><Type />Add a text box</Button>
+                  <Button variant="ghost" size="sm" className="min-h-11 w-full" onClick={() => setCoverEl("photo")}><Image />{cover.imageId ? "Select cover photo" : "Add photo"}</Button>
                 </div>
+
                 {magazine}
                 <div id="studio-clipart" data-only="clipart" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Add free elements</Label><div className="mt-2 grid grid-cols-3 gap-2">
                   <Button variant="outline" size="sm" className="h-auto flex-col gap-1 px-1 py-2" onClick={() => addItem("text")}><Type />Text box</Button>
                   <Button variant="outline" size="sm" className="h-auto flex-col gap-1 px-1 py-2" onClick={() => addItem("photo", { imageId: order[0] ?? null })}><Image />Photo</Button>
                   <Button variant="outline" size="sm" className="h-auto flex-col gap-1 px-1 py-2" onClick={() => addItem("decoration")}><Shapes />Decoration</Button>
                 </div>
-                {tool === "clipart" && selectedItem?.kind === "decoration" && <p role="status" className="mt-3 rounded-md border border-border bg-secondary/50 p-3 text-sm">Your new piece is selected on the cover. Tap another picture below to add one more, or tap a piece on the cover to change or remove it.</p>}{tool === "clipart" && !selectedItem && <p className="mt-3 text-xs text-muted-foreground">Each picture you tap is added to the cover as a new piece.</p>}{tool === "clipart" && <div className="mt-3"><Suspense fallback={<PanelSkeleton label="Opening clip art" />}><ClipartPicker themeId={design.occasionId} onPick={(d) => addItem("decoration", { decoration: d }, true)} /></Suspense></div>}</div>
+                {tool === "clipart" && selectedItem?.kind === "decoration" && <p role="status" className="mt-3 rounded-md border border-border bg-secondary/50 p-3 text-sm">Your new piece is selected on the cover. Select another design to add it, or select the artwork on the cover to edit it.</p>}{tool === "clipart" && !selectedItem && <p className="mt-3 text-xs text-muted-foreground">Select artwork to add it to the cover.</p>}{tool === "clipart" && <div className="mt-3"><Suspense fallback={<PanelSkeleton label="Opening clip art" />}><ClipartPicker current={selectedItem?.kind === "decoration" ? selectedItem.decoration : undefined} themeId={design.occasionId} onPick={(d) => addItem("decoration", { decoration: d }, true)} /></Suspense></div>}</div>
                 <Field label="Book cover"><select aria-label="Book cover" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={design.binding} onChange={(e) => commit({ ...design, binding: e.target.value as StudioDesign["binding"] })}><option value="hardcover">Hardcover</option><option value="softcover">Softcover</option></select></Field>
-                <div><Label className="text-xs text-muted-foreground">Spine</Label><div className="mt-2"><SpineEditor design={design} onChange={(spine) => commit({ ...design, spine })} /></div></div>
+                {coverView !== "spine" && <CollapsibleSection id="cover-spine" title="Spine"><SpineEditor design={design} onChange={(spine) => commit({ ...design, spine })} /></CollapsibleSection>}
                 <p className="text-xs text-muted-foreground">Material availability is subject to print-partner confirmation.</p>
               </>;
             })()}
           </div> : page ? <div className="space-y-5">
             <div><p className="text-xs uppercase text-primary">Page design</p><h2 className="mt-1 text-2xl">Page {currentIndex + 1}</h2></div>
-            <div id="studio-bg" data-only="background" className="scroll-mt-4"><Label className="text-xs text-muted-foreground">Page background</Label><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Design</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
-            <Button variant="outline" className="w-full" onClick={() => setTool("layouts")}><LayoutGrid />Choose page layout</Button>
+            {(() => {
+              const cap = page.textStyle ?? defaultCaptionStyle();
+              const setCap = (patch: Partial<CaptionStyle>) => updatePage({ textStyle: { ...cap, ...patch } });
+              return <div data-only={tool === "text" && pageItem?.kind === "text" ? "caption" : "text"} className="space-y-4">
+                <Button variant="outline" className="min-h-11 w-full" onClick={addPageText}><Type />Add a text box</Button>
+                {!getLayout(page.layoutId).text && <div className="rounded-md border border-border bg-secondary/50 p-3 text-xs text-muted-foreground">
+                  This page's layout has no space for a caption. <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => { commit(changeStudioLayout(design, page.id, "full-caption")); setSlot(null); }}>Use the Photo + caption layout</button> and your photos and caption stay on the page.
+                </div>}
+                <Field label="Page title or caption"><Textarea ref={captionRef} id="studio-caption" aria-label="Page caption" className="mt-2" value={page.text} onChange={(e) => updatePage({ text: e.target.value })} /></Field>
+                <CollapsibleSection id="page-caption-style" title="Caption styling" className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Caption font"><select aria-label="Caption font" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cap.font} onChange={(e) => setCap({ font: e.target.value as CaptionStyle["font"] })}><option value="serif">Elegant serif</option><option value="sans">Clean sans-serif</option><option value="script">Handwritten</option><option value="playful">Playful</option></select></Field>
+                  <Field label="Caption size"><select aria-label="Caption size" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cap.size} onChange={(e) => setCap({ size: e.target.value as CaptionStyle["size"] })}><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></Field>
+                </div>
+                <div><Label className="text-xs text-muted-foreground">Caption colour</Label><div className="mt-2 flex flex-wrap gap-2">{CAPTION_COLOUR_SWATCHES.map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} caption colour`} title={c.name} aria-pressed={cap.colour === c.id} className={cn("rounded-full border border-border", cap.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => setCap({ colour: c.id })} />)}</div></div>
+                <div><Label className="text-xs text-muted-foreground">Caption alignment</Label><div className="mt-2 flex gap-2">{([{ id: "left", name: "Left", Icon: AlignLeft }, { id: "center", name: "Centre", Icon: AlignCenter }, { id: "right", name: "Right", Icon: AlignRight }] as const).map(({ id, name, Icon }) => <Button key={id} variant={cap.align === id ? "secondary" : "outline"} size="sm" aria-label={`Align caption ${name.toLowerCase()}`} aria-pressed={cap.align === id} onClick={() => setCap({ align: id })}><Icon />{name}</Button>)}</div></div>
+                <div>
+                  <Button variant="outline" size="sm" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(!emojiOpen)}><Smile />Add emoji</Button>
+                  {emojiOpen && <div role="group" aria-label="Choose an emoji" className="mt-2 grid grid-cols-6 gap-1 rounded-md border border-border p-2 sm:grid-cols-7">{CAPTION_EMOJIS.map(({ emoji, name }) => <Button key={name} variant="ghost" size="icon-sm" className="text-base" aria-label={`Insert ${name} emoji`} title={name} onClick={() => insertEmoji(emoji)}>{emoji}</Button>)}</div>}
+                </div>
+                </CollapsibleSection>
+              </div>;
+            })()}
+            <div id="studio-bg" data-only="background" className="scroll-mt-4"><h3 className="font-display text-xl">Page background</h3><div className="mt-2 flex flex-wrap gap-2"><Button variant="outline" size="sm" aria-pressed={!page.background} onClick={() => updatePage({ background: undefined })}>Use design colour</Button>{STUDIO_COLOURS.map((colour) => <Button key={colour} variant="ghost" size="icon-sm" aria-label={`${colour} page background`} title={colour} aria-pressed={page.background === colour} className={cn("studio-swatch", `studio-colour-${colour}`, page.background === colour && "ring-2 ring-primary ring-offset-2 ring-offset-card")} onClick={() => updatePage({ background: colour })} />)}</div></div>
+            <Button data-only="background" variant="outline" className="min-h-11 w-full" onClick={() => setTool("layouts")}><LayoutGrid />Choose page layout</Button>
             {magazine}
-            <div id="studio-clipart" data-only="clipart" className="scroll-mt-4 space-y-3 rounded-md border border-border p-3">
-              <div className="flex items-center justify-between gap-2"><Label className="text-xs text-muted-foreground">{pageItem ? (pageItem.kind === "text" ? "Selected text box" : "Selected clip art") : "Add a text box or clip art to this page"}</Label>{pageItem && <Button variant="ghost" size="sm" onClick={() => setPageEl(null)}><Check />Done</Button>}</div>
+            <div id="studio-clipart" data-only={pageItem?.kind === "text" ? "text clipart" : "clipart"} className="scroll-mt-4 space-y-3 rounded-sm border border-border p-3">
+              <div className="flex items-center justify-between gap-2"><Label className="text-xs text-muted-foreground">{pageItem ? (pageItem.kind === "text" ? "Selected text box" : "Selected clip art") : "Add artwork to this page"}</Label>{pageItem && <Button variant="ghost" size="sm" onClick={() => setPageEl(null)}><Check />Done</Button>}</div>
               {pageItem?.kind === "text" ? <>
                 <p className="text-xs text-muted-foreground">Drag it on the page to move it, and drag the round corner handle to resize. Tap it again to type on the page.</p>
                 <Field label="Text"><Textarea aria-label="Page text box content" className="mt-2" rows={2} value={pageItem.text ?? ""} onChange={(e) => patchPageItem({ text: e.target.value })} /></Field>
@@ -819,88 +1138,162 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 {!!page.items?.length && <p className="text-xs text-muted-foreground">Tap any text box or clip art on the page to move, resize, change or remove it.</p>}
               </>}
             </div>
-            {(() => {
-              const cap = page.textStyle ?? defaultCaptionStyle();
-              const setCap = (patch: Partial<CaptionStyle>) => updatePage({ textStyle: { ...cap, ...patch } });
-              return <div data-only="text" className="space-y-4">
-                {!getLayout(page.layoutId).text && <div className="rounded-md border border-border bg-secondary/50 p-3 text-xs text-muted-foreground">
-                  This page's layout has no space for a caption. <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => { commit(changeStudioLayout(design, page.id, "full-caption")); setSlot(null); }}>Use the Photo + caption layout</button> and your photos and caption stay on the page.
-                </div>}
-                <Field label="Page title or caption"><Textarea ref={captionRef} id="studio-caption" aria-label="Page caption" className="mt-2" value={page.text} onChange={(e) => updatePage({ text: e.target.value })} /></Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Caption font"><select aria-label="Caption font" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cap.font} onChange={(e) => setCap({ font: e.target.value as CaptionStyle["font"] })}><option value="serif">Elegant serif</option><option value="sans">Clean sans-serif</option><option value="script">Handwritten</option><option value="playful">Playful</option></select></Field>
-                  <Field label="Caption size"><select aria-label="Caption size" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={cap.size} onChange={(e) => setCap({ size: e.target.value as CaptionStyle["size"] })}><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></Field>
-                </div>
-                <div><Label className="text-xs text-muted-foreground">Caption colour</Label><div className="mt-2 flex flex-wrap gap-2">{CAPTION_COLOUR_SWATCHES.map((c) => <Button key={c.id} variant="ghost" size="icon-sm" aria-label={`${c.name} caption colour`} title={c.name} aria-pressed={cap.colour === c.id} className={cn("rounded-full border border-border", cap.colour === c.id && "ring-2 ring-primary ring-offset-2 ring-offset-card")} style={{ background: c.value }} onClick={() => setCap({ colour: c.id })} />)}</div></div>
-                <div><Label className="text-xs text-muted-foreground">Caption alignment</Label><div className="mt-2 flex gap-2">{([{ id: "left", name: "Left", Icon: AlignLeft }, { id: "center", name: "Centre", Icon: AlignCenter }, { id: "right", name: "Right", Icon: AlignRight }] as const).map(({ id, name, Icon }) => <Button key={id} variant={cap.align === id ? "secondary" : "outline"} size="sm" aria-label={`Align caption ${name.toLowerCase()}`} aria-pressed={cap.align === id} onClick={() => setCap({ align: id })}><Icon />{name}</Button>)}</div></div>
-                <div>
-                  <Button variant="outline" size="sm" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(!emojiOpen)}><Smile />Add emoji</Button>
-                  {emojiOpen && <div role="group" aria-label="Choose an emoji" className="mt-2 grid grid-cols-6 gap-1 rounded-md border border-border p-2 sm:grid-cols-7">{CAPTION_EMOJIS.map(({ emoji, name }) => <Button key={name} variant="ghost" size="icon-sm" className="text-base" aria-label={`Insert ${name} emoji`} title={name} onClick={() => insertEmoji(emoji)}>{emoji}</Button>)}</div>}
-                </div>
-              </div>;
-            })()}
-            <div className="flex flex-wrap gap-2">{page.slots.map((s, i) => <Button key={i} variant="outline" size="sm" onClick={() => { setSlot(i); setTool("photos"); }} aria-label={`Edit photo ${i + 1}`}><Image />Photo {i + 1}{s.imageId ? "" : " · empty"}</Button>)}</div>
-            <div className="flex items-center justify-between border-t border-border pt-4"><Label className="text-xs text-muted-foreground">Page order</Label><div className="flex"><Button variant="ghost" size="icon-sm" aria-label="Move page earlier" title="Move page earlier" disabled={currentIndex === 0} onClick={() => { commit({ ...design, pages: moveItem(design.pages, currentIndex, currentIndex - 1) }); }}><ArrowLeft /></Button><Button variant="ghost" size="icon-sm" aria-label="Move page later" title="Move page later" disabled={currentIndex === design.pages.length - 1} onClick={() => { commit({ ...design, pages: moveItem(design.pages, currentIndex, currentIndex + 1) }); }}><ArrowRight /></Button></div></div>
+            <div data-only="background" className="flex flex-wrap gap-2">{page.slots.map((s, i) => <Button key={i} variant="outline" size="sm" onClick={() => { setSlot(i); setTool("photos"); }} aria-label={`Edit photo ${i + 1}`}><Image />Photo {i + 1}{s.imageId ? "" : " · empty"}</Button>)}</div>
+            <section data-only="page-actions" aria-label="Page management" className="space-y-3 border-t border-border pt-4">
+              <h3 className="font-display text-xl">Manage pages</h3>
+            <div className="flex items-center justify-between"><span className="text-sm text-muted-foreground">Move this page</span><div className="flex"><Button variant="ghost" size="icon-sm" aria-label="Move page earlier" title="Move page earlier" disabled={currentIndex === 0} onClick={() => { commit({ ...design, pages: moveItem(design.pages, currentIndex, currentIndex - 1) }); }}><ArrowLeft /></Button><Button variant="ghost" size="icon-sm" aria-label="Move page later" title="Move page later" disabled={currentIndex === design.pages.length - 1} onClick={() => { commit({ ...design, pages: moveItem(design.pages, currentIndex, currentIndex + 1) }); }}><ArrowRight /></Button></div></div>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" onClick={addSpread} disabled={design.pages.length + 2 > MAX_PAGES} title={design.pages.length + 2 > MAX_PAGES ? `A book can have up to ${MAX_PAGES} interior pages` : "Add two facing pages after this one"}><Plus />Add 2 pages</Button>
               <Button variant="ghost" onClick={addPage} title="Add a single page after this one"><Plus />Add 1 page</Button>
             </div>
             {design.pages.length % 2 === 1 && <p className="text-xs text-muted-foreground">Your last spread has one empty page. “Add 1 page” completes it.</p>}
             {confirmRemove ? <div className="space-y-2"><p className="text-xs text-muted-foreground">Remove this page? Its photos remain in your photo library.</p><div className="flex gap-2"><Button variant="destructive" size="sm" onClick={() => { commit({ ...design, pages: design.pages.filter((p) => p.id !== page.id) }); setSlot(null); setConfirmRemove(false); if (design.pages.length === 1) selectSection("front"); }}>Remove page</Button><Button variant="ghost" size="sm" onClick={() => setConfirmRemove(false)}>Cancel</Button></div></div> : <Button variant="ghost" className="w-full text-destructive" onClick={() => setConfirmRemove(true)}><Trash2 />Remove page</Button>}
+            </section>
           </div> : null}
           </>}
+          {tool === "clipart" && onAddPhotos && <SharedAssetPicker kind="clipart" onAdd={addSharedClipart} />}
           {notice && <p role="status" className="mt-4 text-xs text-primary">{notice}</p>}
         </div>
       </aside>
       <div className={cn("studio-canvas flex flex-col", studioShell && "lg:min-h-0 lg:overflow-hidden")}>
-        <div className={cn("flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-6", studioShell && "lg:py-2")}>
-          <div className="flex gap-1">
-            {(["front", "pages", "back"] as const).map((s) => <Button key={s} size="sm" variant={section === s ? "secondary" : "ghost"} disabled={s === "pages" && !design.pages.length} onClick={() => selectSection(s)}>{s === "front" ? "Front cover" : s === "back" ? "Back cover" : "Pages"}</Button>)}
+        <div className={cn("studio-room-controls flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-6", studioShell && "studio-canvas-tools shrink-0")}>
+          <div className={cn("flex gap-1", studioShell && "studio-section-tabs flex-wrap")} role="group" aria-label="Book sections">
+            {(["front", "pages", "back"] as const).map((s) => <Button key={s} size="sm" variant={section === s && !coverView ? "secondary" : "ghost"} aria-pressed={section === s && !coverView} disabled={s === "pages" && !design.pages.length} onClick={() => selectSection(s)}>{s === "front" ? "Front cover" : s === "back" ? "Back cover" : "Pages"}</Button>)}
+            {studioShell && !bookView && section !== "pages" && (["spine", "whole"] as const).map((view) => (
+              <Button key={view} size="sm" variant="ghost" aria-pressed={coverView === view} onClick={() => { setCoverView(view); setPhotoMode("frame"); }}>
+                {view === "spine" ? "Spine" : "Whole cover"}
+              </Button>
+            ))}
           </div>
-          <div className="flex items-center gap-1"><Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} onClick={() => setBookView((v) => !v)}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button><Button variant="ghost" size="icon-sm" disabled={bookView} aria-label={zoom ? "Zoom out" : "Zoom in"} title={zoom ? "Zoom out" : "Zoom in"} onClick={() => setZoom(!zoom)}>{zoom ? <ZoomOut /> : <ZoomIn />}</Button></div>
+          <div className="flex flex-wrap items-center gap-1">{studioShell && <TabPalettePicker palette={tabPalette} onChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} />}<RoomPicker room={previewScene} onChange={setPreviewScene} />{studioShell && <Button type="button" size="sm" variant="ghost" aria-expanded={pageStripOpen} aria-controls="studio-thumbnail-strip" aria-label={pageStripOpen ? "Hide page thumbnails" : "Show page thumbnails"} onClick={() => setPageStripOpen((open) => !open)}><LayoutGrid aria-hidden="true" /><span className="hidden lg:inline">{pageStripOpen ? "Hide thumbnails" : "Show thumbnails"}</span></Button>}<Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button><Button variant="ghost" size="icon-sm" disabled={bookView || !!coverView} aria-label={zoom ? "Zoom out" : "Zoom in"} title={zoom ? "Zoom out" : "Zoom in"} onClick={() => setZoom(!zoom)}>{zoom ? <ZoomOut /> : <ZoomIn />}</Button></div>
         </div>
-        <div id="studio-canvas" tabIndex={-1} className={cn("flex min-h-[290px] flex-1 items-center px-5 py-8 focus:outline-none sm:min-h-[430px] sm:px-8", studioShell && "lg:min-h-0 lg:items-start lg:overflow-auto lg:py-3 lg:[&>*]:my-auto")}>{bookView ? <div className="mx-auto w-full max-w-5xl">
+        <div id="studio-canvas" tabIndex={-1} onClick={(event) => {
+          if (!studioShell || bookView || coverView || event.target !== event.currentTarget) return;
+          if (slot === null && !coverEl && !pageEl && !spreadEl) return;
+          setSlot(null); setCoverEl(null); setPageEl(null); setSpreadEl(null); setPhotoMode("frame"); setTool("design");
+        }} className={cn("flex min-h-[290px] flex-1 items-center px-5 py-8 focus:outline-none sm:min-h-[430px] sm:px-8", studioShell && "studio-canvas-viewport lg:min-h-0 lg:items-start lg:overflow-auto lg:py-3 lg:[&>*]:my-auto")}>{bookView ? <div className="mx-auto w-full max-w-5xl">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-4 py-3 text-sm"><span>Book view: pages turn like a real book. Editing is paused here, so dragging never turns a page.</span><Button size="sm" onClick={() => setBookView(false)}>Edit this page</Button></div>
           <Suspense fallback={<p role="status" className="py-24 text-center text-sm text-muted-foreground">Opening the book…</p>}>
             <FlipBook design={design} images={images} label="Book view" initialPosition={section === "front" ? 0 : section === "back" ? 9999 : spreadStart + 1} jump={jump}
               onPositionChange={(position, total) => { if (position <= 0) selectSection("front", 0, true); else if (position >= total - 1) selectSection("back", 0, true); else selectSection("pages", position - 1, true); }}
-              fallback={<>{canvas()}</>} />
+              fallback={<>{canvas(true)}</>} />
           </Suspense>
-        </div> : canvas()}</div>
+        </div> : coverView ? coverOverview : canvas()}</div>
         {toolbarShown && <ItemToolbar
           anchorSelector={section === "pages" ? '#studio-canvas [aria-current="page"] .studio-item-selected, #studio-canvas [aria-current="page"] .studio-photo-selected' : "#studio-canvas .studio-item-selected, #studio-canvas .studio-photo-selected"}
           hasTurnHandle={freeSlotOn !== null || freeItemOn?.kind === "photo"} phone={phone} sheet={panelRef.current}
           canForward={freeSlotOn !== null || (freeIndex >= 0 && freeIndex < holderItems.length - 1)} canBackward={freeSlotOn !== null ? (page?.slots[freeSlotOn]?.frame?.layer ?? freeSlotOn) > 0 : freeIndex > 0}
           onDelete={removeFreeNow} onDuplicate={duplicateFreeNow} onForward={() => layerFreeNow(1)} onBackward={() => layerFreeNow(-1)} />}
-        {studioShell && section === "front" && !bookView && !design.front.imageId && <div data-testid="cover-invitation" className="mx-auto mb-3 flex w-[min(520px,calc(100%-2rem))] shrink-0 flex-wrap items-center justify-center gap-x-5 gap-y-1 rounded-sm border border-dashed border-input bg-card px-4 py-2">
-          <Button variant="outline" onClick={() => { setCoverEl("photo"); setPhotoTarget({ cover: coverKey }); }}><Image />Choose a cover photo</Button>
+        {studioShell && section === "front" && !bookView && !coverView && !design.front.imageId && <div data-testid="cover-invitation" className="studio-cover-invitation mx-auto mb-2 flex max-w-[calc(100%-2rem)] shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2">
+          <Button className="min-h-11" onClick={() => { setCoverEl("photo"); setPhotoTarget({ cover: coverKey }); }}><Image aria-hidden="true" />Choose a cover photo</Button>
           {onAddPhotos && <button type="button" disabled={sampling} onClick={() => void trySamplePhotos()} className="inline-flex h-9 items-center text-sm text-foreground underline underline-offset-4 hover:text-primary-deep disabled:opacity-60">{sampling ? "Adding sample photos…" : "Try with sample photos"}</button>}
         </div>}
-        <div className={cn("flex items-center justify-center gap-4 pb-5", studioShell && "lg:pb-2", bookView && "hidden")}>
+        {studioShell && !bookView && !coverView && firstSpreadPhoto &&
+          ((section === "front" && !!design.front.imageId) || (section === "pages" && spreadStart === 0)) && (
+          <div className="studio-cover-invitation mx-auto mb-2 flex max-w-[calc(100%-2rem)] shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2">
+            {section === "front" ? (
+              <Button className="min-h-11" variant="outline" onClick={() => { selectSection("pages", 0); backToCanvas(); }}>
+                <BookOpen aria-hidden="true" />Edit first spread
+              </Button>
+            ) : (
+              <>
+                {firstSpreadReady && (
+                  <>
+                    <input ref={firstSpreadFiles} type="file" multiple accept={FIRST_SPREAD_ACCEPT} hidden
+                      onChange={(event) => {
+                        const files = Array.from(event.currentTarget.files ?? []);
+                        event.currentTarget.value = "";
+                        if (files.length) collectFirstSpread(files);
+                      }} />
+                    <Button ref={firstSpreadChoose} className="min-h-11" onClick={() => firstSpreadFiles.current?.click()}>
+                      <LayoutGrid aria-hidden="true" />Choose 2 to 4 photos
+                    </Button>
+                    <span className="hidden text-xs text-muted-foreground sm:inline">Or drop them on the spread.</span>
+                  </>
+                )}
+                <Button className="min-h-11" variant={firstSpreadReady ? "outline" : "default"} onClick={openFirstSpreadPhoto}>
+                  <Image aria-hidden="true" />Add a photo to the first spread
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+        <div className={cn("flex items-center justify-center gap-4 pb-5", studioShell && "studio-spread-navigation lg:pb-1", bookView && "hidden")}>
           <Button variant="ghost" size="icon" aria-label="Previous spread" title="Previous spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button>
+          {studioShell ? (
+            <label className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <span className="hidden sm:inline">Go to</span>
+              <select
+                aria-label="Go to page"
+                value={section === "pages" && page ? `page:${page.id}` : section}
+                onChange={(event) => {
+                  const target = event.currentTarget.value;
+                  if (target === "front" || target === "back") {
+                    selectSection(target);
+                    return;
+                  }
+                  const index = design.pages.findIndex((p) => `page:${p.id}` === target);
+                  if (index >= 0) selectSection("pages", index);
+                }}
+                className="min-h-9 min-w-0 rounded-sm border border-input bg-card px-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(pointer:coarse)]:min-h-11"
+              >
+                <option value="front">Front cover</option>
+                {design.pages.map((p, index) => <option key={p.id} value={`page:${p.id}`}>Page {index + 1} of {design.pages.length}</option>)}
+                <option value="back">Back cover</option>
+              </select>
+            </label>
+          ) : (
           <span className="min-w-[120px] text-center text-xs text-muted-foreground">{section === "front" ? "Front cover" : section === "back" ? "Back cover" : `Pages ${spreadStart + 1}${spreadStart + 1 < design.pages.length ? `–${spreadStart + 2}` : ""} of ${design.pages.length}`}</span>
+          )}
           <Button variant="ghost" size="icon" aria-label="Next spread" title="Next spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button>
           <Button variant="outline" size="sm" disabled={!design.pages.length} onClick={() => setReorganize(true)}><LayoutGrid />Reorganize</Button>
         </div>
-        <nav ref={thumbnailStrip} aria-label="Book page thumbnails" className={cn("flex touch-pan-x gap-2 overflow-x-auto border-t border-border bg-background/60 p-3", studioShell && "lg:p-2")}
+        <nav id="studio-thumbnail-strip" hidden={!pageStripOpen} ref={(element) => { thumbnailStrip.current = element; pageReorder.navRef.current = element; }} aria-label="Book page thumbnails" className={cn("touch-pan-x gap-2 overflow-x-auto border-t border-border bg-background/60 p-3", pageStripOpen ? "flex" : "hidden", studioShell && "studio-page-strip shrink-0")}
           onPointerDown={e => { thumbnailGesture.current = { x: e.clientX, y: e.clientY, scroll: e.currentTarget.scrollLeft, moved: false }; }}
           onPointerMove={e => { const g = thumbnailGesture.current; if (g && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) g.moved = true; }}>
+          {pageStripOpen && <>{pageReorder.liveRegion}
           {thumbnail("front", 0, true)}{design.pages.map((p, i) => <div key={p.id} className="shrink-0">{thumbnail("pages", i, true)}</div>)}{thumbnail("back", 0, true)}
-          <Button variant="ghost" className="h-[80px] w-[60px] shrink-0 self-center" aria-label="Add interior page" title={design.pages.length + 2 > MAX_PAGES ? `A book can have up to ${MAX_PAGES} interior pages` : "Add a spread (2 pages)"} disabled={design.pages.length + 2 > MAX_PAGES} onClick={addSpread}><Plus /></Button>
+          <Button variant="ghost" className="h-[80px] w-[60px] shrink-0 self-center" aria-label="Add interior page" title={design.pages.length + 2 > MAX_PAGES ? `A book can have up to ${MAX_PAGES} interior pages` : "Add a spread (2 pages)"} disabled={design.pages.length + 2 > MAX_PAGES} onClick={addSpread}><Plus /></Button></>}
         </nav>
       </div>
     </div>
     {!studioShell && <footer className="border-t border-border px-5 py-3 text-xs text-muted-foreground">Saved on this device only, not online. Clearing your browser data removes your draft.</footer>}
-    {preview && <div role="dialog" aria-modal="true" aria-label="Book preview" className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4"><div><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={() => setPreview(false)}><X /></Button></div>
-      {studioShell && !design.front.imageId && <p className="border-b border-border bg-secondary/50 px-5 py-2 text-center text-sm">Add a cover photo to finish your cover.</p>}
-      <div className="px-5 pt-3"><TaskOutline id="preview" current={1} className="max-w-2xl" /></div>
-      <div className="studio-canvas flex-1 px-5 py-10"><div className="mx-auto max-w-5xl">
+    {firstSpreadBatch && <FirstSpreadSuggestions
+      design={design}
+      images={images}
+      proposals={firstSpreadProposals(firstSpreadBatch.source, firstSpreadBatch.ids)}
+      available={sameFirstSpread(design, firstSpreadBatch.source) && firstSpreadBatch.ids.every((id) => !!images[id])}
+      onApply={applyFirstSpread}
+      onClose={() => setFirstSpreadBatch(null)}
+      onReturnFocus={() => { if (firstSpreadChoose.current?.isConnected) firstSpreadChoose.current.focus(); else backToCanvas(); }}
+    />}
+    {preview && <div role="dialog" aria-modal="true" aria-label="Book preview" data-preview-scene={previewMode === "proof" ? "plain" : previewScene} className="studio-preview-room fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
+      <div className="studio-room-controls flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-4"><div className="min-w-0"><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={() => setPreview(false)}><X /></Button></div>
+      {studioShell && !design.front.imageId && <p className="studio-room-controls border-b border-border bg-secondary/50 px-5 py-2 text-center text-sm">Add a cover photo to finish your cover.</p>}
+      <div className="studio-room-controls px-5 pt-3"><TaskOutline id="preview" current={1} className="max-w-2xl" /></div>
+      <div role="group" aria-label="Preview mode" className="studio-room-controls flex flex-wrap items-center justify-center gap-1.5 border-b border-border bg-card px-3 py-1.5">
+        <Button type="button" variant={previewMode === "reading" ? "default" : "outline"} aria-pressed={previewMode === "reading"} onClick={() => setPreviewMode("reading")}>Reading view</Button>
+        <Button type="button" variant={previewMode === "proof" ? "default" : "outline"} aria-pressed={previewMode === "proof"} onClick={() => setPreviewMode("proof")}>Print proof</Button>
+      </div>
+      {previewMode === "reading" && <div role="group" aria-label="Preview background" className="studio-room-controls flex flex-wrap items-center justify-center gap-1.5 border-b border-border bg-card px-3 py-1.5">
+        <span className="mr-1 text-xs font-medium text-muted-foreground">Background</span>
+        {ROOMS.map(({ id, label }) => (
+          <Button key={id} type="button" size="sm" variant={previewScene === id ? "default" : "outline"} aria-pressed={previewScene === id}
+            onClick={() => setPreviewScene(id)} className="min-h-10 [@media(pointer:coarse)]:min-h-11">{label}</Button>
+        ))}
+      </div>}
+      {previewMode === "proof" ? (
+        <div className="flex-1 px-4 py-6 sm:px-6">
+          <Suspense fallback={<p role="status" className="py-12 text-center text-sm text-muted-foreground">Opening the print proof.</p>}>
+            <PrintProof design={design} images={images} photoSizes={photoSizes} initialTarget={section === "front" ? { kind: "front" } : section === "back" ? { kind: "back" } : { kind: "spread", start: spreadStart }} />
+          </Suspense>
+        </div>
+      ) : <div className="studio-canvas studio-preview-scene flex-1 px-5 py-10"><div className="mx-auto max-w-5xl">
         <Suspense fallback={<p role="status" className="py-24 text-center text-sm text-muted-foreground">Opening the book…</p>}>
           <FlipBook design={design} images={images} label="Your book" fallback={<><div className="studio-preview-stage">{canvas(true)}</div><div className="flex items-center justify-center gap-4 p-5"><Button variant="outline" size="icon" aria-label="Previous preview spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button><span className="text-sm">{section === "pages" ? `Pages ${spreadStart + 1}–${Math.min(spreadStart + 2, design.pages.length)}` : section === "front" ? "Front cover" : "Back cover"}</span><Button variant="outline" size="icon" aria-label="Next preview spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button></div></>} />
         </Suspense>
-      </div></div>
-      <div className="space-y-2 border-t border-border p-5 text-center">{onOrder ? <Button onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button> : <Button disabled>Add to cart</Button>}<p className="text-sm text-muted-foreground">You choose size and finish on the next step. Prices and payment details are confirmed at checkout.</p></div>
+      </div></div>}
+      <div className="studio-room-controls space-y-2 border-t border-border p-5 text-center">{onOrder ? <Button onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button> : <Button disabled>Add to cart</Button>}<p className="text-sm text-muted-foreground">You choose size and finish on the next step. Prices and payment details are confirmed at checkout.</p></div>
     </div>}
   </section></PageShape>;
 }

@@ -15,12 +15,12 @@ import { PAYMENT_METHODS } from "@/lib/payments/methods";
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Questions & answers | Namibian Memory Books" },
+      { title: "Questions & answers | Goodness Bindery" },
       {
         name: "description",
         content: "Answers about designing, ordering, paying for and receiving your photo book.",
       },
-      { property: "og:title", content: "Questions & answers | Namibian Memory Books" },
+      { property: "og:title", content: "Questions & answers | Goodness Bindery" },
       {
         property: "og:description",
         content: "Designing, ordering, payment and delivery questions answered.",

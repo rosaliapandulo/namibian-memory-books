@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { SIZES, getCover } from "@/lib/catalog";
 import { PAGE_COUNTS } from "@/lib/book/trims";
@@ -14,14 +15,14 @@ export function fromPriceLabel(product: ShopProduct, settings: PriceSettings): s
   return prices.length ? `From ${moneyLabel(Math.min(...prices))}` : null;
 }
 
-export function ProductCard({ product }: { product: ShopProduct }) {
+export function ProductCard({ product, showImage = true, artwork }: { product: ShopProduct; showImage?: boolean; artwork?: ReactNode }) {
   const settings = usePriceSettings();
   const pricesShown = usePricesShown();
   const cardImage = product.cardImage ?? product.images[0]!;
   const fromPrice = pricesShown ? fromPriceLabel(product, settings) : null;
   return (
     <Link to="/product/$slug" params={{ slug: product.slug }} className="group block rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-paper">
+      {artwork ?? (showImage && <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-paper">
         <img
           src={cardImage.src}
           srcSet={cardImage.srcSet}
@@ -39,7 +40,8 @@ export function ProductCard({ product }: { product: ShopProduct }) {
             {product.badge}
           </span>
         )}
-      </div>
+      </div>)}
+      {!showImage && product.badge && <p className="text-xs text-muted-foreground">{product.badge}</p>}
       <p className="mt-4 text-xs font-medium uppercase leading-[1.4] tracking-[0.14em] text-muted-foreground">
         {getCover(product.cover)?.name}
       </p>

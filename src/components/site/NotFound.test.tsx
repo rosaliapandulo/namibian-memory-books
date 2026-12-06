@@ -16,7 +16,7 @@ describe("NotFound", () => {
   });
   it("sets its own page title without an em dash", () => {
     render(<NotFound />);
-    expect(document.title).toBe("Page not found | Namibian Memory Books");
+    expect(document.title).toBe("Page not found | Goodness Bindery");
     expect(NOT_FOUND_TITLE).not.toContain("—");
   });
 });

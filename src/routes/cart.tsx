@@ -39,9 +39,9 @@ import { kindForPages } from "@/lib/book/trims";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Cart | Namibian Memory Books" },
+      { title: "Cart | Goodness Bindery" },
       { name: "description", content: "Your photo-book shopping cart." },
-      { property: "og:title", content: "Cart | Namibian Memory Books" },
+      { property: "og:title", content: "Cart | Goodness Bindery" },
       { property: "og:description", content: "Your photo-book shopping cart." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -217,28 +217,29 @@ function CartPage() {
 
   return (
     <div className="container-page py-12 md:py-16">
-      <h1 className="text-4xl md:text-5xl">Your cart</h1>
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
+      <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Cart</p>
+      <h1 className="mt-3 text-5xl md:text-6xl">Your order</h1>
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-8">
-          <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+          <ul className="divide-y divide-border border-y border-border">
             {items.map((item, idx) => {
               const p = item.projects!;
               return (
-                <li key={item.id} className="flex flex-wrap items-center gap-4 p-5">
+                <li key={item.id} className="flex flex-wrap items-center gap-4 py-5">
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{p.title}</p>
+                    <p className="font-display text-2xl">{p.title}</p>
                     <p className="text-sm text-muted-foreground">
                       {getSize(p.size)?.name ?? p.size}{getSize(p.size) ? ` (${getSize(p.size)!.dimensions})` : ""}{kindForPages(p.size, p.page_count) === "children" ? " · Children's book" : ""} ·{" "}
                       {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
                       {(p.design as { finish?: string } | null)?.finish ? ` · ${(p.design as { finish: string }).finish === "matte" ? "Matte" : "Gloss"} finish` : ""}
                     </p>
                     {designWantsFinishing(p.design) && <p className="mt-1 text-xs font-medium" data-testid="cart-finishing">Finishing service requested{typeof priceSettings.finishingCents === "number" ? ` (${moneyLabel(priceSettings.finishingCents)})` : ": we will send you a quote for it"}</p>}
-                    {(() => { const n = (p.design as { pages?: unknown[] } | null)?.pages?.length; const note = n ? blankPagesNote(n, kindForPages(p.size, p.page_count)) : null; return note ? <p className="mt-1 text-xs text-muted-foreground">{note.text} Use Edit design to fill them.</p> : null; })()}
-                    <button type="button" className="mt-1 text-sm text-primary hover:underline" onClick={() => run((async () => {
+                    {(() => { const n = (p.design as { pages?: unknown[] } | null)?.pages?.length; const note = n ? blankPagesNote(n, kindForPages(p.size, p.page_count)) : null; return note ? <p className="mt-1 text-xs text-muted-foreground">{note.text} Use Continue editing to fill them.</p> : null; })()}
+                    <button type="button" className="mt-1 inline-flex min-h-11 items-center text-sm underline underline-offset-4" onClick={() => run((async () => {
                       // Preview carts point at the browser draft; real ones reload the account copy first.
                       if (!AUTH_BYPASS) await loadAccountProjectIntoDraft(p.id);
                       navigate({ to: "/create", search: {} });
-                    })())}>Edit design</button>
+                    })())}>Continue editing</button>
                   </div>
                   <div className="flex items-center gap-1" aria-label="Quantity">
                     <Button
@@ -282,12 +283,12 @@ function CartPage() {
           {savedList}
 
           <form id="checkout" onSubmit={onSubmit} className="space-y-8">
-            <fieldset className="space-y-3">
-              <legend className="text-2xl">Delivery</legend>
+            <fieldset className="grid gap-3 sm:grid-cols-2">
+              <legend className="mb-3 text-3xl">Delivery</legend>
               {DELIVERY_OPTIONS.map((d) => (
                 <label
                   key={d.id}
-                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 has-[:checked]:border-primary"
+                  className="flex cursor-pointer items-start gap-3 rounded-[4px] border border-input bg-card p-4 has-[:checked]:border-foreground"
                 >
                   <input
                     type="radio"
@@ -361,11 +362,11 @@ function CartPage() {
             </fieldset>
 
             <fieldset className="space-y-3">
-              <legend className="text-2xl">Payment</legend>
+              <legend className="mb-3 text-3xl">Payment</legend>
               {PAYMENT_METHODS.map((m) => (
                 <label
                   key={m.id}
-                  className={`flex items-start gap-3 rounded-lg border border-border bg-card p-4 ${m.available ? "cursor-pointer has-[:checked]:border-primary" : "opacity-60"}`}
+                  className={`flex items-start gap-3 rounded-[4px] border border-border bg-card p-4 ${m.available ? "cursor-pointer has-[:checked]:border-primary" : "opacity-60"}`}
                 >
                   <input
                     type="radio"
@@ -386,8 +387,9 @@ function CartPage() {
           </form>
         </div>
 
-        <aside className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-24">
-          <h2 className="text-2xl">Order summary</h2>
+        <aside className="h-fit rounded-[4px] border border-border bg-card p-5 sm:p-7 lg:sticky lg:top-24">
+          <p className="mb-3 text-sm text-muted-foreground">Review your order before you place it.</p>
+          <h2 className="text-3xl">Order summary</h2>
           {pricing.complete ? (
             <>
               <dl className="mt-4 space-y-2 text-sm">
@@ -417,7 +419,7 @@ function CartPage() {
           <Button
             type="submit"
             form="checkout"
-            className="mt-6 w-full"
+            className="mt-6 w-full bg-foreground text-background hover:bg-foreground/85"
             size="lg"
             disabled={busy || !payment}
           >

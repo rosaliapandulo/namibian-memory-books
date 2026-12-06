@@ -10,11 +10,15 @@ import { PAGE_COUNTS, trimById, trimDimensions, trimsForKind } from "@/lib/book/
 import { TrimPicker } from "@/components/book/TrimPicker";
 import { usePriceSettings } from "@/lib/pricing/price-store";
 import { bookPriceLabel } from "@/lib/pricing/price-display";
+import { BookCoverArtwork, OCCASION_COVERS } from "@/components/site/BookCoverArtwork";
+import { getOccasion } from "@/lib/occasions";
 import { ProductCard } from "@/components/site/ShopBits";
 import { STUDIO_ORDER_SIZES } from "@/lib/book/cloud-save";
 import { cn } from "@/lib/utils";
 import { SuggestButton } from "@/components/site/SuggestButton";
-import { BTN_FLAT, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
+import { BTN_FLAT, BTN_INK, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
+
+import "./product-book-editorial.css";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: ({ params }) => {
@@ -24,7 +28,7 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.product.name ?? "Photo book"} | Namibian Memory Books` },
+      { title: `${loaderData?.product.name ?? "Photo book"} | Goodness Bindery` },
       { name: "description", content: loaderData?.product.short ?? "" },
     ],
   }),
@@ -35,8 +39,21 @@ export const Route = createFileRoute("/product/$slug")({
   component: ProductPage,
 });
 
+const COVER_PHOTO_CREDIT: Record<string, string> = {
+  "/samples/thumb/dunes.webp": "lineknipst",
+  "/samples/thumb/wedding-field.webp": "ISKRA Photography",
+  "/samples/thumb/baby-feet-held.webp": "Omar Lopez",
+};
+
 function ProductPage() {
   const { product } = Route.useLoaderData();
+  const occasion = product.occasion ? getOccasion(product.occasion) : undefined;
+  const coverArtwork = occasion ? OCCASION_COVERS[occasion.id] : {
+    title: product.name,
+    tone: product.cover === "linen" ? "linen" as const : "ink" as const,
+    photo: product.cover === "linen" ? "/samples/thumb/wedding-field.webp" : "/samples/thumb/dunes.webp",
+  };
+  const credit = "photo" in coverArtwork ? COVER_PHOTO_CREDIT[coverArtwork.photo] : undefined;
   const kind = product.kind ?? "photo";
   const kindSizes: SizeId[] = trimsForKind(kind).map((t) => t.id);
   const navigate = useNavigate();
@@ -84,106 +101,131 @@ function ProductPage() {
 
   return (
     <>
-      <div className={`${PAGE_WIDTH} grid gap-8 py-6 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-12`}>
-        <div>
-          <div className="overflow-hidden rounded-[4px] bg-muted">
-            <img src={product.images[image]!.src} srcSet={product.images[image]!.srcSet} sizes="(min-width: 768px) 55vw, 100vw" alt={product.name} style={{ objectPosition: product.images[image]!.position }} className="aspect-square w-full object-cover" />
-          </div>
-          <div className="mt-3 grid grid-cols-4 gap-3">
-            {product.images.map((img, i) => (
-              <button
-                key={img.src + i}
-                onClick={() => setImage(i)}
-                aria-label={`Show image ${i + 1}`}
-                className={cn("overflow-hidden rounded-[4px] border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", i === image ? "border-foreground" : "border-transparent opacity-70 hover:opacity-100")}
-              >
-                <img src={img.src} alt="" style={{ objectPosition: img.position }} className="aspect-square w-full object-cover" />
-              </button>
-            ))}
-          </div>
+      <div className={`${PAGE_WIDTH} product-editorial-grid`}>
+        <div className="product-editorial-visual">
+          <figure>
+            <div className="product-editorial-stage" data-cover={product.cover}>
+              <span aria-hidden="true" className="product-editorial-stage-label">Cover study</span>
+              <BookCoverArtwork {...coverArtwork} className="product-editorial-cover" />
+            </div>
+            <figcaption className="product-editorial-caption">
+              Sample cover for {product.name}. Your book uses your own design.
+              {credit && <span className="block text-muted-foreground">Photograph by {credit}.</span>}
+            </figcaption>
+          </figure>
+          <details className="product-editorial-gallery mt-4 border-b border-border pb-3">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm underline underline-offset-4">
+              View product illustrations
+            </summary>
+            <p className="mb-3 text-sm text-muted-foreground">These illustrations include generated images.</p>
+            <div className="overflow-hidden rounded-[4px] bg-muted">
+              <img src={product.images[image]!.src} srcSet={product.images[image]!.srcSet} sizes="(min-width: 768px) 55vw, 100vw" alt={product.name} loading="lazy" decoding="async" style={{ objectPosition: product.images[image]!.position }} className="aspect-square w-full object-cover" />
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-3">
+              {product.images.map((img, i) => (
+                <button
+                  key={img.src + i}
+                  onClick={() => setImage(i)}
+                  aria-label={`Show image ${i + 1}`}
+                  aria-pressed={i === image}
+                  type="button"
+                  className={cn("overflow-hidden rounded-[4px] border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", i === image ? "border-foreground" : "border-transparent opacity-70 hover:opacity-100")}
+                >
+                  <img src={img.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: img.position }} className="aspect-square w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
 
-        <div className="md:sticky md:top-24 md:self-start">
+        <div className="product-editorial-info">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
             <Link to="/" className="inline-flex min-h-11 items-center hover:text-foreground">Home</Link><span aria-hidden="true">/</span><Link to="/shop" className="inline-flex min-h-11 items-center hover:text-foreground">Photo books</Link>
           </nav>
-          <h1 className="text-4xl leading-[1.1] tracking-tight md:text-5xl">{product.name}</h1>
-          <div className="my-5 h-px w-12 bg-foreground" />
-          <p className="text-muted-foreground">{product.short}</p>
+          <p className="product-editorial-kicker">{occasion?.name ?? (kind === "children" ? "Children's books" : "Personalised photo books")}</p>
+          <h1 className="product-editorial-title font-display">{product.name}</h1>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">{product.short}</p>
+          <Link to="/" hash="sample-book" className="product-editorial-sample-link inline-flex min-h-11 items-center underline underline-offset-4">
+            Flip through a sample
+          </Link>
 
-          <div className="mt-6 border-b border-border pb-5">
-            <p className="text-xs font-semibold uppercase tracking-wider">
-              Size{sizeObj && <span className="font-normal text-muted-foreground"> : {sizeObj.name} ({trimDimensions(sizeObj)})</span>}
-            </p>
-            <TrimPicker className="mt-3" trims={shownTrims} value={size ?? undefined} onChange={(id) => setSize(id)} />
-            {hiddenCount > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">More sizes coming. <SuggestButton label="Need another size?" panel="Product page" kind="size" template={product.name} /></p>}
-          </div>
+          <div className="product-editorial-options">
+            <div className="border-b border-border pb-4">
+              <p className="text-xs font-semibold uppercase tracking-wider">
+                Size{sizeObj && <span className="font-normal text-muted-foreground"> : {sizeObj.name} ({trimDimensions(sizeObj)})</span>}
+              </p>
+              <TrimPicker className="mt-3" trims={shownTrims} value={size ?? undefined} onChange={(id) => setSize(id)} />
+              {hiddenCount > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">More sizes coming. <SuggestButton label="Need another size?" panel="Product page" kind="size" template={product.name} /></p>}
+            </div>
 
-          {kind === "children" && (
-            <div className="mt-5 border-b border-border pb-5">
-              <p className="text-xs font-semibold uppercase tracking-wider">Pages<span className="font-normal text-muted-foreground"> : {pages}</span></p>
-              <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Pages">
-                {PAGE_COUNTS.children.map((n) => (
+            {kind === "children" && (
+              <div className="mt-4 border-b border-border pb-4">
+                <p className="text-xs font-semibold uppercase tracking-wider">Pages<span className="font-normal text-muted-foreground"> : {pages}</span></p>
+                <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Pages">
+                  {PAGE_COUNTS.children.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={pages === n}
+                      onClick={() => setPages(n)}
+                      className={cn(
+                        "inline-flex min-h-11 min-w-14 items-center justify-center gap-2 rounded-[4px] border px-4 text-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        pages === n ? "border-2 border-foreground text-foreground" : "border-border text-muted-foreground hover:border-foreground/40",
+                      )}
+                    >
+                      {pages === n && <Check aria-hidden="true" className="size-3.5" />}{n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-4 border-b border-border pb-4">
+              <p className="text-xs font-semibold uppercase tracking-wider">
+                Finish{finish && <span className="font-normal text-muted-foreground"> : {FINISHES.find((f) => f.id === finish)?.name}</span>}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Finish">
+                {FINISHES.map((f) => (
                   <button
-                    key={n}
-                    type="button"
+                    key={f.id}
                     role="radio"
-                    aria-checked={pages === n}
-                    onClick={() => setPages(n)}
+                    aria-checked={finish === f.id}
+                    title={f.description}
+                    onClick={() => setFinish(f.id)}
                     className={cn(
-                      "inline-flex min-h-11 min-w-14 items-center justify-center gap-2 rounded-[4px] border px-4 text-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                      pages === n ? "border-2 border-foreground text-foreground" : "border-border text-muted-foreground hover:border-foreground/40",
+                      "inline-flex min-h-11 items-center gap-2 rounded-[4px] border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                      finish === f.id ? "border-2 border-foreground text-foreground" : "border-border text-muted-foreground hover:border-foreground/40",
                     )}
                   >
-                    {pages === n && <Check aria-hidden="true" className="size-3.5" />}{n}
+                    {finish === f.id && <Check aria-hidden="true" className="size-3.5" />}{f.name}
                   </button>
                 ))}
               </div>
             </div>
-          )}
 
-          <div className="mt-5 border-b border-border pb-5">
-            <p className="text-xs font-semibold uppercase tracking-wider">
-              Finish{finish && <span className="font-normal text-muted-foreground"> : {FINISHES.find((f) => f.id === finish)?.name}</span>}
-            </p>
-            <div className="mt-3 flex gap-2" role="radiogroup" aria-label="Finish">
-              {FINISHES.map((f) => (
-                <button
-                  key={f.id}
-                  role="radio"
-                  aria-checked={finish === f.id}
-                  title={f.description}
-                  onClick={() => setFinish(f.id)}
-                  className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-[4px] border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                    finish === f.id ? "border-2 border-foreground text-foreground" : "border-border text-muted-foreground hover:border-foreground/40",
-                  )}
-                >
-                  {finish === f.id && <Check aria-hidden="true" className="size-3.5" />}{f.name}
-                </button>
-              ))}
-            </div>
           </div>
 
           {price && <p className="mt-5 text-2xl font-medium tabular-nums">{price}</p>}
-          <p className="text-xs text-muted-foreground">{getCover(product.cover)?.name} · {pages} pages included</p>
+          <p className="text-xs text-muted-foreground">{getCover(product.cover)?.name} &middot; {pages} pages included</p>
 
           {!ready && <p className="mt-5 text-sm text-foreground">Choose a size and finish to start.</p>}
-          <div className="mt-5 flex items-center gap-3">
+          <div className="product-editorial-actions mt-5 flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-[4px] border border-border">
               <Button variant="ghost" size="icon-sm" className="h-11 w-11" aria-label="Fewer copies" disabled={qty <= 1} onClick={() => setQty(qty - 1)}><Minus /></Button>
               <span className="w-8 text-center text-sm tabular-nums" aria-live="polite">{qty}</span>
               <Button variant="ghost" size="icon-sm" className="h-11 w-11" aria-label="More copies" disabled={qty >= MAX_QUANTITY} onClick={() => setQty(qty + 1)}><Plus /></Button>
             </div>
-            <Button size="lg" className={`flex-1 ${BTN_FLAT}`} disabled={!ready} onClick={start}>
-              Start creating
+            <Button size="lg" className={`flex-1 min-w-[10rem] min-h-11 ${BTN_FLAT} ${BTN_INK}`} disabled={!ready} onClick={start}>
+              Start this book
             </Button>
           </div>
 
+          <p className="mt-3 text-sm text-muted-foreground">Starting a book makes a draft. You can review it before placing an order.</p>
           <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
-            <li className="rounded-[4px] border border-border p-3"><Truck className="mx-auto mb-1 size-4" />Nationwide delivery</li>
-            <li className="rounded-[4px] border border-border p-3"><ShieldCheck className="mx-auto mb-1 size-4" />Checked before print</li>
-            <li className="rounded-[4px] border border-border p-3"><Undo2 className="mx-auto mb-1 size-4" />Saves as you design</li>
+            <li className="rounded-[4px] border border-border p-3"><Truck aria-hidden="true" className="mx-auto mb-1 size-4" />Nationwide delivery</li>
+            <li className="rounded-[4px] border border-border p-3"><ShieldCheck aria-hidden="true" className="mx-auto mb-1 size-4" />Checked before print</li>
+            <li className="rounded-[4px] border border-border p-3"><Undo2 aria-hidden="true" className="mx-auto mb-1 size-4" />Saves as you design</li>
           </ul>
 
           <Accordion type="single" collapsible className="mt-6">
@@ -195,31 +237,29 @@ function ProductPage() {
                 </ul>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="specs">
-              <AccordionTrigger className="text-xs font-semibold uppercase tracking-wider">Specifications</AccordionTrigger>
-              <AccordionContent>
-                <dl className="divide-y divide-border text-sm">
-                  {product.specs.map((s) => (
-                    <div key={s.label} className="flex justify-between gap-4 py-2">
-                      <dt className="text-muted-foreground">{s.label}</dt>
-                      <dd className="text-right">{s.value}</dd>
-                    </div>
-                  ))}
-                  <div className="flex justify-between gap-4 py-2">
-                    <dt className="text-muted-foreground">Sizes</dt>
-                    <dd className="text-right">{shownTrims.map((t) => trimDimensions(t)).join(", ")}</dd>
-                  </div>
-                </dl>
-              </AccordionContent>
-            </AccordionItem>
           </Accordion>
+          <section className="mt-8" aria-labelledby="product-specs">
+            <h2 id="product-specs" className="mb-3 text-3xl">What you will receive</h2>
+            <dl className="divide-y divide-border text-sm">
+              {product.specs.map((s) => (
+                <div key={s.label} className="flex justify-between gap-4 py-2">
+                  <dt className="text-muted-foreground">{s.label}</dt>
+                  <dd className="text-right">{s.value}</dd>
+                </div>
+              ))}
+              <div className="flex justify-between gap-4 py-2">
+                <dt className="text-muted-foreground">Sizes</dt>
+                <dd className="text-right">{shownTrims.map((t) => trimDimensions(t)).join(", ")}</dd>
+              </div>
+            </dl>
+          </section>
         </div>
       </div>
 
       <section className={`${PAGE_WIDTH} border-t border-border ${SECTION_RHYTHM}`}>
         <h2 className="mb-6 text-3xl md:text-4xl">Related products</h2>
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-          {related.map((p) => <ProductCard key={p.slug} product={p} />)}
+          {related.map((p) => <ProductCard key={p.slug} product={p} showImage={false} />)}
         </div>
       </section>
     </>

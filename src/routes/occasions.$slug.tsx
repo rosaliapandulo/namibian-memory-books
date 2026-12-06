@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
-import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { getOccasion } from "@/lib/occasions";
 import { DesignGallery } from "@/components/book/DesignGallery";
+import { BookCoverArtwork, OCCASION_COVERS } from "@/components/site/BookCoverArtwork";
 import { PAGE_WIDTH } from "@/components/site/layout";
 
 export const Route = createFileRoute("/occasions/$slug")({
@@ -13,9 +14,9 @@ export const Route = createFileRoute("/occasions/$slug")({
   head: ({ loaderData }) => {
     const o = loaderData ? getOccasion(loaderData.occasionId) : undefined;
     if (!o) return { meta: [
-      { title: "Occasion not found | Namibian Memory Books" },
+      { title: "Occasion not found | Goodness Bindery" },
       { name: "description", content: "This photo-book occasion is unavailable." },
-      { property: "og:title", content: "Occasion not found | Namibian Memory Books" },
+      { property: "og:title", content: "Occasion not found | Goodness Bindery" },
       { property: "og:description", content: "This photo-book occasion is unavailable." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -25,9 +26,9 @@ export const Route = createFileRoute("/occasions/$slug")({
       meta: [
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        { title: `${o.name} photo books | Namibian Memory Books` },
+        { title: `${o.name} photo books | Goodness Bindery` },
         { name: "description", content: o.description },
-        { property: "og:title", content: `${o.name} photo books | Namibian Memory Books` },
+        { property: "og:title", content: `${o.name} photo books | Goodness Bindery` },
         { property: "og:description", content: o.tagline },
       ],
     };
@@ -57,20 +58,15 @@ function OccasionPage() {
 
   return (
     <>
-      <section className={`${PAGE_WIDTH} pt-8 md:pt-12`}>
-        <img
-          src={o.image.src}
-          srcSet={o.image.srcSet}
-          sizes="(min-width: 1264px) 1200px, 100vw"
-          alt={`${o.name} photo book`}
-          width={o.image.width}
-          height={o.image.height}
-          className="h-[40vh] min-h-64 w-full rounded-[4px] object-cover object-[50%_28%] md:h-[48vh]"
-        />
-        <div className="mt-8 max-w-2xl md:mt-10">
-          <p className="eyebrow text-xs! text-primary-deep">{o.tagline}</p>
+      <section className={`${PAGE_WIDTH} grid items-center gap-8 pt-8 md:grid-cols-2 md:gap-14 md:pt-12`}>
+        <div>
+          <Link to="/occasions" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">All occasions</Link>
+          <p className="mt-4 text-xs uppercase tracking-[0.14em] text-muted-foreground">{o.tagline}</p>
           <h1 className="mt-3 text-5xl md:text-6xl">{o.name}</h1>
-          <p className="mt-4 text-muted-foreground">{o.description}</p>
+          <p className="mt-4 max-w-lg text-muted-foreground">{o.description}</p>
+        </div>
+        <div className="grid aspect-[6/4] place-items-center rounded-[4px] bg-muted">
+          <BookCoverArtwork {...OCCASION_COVERS[o.id]} className="w-[48%]" />
         </div>
       </section>
 

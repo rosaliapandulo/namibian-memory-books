@@ -8,12 +8,12 @@ import { CARD, PAGE_NARROW, PAGE_PAD } from "@/components/site/layout";
 export const Route = createFileRoute("/delivery")({
   head: () => ({
     meta: [
-      { title: "Delivery & order dates | Namibian Memory Books" },
+      { title: "Delivery & order dates | Goodness Bindery" },
       {
         name: "description",
         content: "Delivery options across Namibia and last order dates for holidays.",
       },
-      { property: "og:title", content: "Delivery & order dates | Namibian Memory Books" },
+      { property: "og:title", content: "Delivery & order dates | Goodness Bindery" },
       {
         property: "og:description",
         content: "Delivery options across Namibia and last order dates for holidays.",

@@ -28,15 +28,19 @@ interface DragState {
   startCentre: number;
   groupIds: string[];
   fromIndex: number;
+  scrollStart: number;
+  pointerX: number;
+  scrollFrame?: number;
   escape?: (ev: globalThis.KeyboardEvent) => void;
 }
 
-export function useRailReorder({ order, groupOf, labels, onOrder }: {
+export function useRailReorder({ order, groupOf, labels, onOrder, itemName = "tab" }: {
   /** The full order as shown now. */
   order: readonly string[];
   /** The ids of the group a tab belongs to (main tabs, or the tabs under More). */
   groupOf: (id: string) => readonly string[];
   labels: Record<string, string>;
+  itemName?: "tab" | "page";
   /** Called with the new full order when a move finishes. */
   onOrder: (next: string[]) => void;
 }) {
@@ -59,6 +63,7 @@ export function useRailReorder({ order, groupOf, labels, onOrder }: {
   });
 
   const finish = useCallback((d: DragState, commit: boolean, clientX: number, clientY: number) => {
+    if (d.scrollFrame !== undefined) cancelAnimationFrame(d.scrollFrame);
     if (d.escape) window.removeEventListener("keydown", d.escape, true);
     drag.current = null;
     try { d.el.releasePointerCapture(d.pointerId); } catch { /* already released */ }
@@ -68,7 +73,7 @@ export function useRailReorder({ order, groupOf, labels, onOrder }: {
     justDragged.current = true;
     window.setTimeout(() => { justDragged.current = false; }, 0);
     if (!commit) return;
-    const delta = d.horizontal ? clientX - d.startX : clientY - d.startY;
+    const delta = d.horizontal ? clientX - d.startX + (navRef.current?.scrollLeft ?? d.scrollStart) - d.scrollStart : clientY - d.startY;
     const to = nearestSlot(d.centres, d.startCentre + delta);
     if (to === d.fromIndex) return;
     const { order: o, labels: l, onOrder: cb } = latest.current;
@@ -99,6 +104,7 @@ export function useRailReorder({ order, groupOf, labels, onOrder }: {
       const fromIndex = idsInOrder.indexOf(id);
       const d: DragState = {
         id, el, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, horizontal, active: false,
+        scrollStart: navRef.current?.scrollLeft ?? 0, pointerX: e.clientX,
         centres, startCentre: centres[fromIndex] ?? 0, groupIds, fromIndex,
       };
       d.escape = (ev: globalThis.KeyboardEvent) => {
@@ -111,6 +117,7 @@ export function useRailReorder({ order, groupOf, labels, onOrder }: {
       const d = drag.current;
       if (!d || d.pointerId !== e.pointerId) return;
       const dx = e.clientX - d.startX;
+      d.pointerX = e.clientX;
       const dy = e.clientY - d.startY;
       if (!d.active) {
         if (!passedThreshold(dx, dy)) return;
@@ -118,7 +125,24 @@ export function useRailReorder({ order, groupOf, labels, onOrder }: {
         try { d.el.setPointerCapture(d.pointerId); } catch { /* pointer already gone */ }
         d.el.setAttribute("data-rail-dragging", "true");
       }
-      d.el.style.transform = d.horizontal ? `translate3d(${dx}px,0,0)` : `translate3d(0,${dy}px,0)`;
+      const strip = navRef.current;
+      const scrollDelta = (strip?.scrollLeft ?? d.scrollStart) - d.scrollStart;
+      d.el.style.transform = d.horizontal ? `translate3d(${dx + scrollDelta}px,0,0)` : `translate3d(0,${dy}px,0)`;
+      if (itemName === "page" && strip && d.scrollFrame === undefined) {
+        const scrollNearEdge = () => {
+          if (drag.current !== d) return;
+          const bounds = strip.getBoundingClientRect();
+          const edge = Math.min(44, bounds.width / 4);
+          const push = d.pointerX < bounds.left + edge ? d.pointerX - bounds.left - edge
+            : d.pointerX > bounds.right - edge ? d.pointerX - bounds.right + edge : 0;
+          if (push) {
+            strip.scrollLeft += Math.max(-12, Math.min(12, push / 4));
+            d.el.style.transform = `translate3d(${d.pointerX - d.startX + strip.scrollLeft - d.scrollStart}px,0,0)`;
+          }
+          d.scrollFrame = requestAnimationFrame(scrollNearEdge);
+        };
+        d.scrollFrame = requestAnimationFrame(scrollNearEdge);
+      }
     },
     onPointerUp: (e: PointerEvent<HTMLElement>) => {
       const d = drag.current;
@@ -149,7 +173,7 @@ export function useRailReorder({ order, groupOf, labels, onOrder }: {
 
   const liveRegion = (
     <>
-      <span id={descId} className="sr-only">Press Alt with an arrow key to move this tab.</span>
+      <span id={descId} className="sr-only">Press Alt with an arrow key to move this {itemName}.</span>
       <span data-rail-live aria-live="polite" aria-atomic="true" className="sr-only">{message}</span>
     </>
   );

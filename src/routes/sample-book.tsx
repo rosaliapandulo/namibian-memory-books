@@ -17,7 +17,7 @@ export const Route = createFileRoute("/sample-book")({
     ...(SAMPLE_BOOK_IDS.includes(s["book"] as SampleBookId) ? { book: s["book"] as SampleBookId } : {}),
     ...(s["source"] === "template" ? { source: "template" as const } : {}),
   }),
-  head: () => ({ meta: [{ title: "Sample book review | Namibian Memory Books" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Sample book review | Goodness Bindery" }, { name: "robots", content: "noindex" }] }),
   component: SampleBookReview,
 });
 

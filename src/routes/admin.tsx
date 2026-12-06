@@ -13,6 +13,8 @@ import { OrdersPanel } from "@/components/admin/OrdersPanel";
 import { PriceSettingsPanel } from "@/components/admin/PriceSettingsPanel";
 
 // Overview, Launch and Diagnose do their data work only when opened, so first paint stays light.
+const AssetsPanel = lazy(() => import("@/components/admin/AssetsPanel"));
+const TemplatesPanel = lazy(() => import("@/components/admin/TemplatesPanel"));
 const OverviewPanel = lazy(() => import("@/components/admin/OverviewPanel"));
 const LaunchPanel = lazy(() => import("@/components/admin/LaunchPanel"));
 const DiagnosePanel = lazy(() => import("@/components/admin/DiagnosePanel"));
@@ -21,9 +23,9 @@ const SuggestionsPanel = lazy(() => import("@/components/admin/SuggestionsPanel"
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Administration | Namibian Memory Books" },
+      { title: "Administration | Goodness Bindery" },
       { name: "description", content: "Photo-book administration." },
-      { property: "og:title", content: "Administration | Namibian Memory Books" },
+      { property: "og:title", content: "Administration | Goodness Bindery" },
       { property: "og:description", content: "Photo-book administration." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -75,6 +77,10 @@ function AdminPage() {
             );
           case "orders":
             return <OrdersPanel orders={orders.data} loading={orders.isLoading} failed={!!orders.error} status={filter} onStatus={setFilter} />;
+          case "templates":
+            return <Suspense fallback={<SectionFallback />}><TemplatesPanel /></Suspense>;
+          case "assets":
+            return <Suspense fallback={<SectionFallback />}><AssetsPanel /></Suspense>;
           case "prices":
             return <PriceSettingsPanel />;
           case "coupons":

@@ -1,4 +1,5 @@
 import type { StudioDesign } from "./studio";
+import type { StudioLocation } from "./studio-location";
 import { StorageFullError, isQuotaError } from "./storage-quota";
 import { narrationAudioIds } from "@/lib/narration/data";
 
@@ -13,6 +14,8 @@ export type StoredDraft = {
   step: "photos" | "designs" | "editor";
   savedAt: string;
   studio?: StudioDesign;
+  /** Browser-only resume position; deliberately not part of the book design or cloud payload. */
+  studioLocation?: StudioLocation;
   /** Stable id of this book in the browser's list of drafts; assigned by the store on first save. */
   draftId?: string;
   /** Account copy created by "Order"; reused while it is still a draft. */
@@ -64,6 +67,15 @@ export function joinDraft(record: StoredDraftRecord, blobs: Map<string, Blob>): 
   return { ...record, photos, order: record.order.filter((id) => photos.some((p) => p.id === id)) };
 }
 
+/** An incomplete restore must never be autosaved back over the original references. */
+export function restoreCompleteDraft(record: StoredDraftRecord, blobs: Map<string, Blob>): StoredDraft {
+  const draft = joinDraft(record, blobs);
+  if (draft.photos.length !== record.photos.length) {
+    throw new Error("Could not restore all of this draft's original photos.");
+  }
+  return draft;
+}
+
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB, 3);
@@ -113,18 +125,29 @@ export async function saveLocalDraft(d: StoredDraft): Promise<void> {
   storedPhotoIds = known;
 }
 
+/** Read only the originals for the book being opened, not every book in the browser. */
+async function readDraftOriginals(photoStore: IDBObjectStore, record: StoredDraftRecord) {
+  const ids = [...new Set(record.photos.filter((p) => !p.file).map((p) => p.id))];
+  const originalEntries = await Promise.all(ids.map(async (id) => {
+    const value = (await req(photoStore.get(id))) as Blob | undefined;
+    return [id, value] as const;
+  }));
+  return new Map(originalEntries.filter((pair): pair is readonly [string, Blob] => pair[1] instanceof Blob));
+}
+
 export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
   const db = await open();
   const tx = db.transaction([STORE, PHOTOS], "readonly");
   const finished = done(tx, db);
   const record = (await req(tx.objectStore(STORE).get(KEY))) as StoredDraftRecord | undefined;
   const photoStore = tx.objectStore(PHOTOS);
-  const keys = (await req(photoStore.getAllKeys())).map(String);
-  const values = (await req(photoStore.getAll())) as Blob[];
+  if (!record) { await finished; return undefined; }
+  const [keys, blobs] = await Promise.all([
+    req(photoStore.getAllKeys()).then((values) => values.map(String)),
+    readDraftOriginals(photoStore, record),
+  ]);
   await finished;
-  if (!record) return undefined;
-  const blobs = new Map(keys.map((k, i) => [k, values[i]!]));
-  const draft = joinDraft(record, blobs);
+  const draft = restoreCompleteDraft(record, blobs);
   storedPhotoIds = new Set(keys);
   // Migration from v1: blobs were inside the record. Re-save once in the split format.
   // Best effort: a full device must not stop an already-readable draft from opening.
@@ -214,6 +237,19 @@ export async function openSavedDraft(id: string): Promise<StoredDraft | undefine
   const store = tx.objectStore(STORE);
   const target = (await req(store.get(SAVED + id))) as StoredDraftRecord | undefined;
   if (!target) { await finished; return undefined; }
+  const photoStore = tx.objectStore(PHOTOS);
+  const [keys, blobs] = await Promise.all([
+    req(photoStore.getAllKeys()).then((values) => values.map(String)),
+    readDraftOriginals(photoStore, target),
+  ]);
+  // Check every required original before changing either record.
+  let draft: StoredDraft;
+  try {
+    draft = restoreCompleteDraft(target, blobs);
+  } catch (error) {
+    await finished;
+    throw error;
+  }
   const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
   if (hasDraftContent(current)) {
     const currentId = current.draftId ?? crypto.randomUUID();
@@ -221,12 +257,9 @@ export async function openSavedDraft(id: string): Promise<StoredDraft | undefine
   }
   store.delete(SAVED + id);
   store.put({ ...target, draftId: id }, KEY);
-  const photoStore = tx.objectStore(PHOTOS);
-  const keys = (await req(photoStore.getAllKeys())).map(String);
-  const values = (await req(photoStore.getAll())) as Blob[];
   await finished;
   storedPhotoIds = new Set(keys);
-  return { ...joinDraft(target, new Map(keys.map((k, i) => [k, values[i]!]))), draftId: id };
+  return { ...draft, draftId: id };
 }
 
 /** Removes a saved book, and the photos nothing else uses. */

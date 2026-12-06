@@ -56,3 +56,7 @@ These are the home page, occasion and shop pictures in `src/assets/site/`. They 
 - `memorial-480.webp`, `memorial-800.webp`: AI-generated. A framed portrait, a candle and dried flowers on a shelf.
 - `calendars-480.webp`, `calendars-800.webp`: AI-generated. An older woman by a window with a wall calendar.
 - `prints-and-boxes-480.webp`, `prints-and-boxes-800.webp`: AI-generated. Loose prints and a keepsake box on a table.
+
+## Refreshed theme previews
+
+The wedding, birthday, graduation, family, anniversary, road-trip friends and keepsake box images in `themes/` are generated illustrations, not photographs of customers or finished products. Each has a 640 px gallery copy and a 1536 px flip-through copy. The existing credited baby and dune photographs are reused alongside them. These files are for screen previews.
