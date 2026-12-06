@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { safeRedirect, useAuth } from "@/lib/auth";
+import { signInWithGoogle } from "@/lib/google-sign-in";
 
 const POST_AUTH_KEY = "dp-post-auth-redirect";
 
@@ -63,9 +63,7 @@ function AuthPage() {
   const google = async () => {
     setBusy(true);
     sessionStorage.setItem(POST_AUTH_KEY, safeRedirect(search.redirect));
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/auth`,
-    });
+    const result = await signInWithGoogle(`${window.location.origin}/auth`);
     if (result.error) {
       toast.error("Google sign-in didn't work. Please try again.");
       setBusy(false);
