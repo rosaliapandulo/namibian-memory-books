@@ -14,8 +14,8 @@
   // Public settings (the publishable key is meant to be public; it is also in .env). The server reads them
   // to check who is an administrator (src/lib/shop/admin.server.ts).
   "vars": {
-    "SUPABASE_URL": "https://c--3563a247-723f-55bb-b8e7-dd8831c469ff-prod.lovable.cloud",
-    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_roaaNQfR0b0Hkp-XCc6Vpw_alLlAPkO"
+    "SUPABASE_URL": "https://wfdlgwyinepwstitnmcf.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_ssk0vsiY_RcxLGNWsRqFCg_9GVZBR1u"
   }
   // Payment-proof files go to an R2 bucket bound as ORDER_PROOFS. R2 is not switched on in the
   // account yet, so it is left out here; add it when the bucket exists (docs/cloudflare-d1.md).
