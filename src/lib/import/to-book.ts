@@ -11,6 +11,7 @@
  * - The count of pages comes from the real flow, so the plan and the pages always agree.
  * See docs/word-import.md.
  */
+import { localUuid } from "@/lib/local-uuid";
 import { newCoverItem, type CoverItem, type StudioDesign } from "@/lib/book/studio";
 import { bookLimits, trimAspect } from "@/lib/book/trims";
 import type { BookPageData } from "@/lib/book/types";
@@ -109,7 +110,7 @@ function flowFrameIn(item: CoverItem, aspect: number): FlowFrameIn {
 const NO_PLACE: Pick<BookPageData, "textRect"> = { textRect: { x: 94, y: 94, w: 0.01, h: 0.01, align: "left" } };
 
 export function planImport(design: StudioDesign, doc: DocImport, options: ImportOptions, env: ImportEnv): ImportPlan {
-  const makeId = env.makeId ?? (() => crypto.randomUUID());
+  const makeId = env.makeId ?? (() => localUuid());
   const limit = bookLimits(design).max;
   const start = firstFreePage(design.pages);
   const room = Math.max(0, limit - start);

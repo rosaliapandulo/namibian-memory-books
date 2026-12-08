@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import { COVER_DECORATIONS, isNamibiaClipart, studioCrop, type CoverItem, type StudioDesign } from "./studio";
 import type { BookPageData, PhotoFrame } from "./types";
 import { trimAspect } from "./trims";
@@ -151,7 +152,7 @@ export const SPREAD_GEOMETRY = spreadGeometry(1);
 
 /** A new picture across the pair, inset a little so its handles are easy to reach. imageId may be null (an empty frame the customer fills next). */
 export function newSpreadPhoto(imageId: string | null, extra: Partial<CoverItem> = {}): CoverItem {
-  return clampSpreadItem({ id: crypto.randomUUID(), kind: "photo", x: 8, y: 8, w: 184, h: 84, rotation: 0, imageId, crop: studioCrop(), border: "none", ...extra });
+  return clampSpreadItem({ id: localUuid(), kind: "photo", x: 8, y: 8, w: 184, h: 84, rotation: 0, imageId, crop: studioCrop(), border: "none", ...extra });
 }
 
 /** Changes the spread of the pair that holds `pageId`. Does nothing when the pair is not complete. */
@@ -194,7 +195,7 @@ export const SPREAD_LAYOUTS: { id: SpreadLayoutId; name: string; hint: string }[
   { id: "spread-panorama", name: "Panorama strip", hint: "A wide strip across the fold with a caption under each half." },
 ];
 
-const caption = (x: number, patch: Partial<CoverItem>): CoverItem => ({ id: crypto.randomUUID(), kind: "text", x, y: 82, w: 84, h: 10, rotation: 0, text: "", font: "serif", size: 3.4, colour: "ink", align: "center", ...patch });
+const caption = (x: number, patch: Partial<CoverItem>): CoverItem => ({ id: localUuid(), kind: "text", x, y: 82, w: 84, h: 10, rotation: 0, text: "", font: "serif", size: 3.4, colour: "ink", align: "center", ...patch });
 
 /**
  * Puts a ready layout on the pair that holds `pageId`: the spread picture, plus a caption box on each page for the

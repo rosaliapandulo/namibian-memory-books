@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import type { StudioDesign } from "@/lib/book/studio";
 import { saveNarrationAudio } from "@/lib/book/local-draft";
 import { withPageNarration } from "./data";
@@ -20,7 +21,7 @@ export async function saveNarrationClip(design: StudioDesign, pageId: string, cl
   if (!(clip.durationMs > 0) || clip.blob.size === 0) throw new NarrationError("Nothing was recorded. Check the microphone and try again.");
   const check = checkNarrationLimits(design.narration, pageId, { durationMs: clip.durationMs, bytes: clip.blob.size });
   if (!check.ok) throw new NarrationError(check.message);
-  const audioId = (deps.newId ?? (() => crypto.randomUUID()))();
+  const audioId = (deps.newId ?? (() => localUuid()))();
   await (deps.save ?? saveNarrationAudio)(audioId, clip.blob);
   const entry: PageNarration = { audioId, durationMs: Math.round(clip.durationMs), bytes: clip.blob.size, mime: clip.mime };
   return withPageNarration(design, pageId, entry);

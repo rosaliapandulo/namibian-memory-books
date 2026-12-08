@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Trash2, X } from "lucide-react";
@@ -310,7 +311,7 @@ function CreateBookPage() {
 
 
   const addPhotos = (files: File[]) => {
-    const added = files.filter((f) => f.type.startsWith("image/")).map((file) => ({ id: crypto.randomUUID(), name: file.name, url: makeUrl(file), file }));
+    const added = files.filter((f) => f.type.startsWith("image/")).map((file) => ({ id: localUuid(), name: file.name, url: makeUrl(file), file }));
     setPhotos((current) => [...current, ...added]);
     setOrder((current) => [...current, ...added.map((a) => a.id)]);
     return added.map((a) => a.id);
@@ -402,7 +403,7 @@ function CreateBookPage() {
               const files = Array.from(event.target.files ?? []);
               const images = files.filter((file) => file.type.startsWith("image/"));
               setError(images.length < files.length ? "Please choose image files only." : "");
-              const added = images.map((file) => ({ id: crypto.randomUUID(), name: file.name, url: makeUrl(file), file }));
+              const added = images.map((file) => ({ id: localUuid(), name: file.name, url: makeUrl(file), file }));
               setPhotos((current) => [...current, ...added]);
               setOrder((current) => [...current, ...added.map((a) => a.id)]);
               event.target.value = "";

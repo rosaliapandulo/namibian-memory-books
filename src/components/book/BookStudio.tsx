@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import { StudioPageCarousel } from "./StudioPageCarousel";
 import { StudioRetractableDock } from "./StudioRetractableDock";
 import { clampPhotoFrame, removeStudioSlot, shiftStudioSlotLayer } from "@/lib/book/studio";
@@ -368,7 +369,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     if (!page) return;
     const colour = newTextColourFor(design, "page", page);
     if (where === "spread" && spreadLeft) {
-      const item = { id: crypto.randomUUID(), kind: "text" as const, rotation: 0, x: 8, y: 14, w: 184, h: 74, colour, ...patch };
+      const item = { id: localUuid(), kind: "text" as const, rotation: 0, x: 8, y: 14, w: 184, h: 74, colour, ...patch };
       commit(addSpreadItem(design, spreadLeft.id, item)); setSpreadEl(item.id); setPageEl(null); setSlot(null); setTool("design"); return;
     }
     const item = newCoverItem("text", { colour, ...patch });
