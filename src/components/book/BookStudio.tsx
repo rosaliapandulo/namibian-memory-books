@@ -556,7 +556,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     </div>
   );
   const canvas = (readOnly = false) => section !== "pages" ? (
-    <div className={cn("studio-fit mx-auto w-full max-sm:px-4", zoom || readOnly ? "max-w-[520px]" : "max-w-[370px]", studioShell && !zoom && !readOnly && "studio-fit-cover")} style={{ "--cover-k": 0.88 * aspect } as React.CSSProperties}>
+    <div className={cn("studio-fit mx-auto w-full max-sm:px-4", zoom || readOnly ? "max-w-[520px]" : "max-w-[430px]", studioShell && !zoom && !readOnly && "studio-fit-cover")} style={{ "--cover-k": aspect } as React.CSSProperties}>
       <StudioCoverDisplay palette={design.palette} flow={bookFlow} language={design.language} cover={cover} images={images} binding={design.binding} back={section === "back"} spine={spineAppearance(design)}
         editing={readOnly ? undefined : { selected: coverEl, onSelect: (el) => { if (el !== coverEl) setPhotoMode("frame"); setCoverEl(el); setTool("design"); if (el === "photo" && !cover.imageId) setPhotoTarget({ cover: coverKey }); const item = cover.items?.find(i => `item:${i.id}` === el); if (item?.kind === "photo" && !item.imageId) setPhotoTarget({ cover: coverKey, itemId: item.id }); }, onEmptyClick: point => { setCoverEl("background"); setPhotoTarget({ cover: coverKey, point }); }, onText: (field, value) => updateCover({ [field]: value }), onItemChange: (item) => setCover(updateCoverItem(cover, item.id, photoMode === "crop" ? { crop: item.crop ?? { x: 50, y: 50, zoom: 1 } } : item)), photoMode, onPhotoChange: (value) => updateCover(photoMode === "crop" ? { crop: value.crop } : { photoFrame: value.frame, crop: value.crop }) }} />
     </div>
