@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Plus } from "lucide-react";
+import { ArrowLeft, BookOpen, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { loadLocalDraft, startNewDraft } from "@/lib/book/local-draft";
@@ -21,9 +21,13 @@ import { catalogTemplates } from "@/lib/book/template-catalog";
 import { useTemplateCatalog } from "@/lib/book/template-catalog-client";
 import { SuggestButton } from "@/components/site/SuggestButton";
 
+const STYLES = { editorial: "Editorial", linen: "Linen look", photo: "Full photo", minimal: "Minimal" } as const;
+type StyleFilter = keyof typeof STYLES;
+
 export const Route = createFileRoute("/themes")({
-  validateSearch: (s: Record<string, unknown>): { occasion?: string; size?: string; finish?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { occasion?: string; style?: StyleFilter; size?: string; finish?: string } => ({
     ...(typeof s["occasion"] === "string" ? { occasion: s["occasion"] } : {}),
+    ...(typeof s["style"] === "string" && Object.hasOwn(STYLES, s["style"]) ? { style: s["style"] as StyleFilter } : {}),
     ...(typeof s["size"] === "string" ? { size: s["size"] } : {}),
     ...(typeof s["finish"] === "string" ? { finish: s["finish"] } : {}),
   }),
@@ -56,7 +60,12 @@ function ThemePicker() {
   const navigate = useNavigate();
   const themeId = getBookTheme(search.occasion)?.id ?? "all";
   const selectOccasion = (id: string) => {
-    void navigate({ to: "/themes", replace: true, search: { ...search, occasion: id === "all" ? undefined : id } });
+    const { occasion: _occasion, ...rest } = search;
+    void navigate({ to: "/themes", replace: true, search: id === "all" ? rest : { ...rest, occasion: id } });
+  };
+  const selectStyle = (id: string) => {
+    const { style: _style, ...rest } = search;
+    void navigate({ to: "/themes", replace: true, search: Object.hasOwn(STYLES, id) ? { ...rest, style: id as StyleFilter } : rest });
   };
   const [draft, setDraft] = useState<{ title: string } | null>(null);
   const [pending, setPending] = useState<{ label: string; go: () => void } | null>(null);
@@ -80,7 +89,7 @@ function ThemePicker() {
   // A book in progress is put away in My books (never replaced) after asking, using an in-page dialog.
   const guard = (label: string, go: () => void) => (draft ? setPending({ label, go }) : go());
   const theme = getBookTheme(themeId);
-  const templates = (templatesReady ? catalogTemplates(catalog, theme) : []).map((t) => (art[t.id] && withCoverArt(t, art[t.id]!)) || t);
+  const templates = (templatesReady ? catalogTemplates(catalog, theme) : []).filter((t) => !search.style || t.cover.style === search.style).map((t) => (art[t.id] && withCoverArt(t, art[t.id]!)) || t);
 
   function choose(t: DesignTemplate) {
     const owner = theme ?? getBookTheme(catalog[t.id]?.themeIds[0]) ?? themeForTemplate(t.id);
@@ -88,22 +97,23 @@ function ThemePicker() {
     guard(t.name, () => void navigate({ to: "/create", search: { occasion: owner.id, template: linkIdFor(t), fresh: true } }));
   }
 
-  const categories = [{ id: "all", name: "All" }, ...BOOK_THEMES.map((b) => ({ id: b.id, name: b.name }))];
+  const categories = [{ id: "all", name: "All occasions" }, ...BOOK_THEMES.map((b) => ({ id: b.id, name: b.name }))];
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
         <Logo />
-        <h1 className="sr-only font-display text-2xl sm:not-sr-only sm:border-l sm:border-border sm:pl-3">Select a theme</h1>
+        <h1 className="sr-only font-display text-2xl sm:not-sr-only sm:border-l sm:border-border sm:pl-3">Templates</h1>
         <Button asChild variant="ghost" size="sm" className={cn("ml-auto", BTN_FLAT)}>
           <Link to="/shop"><ArrowLeft />Back to shop</Link>
         </Button>
       </header>
       <div className="flex min-h-0 flex-1">
         <main className="min-w-0 flex-1 overflow-y-auto bg-background p-4 md:p-8">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-xl border border-border bg-card px-4 py-3">
-            <div>
-              <p className="text-sm font-medium text-foreground">Browse book designs</p>
+          <div className="mb-7 flex flex-wrap items-end gap-3">
+            <div className="w-full">
+              <h2 className="font-display text-4xl md:text-5xl">Find your starting point</h2>
+              <p className="mt-2 text-muted-foreground">Preview a few pages before choosing a design.</p>
               <p aria-live="polite" className="mt-0.5 text-sm text-muted-foreground">
                 {templatesReady ? `${templates.length} ${templates.length === 1 ? "design" : "designs"}` : "Loading designs"}
               </p>
@@ -114,11 +124,25 @@ function ThemePicker() {
                 id="theme-occasion"
                 value={themeId}
                 onChange={(event) => selectOccasion(event.currentTarget.value)}
-                className="min-h-11 max-w-[55vw] rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-h-11 max-w-[62vw] rounded border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
+            <label className="flex items-center gap-2 text-sm font-medium">
+              Style
+              <select value={search.style ?? ""} onChange={(event) => selectStyle(event.currentTarget.value)}
+                className="min-h-11 rounded border border-border bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring">
+                <option value="">All styles</option>
+                {Object.entries(STYLES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            {(theme || search.style) && (
+              <div className="flex w-full flex-wrap items-center gap-2" role="group" aria-label="Active filters">
+                {theme && <button type="button" aria-label={"Remove occasion: " + theme.name} onClick={() => selectOccasion("all")} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring">{theme.name}<X aria-hidden="true" className="size-4" /></button>}
+                {search.style && <button type="button" aria-label={"Remove style: " + STYLES[search.style]} onClick={() => selectStyle("")} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring">{STYLES[search.style]}<X aria-hidden="true" className="size-4" /></button>}
+              </div>
+            )}
           </div>
           {draft && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-card px-4 py-3">
@@ -126,24 +150,11 @@ function ThemePicker() {
               <Button asChild size="sm" className={`${BTN_FLAT} ${BTN_INK}`}><Link to="/create" search={{}}>Continue editing</Link></Button>
             </div>
           )}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <article className="flex flex-col rounded-[4px] border border-border bg-card p-4">
-              <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-4">
-                <div className="flex aspect-square items-center justify-center rounded-[4px] border border-dashed border-border bg-background">
-                  <Plus className="size-8 text-muted-foreground" />
-                </div>
-                <div className="space-y-3">
-                  {[0, 1].map((i) => <div key={i} className="aspect-[2/1] rounded-[4px] border border-border bg-background" />)}
-                </div>
-              </div>
-              <div className="mt-4 flex items-center justify-between gap-3">
-                <div><h2 className="text-2xl">Blank book</h2><p className="text-sm text-muted-foreground">Design your own from scratch</p></div>
-                <Button variant="outline" className={BTN_FLAT} onClick={() => guard("a blank book", () => void navigate({ to: "/create", search: { blank: true } }))}>Select</Button>
-              </div>
-            </article>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+            {templatesReady && !templates.length && <p className="col-span-full rounded border border-border bg-card p-4">No designs match those filters. Remove a filter to see more designs.</p>}
             {templates.map((t) => (
-              <article key={t.id} className="flex flex-col rounded-[4px] border border-border bg-card p-4">
-                <LazyMount className="aspect-[9/5] w-full" minHeight={0}>
+              <article key={t.id} className="min-w-0">
+                <LazyMount className="aspect-[9/5] w-full rounded border border-border bg-card px-3" minHeight={0}>
                   <div className="grid h-full min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-center gap-4">
                     <div role="img" aria-label={`${t.name} front cover`} className="theme-card-cover pointer-events-none"><StudioTemplatePreview template={t} /></div>
                     <div role="img" aria-label={`${t.name} sample inside pages`} className="space-y-3">
@@ -168,14 +179,16 @@ function ThemePicker() {
                     )}
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <Button variant="outline" className={BTN_FLAT} aria-label={`Flip through ${t.name}`} onClick={() => setFlipTemplate(t)}><BookOpen />Flip through</Button>
-                    <Button className={`${BTN_FLAT} ${BTN_INK}`} onClick={() => choose(t)}>Select</Button>
+                    <Button variant="outline" className={BTN_FLAT} aria-label={`Flip through ${t.name}`} onClick={() => setFlipTemplate(t)}><BookOpen aria-hidden="true" />Preview layout</Button>
                   </div>
                 </div>
               </article>
             ))}
           </div>
-          <div className="mt-8"><SuggestButton label="Missing a theme or style?" panel="Themes page" kind="template" /></div>
+          <div className="mt-8 border-t border-border pt-4">
+            <Button variant="ghost" className={BTN_FLAT} onClick={() => guard("a blank book", () => void navigate({ to: "/create", search: { blank: true } }))}>Start from blank</Button>
+          </div>
+          <div className="mt-4"><SuggestButton label="Missing a theme or style?" panel="Themes page" kind="template" /></div>
         </main>
       </div>
       <TemplateFlipDialog template={flipTemplate} onClose={() => setFlipTemplate(null)} onSelect={(t) => { setFlipTemplate(null); choose(t); }} />

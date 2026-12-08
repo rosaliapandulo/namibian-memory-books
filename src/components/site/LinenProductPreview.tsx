@@ -65,10 +65,12 @@ export function LinenProductGallery() {
     </figcaption>
   </figure>;
 }
-export function LinenProductReader({ onStart, canStart }: { onStart: () => void; canStart: boolean }) {
+export function LinenProductReader({ onStart, canStart, openFromLink = false }: { onStart: () => void; canStart: boolean; openFromLink?: boolean }) {
   const sample = useMemo(buildLinenProductSample, []);
-  return <Dialog>
-    <DialogTrigger asChild><Button type="button" variant="outline" className="mt-4 min-h-11"><BookOpen aria-hidden="true" />Flip through this sample</Button></DialogTrigger>
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (openFromLink || window.location.hash === "#linen-sample") setOpen(true); }, [openFromLink]);
+  return <Dialog open={open} onOpenChange={setOpen}>
+    <DialogTrigger asChild><Button type="button" variant="outline" id="linen-sample" className="mt-4 min-h-11 scroll-mt-24"><BookOpen aria-hidden="true" />Flip through this sample</Button></DialogTrigger>
     <DialogContent className="max-h-[94dvh] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto p-4 sm:p-6">
       <DialogTitle>Linen Hardcover sample</DialogTitle>
       <DialogDescription>Turn the pages of the illustrated sample. Your size and finish choices stay selected.</DialogDescription>

@@ -242,6 +242,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const printCheck = useMemo(() => studioShell ? runPreflight(design, photoSizes) : null, [design, photoSizes, studioShell]);
   const photoQuality = useMemo(() => (studioShell ? qualityByPhoto(design, photoSizes) : {}), [studioShell, design, photoSizes]);
   const [zoom, setZoom] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const focusCanvas = studioShell && focusMode && !bookView && !coverView;
+  const headerIsCompact = compactHeader || focusCanvas;
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -582,14 +585,14 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     </div>
   );
   const canvas = (readOnly = false) => section !== "pages" ? (
-    <div className={cn("studio-fit mx-auto w-full max-sm:px-4", zoom || readOnly ? "max-w-[520px]" : "max-w-[430px]", studioShell && !zoom && !readOnly && "studio-fit-cover")} style={{ "--cover-k": aspect } as React.CSSProperties}>
+    <div className={cn("studio-fit mx-auto w-full max-sm:px-4", zoom || readOnly ? "max-w-[520px]" : "max-w-[430px]", studioShell && !readOnly && "studio-fit-cover")} style={{ "--cover-k": aspect } as React.CSSProperties}>
       <StudioCoverDisplay palette={design.palette} flow={bookFlow} language={design.language} cover={cover} images={images} binding={design.binding} back={section === "back"} spine={spineAppearance(design)}
         editing={readOnly ? undefined : { selected: coverEl, onSelect: (el) => { if (el !== coverEl) setPhotoMode("frame"); setCoverEl(el); setTool("design"); if (el === "photo" && !cover.imageId) setPhotoTarget({ cover: coverKey }); const item = cover.items?.find(i => `item:${i.id}` === el); if (item?.kind === "photo" && !item.imageId) setPhotoTarget({ cover: coverKey, itemId: item.id }); }, onEmptyClick: point => { setCoverEl("background"); setPhotoTarget({ cover: coverKey, point }); }, onText: (field, value) => updateCover({ [field]: value }), onItemChange: (item) => setCover(updateCoverItem(cover, item.id, photoMode === "crop" ? { crop: item.crop ?? { x: 50, y: 50, zoom: 1 } } : item)), photoMode, onPhotoChange: (value) => updateCover(photoMode === "crop" ? { crop: value.crop } : { photoFrame: value.frame, crop: value.crop }) }} />
     </div>
   ) : (
     <div
       data-testid={!readOnly && firstSpreadReady ? "first-spread-drop" : undefined}
-      className={cn("studio-open-book studio-fit mx-auto", zoom || readOnly ? "max-w-[980px]" : "max-w-[740px]", studioShell && !zoom && !readOnly && "studio-fit-spread")}
+      className={cn("studio-open-book studio-fit mx-auto", zoom || readOnly ? "max-w-[980px]" : "max-w-[740px]", studioShell && !readOnly && "studio-fit-spread")}
       style={{ "--book-k": 2 * aspect } as React.CSSProperties}
       {...(!readOnly && firstSpreadReady ? {
         onDragEnter: (event: DragEvent<HTMLDivElement>) => {
@@ -774,7 +777,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     {idle && <Suspense fallback={null}><BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} onRemoveFrame={photoTarget?.pageId && photoTarget.slot !== undefined ? () => removePageFrame(photoTarget.pageId!, photoTarget.slot!) : undefined} /></Suspense>}
     {studioShell ? <>
       <a href="#studio-canvas" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-sm focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background">Skip to the book</a>
-      <header className="studio-editor-header" data-compact={compactHeader || undefined}>
+      <header className="studio-editor-header" data-compact={headerIsCompact || undefined}>
         <a href="/shop" data-header-secondary onClick={(e) => { if (onLeave) { e.preventDefault(); onLeave(); } }} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm pr-1 text-sm text-foreground hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="size-4" /><span>Back to shop</span></a>
         <img src="/brand/goodness-bindery-mark.svg" alt="" width={32} height={32} className="studio-editor-mark" data-header-secondary />
         <div className="studio-editor-identity">
@@ -789,7 +792,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <Button variant="ghost" size="icon" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
           <Button variant="ghost" size="icon" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button>
           <div className="contents" data-header-secondary>{draftsSlot}<DisplayMenu /></div>
-          <Button variant="ghost" size="sm" onClick={() => setCompactHeader((compact) => !compact)} aria-expanded={!compactHeader} aria-controls="studio-reading-status" title={compactHeader ? "Show full header" : "Minimise header"} className="studio-header-toggle">{compactHeader ? <ChevronDown /> : <ChevronUp />}<span>{compactHeader ? "Show header" : "Minimise"}</span></Button>
+          <Button variant="ghost" size="sm" hidden={focusCanvas} onClick={() => setCompactHeader((compact) => !compact)} aria-expanded={!compactHeader} aria-controls="studio-reading-status" title={compactHeader ? "Show full header" : "Minimise header"} className="studio-header-toggle">{compactHeader ? <ChevronDown /> : <ChevronUp />}<span>{compactHeader ? "Show header" : "Minimise"}</span></Button>
           <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
             <Button variant="outline" className="max-sm:w-11 max-sm:px-0" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span></Button>
             <Button variant="outline" className="max-sm:w-11 max-sm:px-0" onClick={() => { if (needsNetwork("The preview")) return; setPreview(true); }}><Eye /><span className="max-sm:sr-only">Preview</span></Button>
@@ -820,7 +823,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <span className="flex items-center gap-2"><BookOpen className="size-3.5" />{trimById(design.sizeId).name} {trimDimensions(trimById(design.sizeId))} · {BOOK_KIND_NAME[bookLimits(design).kind]} · {design.binding === "hardcover" ? "Hardcover" : "Softcover"} · {design.finish === "matte" ? "Matte" : "Gloss"}</span>
       <span role="status">{saveStatus || "Saved on this device"}</span>
     </div></>}
-    <div id="studio-reading-status" className={cn("studio-reading-status", studioShell && compactHeader && "hidden!")}>
+    <div id="studio-reading-status" className={cn("studio-reading-status", studioShell && headerIsCompact && "hidden!")}>
     <div className="studio-progress" data-testid="editor-progress">
       <div role="progressbar" aria-label="Book progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} aria-valuetext={progress.label} className="studio-progress-track"><div className="studio-progress-fill" style={{ width: `${progress.percent}%` }} /></div>
       <p className="studio-progress-label">{progress.label}</p>
@@ -1200,7 +1203,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         {phone && properties}
       </>;
       })()}
-      <div className={cn("studio-canvas flex flex-col", studioShell && "lg:min-h-0 lg:overflow-hidden")}>
+      <div data-canvas-mode={studioShell ? focusCanvas ? "focus" : "fit" : undefined} className={cn("studio-canvas flex flex-col", studioShell && "lg:min-h-0 lg:overflow-hidden")}>
         <div className={cn("studio-room-controls flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-6", studioShell && "studio-canvas-tools shrink-0")}>
           <div className={cn("flex gap-1", studioShell && "studio-section-tabs flex-wrap")} role="group" aria-label="Book sections">
             {(["front", "pages", "back"] as const).map((s) => <Button key={s} size="sm" variant={section === s && !coverView ? "secondary" : "ghost"} aria-pressed={section === s && !coverView} disabled={s === "pages" && !design.pages.length} onClick={() => selectSection(s)}>{s === "front" ? "Front cover" : s === "back" ? "Back cover" : "Pages"}</Button>)}
@@ -1210,7 +1213,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               </Button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1">{studioShell && <TabPalettePicker palette={tabPalette} onChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} />}<RoomPicker room={previewScene} onChange={setPreviewScene} /><Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button><Button variant="ghost" size="icon-sm" disabled={bookView || !!coverView} aria-label={zoom ? "Zoom out" : "Zoom in"} title={zoom ? "Zoom out" : "Zoom in"} onClick={() => setZoom(!zoom)}>{zoom ? <ZoomOut /> : <ZoomIn />}</Button></div>
+          <div className="flex flex-wrap items-center gap-1">{!focusCanvas && <>{studioShell && <TabPalettePicker palette={tabPalette} onChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} />}<RoomPicker room={previewScene} onChange={setPreviewScene} /></>}<Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button>{studioShell ? (
+            <div className="studio-canvas-modes" role="group" aria-label="Canvas view">
+              <Button variant="ghost" size="sm" disabled={bookView || !!coverView} aria-pressed={!focusCanvas} aria-controls="studio-canvas" onClick={() => setFocusMode(false)}>Fit spread</Button>
+              <Button variant="ghost" size="sm" disabled={bookView || !!coverView} aria-pressed={focusCanvas} aria-controls="studio-canvas" onClick={() => setFocusMode(true)}>Focus mode</Button>
+            </div>
+          ) : <Button variant="ghost" size="icon-sm" disabled={bookView || !!coverView} aria-label={zoom ? "Zoom out" : "Zoom in"} title={zoom ? "Zoom out" : "Zoom in"} onClick={() => setZoom(!zoom)}>{zoom ? <ZoomOut /> : <ZoomIn />}</Button>}</div>
         </div>
         <div id="studio-canvas" tabIndex={-1} onClick={(event) => {
           if (!studioShell || bookView || coverView || event.target !== event.currentTarget) return;

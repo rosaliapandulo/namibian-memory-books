@@ -33,9 +33,10 @@ export const Route = createFileRoute("/product/$slug")({
       { name: "description", content: loaderData?.product.short ?? "" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { size?: string; finish?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { size?: string; finish?: string; sample?: true } => ({
     ...(typeof s["size"] === "string" ? { size: s["size"] } : {}),
     ...(typeof s["finish"] === "string" ? { finish: s["finish"] } : {}),
+    ...(s["sample"] === true ? { sample: true } : {}),
   }),
   component: ProductPage,
 });
@@ -225,7 +226,7 @@ function ProductPage() {
             </Button>
           </div>
 
-          {linen && <LinenProductReader onStart={start} canStart={ready} />}
+          {linen && <LinenProductReader onStart={start} canStart={ready} openFromLink={search.sample === true} />}
           <p className="mt-3 text-sm text-muted-foreground">Starting a book makes a draft. You can review it before placing an order.</p>
           <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
             <li className="rounded-[4px] border border-border p-3"><Truck aria-hidden="true" className="mx-auto mb-1 size-4" />Nationwide delivery</li>

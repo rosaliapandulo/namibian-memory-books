@@ -112,3 +112,63 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* The room stays full bleed; the book itself fits the clear area, not a small fixed mockup box. */
+[data-studio-shell] .studio-canvas[data-canvas-mode] .studio-canvas-viewport {
+  padding-inline: clamp(.85rem, 2.5vw, 2.75rem);
+  padding-block: clamp(.9rem, 2vw, 1.6rem);
+}
+[data-studio-shell] .studio-canvas[data-canvas-mode] .studio-fit-cover {
+  max-width: min(100%, 36rem);
+  padding-inline: 0;
+}
+[data-studio-shell] .studio-canvas[data-canvas-mode] .studio-fit-spread {
+  max-width: min(100%, 68rem);
+}
+[data-studio-shell] .studio-canvas[data-canvas-mode="focus"] .studio-canvas-viewport {
+  padding-inline: clamp(.5rem, 1.3vw, 1.4rem);
+  padding-block: .7rem;
+}
+[data-studio-shell] .studio-canvas[data-canvas-mode="focus"] .studio-canvas-tools {
+  padding-block: .25rem;
+  padding-inline: .6rem;
+}
+.studio-canvas-modes {
+  display: inline-flex;
+  gap: .125rem;
+  align-items: center;
+  border: 1px solid var(--border);
+  padding: .125rem;
+  border-radius: .55rem;
+  background: var(--card);
+}
+.studio-canvas-modes button[aria-pressed="true"] {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.studio-canvas[data-canvas-mode] > [data-position="bottom"] > .studio-dock-trigger {
+  border-color: transparent;
+  border-radius: .45rem;
+  color: var(--muted-foreground);
+  margin-block-end: .2rem;
+}
+.studio-canvas[data-canvas-mode] > [data-position="bottom"] > .studio-dock-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border-color: var(--border);
+  color: var(--foreground);
+}
+@media (min-width: 1024px) {
+  [data-studio-shell] .studio-canvas[data-canvas-mode] .studio-fit-cover {
+    max-width: min(100%, 36rem, calc(max(100px, 100cqh) * var(--cover-k)));
+  }
+  [data-studio-shell] .studio-canvas[data-canvas-mode] .studio-fit-spread {
+    max-width: min(100%, 68rem, calc(max(100px, 100cqh) * var(--book-k)));
+  }
+  [data-studio-shell] .studio-canvas[data-canvas-mode="focus"] .studio-fit-cover {
+    max-width: min(100%, 45rem, calc(max(100px, 100cqh) * var(--cover-k)));
+  }
+  [data-studio-shell] .studio-canvas[data-canvas-mode="focus"] .studio-fit-spread {
+    max-width: min(100%, 88rem, calc(max(100px, 100cqh) * var(--book-k)));
+  }
+}
+@media (pointer: coarse) {
+  .studio-canvas-modes button { min-height: 44px; }
+}
