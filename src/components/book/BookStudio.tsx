@@ -2,7 +2,7 @@ import { StudioPageCarousel } from "./StudioPageCarousel";
 import { StudioRetractableDock } from "./StudioRetractableDock";
 import { clampPhotoFrame, removeStudioSlot, shiftStudioSlotLayer } from "@/lib/book/studio";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import { FlipHorizontal2, Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut, ChevronDown, ChevronUp, Palette, Package } from "lucide-react";
+import { Crop as CropIcon, FlipHorizontal2, Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut, ChevronDown, ChevronUp, Palette, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./editor-ribbon.css";
 import "./book-preview-scenes.css";
@@ -321,10 +321,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const selectedItem = coverEl?.startsWith("item:") ? cover.items?.find((i) => `item:${i.id}` === coverEl) : undefined;
   const patchItem = (patch: Partial<CoverItem>) => { if (selectedItem) setCover(updateCoverItem(cover, selectedItem.id, patch)); };
   const spreadPhoto = section === "pages" ? spreadItemsOf(design, spreadStart).find((item) => item.id === spreadEl && item.kind === "photo") : undefined;
-  const cropFrame = section === "pages" ? spreadPhoto ?? selectedFrame : selectedItem?.kind === "photo" ? selectedItem : coverEl === "photo" ? cover.photoFrame ?? coverPhotoFrame(cover.style) : undefined;
-  const cropId = section === "pages" ? spreadPhoto?.imageId ?? (slot !== null ? page?.slots[slot]?.imageId : undefined) : selectedItem?.kind === "photo" ? selectedItem.imageId : coverEl === "photo" ? cover.imageId : undefined;
+  const pageItem = page?.items?.find((i) => i.id === pageEl);
+  const pagePhoto = pageItem?.kind === "photo" ? pageItem : undefined;
+  const cropFrame = section === "pages" ? spreadPhoto ?? pagePhoto ?? selectedFrame : selectedItem?.kind === "photo" ? selectedItem : coverEl === "photo" ? cover.photoFrame ?? coverPhotoFrame(cover.style) : undefined;
+  const cropId = section === "pages" ? spreadPhoto?.imageId ?? pagePhoto?.imageId ?? (slot !== null ? page?.slots[slot]?.imageId : undefined) : selectedItem?.kind === "photo" ? selectedItem.imageId : coverEl === "photo" ? cover.imageId : undefined;
   const cropImage = cropId ? images[cropId] : undefined;
-  const cropTarget = (section === "pages" ? spreadPhoto?.crop ?? selectedCrop : selectedItem?.kind === "photo" ? selectedItem.crop : cover.crop) ?? { x: 50, y: 50, zoom: 1 };
+  const cropTarget = (section === "pages" ? spreadPhoto?.crop ?? pagePhoto?.crop ?? selectedCrop : selectedItem?.kind === "photo" ? selectedItem.crop : cover.crop) ?? { x: 50, y: 50, zoom: 1 };
   const cropLauncher = useRef<HTMLElement | null>(null);
   const openCrop = () => {
     cropLauncher.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -333,6 +335,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const closeCrop = () => setPhotoMode("frame");
   const changeCrop = (crop: Crop) => {
     if (spreadPhoto && design.pages[spreadStart]) commit(updateSpreadItem(design, design.pages[spreadStart]!.id, spreadPhoto.id, { crop }));
+    else if (section === "pages" && page && pagePhoto) setPageClip(updateCoverItem(page, pagePhoto.id, { crop }));
     else if (section === "pages" && page && slot !== null) commit(updateStudioSlot(design, page.id, slot, { crop }));
     else if (selectedItem?.kind === "photo") patchItem({ crop });
     else if (coverEl === "photo") updateCover({ crop });
@@ -343,7 +346,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     commit({ ...design, pages: design.pages.map((p) => p.id === page.id ? { ...p, ...patch } : p) });
   };
   /* Interior clip art: same item model and helpers as the cover. */
-  const pageItem = page?.items?.find((i) => i.id === pageEl);
+
   const setPageClip = (next: BookPageData) => commit({ ...design, pages: design.pages.map((p) => p.id === next.id ? next : p) });
   const patchPageItem = (patch: Partial<CoverItem>) => { if (page && pageItem) setPageClip(updateCoverItem(page, pageItem.id, patch)); };
   const addPageClip = (decoration: CoverDecoration) => {
@@ -630,10 +633,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           {studioShell && !readOnly && spreadPage && <PlacedPhotoBadges design={design} page={spreadPage} sizes={photoSizes} />}
           {spreadPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={spreadPage} images={images} pageNumber={pageNumberFor(design, index)} interactive={!readOnly} spreadHalf={readOnly ? spreadHalf(design, index) : undefined}
             selectedSlot={index === currentIndex ? slot : null}
-            itemEditing={readOnly ? undefined : { selected: index === currentIndex && pageEl ? `item:${pageEl}` : null, onSelect: (el) => { setCurrentPage(index); setSlot(null); setPageEl(el?.startsWith("item:") ? el.slice(5) : null); setTool("design"); }, onText: () => undefined, onItemChange: (item) => setPageClip(updateCoverItem(spreadPage, item.id, item)) }}
-            onSlotSelect={(i) => { setPageEl(null); if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); if (studioShell) return; if (!spreadPage.slots[i]?.imageId) setPhotoTarget({ pageId: spreadPage.id, slot: i }); else if (phone) setSheet(sheetAfterToolTap("closed", false)); else setToolDockRequest((n) => n + 1); }}
+            itemEditing={readOnly ? undefined : { selected: index === currentIndex && pageEl ? `item:${pageEl}` : null, onSelect: (el) => { setCurrentPage(index); setSpreadEl(null); setSlot(null); setPageEl(el?.startsWith("item:") ? el.slice(5) : null); setTool("design"); }, onText: () => undefined, onItemChange: (item) => setPageClip(updateCoverItem(spreadPage, item.id, item)) }}
+            onSlotSelect={(i) => { setSpreadEl(null); setPageEl(null); if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); if (studioShell) return; if (!spreadPage.slots[i]?.imageId) setPhotoTarget({ pageId: spreadPage.id, slot: i }); else if (phone) setSheet(sheetAfterToolTap("closed", false)); else setToolDockRequest((n) => n + 1); }}
             onSlotAction={studioShell ? (i, action) => {
-               setCurrentPage(index); setSlot(i); setPageEl(null); setTool("photos");
+               setCurrentPage(index); setSpreadEl(null); setSlot(i); setPageEl(null); setTool("photos");
                if (action === "remove") { removePageFrame(spreadPage.id, i); backToCanvas(); }
                else if (action === "pick") setPhotoTarget({ pageId: spreadPage.id, slot: i });
                else if (action === "crop") openCrop();
@@ -1216,7 +1219,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               </Button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1">{!focusCanvas && <>{studioShell && <TabPalettePicker palette={tabPalette} onChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} />}<RoomPicker room={previewScene} onChange={setPreviewScene} /></>}<Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button>{studioShell ? (
+          <div className="flex flex-wrap items-center gap-1">
+          {studioShell && !bookView && !coverView && !preview && !reorganize && cropImage && cropFrame && (
+            <Button type="button" variant="outline" size="sm" aria-haspopup="dialog" onClick={openCrop} className="studio-crop-shortcut min-h-10 gap-2 px-3 [@media(pointer:coarse)]:min-h-11">
+              <CropIcon aria-hidden="true" />Crop photo
+            </Button>
+          )}{!focusCanvas && <>{studioShell && <TabPalettePicker palette={tabPalette} onChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} />}<RoomPicker room={previewScene} onChange={setPreviewScene} /></>}<Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button>{studioShell ? (
             <div className="studio-canvas-modes" role="group" aria-label="Canvas view">
               <Button variant="ghost" size="sm" disabled={bookView || !!coverView} aria-pressed={!focusCanvas} aria-controls="studio-canvas" onClick={() => setFocusMode(false)}>Fit spread</Button>
               <Button variant="ghost" size="sm" disabled={bookView || !!coverView} aria-pressed={focusCanvas} aria-controls="studio-canvas" onClick={() => setFocusMode(true)}>Focus mode</Button>

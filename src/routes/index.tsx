@@ -43,35 +43,46 @@ const FEATURED_FORMATS = [
 ] as const;
 
 const FEATURED_OCCASIONS = [
-  { slug: "wedding", title: "Weddings", photo: "wedding-field" },
+  { slug: "wedding", title: "Weddings", description: "The promises, the people, the hours after.", photo: "/samples/thumb/wedding-field.webp" },
   { slug: "baby", title: "Baby’s first year", photo: "baby-feet-held" },
-  { slug: "travel", title: "Travel", photo: "walvis-bay-coast" },
+  { slug: "travel", title: "Travel", description: "The places you keep going back to.", photo: "/samples/walvis-bay-coast.webp" },
 ] as const;
 
 function Home() {
   return (
     <>
-      <section data-hero aria-labelledby="home-title" className="border-b border-border bg-card">
+      <section data-hero aria-labelledby="home-title" className="home-cover-story border-b border-border">
         <div className={`${PAGE_WIDTH} home-landing-hero`}>
-          <div className="min-w-0">
+          <div className="home-cover-story-copy min-w-0">
             <p className="home-editorial-label">The linen collection</p>
             <h1 id="home-title" className="home-editorial-title mt-4 max-w-xl font-display font-medium">Make a book worth keeping.</h1>
-            <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">Your photos, made into a book you'll reach for again.</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p className="mt-5 max-w-sm text-base leading-relaxed text-muted-foreground">Design a photo book with the moments you want to hold onto. Printed in Namibia.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
               <Button asChild size="lg" className={BTN_INK}><Link to="/product/$slug" params={{ slug: "linen-photo-book" }} search={{ sample: true }} hash="linen-sample">Open the sample <ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
-              <a href="#home-formats" className="home-section-link hidden min-h-11 items-center text-sm font-medium underline underline-offset-4 sm:inline-flex">Browse books</a>
+              <a href="#home-formats" className="home-section-link inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Browse books</a>
             </div>
           </div>
-          <figure className="w-full min-w-0 overflow-hidden rounded-xl bg-[#eadaca]">
-            <img src={LINEN_COVER_ILLUSTRATION} width={1000} height={750} alt="Illustrated linen-style hardcover with cloth texture and a framed dune photograph" decoding="async" fetchPriority="high" className="block h-auto w-full" />
+          <figure className="home-cover-story-figure min-w-0">
+            <div className="home-cover-story-image">
+              <img src={LINEN_COVER_ILLUSTRATION} width={1000} height={750} alt="Illustrated linen-style hardcover with cloth texture and a framed dune photograph" decoding="async" fetchPriority="high" className="block h-auto w-full" />
+            </div>
+            <figcaption className="home-cover-story-caption">
+              <span>Remembering Namibia</span>
+              <span>Illustrated linen hardcover</span>
+            </figcaption>
           </figure>
         </div>
+        <nav className={`${PAGE_WIDTH} home-story-index`} aria-label="Explore Goodness Bindery">
+          <a href="#sample-book" className="home-section-link"><span aria-hidden="true">01</span> Look inside a book <ArrowRight aria-hidden="true" className="size-4" /></a>
+          <a href="#home-formats" className="home-section-link"><span aria-hidden="true">02</span> Compare covers <ArrowRight aria-hidden="true" className="size-4" /></a>
+          <a href="#home-occasions" className="home-section-link"><span aria-hidden="true">03</span> Find your occasion <ArrowRight aria-hidden="true" className="size-4" /></a>
+        </nav>
       </section>
       <DeliveryStrip />
 
       <div className="home-editorial-sample"><HomeLinenSample /></div>
 
-      <section id="home-formats" data-section className={`${SECTION_RHYTHM} scroll-mt-24`} aria-labelledby="home-find">
+      <section id="home-formats" data-section className={`${SECTION_RHYTHM} scroll-mt-28`} aria-labelledby="home-find">
         <div className={PAGE_WIDTH}>
           <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
             <div>
@@ -99,20 +110,26 @@ function Home() {
         </div>
       </section>
 
-      <section id="home-occasions" data-section aria-labelledby="home-occasions-title" className={`${SECTION_RHYTHM} border-y border-border bg-card`}>
+      <section id="home-occasions" data-section aria-labelledby="home-occasions-title" className={`${SECTION_RHYTHM} scroll-mt-28 border-y border-border bg-card`}>
         <div className={PAGE_WIDTH}>
           <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
             <h2 id="home-occasions-title" className="home-editorial-heading">Browse by occasion</h2>
             <Link to="/occasions" className="home-section-link inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4">See all occasions <ArrowRight aria-hidden="true" className="size-4" /></Link>
           </div>
-          <ul role="list" className="mt-5 grid gap-5 sm:grid-cols-3">
+          <ul role="list" className="home-occasion-editorial mt-6">
             {FEATURED_OCCASIONS.map((occasion) => (
               <li key={occasion.slug} className="min-w-0">
-                <Link to="/occasions/$slug" params={{ slug: occasion.slug }} data-occasion-tile className="home-section-link group block">
-                  <span className="home-occasion-picture block overflow-hidden rounded-xl">
-                    <img src={`/samples/thumb/${occasion.photo}.webp`} width={640} height={426} loading="lazy" decoding="async" alt="" className="aspect-[3/2] w-full object-cover sm:aspect-[2/1]" />
+                <Link to="/occasions/$slug" params={{ slug: occasion.slug }} data-occasion-tile className="home-section-link home-occasion-story group">
+                  <span className="home-occasion-picture">
+                    <img src={occasion.photo} loading="lazy" decoding="async" alt="" />
                   </span>
-                  <span data-occasion-name className="mt-2 block text-sm font-medium group-hover:underline group-focus-visible:underline">{occasion.title}</span>
+                  <span className="home-occasion-story-copy">
+                    <span>
+                      <span data-occasion-name className="home-occasion-story-title group-hover:underline group-focus-visible:underline">{occasion.title}</span>
+                      <span className="home-occasion-story-description">{"description" in occasion ? occasion.description : null}</span>
+                    </span>
+                    <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                  </span>
                 </Link>
               </li>
             ))}

@@ -122,7 +122,7 @@ function ProductPage() {
               View product illustrations
             </summary>
             <p className="mb-3 text-sm text-muted-foreground">These illustrations include generated images.</p>
-            <div className="overflow-hidden rounded-[4px] bg-muted">
+            <div className="overflow-hidden rounded-xl bg-muted ring-1 ring-border">
               <img src={product.images[image]!.src} srcSet={product.images[image]!.srcSet} sizes="(min-width: 768px) 55vw, 100vw" alt={product.name} loading="lazy" decoding="async" style={{ objectPosition: product.images[image]!.position }} className="aspect-square w-full object-cover" />
             </div>
             <div className="mt-3 grid grid-cols-4 gap-3">
@@ -154,7 +154,11 @@ function ProductPage() {
             Flip through a sample
           </Link>}
 
-          <div className="product-editorial-options">
+          <div className="product-editorial-options !rounded-2xl border border-border bg-secondary/25 p-4 sm:p-5" id="book-options">
+            <div className="mb-5 flex items-start justify-between gap-4">
+              <div><p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">Make it yours</p><h2 className="mt-1 text-2xl">Choose your book options</h2></div>
+              <Link to="/shop" hash="compare-covers" className="inline-flex min-h-11 shrink-0 items-center text-xs underline underline-offset-4">Compare covers</Link>
+            </div>
             <div className="border-b border-border pb-4">
               <p className="text-xs font-semibold uppercase tracking-wider">
                 Size{sizeObj && <span className="font-normal text-muted-foreground"> : {sizeObj.name} ({trimDimensions(sizeObj)})</span>}
@@ -211,9 +215,12 @@ function ProductPage() {
 
           </div>
 
-          {price && <p className="mt-5 text-2xl font-medium tabular-nums">{price}</p>}
-          <p className="text-xs text-muted-foreground">{getCover(product.cover)?.name} &middot; {pages} pages included</p>
-
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border border-border bg-card px-4 py-3">
+            <div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Your selection</p>
+              <p className="mt-1 text-sm" aria-live="polite">{[getCover(product.cover)?.name, sizeObj?.name, FINISHES.find((f) => f.id === finish)?.name, `${pages} pages`].filter(Boolean).join(" · ")}</p>
+            </div>
+            {price && <p className="font-display text-xl tabular-nums">{price}</p>}
+          </div>
           {!ready && <p className="mt-5 text-sm text-foreground">Choose a size and finish to start.</p>}
           <div className="product-editorial-actions mt-5 flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-[4px] border border-border">

@@ -172,3 +172,13 @@
 @media (pointer: coarse) {
   .studio-canvas-modes button { min-height: 44px; }
 }
+
+/* Editing a photo has one stable, named action even when its frame is tiny. */
+[data-studio-shell] .studio-crop-shortcut {
+  background: var(--card);
+  border-color: var(--primary);
+  color: var(--foreground);
+  font-weight: 600;
+  white-space: nowrap;
+}
+[data-studio-shell] .studio-crop-shortcut:hover { background: var(--secondary); }

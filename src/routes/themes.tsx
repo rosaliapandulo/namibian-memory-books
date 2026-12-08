@@ -44,9 +44,9 @@ export const Route = createFileRoute("/themes")({
 const linkIdFor = (t: DesignTemplate) => (t.activeArt && t.coverArt?.find((a) => a.id === t.activeArt)?.linkId) || t.id;
 
 /** A small sample spread drawn with the real page renderer, the template's colours and its own sample pictures. */
-function SampleSpread({ template, flip }: { template: DesignTemplate; flip?: boolean }) {
+function SampleSpread({ template }: { template: DesignTemplate }) {
   const images = sampleImages(template);
-  const pages = sampleCardPages(template).slice(flip ? 2 : 0, flip ? 4 : 2);
+  const pages = sampleCardPages(template).slice(0, 2);
   return (
     <div className="studio-open-book pointer-events-none">
       {pages.map((page) => <StudioPageView key={page.id} palette={template.palette} font={template.cover.font} page={page} images={images} />)}
@@ -109,11 +109,13 @@ function ThemePicker() {
         </Button>
       </header>
       <div className="flex min-h-0 flex-1">
-        <main className="min-w-0 flex-1 overflow-y-auto bg-background p-4 md:p-8">
-          <div className="mb-7 flex flex-wrap items-end gap-3">
+        <main className="min-w-0 flex-1 overflow-y-auto bg-background px-4 pb-8 md:px-8">
+          <div className="mx-auto max-w-7xl">
+          <div className="mb-7 flex flex-wrap items-end gap-3 rounded-b-xl border border-t-0 border-border bg-card px-4 pb-4 pt-5 sm:px-6">
             <div className="w-full">
-              <h2 className="font-display text-4xl md:text-5xl">Find your starting point</h2>
-              <p className="mt-2 text-muted-foreground">Preview a few pages before choosing a design.</p>
+              <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">The template library</p>
+              <h2 className="font-display text-4xl leading-tight md:text-5xl">Give your photos a place to start</h2>
+              <p className="mt-2 text-muted-foreground">Browse by occasion or cover style. Open any design to turn through its sample pages.</p>
               <p aria-live="polite" className="mt-0.5 text-sm text-muted-foreground">
                 {templatesReady ? `${templates.length} ${templates.length === 1 ? "design" : "designs"}` : "Loading designs"}
               </p>
@@ -150,26 +152,29 @@ function ThemePicker() {
               <Button asChild size="sm" className={`${BTN_FLAT} ${BTN_INK}`}><Link to="/create" search={{}}>Continue editing</Link></Button>
             </div>
           )}
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
             {templatesReady && !templates.length && <p className="col-span-full rounded border border-border bg-card p-4">No designs match those filters. Remove a filter to see more designs.</p>}
             {templates.map((t) => (
               <article key={t.id} className="min-w-0">
-                <LazyMount className="aspect-[9/5] w-full rounded border border-border bg-card px-3" minHeight={0}>
-                  <div className="grid h-full min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-center gap-4">
-                    <div role="img" aria-label={`${t.name} front cover`} className="theme-card-cover pointer-events-none"><StudioTemplatePreview template={t} /></div>
-                    <div role="img" aria-label={`${t.name} sample inside pages`} className="space-y-3">
-                      <SampleSpread template={t} />
-                      <SampleSpread template={t} flip />
+                <button type="button" onClick={() => setFlipTemplate(t)} aria-label={"Preview layout: " + t.name} className="group block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                  <LazyMount className="aspect-[5/4] w-full overflow-hidden rounded-t-xl border border-b-0 border-border bg-card px-4" minHeight={0}>
+                    <div aria-hidden="true" className="pointer-events-none grid h-full min-w-0 grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+                      <div className="theme-card-cover self-center transition-transform duration-300 motion-safe:group-hover:-translate-y-1"><StudioTemplatePreview template={t} /></div>
+                      <div className="space-y-2">
+                        <SampleSpread template={t} />
+                        <p className="text-center text-xs font-medium text-muted-foreground">Inside pages</p>
+                      </div>
                     </div>
-                  </div>
-                </LazyMount>
-                <div className="mt-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
-                  <div className="min-w-0 flex-1 basis-56">
+                  </LazyMount>
+                  <div className="rounded-b-xl border border-border bg-card px-4 py-4">
                     <p className="text-xs uppercase tracking-wide text-primary">{t.category}</p>
-                    <h2 className="mt-0.5 text-2xl leading-tight">{t.name}</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                    <h3 className="mt-1 font-display text-2xl leading-tight">{t.name}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">{t.description}</p>
+                    <span className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-foreground underline-offset-4 group-hover:underline"><BookOpen aria-hidden="true" className="size-4" />Preview layout</span>
+                  </div>
+                </button>
                     {t.coverArt && (
-                      <div role="group" aria-label={`${t.name} cover art`} className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <div role="group" aria-label={`${t.name} cover art`} className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
                         <span className="mr-1 text-xs text-muted-foreground">Cover art</span>
                         {[{ id: undefined, label: "Photo" }, ...t.coverArt].map((a) => (
                           <button key={a.id ?? "photo"} type="button" aria-pressed={t.activeArt === a.id} onClick={() => setArt((s) => ({ ...s, [t.id]: a.id }))}
@@ -177,11 +182,6 @@ function ThemePicker() {
                         ))}
                       </div>
                     )}
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    <Button variant="outline" className={BTN_FLAT} aria-label={`Flip through ${t.name}`} onClick={() => setFlipTemplate(t)}><BookOpen aria-hidden="true" />Preview layout</Button>
-                  </div>
-                </div>
               </article>
             ))}
           </div>
@@ -189,6 +189,7 @@ function ThemePicker() {
             <Button variant="ghost" className={BTN_FLAT} onClick={() => guard("a blank book", () => void navigate({ to: "/create", search: { blank: true } }))}>Start from blank</Button>
           </div>
           <div className="mt-4"><SuggestButton label="Missing a theme or style?" panel="Themes page" kind="template" /></div>
+          </div>
         </main>
       </div>
       <TemplateFlipDialog template={flipTemplate} onClose={() => setFlipTemplate(null)} onSelect={(t) => { setFlipTemplate(null); choose(t); }} />

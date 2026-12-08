@@ -31,6 +31,19 @@ describe("Home", () => {
     expect(browse.getAttribute("href")).toBe("#home-formats");
   });
 
+  it("provides direct, visible paths into the sample, covers, and occasions", () => {
+    render(<Home />);
+    const index = screen.getByRole("navigation", { name: "Explore Goodness Bindery" });
+    for (const [label, target] of [
+      ["Look inside a book", "sample-book"],
+      ["Compare covers", "home-formats"],
+      ["Find your occasion", "home-occasions"],
+    ] as const) {
+      expect(within(index).getByRole("link", { name: label }).getAttribute("href")).toBe("#" + target);
+      expect(document.getElementById(target)).not.toBeNull();
+    }
+  });
+
   it("preserves the homepage sample anchor and links size and finish to the same book", () => {
     render(<Home />);
     const sample = screen.getByRole("region", { name: "See what your book will look like" });
