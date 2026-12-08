@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { SuggestButton } from "@/components/site/SuggestButton";
 import { BTN_FLAT, BTN_INK, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 
+import { LinenProductGallery, LinenProductReader } from "@/components/site/LinenProductPreview";
 import "./product-book-editorial.css";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -47,6 +48,7 @@ const COVER_PHOTO_CREDIT: Record<string, string> = {
 
 function ProductPage() {
   const { product } = Route.useLoaderData();
+  const linen = product.slug === "linen-photo-book";
   const occasion = product.occasion ? getOccasion(product.occasion) : undefined;
   const coverArtwork = occasion ? OCCASION_COVERS[occasion.id] : {
     title: product.name,
@@ -103,6 +105,7 @@ function ProductPage() {
     <>
       <div className={`${PAGE_WIDTH} product-editorial-grid`}>
         <div className="product-editorial-visual">
+          {linen ? <LinenProductGallery /> : <>
           <figure>
             <div className="product-editorial-stage" data-cover={product.cover}>
               <span aria-hidden="true" className="product-editorial-stage-label">Cover study</span>
@@ -136,18 +139,19 @@ function ProductPage() {
               ))}
             </div>
           </details>
+          </>}
         </div>
 
-        <div className="product-editorial-info">
+        <div className="product-editorial-info" data-linen={linen || undefined}>
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
             <Link to="/" className="inline-flex min-h-11 items-center hover:text-foreground">Home</Link><span aria-hidden="true">/</span><Link to="/shop" className="inline-flex min-h-11 items-center hover:text-foreground">Photo books</Link>
           </nav>
           <p className="product-editorial-kicker">{occasion?.name ?? (kind === "children" ? "Children's books" : "Personalised photo books")}</p>
           <h1 className="product-editorial-title font-display">{product.name}</h1>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">{product.short}</p>
-          <Link to="/" hash="sample-book" className="product-editorial-sample-link inline-flex min-h-11 items-center underline underline-offset-4">
+          {!linen && <Link to="/" hash="sample-book" className="product-editorial-sample-link inline-flex min-h-11 items-center underline underline-offset-4">
             Flip through a sample
-          </Link>
+          </Link>}
 
           <div className="product-editorial-options">
             <div className="border-b border-border pb-4">
@@ -155,7 +159,7 @@ function ProductPage() {
                 Size{sizeObj && <span className="font-normal text-muted-foreground"> : {sizeObj.name} ({trimDimensions(sizeObj)})</span>}
               </p>
               <TrimPicker className="mt-3" trims={shownTrims} value={size ?? undefined} onChange={(id) => setSize(id)} />
-              {hiddenCount > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">More sizes coming. <SuggestButton label="Need another size?" panel="Product page" kind="size" template={product.name} /></p>}
+              {!linen && hiddenCount > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">More sizes coming. <SuggestButton label="Need another size?" panel="Product page" kind="size" template={product.name} /></p>}
             </div>
 
             {kind === "children" && (
@@ -191,7 +195,7 @@ function ProductPage() {
                     key={f.id}
                     role="radio"
                     aria-checked={finish === f.id}
-                    title={f.description}
+                    title={linen ? undefined : f.description}
                     onClick={() => setFinish(f.id)}
                     className={cn(
                       "inline-flex min-h-11 items-center gap-2 rounded-[4px] border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -221,6 +225,7 @@ function ProductPage() {
             </Button>
           </div>
 
+          {linen && <LinenProductReader onStart={start} canStart={ready} />}
           <p className="mt-3 text-sm text-muted-foreground">Starting a book makes a draft. You can review it before placing an order.</p>
           <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
             <li className="rounded-[4px] border border-border p-3"><Truck aria-hidden="true" className="mx-auto mb-1 size-4" />Nationwide delivery</li>

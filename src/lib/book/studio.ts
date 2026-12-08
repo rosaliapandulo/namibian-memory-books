@@ -59,6 +59,8 @@ export type PageNumberSettings = {
 export type StudioDesign = {
   version: 1;
   binding: "hardcover" | "softcover";
+  /** Ordered cover format, separate from the appearance of the book artwork. */
+  coverStock?: "linen" | "hardcover" | "softcover" | undefined;
   /** Cover lamination picked on the product page or at ordering. */
   finish?: "gloss" | "matte" | undefined;
   /** The customer asked the shop to finish this book for them (a paid extra); set by the order dialog. */

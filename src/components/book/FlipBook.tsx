@@ -25,12 +25,13 @@ const MANUAL_TURN_WINDOW_MS = 1500;
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** Each sheet is drawn in its own React root, so the page shape is given again here. */
-function SheetView(props: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
+function SheetView(props: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage>; coverIllustration?: string | undefined }) {
   return <PageShape sizeId={props.design.sizeId}><SheetBody {...props} /></PageShape>;
 }
 
-function SheetBody({ sheet, design, images }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
+function SheetBody({ sheet, design, images, coverIllustration }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage>; coverIllustration?: string | undefined }) {
   const flow = useBookFlow(design);
+  if (sheet.kind === "front" && coverIllustration) return <div className="book-page w-full bg-secondary" style={{ aspectRatio: String(trimAspect(design.sizeId)) }}><img src={coverIllustration} className="size-full object-contain" alt="Linen Hardcover cover illustration" /></div>;
   if (sheet.kind === "page") return <StudioPageView palette={design.palette} flow={flow} language={design.language} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />;
   if (sheet.kind === "blank") return <div className="book-page w-full" style={{ aspectRatio: String(trimAspect(design.sizeId)), background: "var(--studio-paper)" }} />;
   return <StudioCoverView palette={design.palette} flow={flow} language={design.language} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
@@ -39,6 +40,8 @@ function SheetBody({ sheet, design, images }: { sheet: FlipSheet; design: Studio
 type Props = {
   design: StudioDesign;
   images: Record<string, RenderImage>;
+  /** An illustrated front for a shop sample only. Never used for drafts or print. */
+  coverIllustration?: string | undefined;
   /** Shown if the page-turn engine cannot load (blocked script, very old browser). */
   fallback?: ReactNode;
   /** Turn a few pages by itself while the book is on screen (home page). Stops at the first touch. */
@@ -62,7 +65,7 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer }: Props) {
+export function FlipBook({ design, images, coverIllustration, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const bedRef = useRef<HTMLDivElement>(null);
   const pageListRef = useRef<HTMLOListElement>(null);
@@ -140,7 +143,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
       if (cancelled) return;
       const sheetList = flipSheets(design);
       const drawn = new Set<number>();
-      const draw = (i: number) => { if (drawn.has(i) || !roots[i]) return; drawn.add(i); roots[i]!.render(<SheetView sheet={sheetList[i]!} design={design} images={imagesRef.current} />); };
+      const draw = (i: number) => { if (drawn.has(i) || !roots[i]) return; drawn.add(i); roots[i]!.render(<SheetView sheet={sheetList[i]!} design={design} images={imagesRef.current} coverIllustration={coverIllustration} />); };
       /* Only the sheets near the visitor's place are drawn, so only their photos are downloaded; the rest wait as blank paper. */
       const drawNear = (centre: number) => { for (let i = Math.max(0, centre - 3); i <= Math.min(sheetList.length - 1, centre + 4); i++) draw(i); };
       drawRef.current = drawNear;
@@ -221,7 +224,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
       host.replaceChildren();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [design, imagesKey]);
+  }, [design, imagesKey, coverIllustration]);
 
   /* Turn to a sheet when the parent asks (for example a thumbnail was chosen next to the book). */
   const lastJump = useRef(jump?.id ?? 0);
@@ -406,7 +409,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
             onPointerDown={(e) => { if (e.pointerType !== "mouse") return; const el = e.currentTarget, start = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop }; el.setPointerCapture(e.pointerId); const move = (ev: PointerEvent) => { el.scrollLeft = start.l - (ev.clientX - start.x); el.scrollTop = start.t - (ev.clientY - start.y); }; const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); }; el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); }}
           >
             <div className="m-auto flex shrink-0" style={{ zoom }}>
-              {inView.map((i) => <div key={i} className="shrink-0" style={{ width: 520, height: 520 }}><SheetView sheet={sheets[i]!} design={design} images={images} /></div>)}
+              {inView.map((i) => <div key={i} className="shrink-0" style={{ width: 520, height: 520 }}><SheetView sheet={sheets[i]!} design={design} images={images} coverIllustration={coverIllustration} /></div>)}
             </div>
           </div>
         </DialogContent>

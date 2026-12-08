@@ -149,7 +149,8 @@ function CreateBookPage() {
         // The theme picker already asked before replacing a draft in progress.
         // A blank book starts with the minimum page count, all empty, like a fresh printed book.
         const blank = migrateStudio({ title: "", order: [], layouts: [] });
-        const chosen = { ...blank, ...productChoice() };
+        const chosenProduct = productChoice();
+        const chosen = { ...blank, ...chosenProduct, ...(chosenProduct.coverStock === "linen" ? { front: { ...blank.front, style: "linen" as const } } : {}) };
         clearHistory(history.current);
         setStudioLocation(undefined);
         setEditorGeneration((generation) => generation + 1);
@@ -217,13 +218,14 @@ function CreateBookPage() {
   };
 
   /** Size, cover and finish picked on a product page, applied to a newly started book. */
-  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "kind" | "finish" | "binding">> => {
+  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "kind" | "finish" | "binding" | "coverStock">> => {
     try {
       const c = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; finish?: string; cover?: string; kind?: string } | null;
       return {
         ...(isTrimId(c?.size) ? { sizeId: c.size } : {}),
         ...(isBookKind(c?.kind) ? { kind: c.kind } : {}),
         ...(c?.finish === "gloss" || c?.finish === "matte" ? { finish: c.finish } : {}),
+        ...(c?.cover === "linen" ? { coverStock: "linen" as const } : {}),
         ...(c?.cover === "softcover" ? { binding: "softcover" as const } : c?.cover ? { binding: "hardcover" as const } : {}),
       };
     } catch { return {}; }
@@ -245,7 +247,7 @@ function CreateBookPage() {
       const id = await saveDesignToAccount({
         userId: user.id, existingId: cloudProjectId, title, design: studio,
         photos: photos.map((p) => ({ id: p.id, file: p.file })),
-        options: { size: studio.sizeId ?? STUDIO_ORDER_SIZES[0]!, cover: studio.binding, pages },
+        options: { size: studio.sizeId ?? STUDIO_ORDER_SIZES[0]!, cover: studio.coverStock ?? studio.binding, pages },
         onProgress: ({ done, total }) => total && setSaveStatus(`Uploading photos to your account: ${done} of ${total}`),
       });
       setCloudProjectId(id);
