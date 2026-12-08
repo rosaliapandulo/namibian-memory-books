@@ -26,6 +26,7 @@ import { SpineEditor, spineAppearance } from "./SpineEditor";
 import { SharedAssetPicker } from "./SharedAssetPicker";
 import { PhotoFrameControls } from "./PhotoFrameControls";
 import type { PhotoEditMode } from "./PhotoElement";
+const PhotoCropDialog = lazy(() => import("./PhotoCropDialog").then((m) => ({ default: m.PhotoCropDialog })));
 import { SpreadOverlay, SpreadPanel } from "./SpreadEditor";
 import { useBookFlow } from "./useBookFlow";
 import { MagazineSection } from "./MagazineSection";
@@ -315,9 +316,20 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const setCover = (next: StudioCover) => commit({ ...design, [coverKey]: next });
   const selectedItem = coverEl?.startsWith("item:") ? cover.items?.find((i) => `item:${i.id}` === coverEl) : undefined;
   const patchItem = (patch: Partial<CoverItem>) => { if (selectedItem) setCover(updateCoverItem(cover, selectedItem.id, patch)); };
-  const cropTarget = section === "pages" ? selectedCrop : selectedItem?.kind === "photo" ? selectedItem.crop ?? { x: 50, y: 50, zoom: 1 } : coverEl === "photo" ? cover.crop ?? { x: 50, y: 50, zoom: 1 } : undefined;
+  const spreadPhoto = section === "pages" ? spreadItemsOf(design, spreadStart).find((item) => item.id === spreadEl && item.kind === "photo") : undefined;
+  const cropFrame = section === "pages" ? spreadPhoto ?? selectedFrame : selectedItem?.kind === "photo" ? selectedItem : coverEl === "photo" ? cover.photoFrame ?? coverPhotoFrame(cover.style) : undefined;
+  const cropId = section === "pages" ? spreadPhoto?.imageId ?? (slot !== null ? page?.slots[slot]?.imageId : undefined) : selectedItem?.kind === "photo" ? selectedItem.imageId : coverEl === "photo" ? cover.imageId : undefined;
+  const cropImage = cropId ? images[cropId] : undefined;
+  const cropTarget = (section === "pages" ? spreadPhoto?.crop ?? selectedCrop : selectedItem?.kind === "photo" ? selectedItem.crop : cover.crop) ?? { x: 50, y: 50, zoom: 1 };
+  const cropLauncher = useRef<HTMLElement | null>(null);
+  const openCrop = () => {
+    cropLauncher.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setPhotoMode("crop");
+  };
+  const closeCrop = () => setPhotoMode("frame");
   const changeCrop = (crop: Crop) => {
-    if (section === "pages" && page && slot !== null) commit(updateStudioSlot(design, page.id, slot, { crop }));
+    if (spreadPhoto && design.pages[spreadStart]) commit(updateSpreadItem(design, design.pages[spreadStart]!.id, spreadPhoto.id, { crop }));
+    else if (section === "pages" && page && slot !== null) commit(updateStudioSlot(design, page.id, slot, { crop }));
     else if (selectedItem?.kind === "photo") patchItem({ crop });
     else if (coverEl === "photo") updateCover({ crop });
   };
@@ -857,15 +869,6 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <button type="button" className="studio-sheet-btn" aria-label="Close panel" onClick={closeSheet}><X /></button>
         </div>}
         <div className="studio-properties-inner">
-          {photoMode === "crop" && cropTarget ? <div className="space-y-5" aria-label="Crop editing">
-            <h2 className="text-2xl">Crop photo</h2>
-            <p className="text-sm text-muted-foreground">Drag the photo inside the frame or use the sliders. The frame stays the same size and your original stays untouched.</p>
-            <Field label="Horizontal position"><input aria-label="Horizontal crop position" type="range" min={0} max={100} value={cropTarget.x} className="mt-2 w-full accent-primary" onChange={e => changeCrop({ ...cropTarget, x: Number(e.target.value) })} /></Field>
-            <Field label="Vertical position"><input aria-label="Vertical crop position" type="range" min={0} max={100} value={cropTarget.y} className="mt-2 w-full accent-primary" onChange={e => changeCrop({ ...cropTarget, y: Number(e.target.value) })} /></Field>
-            <Field label="Photo zoom"><input aria-label="Photo crop zoom" type="range" min={1} max={3} step={0.05} value={cropTarget.zoom} className="mt-2 w-full accent-primary" onChange={e => changeCrop({ ...cropTarget, zoom: Number(e.target.value) })} /></Field>
-            <div className="flex gap-2"><Button variant="outline" onClick={() => changeCrop({ x: 50, y: 50, zoom: 1 })}>Reset crop</Button><Button onClick={() => setPhotoMode("frame")}><Check />Done</Button></div>
-            {section === "pages" && page && slot !== null && <div className="space-y-1"><Button variant="secondary" className="w-full" disabled={arrange.fitting} onClick={() => void arrange.fitBest(page.id, slot).then((o) => setNotice(o === "done" ? "Moved the photo so the best part shows. Undo puts it back." : "This photo already fits the frame well."))}>{arrange.fitting ? "Looking..." : "Fit the best part"}</Button><p className="text-xs text-muted-foreground">Finds the most interesting part of the photo and keeps it in view. The frame size and zoom stay the same.</p></div>}
-          </div> : <>
           {tool === "border" ? <div className="space-y-5" aria-label="Photo borders">
             <h2 className="text-2xl">Photo borders</h2>
             {section !== "pages" || !page ? <div className="space-y-3"><p className="text-sm text-muted-foreground">Borders go on the photos inside your book. Open a page to add one.</p>{design.pages.length > 0 && <Button variant="outline" className="w-full" onClick={() => selectSection("pages")}>Go to pages</Button>}</div> : <>
@@ -894,7 +897,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           </div> : tool === "layouts" && section === "pages" && page ? <div className="space-y-5">
             <Suspense fallback={<PanelSkeleton label="Opening layouts" />}><LayoutLibrary selectedId={page.layoutId} pageNumber={currentIndex + 1} onApply={applyLayout} sizeId={design.sizeId} /></Suspense>
             <CollapsibleSection id="spread-tools" title="Spread tools" className="space-y-3">
-              <SpreadPanel design={design} pageIndex={currentIndex} photos={photos} order={order} selectedId={spreadEl} photoMode={photoMode} onSelect={setSpreadEl} onPhotoMode={setPhotoMode} onChange={commit} />
+              <SpreadPanel design={design} pageIndex={currentIndex} photos={photos} order={order} selectedId={spreadEl} onSelect={setSpreadEl} onCrop={openCrop} onChange={commit} />
             </CollapsibleSection>
           </div> : tool === "photos" ? <div className="space-y-4">
             <h2 className="text-2xl">Your photographs</h2>
@@ -936,7 +939,8 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             </>}
             {arrange.phase && <ArrangeSummary phase={arrange.phase} onArrange={() => void arrange.run()} onCancel={arrange.cancel} />}
             {section === "pages" && page && slot !== null && selectedCrop && <>
-              {page.slots[slot]?.imageId && <PhotoAdjustments onStart={() => setPhotoMode("crop")} />}
+              {page.slots[slot]?.imageId && <PhotoAdjustments onStart={openCrop} />}
+               {page.slots[slot]?.imageId && <Button variant="outline" className="w-full" disabled={arrange.fitting} onClick={() => void arrange.fitBest(page.id, slot).then((o) => setNotice(o === "done" ? "Moved the photo so the best part shows. Undo puts it back." : "This photo already fits the frame well."))}>{arrange.fitting ? "Looking..." : "Fit the best part"}</Button>}
               {selectedFrame && <PhotoFrameControls frame={selectedFrame} onChange={frame => commit(updateStudioSlot(design, page.id, slot, { frame }))} onReset={() => commit(updateStudioSlot(design, page.id, slot, { frame: page.slots[slot]?.free ? { ...selectedFrame, rotation: 0 } : undefined }))} />}
               {page.slots[slot]?.imageId && <Button variant="outline" onClick={() => setPhotoTarget({ pageId: page.id, slot })}><Image />Replace photo</Button>}
               <Button variant="ghost" size="sm" className="text-destructive" disabled={!page.slots[slot]?.imageId} onClick={() => updatePage({ slots: page.slots.map((s, i) => i === slot ? { ...s, imageId: null } : s) })}><Trash2 />Clear photo, keep frame</Button>
@@ -1010,7 +1014,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   <div className="grid grid-cols-3 gap-2">{order.map((id) => { const photo = photos.find((p) => p.id === id); if (!photo) return null; const active = it.imageId === id;
                     return <Button key={id} variant="ghost" className={cn("relative h-auto w-full overflow-hidden rounded p-0", active && "ring-2 ring-primary")} aria-label={`Put ${photo.name} in this frame`} aria-pressed={active} onClick={() => patchItem({ imageId: id, crop: { x: 50, y: 50, zoom: 1 } })}><img src={photo.url} alt={`Photo ${photos.indexOf(photo) + 1}`} width={160} height={160} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />{active && <Check className="absolute right-1 top-1 rounded-full bg-primary text-primary-foreground" />}</Button>; })}</div>
                   {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload a photo<input type="file" accept="image/*" className="sr-only" aria-label="Upload a photo into this frame" onChange={(e) => { const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/")); e.target.value = ""; const [id] = onAddPhotos(files); if (id) patchItem({ imageId: id, crop: { x: 50, y: 50, zoom: 1 } }); else setNotice("Please choose an image file."); }} /></Label>}
-                  {it.imageId && <PhotoAdjustments onStart={() => setPhotoMode("crop")} />}
+                  {it.imageId && <PhotoAdjustments onStart={openCrop} />}
                   <PhotoFrameControls frame={it} onChange={frame => patchItem(frame)} onReset={() => patchItem({ x: 30, y: 35, w: 40, h: 30, rotation: 0, crop: { x: 50, y: 50, zoom: 1 } })} />
                   <Field label="Frame"><select aria-label="Photo frame" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={it.border ?? "none"} onChange={(e) => patchItem({ border: e.target.value as CoverItem["border"] })}><PhotoBorderSelectOptions /></select></Field>
                   {it.imageId && <Button variant="ghost" size="sm" onClick={() => patchItem({ imageId: null })}><X />Clear photo</Button>}
@@ -1050,7 +1054,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                 {onAddPhotos && <Label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-input text-sm font-normal hover:bg-secondary"><Plus className="size-4" />Upload a new photo
                   <input type="file" accept="image/*" className="sr-only" aria-label="Upload a new cover photo" onChange={(e) => { const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/")); e.target.value = ""; const [id] = onAddPhotos(files); if (id) updateCover({ imageId: id, style: cover.style === "minimal" ? "editorial" : cover.style }); else setNotice("Please choose an image file."); }} /></Label>}
                 {cover.style === "minimal" && <p className="text-xs text-muted-foreground">Choosing a photo switches the Minimal cover to Editorial so the photo can show.</p>}
-                {cover.imageId && <PhotoAdjustments onStart={() => setPhotoMode("crop")} />}
+                {cover.imageId && <PhotoAdjustments onStart={openCrop} />}
                 {cover.imageId && <PhotoFrameControls frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} onChange={photoFrame => updateCover({ photoFrame })} onReset={() => updateCover({ photoFrame: undefined, crop: { x: 50, y: 50, zoom: 1 } })} />}
                 <Button variant="ghost" size="sm" className="text-destructive" disabled={!cover.imageId} onClick={() => { updateCover({ imageId: null }); setCoverEl(null); }}><Trash2 />Remove cover photo</Button>
               </>;
@@ -1171,7 +1175,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             {confirmRemove ? <div className="space-y-2"><p className="text-xs text-muted-foreground">Remove this page? Its photos remain in your photo library.</p><div className="flex gap-2"><Button variant="destructive" size="sm" onClick={() => { commit({ ...design, pages: design.pages.filter((p) => p.id !== page.id) }); setSlot(null); setConfirmRemove(false); if (design.pages.length === 1) selectSection("front"); }}>Remove page</Button><Button variant="ghost" size="sm" onClick={() => setConfirmRemove(false)}>Cancel</Button></div></div> : <Button variant="ghost" className="w-full text-destructive" onClick={() => setConfirmRemove(true)}><Trash2 />Remove page</Button>}
             </section>
           </div> : null}
-          </>}
+
           {tool === "clipart" && onAddPhotos && <SharedAssetPicker kind="clipart" onAdd={addSharedClipart} />}
           {notice && <p role="status" className="mt-4 text-xs text-primary">{notice}</p>}
         </div>
@@ -1298,6 +1302,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       onClose={() => setFirstSpreadBatch(null)}
       onReturnFocus={() => { if (firstSpreadChoose.current?.isConnected) firstSpreadChoose.current.focus(); else backToCanvas(); }}
     />}
+    {photoMode === "crop" && cropImage && cropFrame && <Suspense fallback={null}>
+      <PhotoCropDialog key={cropImage.id} src={cropImage.url} crop={cropTarget} aspect={aspect * cropFrame.w / cropFrame.h}
+        onApply={changeCrop} onClose={closeCrop} onRestoreFocus={() => { if (cropLauncher.current?.isConnected && !cropLauncher.current.closest("[inert]")) cropLauncher.current.focus(); else backToCanvas(); }} />
+    </Suspense>}
     {preview && <div role="dialog" aria-modal="true" aria-label="Book preview" data-preview-scene={previewMode === "proof" ? "plain" : previewScene} className="studio-preview-room fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
       <div className="studio-room-controls flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-4"><div className="min-w-0"><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={() => setPreview(false)}><X /></Button></div>
       {studioShell && !design.front.imageId && <p className="studio-room-controls border-b border-border bg-secondary/50 px-5 py-2 text-center text-sm">Add a cover photo to finish your cover.</p>}

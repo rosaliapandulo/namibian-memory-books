@@ -45,9 +45,9 @@ function LayoutMiniature({ id }: { id: SpreadLayoutId }) {
 }
 
 /** Layouts panel section: "Photo across both pages", its three ready layouts, and the controls for the picture that is selected. */
-export function SpreadPanel({ design, pageIndex, photos, order, selectedId, photoMode, onSelect, onPhotoMode, onChange }: {
+export function SpreadPanel({ design, pageIndex, photos, order, selectedId, onSelect, onCrop, onChange }: {
   design: StudioDesign; pageIndex: number; photos: CreationPhoto[]; order: string[]; selectedId: string | null;
-  photoMode: PhotoEditMode; onSelect: (id: string | null) => void; onPhotoMode: (mode: PhotoEditMode) => void; onChange: (next: StudioDesign) => void;
+  onSelect: (id: string | null) => void; onCrop: () => void; onChange: (next: StudioDesign) => void;
 }) {
   const page = design.pages[pageIndex];
   const pair = pairIndexOf(pageIndex);
@@ -77,7 +77,7 @@ export function SpreadPanel({ design, pageIndex, photos, order, selectedId, phot
       </div></CollapsibleSection>
       {!!left.spread?.items.length && !selected && <p className="text-xs text-muted-foreground">Tap the picture on the book to move, resize, turn or crop it.</p>}
       {selected && <div className="space-y-4" aria-label="Spread photo controls">
-        <p className="text-xs text-muted-foreground">Drag the picture to move it, a round corner to resize, and the turn handle to rotate. Tap Adjust crop, then drag inside the picture to choose what shows.</p>
+        <p className="text-xs text-muted-foreground">Drag the picture to move it, a round corner to resize, and the turn handle to rotate. Open Crop photo to trim the image without moving the frame.</p>
         <div className="grid max-h-40 grid-cols-4 gap-2 overflow-y-auto">
           {order.map((id) => { const photo = photos.find((p) => p.id === id); if (!photo) return null; const active = selected.imageId === id;
             return <Button key={id} variant="ghost" aria-label={`Put ${photo.name} across both pages`} aria-pressed={active} className={cn("relative h-auto w-full overflow-hidden rounded p-0", active && "ring-2 ring-primary")} onClick={() => onChange(setSpreadItemPhoto(design, page.id, selected.id, id))}>
@@ -85,14 +85,13 @@ export function SpreadPanel({ design, pageIndex, photos, order, selectedId, phot
             </Button>; })}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" aria-pressed={photoMode === "crop"} disabled={!selected.imageId} onClick={() => onPhotoMode(photoMode === "crop" ? "frame" : "crop")}>{photoMode === "crop" ? "Done cropping" : "Adjust crop"}</Button>
+          <Button size="sm" variant="outline" disabled={!selected.imageId} onClick={onCrop}>Crop photo</Button>
           <Button size="sm" variant="outline" onClick={() => patch({ x: 0, y: 0, w: SPREAD_WIDTH, h: 100, rotation: 0 })}><Maximize2 />Fill both pages</Button>
         </div>
-        <Label className="block text-xs text-muted-foreground">Zoom ({(selected.crop?.zoom ?? 1).toFixed(2)})<input aria-label="Spread photo zoom" type="range" min={1} max={3} step={0.05} value={selected.crop?.zoom ?? 1} className="mt-2 w-full accent-primary" onChange={(e) => patch({ crop: { x: selected.crop?.x ?? 50, y: selected.crop?.y ?? 50, zoom: Number(e.target.value) } })} /></Label>
         <Label className="block text-xs text-muted-foreground">Rotation ({Math.round(selected.rotation)}°)<input aria-label="Spread photo rotation" type="range" min={-45} max={45} step={1} value={Math.max(-45, Math.min(45, selected.rotation))} className="mt-2 w-full accent-primary" onChange={(e) => patch({ rotation: Number(e.target.value) })} /></Label>
         <div className="flex gap-2">
-          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => { onChange(removeSpreadItem(design, page.id, selected.id)); onSelect(null); onPhotoMode("frame"); }}><Trash2 />Delete picture</Button>
-          <Button size="sm" variant="ghost" onClick={() => { onSelect(null); onPhotoMode("frame"); }}>Done</Button>
+          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => { onChange(removeSpreadItem(design, page.id, selected.id)); onSelect(null); }}><Trash2 />Delete picture</Button>
+          <Button size="sm" variant="ghost" onClick={() => { onSelect(null); }}>Done</Button>
         </div>
       </div>}
       {!!left.spread?.items.length && !selected && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => { onChange(clearSpread(design, page.id)); onSelect(null); }}><Trash2 />Remove everything across these pages</Button>}
