@@ -20,7 +20,11 @@ function renderEditor(ui: React.ReactElement) {
 function mount(over: Partial<React.ComponentProps<typeof BookStudio>> = {}) {
   return renderEditor(<BookStudio design={blank()} photos={[]} order={[]} saveStatus="" onChange={noop} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" {...over} />);
 }
-const rail = () => screen.getByRole("navigation", { name: "Editor tools" });
+const rail = () => {
+  const dock = screen.queryByRole("button", { name: "Editing tools" });
+  if (dock?.getAttribute("aria-expanded") === "false") fireEvent.click(dock);
+  return screen.getByRole("navigation", { name: "Editor tools" });
+};
 const railNames = () => within(rail()).getAllByRole("button").map((b) => b.textContent);
 
 beforeEach(() => { localStorage.clear(); localStorage.setItem("nmb-editor-tips-done", "1"); });
@@ -113,6 +117,7 @@ it("jumps directly to a specific page and stays in sync with thumbnails and cove
   const onChange = vi.fn();
   mount({ design, onChange });
   const jump = screen.getByRole("combobox", { name: "Go to page" });
+  fireEvent.click(screen.getByRole("button", { name: "Page thumbnails" }));
   const thumbnails = screen.getByRole("navigation", { name: "Book page thumbnails" });
   expect(jump).toHaveValue("front");
   fireEvent.change(jump, { target: { value: `page:${design.pages[1].id}` } });
@@ -156,17 +161,21 @@ describe("top bar", () => {
   });
 });
 
-it("makes thumbnails optional while keeping the page jump available", () => {
+it("starts thumbnails retracted and lets users show, pin and hide them", () => {
   mount();
-  const hide = screen.getByRole("button", { name: "Hide page thumbnails" });
-  expect(hide).toHaveAttribute("aria-expanded", "true");
-  fireEvent.click(hide);
+  const dock = screen.getByRole("button", { name: "Page thumbnails" });
+  expect(dock).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("navigation", { name: "Book page thumbnails" })).toBeNull();
   expect(screen.getByRole("combobox", { name: "Go to page" })).toBeInTheDocument();
-  const show = screen.getByRole("button", { name: "Show page thumbnails" });
-  expect(show).toHaveAttribute("aria-expanded", "false");
-  fireEvent.click(show);
+  fireEvent.click(dock);
   expect(screen.getByRole("navigation", { name: "Book page thumbnails" })).toBeInTheDocument();
+  const pin = screen.getByRole("button", { name: "Pin page thumbnails" });
+  fireEvent.click(pin);
+  expect(pin).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(dock);
+  expect(dock).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(pin);
+  expect(dock).toHaveAttribute("aria-expanded", "false");
 });
 
 describe("first spread invitation", () => {

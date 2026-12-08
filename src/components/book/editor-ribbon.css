@@ -89,3 +89,26 @@
     max-width: 100%;
   }
 }
+
+/* Put the tools and inspector together in a left dock. Only pinning uses canvas width. */
+@media (min-width: 1024px) {
+  [data-studio-shell] .studio-ribbon-workspace:has(> .studio-retractable-dock[data-position="left"]) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .studio-ribbon-workspace > .studio-retractable-dock[data-position="left"] > .studio-dock-panel {
+    inline-size: 19rem;
+    max-block-size: calc(100dvh - 7rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .studio-ribbon-workspace > .studio-retractable-dock[data-position="left"] .studio-properties {
+    border-right: 0;
+    border-radius: 0 0 .65rem .65rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-studio-shell] .studio-ribbon-workspace:has(> .studio-retractable-dock[data-position="left"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

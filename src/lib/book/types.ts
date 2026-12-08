@@ -32,6 +32,8 @@ export interface Crop {
 export interface Slot {
   /** Added independently of the reusable layout. */
   free?: boolean;
+  /** Suppresses the template frame without shifting spatial slot indexes. */
+  hidden?: boolean;
   imageId: string | null;
   crop: Crop;
   frame?: PhotoFrame | undefined;
