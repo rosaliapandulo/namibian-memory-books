@@ -1,5 +1,6 @@
+import { StudioPageCarousel } from "./StudioPageCarousel";
 import { StudioRetractableDock } from "./StudioRetractableDock";
-import { removeStudioSlot, shiftStudioSlotLayer } from "@/lib/book/studio";
+import { clampPhotoFrame, removeStudioSlot, shiftStudioSlotLayer } from "@/lib/book/studio";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { FlipHorizontal2, Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut, ChevronDown, ChevronUp, Palette, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -627,7 +628,18 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           {spreadPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={spreadPage} images={images} pageNumber={pageNumberFor(design, index)} interactive={!readOnly} spreadHalf={readOnly ? spreadHalf(design, index) : undefined}
             selectedSlot={index === currentIndex ? slot : null}
             itemEditing={readOnly ? undefined : { selected: index === currentIndex && pageEl ? `item:${pageEl}` : null, onSelect: (el) => { setCurrentPage(index); setSlot(null); setPageEl(el?.startsWith("item:") ? el.slice(5) : null); setTool("design"); }, onText: () => undefined, onItemChange: (item) => setPageClip(updateCoverItem(spreadPage, item.id, item)) }}
-            onSlotSelect={(i) => { setPageEl(null); if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); if (!spreadPage.slots[i]?.imageId) setPhotoTarget({ pageId: spreadPage.id, slot: i }); else if (phone) setSheet(sheetAfterToolTap("closed", false)); else setToolDockRequest((n) => n + 1); }}
+            onSlotSelect={(i) => { setPageEl(null); if (index !== currentIndex || i !== slot) setPhotoMode("frame"); setCurrentPage(index); setSlot(i); setTool("photos"); if (studioShell) return; if (!spreadPage.slots[i]?.imageId) setPhotoTarget({ pageId: spreadPage.id, slot: i }); else if (phone) setSheet(sheetAfterToolTap("closed", false)); else setToolDockRequest((n) => n + 1); }}
+            onSlotAction={studioShell ? (i, action) => {
+               setCurrentPage(index); setSlot(i); setPageEl(null); setTool("photos");
+               if (action === "remove") { removePageFrame(spreadPage.id, i); backToCanvas(); }
+               else if (action === "pick") setPhotoTarget({ pageId: spreadPage.id, slot: i });
+               else if (action === "crop") openCrop();
+               else {
+                 const layout = getLayout(spreadPage.layoutId).slots[i];
+                 const frame = spreadPage.slots[i]?.frame ?? (layout && { ...layout, rotation: 0, layer: i });
+                 if (frame) commit(updateStudioSlot(design, spreadPage.id, i, { frame: clampPhotoFrame({ ...frame, rotation: frame.rotation + 90 }, aspect) }));
+               }
+             } : undefined}
             onEmptyClick={point => { setCurrentPage(index); setTool("photos"); setPhotoTarget({ pageId: spreadPage.id, point }); }}
             onTextClick={() => { setCurrentPage(index); setSlot(null); setTool("design"); const el = document.getElementById("studio-caption"); el?.scrollIntoView({ behavior: "smooth", block: "center" }); (el as HTMLTextAreaElement | null)?.focus(); }}
             photoMode={photoMode}
@@ -737,7 +749,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     const active = section === kind && (kind !== "pages" || currentIndex === index);
     const thumbPage = design.pages[index];
     const label = kind === "front" ? "Front cover" : kind === "back" ? "Back cover" : `Page ${index + 1}`;
-    const reorder = compact && kind === "pages" && thumbPage && pageIds.length > 1 ? pageReorder.bind(thumbPage.id) : undefined;
+    const reorder = !studioShell && compact && kind === "pages" && thumbPage && pageIds.length > 1 ? pageReorder.bind(thumbPage.id) : undefined;
     return <Button key={thumbPage && kind === "pages" ? thumbPage.id : kind} {...reorder} variant="ghost" aria-label={`Select ${label.toLowerCase()}`} aria-pressed={active} onKeyDown={(event) => {
       thumbnailGesture.current = null;
       reorder?.onKeyDown(event);
@@ -1281,14 +1293,23 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <Button variant="ghost" size="icon" aria-label="Next spread" title="Next spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button>
           <Button variant="outline" size="sm" disabled={!design.pages.length} onClick={() => setReorganize(true)}><LayoutGrid />Reorganize</Button>
         </div>
-        {(() => { const thumbnails = <nav id="studio-thumbnail-strip" hidden={!pageStripOpen} ref={(element) => { thumbnailStrip.current = element; pageReorder.navRef.current = element; }} aria-label="Book page thumbnails" className={cn("touch-pan-x gap-2 overflow-x-auto border-t border-border bg-background/60 p-3", pageStripOpen ? "flex" : "hidden", studioShell && "studio-page-strip shrink-0")}
+        {studioShell ? <StudioRetractableDock position="bottom" label="Page thumbnails" onOpenChange={setPageStripOpen}>
+          <nav aria-label="Book page thumbnails" hidden={!pageStripOpen} className="mx-auto w-full max-w-3xl px-1 pb-2">
+            {pageStripOpen && <StudioPageCarousel
+              labels={["Front cover", ...design.pages.map((_, i) => `Page ${i + 1}`), "Back cover"]}
+              activeIndex={section === "front" ? 0 : section === "back" ? design.pages.length + 1 : currentIndex + 1}
+              onSelect={(i) => i === 0 ? selectSection("front") : i > design.pages.length ? selectSection("back") : selectSection("pages", i - 1)}
+              addPage={<Button variant="ghost" size="icon" aria-label="Add interior page" title="Add a spread (2 pages)" disabled={design.pages.length + 2 > MAX_PAGES} onClick={addSpread}><Plus /></Button>}
+            >{[thumbnail("front", 0, true), ...design.pages.map((_, i) => thumbnail("pages", i, true)), thumbnail("back", 0, true)]}</StudioPageCarousel>}
+          </nav>
+        </StudioRetractableDock> : (() => { const thumbnails = <nav id="studio-thumbnail-strip" hidden={!pageStripOpen} ref={(element) => { thumbnailStrip.current = element; pageReorder.navRef.current = element; }} aria-label="Book page thumbnails" className={cn("touch-pan-x gap-2 overflow-x-auto border-t border-border bg-background/60 p-3", pageStripOpen ? "flex" : "hidden", studioShell && "studio-page-strip shrink-0")}
           onPointerDown={e => { thumbnailGesture.current = { x: e.clientX, y: e.clientY, scroll: e.currentTarget.scrollLeft, moved: false }; }}
           onPointerMove={e => { const g = thumbnailGesture.current; if (g && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) g.moved = true; }}>
           {pageStripOpen && <>{pageReorder.liveRegion}
           {thumbnail("front", 0, true)}{design.pages.map((p, i) => <div key={p.id} className="shrink-0">{thumbnail("pages", i, true)}</div>)}{thumbnail("back", 0, true)}
           <Button variant="ghost" className="h-[80px] w-[60px] shrink-0 self-center" aria-label="Add interior page" title={design.pages.length + 2 > MAX_PAGES ? `A book can have up to ${MAX_PAGES} interior pages` : "Add a spread (2 pages)"} disabled={design.pages.length + 2 > MAX_PAGES} onClick={addSpread}><Plus /></Button></>}
         </nav>;
-          return studioShell ? <StudioRetractableDock position="bottom" label="Page thumbnails" onOpenChange={setPageStripOpen}>{thumbnails}</StudioRetractableDock> : thumbnails;
+          return thumbnails;
         })()}
       </div>
     </div>

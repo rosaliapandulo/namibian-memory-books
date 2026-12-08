@@ -1,0 +1,67 @@
+.studio-page-carousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(.125rem, 1vw, .5rem);
+  min-inline-size: 0;
+  padding-inline: .25rem;
+}
+.studio-page-carousel-window {
+  overflow: hidden;
+  min-inline-size: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.studio-page-carousel-window:active { cursor: grabbing; }
+.studio-page-carousel-track { display: flex; align-items: center; padding-block: .55rem; }
+.studio-page-carousel-slide {
+  flex: 0 0 clamp(54px, 13vw, 82px);
+  position: relative;
+  min-inline-size: 0;
+  display: grid;
+  place-items: center;
+  z-index: 0;
+}
+.studio-page-carousel-slide[data-near] { z-index: 1; }
+.studio-page-carousel-slide[data-active],
+.studio-page-carousel-slide:focus-within { z-index: 2; }
+.studio-page-carousel-card {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  transform: scale(.78);
+  opacity: .65;
+  transform-origin: center;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+[data-near] > .studio-page-carousel-card { transform: scale(.92); opacity: .86; }
+[data-active] > .studio-page-carousel-card,
+.studio-page-carousel-card:focus-within { transform: scale(1.12); opacity: 1; }
+.studio-page-carousel-card .studio-thumbnail { max-inline-size: 100%; }
+.studio-page-carousel-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+.studio-page-carousel-arrow:disabled { opacity: .4; }
+.studio-page-carousel-arrow:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.studio-page-carousel-add { display: flex; justify-content: center; }
+@media (pointer: coarse) {
+  .studio-page-carousel-arrow { min-inline-size: 44px; min-block-size: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-page-carousel-card { transition: none; }
+}
+
+/* Let the book keep the room. The page browser is a compact tray, not a full-width sheet. */
+.studio-retractable-dock[data-position="bottom"] > .studio-dock-panel:has(.studio-page-carousel) {
+  inline-size: min(calc(100% - 1rem), 36rem);
+  margin-inline: auto;
+}
+.studio-page-carousel-slide { flex-basis: clamp(52px, 12vw, 72px); }
+.studio-page-carousel-track { padding-block: .4rem; }

@@ -228,7 +228,7 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
 const PAGE_COLOURS = /^(ivory|terracotta|sage|ink|rose)$/;
 export const pageLineColour = (c: string): string => c === "gold" ? "var(--gold)" : PAGE_COLOURS.test(c) ? `var(--studio-${c})` : isSafeCssColour(c) ? c : "currentColor";
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber, spreadHalf, flow, language }: {
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onSlotAction, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber, spreadHalf, flow, language }: {
   /** Flowed lines of the magazine text frames in the book, and the book language (see useBookFlow). */
   flow?: BookFlow | undefined; language?: TextLanguage | undefined;
   /** This page's half of a picture that runs across the fold (see spreadHalf in spread.ts). Drawn above the photos and below the page's own text and clip art. */
@@ -239,6 +239,7 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   /** Selection and change handlers for clip art on this page. */
   itemEditing?: CoverEditing | undefined;
   page: BookPageData; images: Record<string, RenderImage>; selectedSlot?: number | null;
+  onSlotAction?: ((index: number, action: import("./PhotoFrameActions").FrameAction) => void) | undefined;
   onSlotSelect?: (index: number) => void; onCropChange?: (index: number, crop: { x: number; y: number; zoom: number }) => void;
   photoMode?: PhotoEditMode; onPhotoChange?: (index: number, value: PhotoTransform) => void;
   onTextClick?: () => void; interactive?: boolean;
@@ -250,7 +251,7 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   // Default text turns light on a dark page, so a caption never disappears into its background.
   const lightText = paper && readableItemColour(pageBackgroundColour(page, palette)) === "ivory";
   const themed = paper ? { ...template, theme: { ...template.theme, paper, ...(lightText ? { ink: "var(--studio-paper)" } : {}) } } : template;
-  const book = <BookPage page={page} template={themed} images={images} aspect={aspect} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
+  const book = <BookPage page={page} template={themed} images={images} aspect={aspect} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onSlotAction={onSlotAction} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
   const kit = kitOf(palette);
   if (!kit && !page.items?.length && !pageNumber && !page.border && !spreadHalf) return book;
   // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
