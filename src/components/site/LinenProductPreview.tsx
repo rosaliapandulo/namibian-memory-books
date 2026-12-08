@@ -13,7 +13,7 @@ import { useEffect } from "react";
 const FlipBook = lazy(() => import("@/components/book/FlipBook").then((m) => ({ default: m.FlipBook })));
 export const LINEN_COVER_ILLUSTRATION = "/samples/linen-hardcover-concept.webp";
 const title = "Remembering Namibia";
-const photos: Record<string, RenderImage> = {
+export const LINEN_SAMPLE_IMAGES: Record<string, RenderImage> = {
   dunes: { id: "dunes", url: "/samples/red-dune-crest-sunrise.webp", width: 1264, height: 848 },
   coast: { id: "coast", url: "/samples/walvis-bay-coast.webp", width: 1264, height: 848 },
   travel: { id: "travel", url: "/samples/travel.webp", width: 1264, height: 848 },
@@ -37,7 +37,7 @@ export function buildLinenProductSample(): StudioDesign {
 }
 function OpeningSpread({ sample }: { sample: StudioDesign }) {
   return <PageShape sizeId={sample.sizeId}><div className="studio-open-book grid w-full grid-cols-2">
-    {sample.pages.slice(0, 2).map((p) => <StudioPageView key={p.id} page={p} images={photos} palette={palette} />)}
+    {sample.pages.slice(0, 2).map((p) => <StudioPageView key={p.id} page={p} images={LINEN_SAMPLE_IMAGES} palette={palette} />)}
   </div></PageShape>;
 }
 export function LinenProductGallery() {
@@ -76,7 +76,7 @@ export function LinenProductReader({ onStart, canStart, openFromLink = false }: 
       <DialogDescription>Turn the pages of the illustrated sample. Your size and finish choices stay selected.</DialogDescription>
       <div className="min-w-0 rounded-lg bg-secondary/30 p-2 sm:p-4">
         <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Opening the linen sample…</p>}>
-          <FlipBook design={sample} images={photos} coverIllustration={LINEN_COVER_ILLUSTRATION} label="Linen Hardcover sample book" fallback={<div className="mx-auto max-w-xl"><OpeningSpread sample={sample} /><p className="mt-2 text-sm">Interactive page turning is unavailable. Here is the opening spread.</p></div>} />
+          <FlipBook design={sample} images={LINEN_SAMPLE_IMAGES} coverIllustration={LINEN_COVER_ILLUSTRATION} label="Linen Hardcover sample book" fallback={<div className="mx-auto max-w-xl"><OpeningSpread sample={sample} /><p className="mt-2 text-sm">Interactive page turning is unavailable. Here is the opening spread.</p></div>} />
         </Suspense>
       </div>
       <div className="flex justify-end"><Button type="button" disabled={!canStart} onClick={onStart}>Start this book</Button></div>

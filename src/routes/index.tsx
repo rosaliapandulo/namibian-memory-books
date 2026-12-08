@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SampleBook } from "@/components/site/SampleBook";
+import { HomeLinenSample } from "@/components/site/HomeLinenSample";
+import { BookCoverArtwork } from "@/components/site/BookCoverArtwork";
+import { LINEN_COVER_ILLUSTRATION } from "@/components/site/LinenProductPreview";
 import { DeliveryStrip } from "@/components/site/DeliveryStrip";
 import { BTN_INK, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 import "./home-book-hero.css";
@@ -34,39 +36,89 @@ const STEPS = [
   { title: "We print and deliver", text: "Pay by EFT. We print locally and courier it anywhere in Namibia." },
 ];
 
+const FEATURED_FORMATS = [
+  { slug: "linen-photo-book", title: "Linen Hardcover", description: "A cloth-covered book for stories worth keeping.", photo: LINEN_COVER_ILLUSTRATION, tone: "linen" },
+  { slug: "photo-hardcover-book", title: "Photo Hardcover", description: "Put your favourite photo right on the cover.", photo: "/samples/thumb/walvis-bay-coast.webp", tone: "ink" },
+  { slug: "softcover-photo-book", title: "Softcover", description: "A lighter book for little trips and everyday moments.", photo: "/samples/thumb/red-dune-crest-sunrise.webp", tone: "rose" },
+] as const;
+
+const FEATURED_OCCASIONS = [
+  { slug: "wedding", title: "Weddings", photo: "wedding-field" },
+  { slug: "baby", title: "Baby’s first year", photo: "baby-feet-held" },
+  { slug: "travel", title: "Travel", photo: "walvis-bay-coast" },
+] as const;
+
 function Home() {
   return (
     <>
-      <section data-hero className="border-b border-border bg-card py-7 md:py-12">
-        <div className={`${PAGE_WIDTH} grid items-center gap-x-10 gap-y-5 md:grid-cols-[.8fr_1.2fr]`}>
-          <div>
+      <section data-hero aria-labelledby="home-title" className="border-b border-border bg-card">
+        <div className={`${PAGE_WIDTH} home-landing-hero`}>
+          <div className="min-w-0">
             <p className="home-editorial-label">The linen collection</p>
-            <h1 className="home-editorial-title mt-4 max-w-xl font-display font-medium">Make a book worth keeping.</h1>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">Your photos, made into a book you’ll reach for again.</p>
+            <h1 id="home-title" className="home-editorial-title mt-4 max-w-xl font-display font-medium">Make a book worth keeping.</h1>
+            <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">Your photos, made into a book you'll reach for again.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Button asChild size="lg" className={BTN_INK}><Link to="/product/$slug" params={{ slug: "linen-photo-book" }} search={{ sample: true }} hash="linen-sample">Open the sample <ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
+              <a href="#home-formats" className="home-section-link hidden min-h-11 items-center text-sm font-medium underline underline-offset-4 sm:inline-flex">Browse books</a>
+            </div>
           </div>
-          <figure className="row-start-2 w-full overflow-hidden rounded-xl bg-[#eadaca] md:col-start-2 md:row-span-2 md:row-start-1">
-            <img src="/samples/linen-hardcover-concept.webp" width={1000} height={750} alt="Illustrated linen-style hardcover with cloth texture and a framed dune photograph" decoding="async" fetchPriority="high" className="h-auto w-full" />
+          <figure className="w-full min-w-0 overflow-hidden rounded-xl bg-[#eadaca]">
+            <img src={LINEN_COVER_ILLUSTRATION} width={1000} height={750} alt="Illustrated linen-style hardcover with cloth texture and a framed dune photograph" decoding="async" fetchPriority="high" className="block h-auto w-full" />
           </figure>
-          <div className="flex flex-wrap items-center gap-3 md:self-start">
-            <Button asChild size="lg" className={BTN_INK}><Link to="/product/$slug" params={{ slug: "linen-photo-book" }} search={{ sample: true }} hash="linen-sample">Open the sample <ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
-            <Button asChild size="lg" variant="outline"><Link to="/shop">Shop photo books</Link></Button>
-            <p className="basis-full text-sm text-muted-foreground">See the cover and open pages before you begin.</p>
-          </div>
         </div>
       </section>
       <DeliveryStrip />
-      <section className={SECTION_RHYTHM} aria-labelledby="home-find">
+
+      <div className="home-editorial-sample"><HomeLinenSample /></div>
+
+      <section id="home-formats" data-section className={`${SECTION_RHYTHM} scroll-mt-24`} aria-labelledby="home-find">
         <div className={PAGE_WIDTH}>
-          <h2 id="home-find" className="home-editorial-heading">Find a book for your story</h2>
-          <p className="mt-3 text-muted-foreground">Compare covers or start with the moment you want to remember.</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button asChild variant="outline" size="lg"><Link to="/shop" hash="book-formats">Browse book formats</Link></Button>
-            <Button asChild variant="outline" size="lg"><Link to="/shop" hash="shop-occasions">Browse by occasion</Link></Button>
+          <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+            <div>
+              <p className="home-editorial-label">Book formats</p>
+              <h2 id="home-find" className="home-editorial-heading">Find a book for your story</h2>
+            </div>
+            <Link to="/shop" hash="book-formats" className="home-section-link inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4">Compare all formats <ArrowRight aria-hidden="true" className="size-4" /></Link>
           </div>
+          <ul role="list" className="home-format-shelf mt-5">
+            {FEATURED_FORMATS.map((format) => (
+              <li key={format.slug} className="min-w-0">
+                <Link to="/product/$slug" params={{ slug: format.slug }} className="home-section-link group block">
+                  <div className="grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-[#eadaca]">
+                    {format.tone === "linen"
+                      ? <img src={format.photo} width={1000} height={750} loading="lazy" decoding="async" alt="" className="size-full object-contain" />
+                      : <BookCoverArtwork title={format.tone === "ink" ? "On the Coast" : "Days Away"} tone={format.tone} photo={format.photo} className="w-[52%]" />}
+                  </div>
+                  <p className="mt-3 text-xs text-muted-foreground">Illustrated cover</p>
+                  <h3 className="mt-1 font-display text-2xl group-hover:underline group-focus-visible:underline">{format.title}</h3>
+                </Link>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{format.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <div className="home-editorial-sample"><SampleBook /></div>
+      <section id="home-occasions" data-section aria-labelledby="home-occasions-title" className={`${SECTION_RHYTHM} border-y border-border bg-card`}>
+        <div className={PAGE_WIDTH}>
+          <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+            <h2 id="home-occasions-title" className="home-editorial-heading">Browse by occasion</h2>
+            <Link to="/occasions" className="home-section-link inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4">See all occasions <ArrowRight aria-hidden="true" className="size-4" /></Link>
+          </div>
+          <ul role="list" className="mt-5 grid gap-5 sm:grid-cols-3">
+            {FEATURED_OCCASIONS.map((occasion) => (
+              <li key={occasion.slug} className="min-w-0">
+                <Link to="/occasions/$slug" params={{ slug: occasion.slug }} data-occasion-tile className="home-section-link group block">
+                  <span className="home-occasion-picture block overflow-hidden rounded-xl">
+                    <img src={`/samples/thumb/${occasion.photo}.webp`} width={640} height={426} loading="lazy" decoding="async" alt="" className="aspect-[3/2] w-full object-cover sm:aspect-[2/1]" />
+                  </span>
+                  <span data-occasion-name className="mt-2 block text-sm font-medium group-hover:underline group-focus-visible:underline">{occasion.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       {/* Steps: plain numbers over hairlines */}
       <section data-section aria-labelledby="home-process-title" className={SECTION_RHYTHM}>

@@ -89,3 +89,11 @@
   .print-proof-lines::before { outline-color: CanvasText; }
   .print-proof-lines::after { border-color: CanvasText; }
 }
+
+.print-proof-review-list { padding: 0.55rem 0.75rem; border: 1px solid var(--proof-rule); border-radius: 0.5rem; background: #fff; }
+.print-proof-review-list summary { min-height: 2.75rem; align-content: center; cursor: pointer; font-weight: 650; }
+.print-proof-review-list summary:focus-visible { outline: 2px solid #0c597b; outline-offset: 2px; }
+.print-proof-review-list ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.print-proof-review-list .print-proof-button { display: inline-flex; flex-wrap: wrap; gap: 0.4rem; text-align: start; }
+.print-proof-review-list .print-proof-button[aria-current] { border-color: var(--proof-safe); background: #e6eef1; }
+.print-proof-review-list button span, .print-proof-finding-place { font-size: 0.78rem; color: var(--proof-muted); }

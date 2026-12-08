@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DESIGN_TEMPLATES } from "@/lib/book/design-templates";
 import { BOOK_THEMES } from "@/lib/book/themes";
+import type { PhotoFrame } from "@/lib/book/types";
+import { applyTemplateFrames, constrainTemplateFrame, readTemplateFrames, templateBaseFrame, templateFrameId, templatePageId, type TemplateFrames } from "./template-frames";
 import { LAYOUTS } from "@/lib/book/layouts";
 import { catalogIds, catalogTemplate, defaultsFor, type CatalogChange, type TemplateCatalog, type TemplateFields } from "@/lib/book/template-catalog";
 import { fetchTemplateCatalog, publishTemplate } from "@/lib/book/template-catalog-client";
@@ -17,7 +19,8 @@ import { useUnsavedGuard } from "@/lib/admin/unsaved-guard";
 const control = "min-h-11 w-full rounded-[4px] border border-input bg-background px-3";
 
 const DRAFT_PREFIX = "nmb:admin-template-draft:v1:";
-type LocalDraft = { id: string; fields: TemplateFields };
+type LocalDraft = { id: string; fields: TemplateFields; frames?: TemplateFrames };
+type SelectedFrame = { pageId: string; index: number };
 
 function makeDraftId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -32,7 +35,7 @@ function readDraft(key: string): LocalDraft | undefined {
     const raw = localStorage.getItem(DRAFT_PREFIX + key);
     const parsed = raw ? JSON.parse(raw) as LocalDraft : undefined;
     return parsed?.id && parsed.fields && typeof parsed.fields.coverTitle === "string" &&
-      Array.isArray(parsed.fields.themeIds) ? parsed : undefined;
+      Array.isArray(parsed.fields.themeIds) ? { ...parsed, frames: readTemplateFrames(parsed.frames) } : undefined;
   } catch { return undefined; }
 }
 
@@ -41,7 +44,10 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
   const [draftId, setDraftId] = useState("");
   const [mode, setMode] = useState<"cover" | "pages">("pages");
   const [spread, setSpread] = useState(0);
-  const [layoutSelected, setLayoutSelected] = useState(false);
+  const [activeFrame, setActiveFrame] = useState<SelectedFrame>();
+  const [frames, setFrames] = useState<TemplateFrames>({});
+  const [history, setHistory] = useState<TemplateFrames[]>([]);
+  const [guides, setGuides] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [review, setReview] = useState(false);
   const draftKey = (id: string) => (demo ? "demo:" : "admin:") + (id || "new");
@@ -57,7 +63,8 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
   const original = DESIGN_TEMPLATES.find((t) => t.id === selected);
   const stored = catalog?.[selected];
   const saved = stored ?? (original ? defaultsFor(original) : undefined);
-  const dirty = !!form && JSON.stringify(form) !== JSON.stringify(localDraft?.fields ?? saved);
+  const dirty = !!form && (JSON.stringify(form) !== JSON.stringify(localDraft?.fields ?? saved) ||
+    (demo && JSON.stringify(frames) !== JSON.stringify(localDraft?.frames ?? {})));
   useUnsavedGuard("templates", dirty);
 
   useEffect(() => {
@@ -71,11 +78,14 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
   }, [demo]);
 
   const focusEditor = () => requestAnimationFrame(() => editor.current?.focus());
-  const resetCanvas = () => { setMode("pages"); setSpread(0); setLayoutSelected(false); setPreviewing(false); setReview(false); };
+  const resetCanvas = (draft?: LocalDraft) => {
+    setMode("pages"); setSpread(0); setActiveFrame(undefined); setFrames(demo ? draft?.frames ?? {} : {});
+    setHistory([]); setPreviewing(false); setReview(false);
+  };
   const saveDraft = () => {
     if (!form) return;
     try {
-      const local = { id: draftId, fields: form };
+      const local = { id: draftId, fields: form, ...(demo ? { frames } : {}) };
       localStorage.setItem(DRAFT_PREFIX + draftKey(selected), JSON.stringify(local));
       setLocalDraft(local);
       setFailed(false);
@@ -94,7 +104,7 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
     setLocalDraft(draft);
     setDraftId(id);
     setForm(draft?.fields ?? existing ?? (base ? defaultsFor(base) : undefined));
-    resetCanvas();
+    resetCanvas(draft);
     focusEditor();
     setMessage("");
   };
@@ -107,7 +117,7 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
     setLocalDraft(draft);
     setDraftId(draft?.id ?? `custom-${makeDraftId()}`);
     setForm(draft?.fields ?? { ...defaultsFor(source), name: "", coverTitle: "" });
-    resetCanvas();
+    resetCanvas(draft);
     focusEditor();
     setMessage("");
   };
@@ -140,11 +150,28 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
     return [{ id, removed, template }];
   }) : [];
   const previewId = selected || draftId || "custom-preview";
-  const preview = form ? catalogTemplate(previewId, { [previewId]: { ...form, coverTitle: form.coverTitle || "Book title" } }) : undefined;
+  const preview = useMemo(() => form ? catalogTemplate(previewId, { [previewId]: { ...form, coverTitle: form.coverTitle || "Book title" } }) : undefined, [form, previewId]);
 
   const sample = useMemo(() => preview ? buildSampleDesign(preview, "preview") : undefined, [preview]);
-  const pages = sample?.design.pages ?? [];
+  const pages = (sample?.design.pages ?? []).map((page, index) => applyTemplateFrames({
+    ...page, id: templatePageId(form?.baseId ?? previewId, index),
+  }, frames));
+  const currentPage = pages.slice(spread, spread + 2).find((page) => page.id === activeFrame?.pageId);
+  const currentFrame = currentPage && activeFrame ? templateBaseFrame(currentPage, activeFrame.index) : undefined;
   const canEditLayout = !preview?.interior;
+  const commitFrame = (page: typeof pages[number], index: number, update: PhotoFrame, snap = false) => {
+    const before = templateBaseFrame(page, index);
+    const next = constrainTemplateFrame(update, snap && guides);
+    if (!demo || previewing || !before || (["x", "y", "w", "h", "rotation"] as const).every((key) =>
+      Math.abs(before[key] - next[key]) < 0.001)) return;
+    setFrames({ ...frames, [templateFrameId(page, index)]: next });
+    setHistory(old => [...old.slice(-29), frames]);
+  };
+  const undoFrame = () => {
+    const previous = history.at(-1);
+    if (previous) { setFrames(previous); setHistory(history.slice(0, -1)); }
+  };
+  const changeSpread = (next: number) => { setSpread(next); setActiveFrame(undefined); };
 
   return (
     <section className="space-y-6">
@@ -157,7 +184,7 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
       {form && (
         <form className="space-y-4 rounded-[4px] border border-border bg-card p-5" onSubmit={(event) => {
           event.preventDefault();
-          setReview(true);
+          if ((event.nativeEvent as SubmitEvent).submitter?.hasAttribute("data-template-publish-review")) setReview(true);
         }}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div><h3 ref={editor} tabIndex={-1} className="font-display text-3xl">{form.name || "New template"}</h3>
@@ -179,16 +206,28 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
             <div className="min-w-0">
               {mode === "cover" ? <div className="mx-auto max-w-60"><StudioTemplatePreview template={preview} /></div> : <>
                 <div className="grid grid-cols-2 overflow-hidden rounded-sm bg-card shadow-sm">
-                  {pages.slice(spread, spread + 2).map((page, i) => <div key={spread + i} className="min-w-0">
+                  {pages.slice(spread, spread + 2).map((page, i) => <div key={page.id} aria-label={`Page ${spread + i + 1}`} className="relative min-w-0">
                     <StudioPageView page={page} images={sample.images} palette={sample.design.palette}
-                      interactive={!previewing && canEditLayout}
-                      onSlotSelect={() => setLayoutSelected(true)} onEmptyClick={() => setLayoutSelected(true)} />
+                      interactive={!previewing && (demo || canEditLayout)} photoMode="frame"
+                      selectedSlot={!previewing && demo && activeFrame?.pageId === page.id ? activeFrame.index : null}
+                      {...(!previewing && (demo || canEditLayout) ? {
+                        onSlotSelect: (index: number) => setActiveFrame({ pageId: page.id, index }),
+                      } : {})}
+                      {...(!previewing && demo ? {
+                        onPhotoChange: (index: number, value: { frame: PhotoFrame }) => commitFrame(page, index, value.frame, true),
+                      } : {})}
+                      onEmptyClick={() => setActiveFrame(undefined)} />
+                    {demo && guides && !previewing && <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+                      <div className="absolute inset-[5%] border border-dashed border-teal-700/80" />
+                      <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-teal-700/60" />
+                      <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-teal-700/60" />
+                    </div>}
                   </div>)}
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="outline" disabled={!spread} onClick={() => setSpread(spread - 2)}>Previous</Button>
+                  <Button type="button" variant="outline" disabled={!spread} onClick={() => changeSpread(spread - 2)}>Previous</Button>
                   <span className="text-sm" aria-live="polite">Pages {spread + 1}–{Math.min(spread + 2, pages.length)} of {pages.length}</span>
-                  <Button type="button" variant="outline" disabled={spread + 2 >= pages.length} onClick={() => setSpread(spread + 2)}>Next</Button>
+                  <Button type="button" variant="outline" disabled={spread + 2 >= pages.length} onClick={() => changeSpread(spread + 2)}>Next</Button>
                 </div>
               </>}
             </div>
@@ -198,13 +237,38 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
                 <Label className="space-y-2">Cover title<Input required maxLength={100} value={form.coverTitle} onChange={(e) => setForm({ ...form, coverTitle: e.target.value })} /></Label>
                 <Label className="space-y-2">Cover subtitle<Input maxLength={120} value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} /></Label>
               </> : <>
-                <h4 className="font-display text-xl">{layoutSelected ? "Photo layout" : "Inside layout"}</h4>
+                <h4 className="font-display text-xl">{currentFrame ? (demo ? "Photo frame" : "Photo layout") : "Inside layout"}</h4>
+                {demo && <>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" onClick={undoFrame} disabled={!history.length}>Undo frame edit</Button>
+                    <Button type="button" variant="outline" aria-pressed={guides} onClick={() => setGuides(!guides)}>Layout guides</Button>
+                  </div>
+                  {!currentFrame && <p className="text-sm text-muted-foreground">Select a frame on either page to move or resize it. These edits stay in this demo draft.</p>}
+                  {currentFrame && currentPage && activeFrame && <>
+                    <p className="text-sm text-muted-foreground">Drag the photo frame to move it, or use its resize handle. You can also enter an exact percentage below.</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {([["x", "Left"], ["y", "Top"], ["w", "Width"], ["h", "Height"]] as const).map(([key, label]) =>
+                        <Label key={key} className="space-y-1">{label} (%)
+                          <Input key={`${templateFrameId(currentPage, activeFrame.index)}:${currentFrame[key]}`}
+                            type="number" min={key === "w" || key === "h" ? 6 : 0} max={100} step="any" defaultValue={Number(currentFrame[key].toFixed(3))}
+                            onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }}
+                            onBlur={(event) => {
+                              const value = event.currentTarget.valueAsNumber;
+                              if (Number.isFinite(value)) commitFrame(currentPage, activeFrame.index, { ...currentFrame, [key]: value });
+                              event.currentTarget.value = String(Number((Number.isFinite(value) ? constrainTemplateFrame({ ...currentFrame, [key]: value })[key] : currentFrame[key]).toFixed(3)));
+                            }} />
+                        </Label>)}
+                    </div>
+                    {(currentFrame.x < 5 || currentFrame.y < 5 || currentFrame.x + currentFrame.w > 95 || currentFrame.y + currentFrame.h > 95) &&
+                      <p className="text-sm text-muted-foreground">This frame reaches beyond the 5% guide. Full-bleed photos may intentionally do that.</p>}
+                  </>}
+                </>}
                 {canEditLayout ? <Label className="block space-y-2">Default layout for this template
-                  <select className={control} value={form.layout} onChange={(e) => setForm({ ...form, layout: e.target.value })}>
+                  <select className={control} value={form.layout} onChange={(e) => { setActiveFrame(undefined); setForm({ ...form, layout: e.target.value }); }}>
                     <option value="">Original page layouts</option>
                     {LAYOUTS.map((layout) => <option key={layout.id} value={layout.id}>{layout.name}</option>)}
                   </select>
-                </Label> : <p className="text-sm text-muted-foreground">This template has built-in pages. Individual frame changes are not available here.</p>}
+                </Label> : <p className="text-sm text-muted-foreground">This template has built-in layouts.</p>}
               </>}
             </aside>}
           </div>}
@@ -212,7 +276,10 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
             {!selected && <Label className="block space-y-2">Starting design
               <select className={control} value={form.baseId} onChange={(e) => {
                 const base = DESIGN_TEMPLATES.find((t) => t.id === e.target.value);
-                if (base) setForm({ ...defaultsFor(base), name: form.name, coverTitle: form.coverTitle });
+                if (base) {
+                  setActiveFrame(undefined); setFrames({}); setHistory([]); setSpread(0);
+                  setForm({ ...defaultsFor(base), name: form.name, coverTitle: form.coverTitle });
+                }
               }}>{DESIGN_TEMPLATES.filter((t) => !t.interior).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
             </Label>}
             <div className="grid gap-4 sm:grid-cols-2">
@@ -230,14 +297,14 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
             </fieldset>
           </fieldset>
           <div hidden={previewing} className="flex flex-wrap gap-3">
-            <Button type="submit" variant="outline" disabled={previewing || busy || !form.themeIds.length || !form.coverTitle.trim()}>{busy ? "Publishing." : "Review publish"}</Button>
+            <Button type="submit" data-template-publish-review variant="outline" disabled={previewing || busy || !form.themeIds.length || !form.coverTitle.trim()}>{busy ? "Publishing." : "Review publish"}</Button>
             {!demo && selected && catalog?.[selected] !== null && <Button type="button" variant="outline" disabled={busy} onClick={() => {
               if (window.confirm(`Remove “${form.name}” from the theme gallery? Existing books will be kept.`)) void submit({ action: "remove", id: selected });
             }}>Remove template</Button>}
           </div>
           {review && !previewing && <section className="space-y-3 rounded-md border bg-muted p-4" aria-label="Publish review">
             <h4 className="font-display text-xl">Review publish</h4>
-            <p className="text-sm">{demo ? "Publishing is disabled in this local demo." : "Publishing makes this version available to new books. Existing saved books are not rewritten."}</p>
+            <p className="text-sm">{demo ? "Publishing is disabled in this local demo. Frame changes only affect this browser draft and its preview." : "Publishing makes this version available to new books. Existing saved books are not rewritten."}</p>
             <dl className="grid gap-1 text-sm">
               <div><dt className="inline font-medium">Name: </dt><dd className="inline">{form.name}</dd></div>
               <div><dt className="inline font-medium">Cover: </dt><dd className="inline">{form.coverTitle}</dd></div>

@@ -321,3 +321,34 @@
 @media (width < 80rem) {
   #sample-book { overflow-x: clip; }
 }
+
+
+/* Landing layout only; existing sample and product anchors are unchanged. */
+.home-landing-hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  padding-block: clamp(1.5rem, 4vw, 3.75rem);
+}
+.home-landing-hero .home-editorial-title { font-size: clamp(2.5rem, 5.7vw, 5.75rem); text-wrap: balance; }
+.home-format-shelf {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 70%);
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.3rem 0.3rem 0.65rem;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 0.3rem;
+}
+.home-format-shelf > li { scroll-snap-align: start; }
+@media (min-width: 48rem) {
+  .home-landing-hero { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .home-format-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    overflow: visible;
+  }
+}

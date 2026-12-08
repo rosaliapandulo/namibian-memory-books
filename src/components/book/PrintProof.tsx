@@ -5,26 +5,15 @@ import { spreadHalf } from "@/lib/book/spread";
 import type { StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { PRINT_CONTRACT } from "@/lib/print/contract";
-import { listPhotoPlacements, pageMm } from "@/lib/print/geometry";
-import { checkPrintContract, type ImageSizes, type PrintRule } from "@/lib/print/issues";
+import { pageMm } from "@/lib/print/geometry";
+import type { ImageSizes } from "@/lib/print/issues";
+import { collectProofFindings, proofFindingLocation, PROOF_RISK_LABEL } from "@/lib/print/proof-findings";
 import { PageShape } from "./page-shape";
 import { StudioCoverView, StudioPageView } from "./StudioBook";
 import { useBookFlow } from "./useBookFlow";
 import "./print-proof.css";
 
 export type PrintProofTarget = { kind: "front" | "back" } | { kind: "spread"; start: number };
-
-const RISK_LABEL: Partial<Record<PrintRule, string>> = {
-  "photo-low-resolution": "Low-resolution photo",
-  "sample-picture": "Sample photo will not print",
-  "text-outside-trim": "Text crosses the trim",
-  "text-outside-safe": "Text is near the trim",
-  "text-too-small": "Small text",
-  "kids-text-too-small": "Small text",
-  "caption-clipped": "Text may be clipped",
-  "border-near-edge": "Border near the trim",
-  "page-number-near-edge": "Page number near the trim",
-};
 
 function locationIndex(target: PrintProofTarget, count: number) {
   if (target.kind === "spread") return Number.isFinite(target.start) ? Math.min(count, Math.max(1, Math.floor(target.start / 2) + 1)) : 0;
@@ -45,7 +34,7 @@ export function PrintProof({ design, images, photoSizes, initialTarget = { kind:
   const cover = active === 0 ? "front" : active === spreadCount + 1 ? "back" : null;
   const start = Math.max(0, (active - 1) * 2);
   const visiblePages = cover ? [] : design.pages.slice(start, start + 2);
-  const visibleIds = new Set(cover ? [cover] : visiblePages.map((page) => page.id));
+
   const flow = useBookFlow(design);
   const { widthMm, heightMm } = pageMm(design);
   const guideStyle = {
@@ -53,28 +42,11 @@ export function PrintProof({ design, images, photoSizes, initialTarget = { kind:
     "--proof-inset-y": (100 * PRINT_CONTRACT.safeMarginMm / heightMm) + "%",
   } as CSSProperties;
 
-  const risks = useMemo(() => checkPrintContract(design, photoSizes)
-    .filter((issue) => issue.severity !== "info" && RISK_LABEL[issue.rule])
-    .sort((a, b) => Number(b.severity === "block") - Number(a.severity === "block")), [design, photoSizes]);
-  const placements = useMemo(() => listPhotoPlacements(design), [design]);
-  const here = risks.filter((issue) => issue.pageId && visibleIds.has(issue.pageId));
-  const unknownIds = new Set(placements
-    .filter((photo) => visibleIds.has(photo.pageId) && !here.some((issue) => issue.rule === "sample-picture" && issue.imageId === photo.imageId))
-    .filter(({ imageId }) => !(photoSizes?.[imageId]?.width && photoSizes?.[imageId]?.height))
-    .map(({ imageId }) => imageId));
-  const flaggedIds = new Set(risks.map((issue) => issue.pageId));
-  const options = [
-    { label: "Front cover", flagged: flaggedIds.has("front") },
-    ...Array.from({ length: spreadCount }, (_, i) => {
-      const n = i * 2 + 1;
-      return {
-        label: n < design.pages.length ? "Pages " + n + "–" + (n + 1) : "Page " + n,
-        flagged: design.pages.slice(n - 1, n + 1).some((page) => flaggedIds.has(page.id)),
-      };
-    }),
-    { label: "Back cover", flagged: flaggedIds.has("back") },
-  ];
-
+  const options = useMemo(() => collectProofFindings(design, photoSizes), [design, photoSizes]);
+  const reviewLocations = useMemo(() => options.filter((item) => item.issues.length || item.unmeasured.size), [options]);
+  const current = options[active];
+  const here = current?.issues ?? [];
+  const unknownCount = current?.unmeasured.size ?? 0;
   return (
     <section className="print-proof" aria-label="Print proof" style={guideStyle}>
       <header className="print-proof-intro">
@@ -89,7 +61,7 @@ export function PrintProof({ design, images, photoSizes, initialTarget = { kind:
         <label className="print-proof-location">
           <span>Proof location</span>
           <select value={active} onChange={(event) => setLocation(Number(event.currentTarget.value))}>
-            {options.map(({ label, flagged }, i) => <option key={label} value={i}>{label}{flagged ? " (review)" : ""}</option>)}
+            {options.map(({ label, index, issues, unmeasured }) => <option key={label} value={index}>{label}{issues.length || unmeasured.size ? " (review)" : ""}</option>)}
           </select>
         </label>
         <label className="print-proof-guide-toggle"><input type="checkbox" checked={showGuides} onChange={(event) => setShowGuides(event.currentTarget.checked)} /> Show trim and safe area</label>
@@ -98,6 +70,16 @@ export function PrintProof({ design, images, photoSizes, initialTarget = { kind:
         <span><i aria-hidden="true" /> Trim: intended finished edge</span>
         <span><i data-safe="" aria-hidden="true" /> Safe area: keep important text inside ({PRINT_CONTRACT.safeMarginMm} mm design guide)</span>
       </div>}
+      {reviewLocations.length > 0 && <details className="print-proof-review-list">
+        <summary>Review locations ({reviewLocations.length})</summary>
+        <ul>
+          {reviewLocations.map(({ index, label, issues, unmeasured }) => <li key={index}>
+            <button type="button" className="print-proof-button" aria-current={active === index ? "location" : undefined} onClick={() => setLocation(index)}>
+              {label} <span>{[issues.length ? issues.length + (issues.length === 1 ? " warning" : " warnings") : "", unmeasured.size ? unmeasured.size + " resolution unknown" : ""].filter(Boolean).join(", ")}</span>
+            </button>
+          </li>)}
+        </ul>
+      </details>}
       <div className="print-proof-sheets" data-pair={visiblePages.length === 2}>
         <PageShape sizeId={design.sizeId}>
           {cover ? (
@@ -121,11 +103,18 @@ export function PrintProof({ design, images, photoSizes, initialTarget = { kind:
       </div>
       <section className="print-proof-checks" aria-label="Print checks at this location">
         <h4>Checks · {options[active]?.label}</h4>
-        <p className="print-proof-copy" role="status">{here.length ? (here.length === 1 ? "1 issue to review." : here.length + " issues to review.") : "No issues found in the available checks."}{unknownIds.size > 0 && (unknownIds.size === 1 ? " Original resolution is not available for 1 photo here." : " Original resolution is not available for " + unknownIds.size + " photos here.")}</p>
+        <p className="print-proof-copy" role="status">{here.length
+          ? here.length === 1 ? "1 issue to review." : here.length + " issues to review."
+          : unknownCount ? "Review incomplete." : "No issues found in the available checks."}
+          {unknownCount > 0 && (unknownCount === 1 ? " Original resolution is not available for 1 photo here." : " Original resolution is not available for " + unknownCount + " photos here.")}
+        </p>
         {here.length > 0 && <ul>
-          {here.map((issue) => <li key={issue.id} data-severity={issue.severity}><strong>{RISK_LABEL[issue.rule]}</strong><p>{issue.message} {issue.fix}</p></li>)}
+          {here.map((issue) => <li key={issue.id} data-severity={issue.severity}>
+            <strong>{PROOF_RISK_LABEL[issue.rule]}</strong>
+            <span className="print-proof-finding-place">{proofFindingLocation(issue)}</span>
+            <p>{issue.rule === "photo-low-resolution" ? "At this size and crop, the photo falls below the on-screen target of " + PRINT_CONTRACT.dpi.warnBelow + " pixels per inch." : issue.message} {issue.fix}</p>
+          </li>)}
         </ul>}
-        {risks.length > here.length && <p className="print-proof-copy">Other locations with warnings are marked “review” in the location list.</p>}
       </section>
     </section>
   );

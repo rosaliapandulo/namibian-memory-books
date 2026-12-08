@@ -35,4 +35,17 @@ describe("PrintProof", () => {
     expect(screen.getByRole("button", { name: "Next proof location" }).getAttribute("aria-disabled")).toBe("true");
     expect(JSON.stringify(design)).toBe(before);
   });
+
+  it("jumps from the review list to an unchecked spread without claiming all clear", () => {
+    const design = {
+      ...migrateStudio({ title: "Etosha", order: [], layouts: [] }),
+      pages: [newStudioPage("full", ["unknown"])],
+    };
+    render(<PrintProof design={design} images={{}} />);
+    fireEvent.click(screen.getByText("Review locations (1)"));
+    fireEvent.click(screen.getByRole("button", { name: "Page 1 1 resolution unknown" }));
+    expect(screen.getByRole("status").textContent).toContain("Review incomplete.");
+    expect(screen.queryByText("No issues found in the available checks.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Page 1 1 resolution unknown" }).getAttribute("aria-current")).toBe("location");
+  });
 });

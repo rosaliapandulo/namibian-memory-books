@@ -748,7 +748,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     },
   });
 
-  const thumbnail = (kind: "front" | "pages" | "back", index = 0, compact = false) => {
+  const activeThumbnail = section === "front" ? 0 : section === "back" ? design.pages.length + 1 : currentIndex + 1;
+  // Keep each selectable snap in the tray. Only nearby snaps need to paint artwork and decode images.
+  const thumbnailArtwork = (i: number) => Math.abs(activeThumbnail - i) <= 6;
+  const thumbnail = (kind: "front" | "pages" | "back", index = 0, compact = false, showArtwork = true) => {
     const active = section === kind && (kind !== "pages" || currentIndex === index);
     const thumbPage = design.pages[index];
     const label = kind === "front" ? "Front cover" : kind === "back" ? "Back cover" : `Page ${index + 1}`;
@@ -763,7 +766,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     }}
       className={cn("studio-thumbnail h-auto shrink-0 flex-col gap-2 rounded-md p-2", compact ? "w-[80px]" : "w-full", active && "bg-secondary shadow-soft ring-2 ring-primary")}>
       <div className={cn("pointer-events-none w-full", !compact && "max-w-[100px]")}>
-        {kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={thumbPage} images={images} spreadHalf={spreadHalf(design, index)} /> : <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
+        {!showArtwork ? <div aria-hidden="true" className="rounded-sm border border-border bg-muted" style={{ aspectRatio: String(aspect) }} /> : kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={thumbPage} images={images} spreadHalf={spreadHalf(design, index)} /> : <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
       </div>
       <span className="text-xs font-normal">{label}</span>
       {reorder && <RailGrip />}
@@ -1308,7 +1311,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
               activeIndex={section === "front" ? 0 : section === "back" ? design.pages.length + 1 : currentIndex + 1}
               onSelect={(i) => i === 0 ? selectSection("front") : i > design.pages.length ? selectSection("back") : selectSection("pages", i - 1)}
               addPage={<Button variant="ghost" size="icon" aria-label="Add interior page" title="Add a spread (2 pages)" disabled={design.pages.length + 2 > MAX_PAGES} onClick={addSpread}><Plus /></Button>}
-            >{[thumbnail("front", 0, true), ...design.pages.map((_, i) => thumbnail("pages", i, true)), thumbnail("back", 0, true)]}</StudioPageCarousel>}
+            >{[thumbnail("front", 0, true, thumbnailArtwork(0)),
+                ...design.pages.map((_, i) => thumbnail("pages", i, true, thumbnailArtwork(i + 1))),
+                thumbnail("back", 0, true, thumbnailArtwork(design.pages.length + 1))]}</StudioPageCarousel>}
           </nav>
         </StudioRetractableDock> : (() => { const thumbnails = <nav id="studio-thumbnail-strip" hidden={!pageStripOpen} ref={(element) => { thumbnailStrip.current = element; pageReorder.navRef.current = element; }} aria-label="Book page thumbnails" className={cn("touch-pan-x gap-2 overflow-x-auto border-t border-border bg-background/60 p-3", pageStripOpen ? "flex" : "hidden", studioShell && "studio-page-strip shrink-0")}
           onPointerDown={e => { thumbnailGesture.current = { x: e.clientX, y: e.clientY, scroll: e.currentTarget.scrollLeft, moved: false }; }}

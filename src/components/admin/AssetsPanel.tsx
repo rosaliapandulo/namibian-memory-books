@@ -52,6 +52,35 @@ const demoSeed: DemoAsset[] = [
   { id: "demo-family", title: "Family sample", kind: "image", mime: "image/webp", source: "/samples/themes/family.webp" },
   { id: "demo-keepsakes", title: "Keepsakes artwork", kind: "image", mime: "image/webp", source: "/samples/themes/keepsakes.webp", archived: true },
 ];
+// A deliberately limited set of fictional placements, identified by asset ID rather than title.
+const demoPlacements = [
+  { assetId: "demo-anniversary", book: "Sample: Our Year Together", placement: "Front cover" },
+  { assetId: "demo-anniversary", book: "Sample: Our Year Together", placement: "Page 4" },
+  { assetId: "demo-keepsakes", book: "Sample: Family Keepsakes", placement: "Page 2" },
+] as const;
+
+function AssetUsage({ assetId, demo }: { assetId: string; demo: boolean }) {
+  const placements = demo ? demoPlacements.filter((item) => item.assetId === assetId) : null;
+  return <section aria-labelledby="asset-usage-title" className="space-y-3 rounded-md border border-border bg-muted/40 p-4 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 id="asset-usage-title" className="font-semibold">Book usage</h3>
+      <span className="rounded-full border border-border bg-background px-2 py-0.5 text-xs font-medium">
+        {placements === null ? "Usage incomplete" : placements.length ? "Confirmed in sample" : "None found in sample"}
+      </span>
+    </div>
+    {placements === null ? <p className="text-muted-foreground">
+      No book references were checked. Some books are stored on individual devices, so usage across all books cannot be verified here.
+    </p> : <>
+      {placements.length ? <ul aria-label="Confirmed sample placements" className="divide-y divide-border rounded-sm border border-border bg-background px-3">
+        {placements.map((item) => <li key={item.book + item.placement} className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-2">
+          <span className="font-medium">{item.book}</span><span className="text-muted-foreground">{item.placement}</span>
+        </li>)}
+      </ul> : <p>No references to this asset were found in the checked sample books.</p>}
+      <p className="text-xs text-muted-foreground">Coverage: fictional sample placements only. No customer books were checked.</p>
+    </>}
+  </section>;
+}
+
 function demoFileSource(file: File) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -224,10 +253,7 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
         <DialogHeader><DialogTitle className="capitalize">{selection.title}</DialogTitle><DialogDescription>{selection.detail}{selection.upload ? " · Uploaded" : " · Built in"}</DialogDescription></DialogHeader>
         <Artwork item={selection} large />
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
-          <p className="font-medium">Book usage: unknown</p>
-          <p className="text-muted-foreground">Some books are stored on individual devices, so use across all books cannot be verified.</p>
-        </div>
+        <AssetUsage assetId={selection.id} demo={demo} />
         {selection.upload && <form className="space-y-2" onSubmit={async (event) => {
           event.preventDefault();
           if (selection.upload && await save({ id: selection.upload.id, title: name.trim() })) setMessage("Asset renamed.");
@@ -247,7 +273,10 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
             if (await save({ id: selection.upload.id, archived })) setMessage(archived ? "Asset archived." : "Asset restored.");
           }}>{selection.upload.archived ? <><Undo2 />Restore</> : <><Archive />Archive</>}</Button>}
         </div>
-        {selection.upload && <p id="asset-archive-help" className="text-xs text-muted-foreground">Archiving hides the asset from new selections. Existing books and the original file are kept. Permanent deletion is disabled.</p>}
+        {selection.upload && <div id="asset-archive-help" className="space-y-1 text-xs text-muted-foreground">
+          <p>{selection.upload.archived ? "Restore makes this asset available for new selections again." : "Archive hides this asset from new selections."} Existing book placements, the original file, and the asset ID stay unchanged.</p>
+          <p>Permanent deletion is disabled because usage across all books is not known.</p>
+        </div>}
       </DialogContent>}
     </Dialog>
   </section>;

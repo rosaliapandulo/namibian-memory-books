@@ -11,6 +11,7 @@ export function StudioPageCarousel({ labels, activeIndex, onSelect, children, ad
   addPage?: ReactNode;
 }) {
   const id = useId();
+  const trayRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const selection = useRef({ activeIndex, onSelect });
   const currentIndex = Math.max(0, Math.min(activeIndex, labels.length - 1));
@@ -55,7 +56,21 @@ export function StudioPageCarousel({ labels, activeIndex, onSelect, children, ad
         <ChevronLeft size={18} aria-hidden="true" />
       </button>
       <div className="studio-page-carousel-window" ref={viewportRef} id={id}>
-        <div className="studio-page-carousel-track">
+        <div className="studio-page-carousel-track" ref={trayRef} onKeyDown={(event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          const slides = [...(trayRef.current?.children ?? [])];
+          const source = slides.findIndex((slide) => slide.contains(event.target as Node));
+          if (source < 0) return;
+          const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+          const destination = event.key === "Home" ? 0 : event.key === "End" ? labels.length - 1
+            : event.key === "ArrowLeft" ? source + (rtl ? 1 : -1)
+            : event.key === "ArrowRight" ? source + (rtl ? -1 : 1) : -1;
+          if (!["Home", "End", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
+          event.preventDefault();
+          const index = Math.max(0, Math.min(labels.length - 1, destination));
+          onSelect(index);
+          slides[index]?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+        }}>
           {children.map((child, index) => (
             <div className="studio-page-carousel-slide" key={index} role="group" aria-roledescription="slide"
               aria-label={labels[index] ?? String(index + 1)}
