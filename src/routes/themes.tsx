@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Menu, Plus } from "lucide-react";
+import { ArrowLeft, BookOpen, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { loadLocalDraft, startNewDraft } from "@/lib/book/local-draft";
@@ -54,8 +54,10 @@ function ThemePicker() {
   const search = Route.useSearch();
   const { catalog, ready: templatesReady } = useTemplateCatalog();
   const navigate = useNavigate();
-  const [themeId, setThemeId] = useState<string>(getBookTheme(search.occasion)?.id ?? "all");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const themeId = getBookTheme(search.occasion)?.id ?? "all";
+  const selectOccasion = (id: string) => {
+    void navigate({ to: "/themes", replace: true, search: { ...search, occasion: id === "all" ? undefined : id } });
+  };
   const [draft, setDraft] = useState<{ title: string } | null>(null);
   const [pending, setPending] = useState<{ label: string; go: () => void } | null>(null);
   const [flipTemplate, setFlipTemplate] = useState<DesignTemplate | null>(null);
@@ -91,7 +93,6 @@ function ThemePicker() {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
-        <Button variant="ghost" size="icon" className={cn("md:hidden", BTN_FLAT)} aria-label="Theme categories" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu /></Button>
         <Logo />
         <h1 className="sr-only font-display text-2xl sm:not-sr-only sm:border-l sm:border-border sm:pl-3">Select a theme</h1>
         <Button asChild variant="ghost" size="sm" className={cn("ml-auto", BTN_FLAT)}>
@@ -99,21 +100,26 @@ function ThemePicker() {
         </Button>
       </header>
       <div className="flex min-h-0 flex-1">
-        <aside className={cn("w-60 shrink-0 overflow-y-auto border-r border-border bg-card p-3", menuOpen ? "absolute inset-y-16 left-0 z-10 shadow-lift" : "hidden md:block")}>
-          <nav aria-label="Theme categories" className="space-y-1">
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => { setThemeId(c.id); setMenuOpen(false); }}
-                aria-current={themeId === c.id}
-                className={cn("min-h-11 w-full rounded-[4px] px-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", themeId === c.id ? "bg-foreground text-background" : "hover:bg-secondary")}
-              >
-                {c.name}
-              </button>
-            ))}
-          </nav>
-        </aside>
         <main className="min-w-0 flex-1 overflow-y-auto bg-background p-4 md:p-8">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-xl border border-border bg-card px-4 py-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">Browse book designs</p>
+              <p aria-live="polite" className="mt-0.5 text-sm text-muted-foreground">
+                {templatesReady ? `${templates.length} ${templates.length === 1 ? "design" : "designs"}` : "Loading designs"}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <label htmlFor="theme-occasion" className="text-sm font-medium">Occasion</label>
+              <select
+                id="theme-occasion"
+                value={themeId}
+                onChange={(event) => selectOccasion(event.currentTarget.value)}
+                className="min-h-11 max-w-[55vw] rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+          </div>
           {draft && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-card px-4 py-3">
               <p className="text-sm">You have a book in progress: <strong>{draft.title}</strong></p>

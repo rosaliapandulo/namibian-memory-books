@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BookCoverArtwork } from "@/components/site/BookCoverArtwork";
 import { Link } from "@tanstack/react-router";
 import { SIZES, getCover } from "@/lib/catalog";
 import { PAGE_COUNTS } from "@/lib/book/trims";
@@ -22,7 +23,16 @@ export function ProductCard({ product, showImage = true, artwork }: { product: S
   const fromPrice = pricesShown ? fromPriceLabel(product, settings) : null;
   return (
     <Link to="/product/$slug" params={{ slug: product.slug }} className="group block rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
-      {artwork ?? (showImage && <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-paper">
+      {artwork ?? (showImage && (product.cover === "linen" ? (
+        <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-xl bg-paper px-6">
+          <div className="relative w-[82%] max-w-60 rotate-[-5deg]" aria-hidden="true">
+            <div className="absolute -bottom-[4%] inset-x-[2%] h-[12%] rounded-b-sm bg-[#e2d7bf] shadow-[0_10px_15px_-4px_#2e1d1060]" />
+            <div className="absolute inset-y-0 -left-[4%] w-[8%] rounded-l-sm bg-gradient-to-r from-[#9f8e70] to-[#c6b28c]" />
+            <BookCoverArtwork title="Our wedding" photo="/samples/thumb/wedding-field.webp" tone="linen" />
+          </div>
+          <span className="absolute bottom-2 right-2 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground">Cover illustration</span>
+        </div>
+      ) : <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-paper">
         <img
           src={cardImage.src}
           srcSet={cardImage.srcSet}
@@ -40,7 +50,7 @@ export function ProductCard({ product, showImage = true, artwork }: { product: S
             {product.badge}
           </span>
         )}
-      </div>)}
+      </div>))}
       {!showImage && product.badge && <p className="text-xs text-muted-foreground">{product.badge}</p>}
       <p className="mt-4 text-xs font-medium uppercase leading-[1.4] tracking-[0.14em] text-muted-foreground">
         {getCover(product.cover)?.name}

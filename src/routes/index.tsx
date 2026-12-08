@@ -177,8 +177,8 @@ function Home() {
               Shop all books <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <ul aria-labelledby="home-popular-title" role="list" className="home-popular-grid mt-6 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4 md:gap-x-6">
-            {POPULAR_BOOKS.map((p) => <li key={p.slug}><ProductCard product={p} /></li>)}
+          <ul aria-labelledby="home-popular-title" role="list" className="home-popular-grid mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-4 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible">
+            {POPULAR_BOOKS.map((p) => <li key={p.slug} className="w-[72%] max-w-72 shrink-0 snap-start md:w-auto md:max-w-none"><ProductCard product={p} /></li>)}
           </ul>
         </div>
       </section>
