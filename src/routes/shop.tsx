@@ -83,8 +83,8 @@ function Shop() {
             <ProductCard
               key={p.slug}
               product={p}
-              showImage={false}
-              artwork={
+              showImage={p.cover === "linen"}
+              artwork={p.cover === "linen" ? undefined :
                 <div className="grid aspect-[4/5] place-items-center rounded-[4px] bg-muted">
                   <BookCoverArtwork
                     title={p.name}
