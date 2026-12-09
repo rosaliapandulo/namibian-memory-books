@@ -9,7 +9,7 @@ import "./editor-ribbon.css";
 import "./book-preview-scenes.css";
 import { ROOMS, RoomPicker, useStudioRoom } from "./RoomPicker";
 import "./editor-tab-palettes.css";
-import { TabPalettePicker } from "./TabPalettePicker";
+import { StudioAppearance } from "./StudioAppearance";
 import { TAB_PALETTES, TAB_PALETTE_ON_ACCENT, readTabPalette, writeTabPalette } from "./editor-tab-palettes";
 import { DisplayMenu } from "@/components/site/DisplayMenu";
 import { Hint } from "./Hint";
@@ -156,6 +156,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [tabPalette, setTabPalette] = useState<(typeof TAB_PALETTES)[number]>(TAB_PALETTES[0]);
   useEffect(() => { if (studioShell) setTabPalette(readTabPalette()); }, [studioShell]);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [toolLabelsCompact, setToolLabelsCompact] = useState(false);
   const [sampling, setSampling] = useState(false);
   const [firstSpreadBatch, setFirstSpreadBatch] = useState<{ source: BookPageData[]; ids: string[] } | null>(null);
   const [firstSpreadDragging, setFirstSpreadDragging] = useState(false);
@@ -683,7 +684,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const toggleSimple = () => { const next = !simple; setSimple(next); writeSimpleMode(next); };
   const railIcons: Record<RailTool, React.ReactNode> = { photos: <Image />, text: <Type />, layouts: <LayoutGrid />, cover: <BookOpen />, clipart: <Smile />, border: <Square />, background: <Palette />, themes: <Shapes />, product: <Package /> };
   const railBtn = "studio-rail-btn min-h-12 py-1.5! text-xs! normal-case! tracking-normal!";
-  const railButton = (id: RailTool) => <button key={id} type="button" className={railBtn} {...rail.bind(id)} aria-pressed={id === "themes" ? undefined : litTool === id} onClick={(e) => { if (phone && id !== "themes") { sheetOpener.current = e.currentTarget; setSheet((s) => sheetAfterToolTap(s, litTool === id)); } chooseRailTool(id); }}>{railIcons[id]}<span>{TOOL_LABELS[id]}</span><RailGrip /></button>;
+  const railButton = (id: RailTool) => <button key={id} type="button" className={railBtn} title={TOOL_LABELS[id]} {...rail.bind(id)} aria-pressed={id === "themes" ? undefined : litTool === id} onClick={(e) => { if (phone && id !== "themes") { sheetOpener.current = e.currentTarget; setSheet((s) => sheetAfterToolTap(s, litTool === id)); } chooseRailTool(id); }}>{railIcons[id]}<span>{TOOL_LABELS[id]}</span><RailGrip /></button>;
   const addSharedClipart = (file: File) => {
     const [imageId] = onAddPhotos?.([file]) ?? [];
     if (!imageId) { setNotice("Could not add this artwork."); return; }
@@ -777,6 +778,37 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     </Button>;
   };
 
+  const readingStatus = (
+    <div id="studio-reading-status" className={cn("studio-reading-status", studioShell && "studio-reading-footer shrink-0")}>
+    <div className="studio-progress" data-testid="editor-progress">
+      <div role="progressbar" aria-label="Book progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} aria-valuetext={progress.label} className="studio-progress-track"><div className="studio-progress-fill" style={{ width: `${progress.percent}%` }} /></div>
+      <p className="studio-progress-label">{progress.label}</p>
+    </div>
+    {printCheck && <details className="studio-print-check">
+      <summary className="min-h-9 cursor-pointer py-2 text-sm">
+        Print check · {printCheck.problemCount ? `${printCheck.problemCount} to review` : "No issues found"}
+      </summary>
+      <div className="studio-print-check-menu">
+        {printCheck.items.map((item) => <div key={item.id} className="border-t border-border py-2 text-sm">
+          <p className="font-medium">{item.title}</p>
+          <p className="text-muted-foreground">{item.fix}</p>
+          {item.locations.length > 0 && <div className="mt-1 flex flex-wrap gap-x-3">
+            {item.locations.map((location) => <button key={location.pageId} type="button" className="min-h-9 cursor-pointer underline underline-offset-4" onClick={(event) => {
+              const details = event.currentTarget.closest("details");
+              if (details) details.open = false;
+              if (location.pageId === "front" || location.pageId === "back") selectSection(location.pageId);
+              else if (location.pageNumber !== null) selectSection("pages", location.pageNumber - 1);
+              backToCanvas();
+            }}>{location.label}</button>)}
+          </div>}
+        </div>)}
+        {printCheck.unmeasuredPhotos > 0 && <p className="text-sm text-muted-foreground">Some photos are still waiting for a resolution check.</p>}
+        {!printCheck.problemCount && <p className="text-sm text-muted-foreground">Your book passed the available checks. Review the preview before ordering.</p>}
+      </div>
+    </details>}
+    </div>
+  );
+
   return <PageShape sizeId={design.sizeId}><section className={cn("studio bg-background", studioShell ? "flex min-h-full flex-col lg:h-full" : "border-t border-border")}>
     <p aria-live="polite" aria-atomic="true" className="sr-only">{announce}</p>
     {idle && <Suspense fallback={null}><CoachMarks /></Suspense>}
@@ -799,7 +831,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <Button variant="ghost" size="icon" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
           <Button variant="ghost" size="icon" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button>
           <div className="contents" data-header-secondary>{draftsSlot}<DisplayMenu /></div>
-          <Button variant="ghost" size="sm" hidden={focusCanvas} onClick={() => setCompactHeader((compact) => !compact)} aria-expanded={!compactHeader} aria-controls="studio-reading-status" title={compactHeader ? "Show full header" : "Minimise header"} className="studio-header-toggle">{compactHeader ? <ChevronDown /> : <ChevronUp />}<span>{compactHeader ? "Show header" : "Minimise"}</span></Button>
+          <Button variant="ghost" size="sm" hidden={focusCanvas} onClick={() => setCompactHeader((compact) => !compact)} aria-expanded={!compactHeader} title={compactHeader ? "Show full header" : "Minimise header"} className="studio-header-toggle">{compactHeader ? <ChevronDown /> : <ChevronUp />}<span>{compactHeader ? "Show header" : "Minimise"}</span></Button>
           <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
             <Button variant="outline" className="max-sm:w-11 max-sm:px-0" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span></Button>
             <Button variant="outline" className="max-sm:w-11 max-sm:px-0" onClick={() => { if (needsNetwork("The preview")) return; setPreview(true); }}><Eye /><span className="max-sm:sr-only">Preview</span></Button>
@@ -830,48 +862,22 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <span className="flex items-center gap-2"><BookOpen className="size-3.5" />{trimById(design.sizeId).name} {trimDimensions(trimById(design.sizeId))} · {BOOK_KIND_NAME[bookLimits(design).kind]} · {design.binding === "hardcover" ? "Hardcover" : "Softcover"} · {design.finish === "matte" ? "Matte" : "Gloss"}</span>
       <span role="status">{saveStatus || "Saved on this device"}</span>
     </div></>}
-    <div id="studio-reading-status" className={cn("studio-reading-status", studioShell && headerIsCompact && "hidden!")}>
-    <div className="studio-progress" data-testid="editor-progress">
-      <div role="progressbar" aria-label="Book progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} aria-valuetext={progress.label} className="studio-progress-track"><div className="studio-progress-fill" style={{ width: `${progress.percent}%` }} /></div>
-      <p className="studio-progress-label">{progress.label}</p>
-    </div>
-    {printCheck && <details className="studio-print-check">
-      <summary className="min-h-9 cursor-pointer py-2 text-sm">
-        Print check · {printCheck.problemCount ? `${printCheck.problemCount} to review` : "No issues found"}
-      </summary>
-      <div className="studio-print-check-menu">
-        {printCheck.items.map((item) => <div key={item.id} className="border-t border-border py-2 text-sm">
-          <p className="font-medium">{item.title}</p>
-          <p className="text-muted-foreground">{item.fix}</p>
-          {item.locations.length > 0 && <div className="mt-1 flex flex-wrap gap-x-3">
-            {item.locations.map((location) => <button key={location.pageId} type="button" className="min-h-9 cursor-pointer underline underline-offset-4" onClick={(event) => {
-              const details = event.currentTarget.closest("details");
-              if (details) details.open = false;
-              if (location.pageId === "front" || location.pageId === "back") selectSection(location.pageId);
-              else if (location.pageNumber !== null) selectSection("pages", location.pageNumber - 1);
-              backToCanvas();
-            }}>{location.label}</button>)}
-          </div>}
-        </div>)}
-        {printCheck.unmeasuredPhotos > 0 && <p className="text-sm text-muted-foreground">Some photos are still waiting for a resolution check.</p>}
-        {!printCheck.problemCount && <p className="text-sm text-muted-foreground">Your book passed the available checks. Review the preview before ordering.</p>}
-      </div>
-    </details>}
-    </div>
+    {!studioShell && readingStatus}
     <div data-preview-scene={previewScene} data-tab-palette={studioShell ? tabPalette.id : undefined} style={studioShell ? {
       "--editor-tab-accent": tabPalette.accent,
       "--editor-tab-tint": tabPalette.tint,
       "--editor-tab-ink": tabPalette.ink,
       "--editor-tab-on-accent": TAB_PALETTE_ON_ACCENT,
     } as React.CSSProperties : undefined} className={cn("studio-workspace", studioShell && "studio-ribbon-workspace lg:min-h-0! lg:flex-1")}>
-      {(() => { const toolsNav = studioShell ? <nav ref={rail.navRef} className="studio-rail studio-ribbon" aria-label="Editor tools">
+      {(() => { const toolsNav = studioShell ? <nav ref={rail.navRef} className="studio-rail studio-ribbon" data-compact-tools={!phone && toolLabelsCompact || undefined} aria-label="Editor tools">
         {rail.liveRegion}
         {groups.main.map(railButton)}
         {groups.more.length > 0 && <>
-          <button type="button" className={railBtn} aria-expanded={moreVisible} aria-controls="studio-more-tools" onClick={() => setMoreOpen(!moreVisible)}>{moreVisible ? <ChevronUp /> : <ChevronDown />}<span>More</span></button>
+          <button type="button" className={railBtn} title="More tools" aria-expanded={moreVisible} aria-controls="studio-more-tools" onClick={() => setMoreOpen(!moreVisible)}>{moreVisible ? <ChevronUp /> : <ChevronDown />}<span>More</span></button>
           {moreVisible && <div id="studio-more-tools" role="group" aria-label="More tools" className="contents">{groups.more.map(railButton)}</div>}
         </>}
-        <button type="button" className={cn(railBtn, "studio-ribbon-mode mt-auto rounded-none border-t border-border pt-3 max-lg:mt-0 max-lg:border-l max-lg:border-t-0")} onClick={toggleSimple}><span>{simple ? "Show all tools" : "Show fewer tools"}</span></button>
+        <button type="button" className={cn(railBtn, "studio-ribbon-mode mt-auto rounded-none border-t border-border pt-3 max-lg:mt-0 max-lg:border-l max-lg:border-t-0")} onClick={toggleSimple} title={simple ? "Show all tools" : "Show fewer tools"}>{!phone && toolLabelsCompact && <Shapes aria-hidden="true" />}<span>{simple ? "Show all tools" : "Show fewer tools"}</span></button>
+        {!phone && toolLabelsCompact && <button type="button" className={railBtn} aria-label="Expand tool labels" title="Expand tool labels" onClick={() => setToolLabelsCompact(false)}><ChevronDown aria-hidden="true" /></button>}
       </nav> : <nav className="studio-rail" aria-label="Editor tools">
         {([
           { id: "product", label: "Product", icon: <BookOpen /> },
@@ -884,7 +890,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         ] as const).map((t) => <button key={t.id} type="button" className="studio-rail-btn" aria-pressed={tool === t.id || (t.id === "text" && tool === "design")} onClick={() => chooseTool(t.id)}>{t.icon}<span>{t.label}</span></button>)}
         <button type="button" className="studio-rail-btn" onClick={onDesigns}><Shapes /><span>Themes</span></button>
       </nav>;
-      const properties = <aside ref={panelRef} tabIndex={-1} aria-label="Tool panel" data-panel={tool} data-sheet={phone ? sheet : undefined} inert={phone && sheet === "closed"} className={cn("studio-properties min-w-0 border-r border-border bg-card p-5", studioShell && "lg:max-h-none! lg:min-h-0")}>
+      const properties = <aside ref={panelRef} tabIndex={-1} onScroll={(event) => { if (studioShell && !phone && event.currentTarget.scrollTop > 28) setToolLabelsCompact(true); }} aria-label="Tool panel" data-panel={tool} data-sheet={phone ? sheet : undefined} inert={phone && sheet === "closed"} className={cn("studio-properties min-w-0 border-r border-border bg-card p-5", studioShell && "lg:max-h-none! lg:min-h-0")}>
         {phone && <div className="studio-sheet-bar">
           <button type="button" tabIndex={-1} aria-hidden="true" className="studio-sheet-grip" onClick={() => setSheet(toggleSheetSize)}><span aria-hidden="true" /></button>
           <button type="button" className="studio-sheet-btn" aria-label={sheet === "full" ? "Make the panel shorter" : "Make the panel taller"} onClick={() => setSheet(toggleSheetSize)}>{sheet === "full" ? <ChevronDown /> : <ChevronUp />}</button>
@@ -1225,7 +1231,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <Button type="button" variant="outline" size="sm" aria-haspopup="dialog" onClick={openCrop} className="studio-crop-shortcut min-h-10 gap-2 px-3 [@media(pointer:coarse)]:min-h-11">
               <CropIcon aria-hidden="true" />Crop photo
             </Button>
-          )}{!focusCanvas && <>{studioShell && <TabPalettePicker palette={tabPalette} onChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} />}<RoomPicker room={previewScene} onChange={setPreviewScene} /></>}<Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button>{studioShell ? (
+          )}{studioShell ? <StudioAppearance room={previewScene} onRoomChange={setPreviewScene} palette={tabPalette} onPaletteChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} /> : <RoomPicker room={previewScene} onChange={setPreviewScene} />}<Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button>{studioShell ? (
             <div className="studio-canvas-modes" role="group" aria-label="Canvas view">
               <Button variant="ghost" size="sm" disabled={bookView || !!coverView} aria-pressed={!focusCanvas} aria-controls="studio-canvas" onClick={() => setFocusMode(false)}>Fit spread</Button>
               <Button variant="ghost" size="sm" disabled={bookView || !!coverView} aria-pressed={focusCanvas} aria-controls="studio-canvas" onClick={() => setFocusMode(true)}>Focus mode</Button>
@@ -1283,7 +1289,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             )}
           </div>
         )}
-        <div className={cn("flex items-center justify-center gap-4 pb-5", studioShell && "studio-spread-navigation lg:pb-1", bookView && "hidden")}>
+        <div className={cn("flex items-center justify-center gap-4 pb-5", studioShell && "studio-spread-navigation studio-float-nav", bookView && "hidden")}>
           <Button variant="ghost" size="icon" aria-label="Previous spread" title="Previous spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button>
           {studioShell ? (
             <label className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -1313,6 +1319,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <Button variant="ghost" size="icon" aria-label="Next spread" title="Next spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button>
           <Button variant="outline" size="sm" disabled={!design.pages.length} onClick={() => setReorganize(true)}><LayoutGrid />Reorganize</Button>
         </div>
+        {studioShell && !bookView && readingStatus}
         {studioShell ? <StudioRetractableDock position="bottom" label="Page thumbnails" onOpenChange={setPageStripOpen}>
           <nav aria-label="Book page thumbnails" hidden={!pageStripOpen} className="mx-auto w-full max-w-3xl px-1 pb-2">
             {pageStripOpen && <StudioPageCarousel

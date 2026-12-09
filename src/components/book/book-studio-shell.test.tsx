@@ -358,3 +358,25 @@ it("opens the editing sidebar on demand and collapses it even when pinned", () =
   expect(trigger).toHaveAttribute("aria-expanded", "false");
   expect(trigger).toHaveFocus();
 });
+it("dismisses the thumbnail tray on an outside tap unless it is pinned", () => {
+  mount();
+  const tray = screen.getByRole("button", { name: "Page thumbnails" });
+  fireEvent.click(tray);
+  expect(tray).toHaveAttribute("aria-expanded", "true");
+  fireEvent.pointerDown(document.getElementById("studio-canvas")!);
+  expect(tray).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(tray);
+  fireEvent.click(screen.getByRole("button", { name: "Pin page thumbnails" }));
+  fireEvent.pointerDown(document.getElementById("studio-canvas")!);
+  expect(tray).toHaveAttribute("aria-expanded", "true");
+});
+
+it("shrinks the tool list when scrolling its properties and can show labels again", () => {
+  mount();
+  const tools = rail();
+  fireEvent.scroll(screen.getByRole("complementary", { name: "Tool panel" }), { target: { scrollTop: 40 } });
+  expect(tools).toHaveAttribute("data-compact-tools", "true");
+  expect(within(tools).getByRole("button", { name: "Photos" })).toBeInTheDocument();
+  fireEvent.click(within(tools).getByRole("button", { name: "Expand tool labels" }));
+  expect(tools).not.toHaveAttribute("data-compact-tools");
+});

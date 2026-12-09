@@ -11,6 +11,7 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
 }) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -20,6 +21,17 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
   useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   useEffect(() => { if (openRequest) { setExpanded(true); setDismissed(false); } }, [openRequest]);
   const side = position === "left";
+  useEffect(() => {
+    if (side || pinned || !open) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && dock.current?.contains(event.target)) return;
+      setExpanded(false);
+      setHovered(false);
+      setDismissed(true);
+    };
+    document.addEventListener("pointerdown", dismissOutside, true);
+    return () => document.removeEventListener("pointerdown", dismissOutside, true);
+  }, [open, pinned, side]);
   const Icon = side ? (open ? PanelLeftClose : PanelLeftOpen) : ChevronUp;
   const peek = (event: { pointerType: string }) => {
     if (event.pointerType === "mouse") setHovered(true);
@@ -60,18 +72,24 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
 
   return (
     <div
+      ref={dock}
       className="studio-retractable-dock"
       data-position={position}
       data-pinned={pinned || undefined}
       data-open={open || undefined}
       onPointerEnter={side ? undefined : peek}
-      onPointerLeave={() => { setHovered(false); setDismissed(false); }}
+      onPointerLeave={(event) => {
+        setHovered(false);
+        if (!side && !pinned && event.pointerType === "mouse" && !focused) setExpanded(false);
+        setDismissed(false);
+      }}
       onFocus={(event) => {
         if ((event.target as HTMLElement).matches(":focus-visible")) setFocused(true);
       }}
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
         setFocused(false);
+        if (!side && !pinned && !hovered) setExpanded(false);
         setDismissed(false);
       }}
       onKeyDown={(event) => {
