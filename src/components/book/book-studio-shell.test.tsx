@@ -186,8 +186,9 @@ it("starts thumbnails retracted and lets users show, pin and hide them", () => {
   expect(pin).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(dock);
   expect(dock).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("button", { name: "Pin page thumbnails" })).toBeNull();
   fireEvent.click(dock);
-  expect(pin).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByRole("button", { name: "Pin page thumbnails" })).toHaveAttribute("aria-pressed", "false");
 });
 
 describe("first spread invitation", () => {

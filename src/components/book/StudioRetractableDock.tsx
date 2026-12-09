@@ -30,6 +30,34 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
     setDismissed(true);
   };
 
+  const toggle = (
+      <button
+        type="button"
+        className="studio-dock-trigger"
+        ref={trigger}
+        aria-label={label}
+        title={`${expanded || pinned ? "Collapse" : "Open"} ${label.toLowerCase()}`}
+        onPointerEnter={side ? peek : undefined}
+        aria-controls={id}
+        aria-expanded={open}
+        onClick={() => {
+          if (pinned || expanded) { collapse(); return; }
+          setExpanded(true);
+          setDismissed(false);
+        }}
+      ><Icon size={16} aria-hidden="true" /><span>{label}</span></button>
+  );
+  const pin = (
+          <button
+            type="button"
+            aria-label={`Pin ${label.toLowerCase()}`}
+            aria-pressed={pinned}
+            className={side ? undefined : "studio-dock-pin"}
+            title={!side ? (pinned ? "Unpin thumbnails" : "Pin thumbnails") : undefined}
+            onClick={() => { setPinned(!pinned); setExpanded(!pinned); setDismissed(false); }}
+          >{pinned ? <PinOff size={15} aria-hidden="true" /> : <Pin size={15} aria-hidden="true" />}{side && (pinned ? "Unpin" : "Pin")}</button>
+  );
+
   return (
     <div
       className="studio-retractable-dock"
@@ -55,31 +83,12 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
         trigger.current?.focus();
       }}
     >
-      <button
-        type="button"
-        className="studio-dock-trigger"
-        ref={trigger}
-        aria-label={label}
-        title={`${expanded || pinned ? "Collapse" : "Open"} ${label.toLowerCase()}`}
-        onPointerEnter={side ? peek : undefined}
-        aria-controls={id}
-        aria-expanded={open}
-        onClick={() => {
-          if (pinned || expanded) { collapse(); return; }
-          setExpanded(true);
-          setDismissed(false);
-        }}
-      ><Icon size={16} aria-hidden="true" /><span>{label}</span></button>
+      {side ? toggle : <div className="studio-dock-controls">{toggle}{open && pin}</div>}
       <div className="studio-dock-panel" id={id} hidden={!open}>
-        <div className="studio-dock-panel-heading">
+        {side && <div className="studio-dock-panel-heading">
           <span>{label}</span>
-          <button
-            type="button"
-            aria-label={`Pin ${label.toLowerCase()}`}
-            aria-pressed={pinned}
-            onClick={() => { setPinned(!pinned); setExpanded(!pinned); setDismissed(false); }}
-          >{pinned ? <PinOff size={15} aria-hidden="true" /> : <Pin size={15} aria-hidden="true" />}{pinned ? "Unpin" : "Pin"}</button>
-        </div>
+          {pin}
+        </div>}
         {children}
       </div>
     </div>

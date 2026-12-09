@@ -145,13 +145,13 @@
   background: var(--secondary);
   color: var(--foreground);
 }
-.studio-canvas[data-canvas-mode] > [data-position="bottom"] > .studio-dock-trigger {
+.studio-canvas[data-canvas-mode] > [data-position="bottom"] > .studio-dock-controls > .studio-dock-trigger {
   border-color: transparent;
   border-radius: .45rem;
   color: var(--muted-foreground);
   margin-block-end: .2rem;
 }
-.studio-canvas[data-canvas-mode] > [data-position="bottom"] > .studio-dock-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+.studio-canvas[data-canvas-mode] > [data-position="bottom"] > .studio-dock-controls > .studio-dock-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
   border-color: var(--border);
   color: var(--foreground);
 }
@@ -339,33 +339,24 @@
     border-color: var(--studio-glass-edge);
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
-    :is([data-position="left"], [data-position="bottom"]):not([data-open]) > .studio-dock-trigger {
+    [data-position="left"]:not([data-open]) > .studio-dock-trigger,
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    [data-position="bottom"] .studio-dock-controls > :is(.studio-dock-trigger, .studio-dock-pin) {
     background: var(--studio-quiet-control);
     border-color: var(--studio-glass-edge);
     color: var(--foreground);
     backdrop-filter: blur(6px);
   }
 }
-[data-studio-shell] [data-position="bottom"] > .studio-dock-trigger {
+[data-studio-shell] [data-position="bottom"] .studio-dock-controls > .studio-dock-trigger {
   min-block-size: 2rem;
   gap: .45rem;
   border-radius: .65rem;
   padding-inline: .7rem;
 }
-[data-studio-shell] [data-position="bottom"] > .studio-dock-panel > .studio-dock-panel-heading {
-  min-block-size: 2.5rem;
-  padding-inline: .7rem;
-  border-block-end: 1px solid var(--border);
-  font-size: .8rem;
-  font-weight: 650;
-}
-[data-studio-shell] [data-position="bottom"] .studio-dock-panel-heading button[aria-pressed="true"] {
-  background: var(--secondary);
-  border-color: var(--foreground);
-}
 @media (pointer: coarse) {
-  [data-studio-shell] [data-position="bottom"] > .studio-dock-trigger,
-  [data-studio-shell] [data-position="bottom"] .studio-dock-panel-heading button {
+  [data-studio-shell] [data-position="bottom"] .studio-dock-controls > :is(.studio-dock-trigger, .studio-dock-pin) {
     min-block-size: 44px;
+    min-inline-size: 44px;
   }
 }

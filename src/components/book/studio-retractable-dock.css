@@ -8,6 +8,7 @@
 .studio-retractable-dock[data-position="bottom"] { flex-direction: column-reverse; inline-size: 100%; }
 .studio-retractable-dock[data-position="left"] { align-items: flex-start; }
 .studio-dock-trigger,
+.studio-dock-pin,
 .studio-dock-panel-heading button {
   display: inline-flex;
   flex: none;
@@ -23,10 +24,28 @@
   font-size: .75rem;
 }
 .studio-dock-trigger:focus-visible,
+.studio-dock-pin:focus-visible,
 .studio-dock-panel-heading button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 [data-position="left"] > .studio-dock-trigger { padding: .65rem .15rem; }
 [data-position="left"] > .studio-dock-trigger span { writing-mode: vertical-rl; }
-[data-position="bottom"] > .studio-dock-trigger { align-self: center; }
+.studio-dock-controls {
+  position: relative;
+  display: flex;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+}
+.studio-dock-pin {
+  position: absolute;
+  inset-inline-start: calc(100% + .25rem);
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0;
+}
+.studio-dock-pin[aria-pressed="true"] {
+  background: var(--secondary);
+  border-color: var(--foreground);
+}
 .studio-dock-panel[hidden] { display: none !important; }
 .studio-dock-panel {
   background: var(--card);
@@ -50,7 +69,8 @@
 [data-position="bottom"]:not([data-pinned]) > .studio-dock-panel { inset-inline: 0; inset-block-end: 100%; }
 [data-pinned] > .studio-dock-panel { box-shadow: none; }
 @media (pointer: coarse) {
-  .studio-dock-trigger, .studio-dock-panel-heading button { min-block-size: 44px; min-inline-size: 44px; }
+  .studio-dock-trigger,
+.studio-dock-pin, .studio-dock-panel-heading button { min-block-size: 44px; min-inline-size: 44px; }
 }
 
 @media (max-width: 1023px) {
