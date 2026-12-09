@@ -326,3 +326,22 @@ describe("Keyboard shortcuts", () => {
     expect(latest.front.items.length).toBe(0);
   }, 60000);
 });
+
+it("opens the editing sidebar on demand and collapses it even when pinned", () => {
+  mount();
+  const trigger = screen.getByRole("button", { name: "Editing tools" });
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("navigation", { name: "Editor tools" })).toBeNull();
+  fireEvent.click(trigger);
+  expect(rail()).toBeInTheDocument();
+  const pin = screen.getByRole("button", { name: "Pin editing tools" });
+  fireEvent.click(pin);
+  expect(pin).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(trigger);
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(trigger);
+  expect(pin).toHaveAttribute("aria-pressed", "false");
+  fireEvent.keyDown(rail(), { key: "Escape" });
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(trigger).toHaveFocus();
+});

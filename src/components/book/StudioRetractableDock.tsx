@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, ChevronUp, Pin } from "lucide-react";
+import { ChevronUp, PanelLeftClose, PanelLeftOpen, Pin, PinOff } from "lucide-react";
 import "./studio-retractable-dock.css";
 
 export function StudioRetractableDock({ position, label, children, onOpenChange, openRequest }: {
@@ -19,7 +19,16 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
   const open = pinned || expanded || (!dismissed && (hovered || focused));
   useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
   useEffect(() => { if (openRequest) { setExpanded(true); setDismissed(false); } }, [openRequest]);
-  const Icon = position === "left" ? ChevronRight : ChevronUp;
+  const side = position === "left";
+  const Icon = side ? (open ? PanelLeftClose : PanelLeftOpen) : ChevronUp;
+  const peek = (event: { pointerType: string }) => {
+    if (event.pointerType === "mouse") setHovered(true);
+  };
+  const collapse = () => {
+    setPinned(false);
+    setExpanded(false);
+    setDismissed(true);
+  };
 
   return (
     <div
@@ -27,7 +36,7 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
       data-position={position}
       data-pinned={pinned || undefined}
       data-open={open || undefined}
-      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+      onPointerEnter={side ? undefined : peek}
       onPointerLeave={() => { setHovered(false); setDismissed(false); }}
       onFocus={(event) => {
         if ((event.target as HTMLElement).matches(":focus-visible")) setFocused(true);
@@ -51,12 +60,15 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
         className="studio-dock-trigger"
         ref={trigger}
         aria-label={label}
+        title={side ? (expanded || pinned ? "Collapse editing tools" : "Open editing tools") : undefined}
+        onPointerEnter={side ? peek : undefined}
         aria-controls={id}
         aria-expanded={open}
         onClick={() => {
+          if (side && (pinned || expanded)) { collapse(); return; }
           if (pinned) return;
           setExpanded(!expanded);
-          setDismissed(expanded);
+          setDismissed(!side && expanded);
         }}
       ><Icon size={16} aria-hidden="true" /><span>{label}</span></button>
       <div className="studio-dock-panel" id={id} hidden={!open}>
@@ -67,7 +79,7 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
             aria-label={`Pin ${label.toLowerCase()}`}
             aria-pressed={pinned}
             onClick={() => { setPinned(!pinned); setExpanded(!pinned); setDismissed(false); }}
-          ><Pin size={15} aria-hidden="true" />{pinned ? "Unpin" : "Pin"}</button>
+          >{pinned ? <PinOff size={15} aria-hidden="true" /> : <Pin size={15} aria-hidden="true" />}{pinned ? "Unpin" : "Pin"}</button>
         </div>
         {children}
       </div>

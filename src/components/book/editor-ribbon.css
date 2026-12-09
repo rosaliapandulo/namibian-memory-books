@@ -182,3 +182,147 @@
   white-space: nowrap;
 }
 [data-studio-shell] .studio-crop-shortcut:hover { background: var(--secondary); }
+
+/* The side tools belong to the workspace, not to the book or its room. */
+[data-studio-shell] .studio-retractable-dock[data-position="left"] {
+  --studio-sidebar-width: 19rem;
+  --studio-sidebar-rail: 3.25rem;
+  --studio-sidebar-top: 3.25rem;
+  background: var(--card);
+  color: var(--foreground);
+}
+[data-studio-shell] [data-position="left"] > .studio-dock-trigger {
+  border-color: transparent;
+  padding: .45rem .65rem;
+  min-height: 2.75rem;
+  gap: .55rem;
+  font-weight: 600;
+}
+[data-studio-shell] [data-position="left"] > .studio-dock-trigger:hover {
+  background: var(--secondary);
+}
+[data-studio-shell] [data-position="left"] > .studio-dock-panel > .studio-dock-panel-heading {
+  padding: .45rem .8rem;
+  gap: .65rem;
+  border-bottom: 1px solid var(--border);
+  font-size: .86rem;
+  font-weight: 650;
+}
+[data-studio-shell] [data-position="left"] .studio-dock-panel-heading button[aria-pressed="true"] {
+  background: var(--secondary);
+  border-color: var(--foreground);
+}
+[data-studio-shell] [data-position="left"] > .studio-dock-panel > .studio-ribbon {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .3rem;
+  padding: .65rem;
+  border-bottom: 1px solid var(--border);
+  border-inline-end: 0;
+}
+[data-studio-shell] [data-position="left"] > .studio-dock-panel > .studio-ribbon .studio-rail-btn {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: .4rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: .35rem .5rem;
+  white-space: normal;
+  text-align: start;
+  border-radius: .45rem;
+}
+[data-studio-shell] [data-position="left"] .studio-ribbon .studio-rail-btn > svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+[data-studio-shell] [data-position="left"] .studio-ribbon .studio-rail-btn > span {
+  text-align: start;
+}
+[data-studio-shell] [data-position="left"] .studio-ribbon .studio-rail-btn[data-rail-id] {
+  padding-inline-end: 1rem;
+}
+[data-studio-shell] [data-position="left"] .studio-ribbon .studio-rail-btn[aria-pressed="true"] {
+  color: var(--foreground);
+  background: var(--secondary);
+  box-shadow: inset 2px 0 var(--editor-tab-accent, var(--primary));
+  font-weight: 650;
+}
+[data-studio-shell] [data-position="left"] .studio-ribbon .studio-ribbon-mode {
+  grid-column: 1 / -1;
+  margin: .15rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
+@media (min-width: 1024px) {
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] {
+    inline-size: var(--studio-sidebar-rail);
+    min-block-size: 0;
+    align-items: stretch;
+    border-inline-end: 1px solid var(--border);
+  }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"][data-pinned] {
+    inline-size: var(--studio-sidebar-width);
+  }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] > .studio-dock-trigger {
+    position: absolute;
+    z-index: 1;
+    inset: .35rem auto auto .3rem;
+    inline-size: 2.6rem;
+    padding: 0;
+  }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] > .studio-dock-trigger > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] > .studio-dock-panel {
+    display: flex;
+    flex-direction: column;
+    inline-size: var(--studio-sidebar-width);
+    min-block-size: 0;
+    max-block-size: none;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+    border: 0;
+    border-inline-end: 1px solid var(--border);
+    border-radius: 0;
+  }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] > .studio-dock-panel > .studio-dock-panel-heading {
+    min-block-size: var(--studio-sidebar-top);
+    padding-inline-start: var(--studio-sidebar-rail);
+    flex: none;
+  }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] > .studio-dock-panel > .studio-ribbon {
+    flex: none;
+    max-block-size: min(18rem, 38dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] .studio-properties {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    border-radius: 0;
+    padding: .9rem;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 1023px) {
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] {
+    border-block-end: 1px solid var(--border);
+    padding-inline: .4rem;
+  }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] > .studio-dock-panel {
+    border-radius: 0 0 .6rem .6rem;
+  }
+}
+@media (pointer: coarse) {
+  [data-studio-shell] [data-position="left"] > .studio-dock-panel > .studio-ribbon .studio-rail-btn {
+    min-height: 44px;
+  }
+}
