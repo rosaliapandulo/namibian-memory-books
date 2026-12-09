@@ -326,3 +326,46 @@
     min-height: 44px;
   }
 }
+/* Let the room show through the collapsed docks without losing legibility. */
+@media screen and (forced-colors: none) {
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) {
+    --studio-quiet-rail: color-mix(in srgb, var(--card) 35%, transparent);
+    --studio-quiet-control: color-mix(in srgb, var(--card) 76%, transparent);
+    --studio-glass-edge: color-mix(in srgb, var(--border) 48%, transparent);
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    > [data-position="left"]:not([data-pinned]) {
+    background: var(--studio-quiet-rail);
+    border-color: var(--studio-glass-edge);
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    :is([data-position="left"], [data-position="bottom"]):not([data-open]) > .studio-dock-trigger {
+    background: var(--studio-quiet-control);
+    border-color: var(--studio-glass-edge);
+    color: var(--foreground);
+    backdrop-filter: blur(6px);
+  }
+}
+[data-studio-shell] [data-position="bottom"] > .studio-dock-trigger {
+  min-block-size: 2rem;
+  gap: .45rem;
+  border-radius: .65rem;
+  padding-inline: .7rem;
+}
+[data-studio-shell] [data-position="bottom"] > .studio-dock-panel > .studio-dock-panel-heading {
+  min-block-size: 2.5rem;
+  padding-inline: .7rem;
+  border-block-end: 1px solid var(--border);
+  font-size: .8rem;
+  font-weight: 650;
+}
+[data-studio-shell] [data-position="bottom"] .studio-dock-panel-heading button[aria-pressed="true"] {
+  background: var(--secondary);
+  border-color: var(--foreground);
+}
+@media (pointer: coarse) {
+  [data-studio-shell] [data-position="bottom"] > .studio-dock-trigger,
+  [data-studio-shell] [data-position="bottom"] .studio-dock-panel-heading button {
+    min-block-size: 44px;
+  }
+}

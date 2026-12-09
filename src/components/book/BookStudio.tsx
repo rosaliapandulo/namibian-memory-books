@@ -760,12 +760,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     const thumbPage = design.pages[index];
     const label = kind === "front" ? "Front cover" : kind === "back" ? "Back cover" : `Page ${index + 1}`;
     const reorder = !studioShell && compact && kind === "pages" && thumbPage && pageIds.length > 1 ? pageReorder.bind(thumbPage.id) : undefined;
-    return <Button key={thumbPage && kind === "pages" ? thumbPage.id : kind} {...reorder} variant="ghost" aria-label={`Select ${label.toLowerCase()}`} aria-pressed={active} onKeyDown={(event) => {
+    return <Button key={thumbPage && kind === "pages" ? thumbPage.id : kind} {...reorder} tabIndex={studioShell && compact && !active ? -1 : undefined} variant="ghost" aria-label={`Select ${label.toLowerCase()}`} aria-pressed={active} onKeyDown={(event) => {
       thumbnailGesture.current = null;
       reorder?.onKeyDown(event);
     }} onClick={() => {
       const gesture = thumbnailGesture.current;
-      if (compact && gesture && (gesture.moved || Math.abs((thumbnailStrip.current?.scrollLeft ?? 0) - gesture.scroll) > 8)) return;
+      if (!studioShell && compact && gesture && (gesture.moved || Math.abs((thumbnailStrip.current?.scrollLeft ?? 0) - gesture.scroll) > 8)) return;
       selectSection(kind, index);
     }}
       className={cn("studio-thumbnail h-auto shrink-0 flex-col gap-2 rounded-md p-2", compact ? "w-[80px]" : "w-full", active && "bg-secondary shadow-soft ring-2 ring-primary")}>

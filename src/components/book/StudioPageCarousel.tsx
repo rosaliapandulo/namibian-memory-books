@@ -12,13 +12,15 @@ export function StudioPageCarousel({ labels, activeIndex, onSelect, children, ad
 }) {
   const id = useId();
   const trayRef = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
+  const syncing = useRef(false);
   const selection = useRef({ activeIndex, onSelect });
   const currentIndex = Math.max(0, Math.min(activeIndex, labels.length - 1));
   const initialIndex = useRef(currentIndex);
   const [viewportRef, embla] = useEmblaCarousel({
     align: "center",
     containScroll: false,
+    slidesToScroll: 1,
+    watchFocus: false,
     startIndex: initialIndex.current,
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
@@ -26,27 +28,27 @@ export function StudioPageCarousel({ labels, activeIndex, onSelect, children, ad
   useEffect(() => { selection.current = { activeIndex, onSelect }; }, [activeIndex, onSelect]);
   useEffect(() => {
     if (!embla) return;
-    const start = () => { dragging.current = true; };
-    const finish = () => {
-      if (!dragging.current) return;
-      dragging.current = false;
+    const select = () => {
+      if (syncing.current) return;
       const index = embla.selectedScrollSnap();
       if (index !== selection.current.activeIndex) selection.current.onSelect(index);
     };
     const recenter = () => {
-      dragging.current = false;
-      embla.scrollTo(selection.current.activeIndex, true);
+      syncing.current = true;
+      try { embla.scrollTo(selection.current.activeIndex, true); }
+      finally { syncing.current = false; }
     };
-    embla.on("pointerDown", start).on("settle", finish).on("reInit", recenter);
+    embla.on("select", select).on("reInit", recenter);
     return () => {
-      embla.off("pointerDown", start).off("settle", finish).off("reInit", recenter);
+      embla.off("select", select).off("reInit", recenter);
     };
   }, [embla]);
 
   useEffect(() => {
     if (!embla || embla.selectedScrollSnap() === currentIndex) return;
-    dragging.current = false;
-    embla.scrollTo(currentIndex);
+    syncing.current = true;
+    try { embla.scrollTo(currentIndex); }
+    finally { syncing.current = false; }
   }, [currentIndex, embla]);
 
   return (

@@ -29,15 +29,38 @@
   display: grid;
   place-items: center;
   inline-size: 100%;
-  transform: scale(.78);
-  opacity: .65;
-  transform-origin: center;
+  block-size: 100%;
+}
+.studio-page-carousel-card .studio-thumbnail {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: 52px;
+  block-size: 100%;
+  padding-inline: .25rem;
+  overflow: visible;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+}
+.studio-page-carousel-card .studio-thumbnail > :first-child {
+  opacity: .74;
+  transform: scale(.88);
+  transform-origin: bottom center;
   transition: transform 180ms ease, opacity 180ms ease;
 }
-[data-near] > .studio-page-carousel-card { transform: scale(.92); opacity: .86; }
-[data-active] > .studio-page-carousel-card,
-.studio-page-carousel-card:focus-within { transform: scale(1.12); opacity: 1; }
-.studio-page-carousel-card .studio-thumbnail { max-inline-size: 100%; }
+.studio-page-carousel-card .studio-thumbnail:hover > :first-child,
+[data-near] .studio-thumbnail > :first-child {
+  opacity: 1;
+  transform: scale(.97);
+}
+[data-active] .studio-thumbnail > :first-child,
+.studio-page-carousel-card:focus-within .studio-thumbnail > :first-child {
+  opacity: 1;
+  transform: scale(1.04);
+}
+.studio-page-carousel-card .studio-thumbnail:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
 .studio-page-carousel-arrow {
   display: grid;
   place-items: center;
@@ -55,7 +78,7 @@
   .studio-page-carousel-arrow { min-inline-size: 44px; min-block-size: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-page-carousel-card { transition: none; }
+  .studio-page-carousel-card .studio-thumbnail > :first-child { transition: none; }
 }
 
 /* Let the book keep the room. The page browser is a compact tray, not a full-width sheet. */

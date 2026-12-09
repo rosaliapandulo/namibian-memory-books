@@ -60,15 +60,14 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
         className="studio-dock-trigger"
         ref={trigger}
         aria-label={label}
-        title={side ? (expanded || pinned ? "Collapse editing tools" : "Open editing tools") : undefined}
+        title={`${expanded || pinned ? "Collapse" : "Open"} ${label.toLowerCase()}`}
         onPointerEnter={side ? peek : undefined}
         aria-controls={id}
         aria-expanded={open}
         onClick={() => {
-          if (side && (pinned || expanded)) { collapse(); return; }
-          if (pinned) return;
-          setExpanded(!expanded);
-          setDismissed(!side && expanded);
+          if (pinned || expanded) { collapse(); return; }
+          setExpanded(true);
+          setDismissed(false);
         }}
       ><Icon size={16} aria-hidden="true" /><span>{label}</span></button>
       <div className="studio-dock-panel" id={id} hidden={!open}>

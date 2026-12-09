@@ -8,6 +8,10 @@ import { StudioShell } from "./StudioShell";
 import { SIMPLE_MODE_KEY } from "@/lib/book/simple-mode";
 import { migrateStudio, newStudioPage } from "@/lib/book/studio";
 
+// Embla's visual snapping and drag live in the real-browser smoke test; this
+// suite drives logical page navigation without relying on jsdom layout.
+vi.mock("embla-carousel-react", () => ({ default: () => [() => {}, undefined] }));
+
 const blank = () => ({ ...migrateStudio({ title: "Dune walk", order: [], layouts: [] }), pages: [newStudioPage("full"), newStudioPage("full")] });
 const noop = () => undefined;
 
@@ -120,6 +124,14 @@ it("jumps directly to a specific page and stays in sync with thumbnails and cove
   fireEvent.click(screen.getByRole("button", { name: "Page thumbnails" }));
   const thumbnails = screen.getByRole("navigation", { name: "Book page thumbnails" });
   expect(jump).toHaveValue("front");
+  const pageOne = within(thumbnails).getByRole("button", { name: "Select page 1" });
+  expect(pageOne).toHaveAttribute("tabindex", "-1");
+  fireEvent.click(pageOne);
+  expect(pageOne).toHaveAttribute("aria-pressed", "true");
+  expect(pageOne).not.toHaveAttribute("tabindex", "-1");
+  expect(jump).toHaveValue(`page:${design.pages[0].id}`);
+  fireEvent.click(within(thumbnails).getByRole("button", { name: "Next page thumbnail" }));
+  expect(jump).toHaveValue(`page:${design.pages[1].id}`);
   fireEvent.change(jump, { target: { value: `page:${design.pages[1].id}` } });
   expect(within(thumbnails).getByRole("button", { name: "Select page 2" })).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(within(thumbnails).getByRole("button", { name: "Select page 1" }));
@@ -173,9 +185,9 @@ it("starts thumbnails retracted and lets users show, pin and hide them", () => {
   fireEvent.click(pin);
   expect(pin).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(dock);
-  expect(dock).toHaveAttribute("aria-expanded", "true");
-  fireEvent.click(pin);
   expect(dock).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(dock);
+  expect(pin).toHaveAttribute("aria-pressed", "false");
 });
 
 describe("first spread invitation", () => {
