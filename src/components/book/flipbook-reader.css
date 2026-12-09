@@ -261,3 +261,101 @@
     --kit-size: 128px;
   }
 }
+
+/* Stage lighting is decorative. Keep PageFlip coordinates and print artwork unchanged. */
+@media screen and (forced-colors: none) {
+  .bindery-tabletop {
+    --table-ink: 39 23 15;
+    --table-edge: #715144;
+    --table-paper: #f5e7d5;
+  }
+
+  .bindery-linen-table {
+    overflow: clip;
+    background: linear-gradient(155deg, #e9d6bda8, #61412022 62%, #29160d77),
+      url("/preview-scenes/window-cafe-wide.webp") center 88% / cover no-repeat, #b39170;
+    border: 1px solid #75573e42;
+    border-radius: 0.85rem;
+    padding: clamp(0.65rem, 2.7vw, 1.75rem);
+  }
+
+  .studio-preview-room[data-preview-scene="cafe"] .bindery-tabletop { --table-edge: #76533b; }
+  .studio-preview-room[data-preview-scene="sitting-room"] .bindery-tabletop { --table-edge: #594739; }
+  .studio-preview-room[data-preview-scene="coastal-nook"] .bindery-tabletop { --table-ink: 44 38 30; --table-edge: #655643; }
+  .studio-preview-room[data-preview-scene="garden-veranda"] .bindery-tabletop { --table-ink: 43 38 19; --table-edge: #60503c; }
+
+  .bindery-tabletop .flipbook-reader-stage {
+    /* Retain room for the page block below the stock and keep the tool row clear. */
+    padding-block-end: clamp(0.8rem, 2.25vw, 1.5rem);
+  }
+  .bindery-tabletop .flipbook-paper-depth::before {
+    inset: auto -1.5% -1rem;
+    height: clamp(1.35rem, 7%, 2.75rem);
+    border-radius: 45%;
+    background: radial-gradient(ellipse at 42% 40%, rgb(var(--table-ink) / 0.58), rgb(var(--table-ink) / 0.30) 35%, transparent 72%);
+    filter: blur(clamp(4px, 0.8vw, 10px));
+  }
+  .bindery-tabletop .flipbook-paper-depth::after {
+    inset: 1px -2px -6px;
+    border-radius: 0.24rem 0.24rem 0.52rem 0.43rem;
+    border: 1px solid #4f352246;
+    border-bottom: 2px solid var(--table-edge);
+    background:
+      linear-gradient(90deg, #593e2940, transparent 20%, #fff4da27 70%, #5f412540),
+      repeating-linear-gradient(180deg, var(--table-paper) 0 1px, #d9c7af 1px 2px, #fdf4e7 2px 3px);
+    box-shadow: 1px 3px 4px -1px rgb(var(--table-ink) / 0.60), 4px 10px 14px -8px rgb(var(--table-ink) / 0.56);
+  }
+  .bindery-tabletop[data-book-materials="hardcover"] .flipbook-paper-depth::after {
+    inset: 2px -4px -9px;
+    border-bottom-width: 3px;
+  }
+  .bindery-tabletop .flipbook-reader-stage[data-book-view="spread"] .flipbook-paper-fold {
+    width: clamp(0.9rem, 5.4%, 3.5rem);
+    background: linear-gradient(90deg, transparent 0%, #5a382010 22%, #fff7e739 36%, #52371e19 44%, #3721185c 49%, #33201770 50.5%, #4b2d2633 55%, #fff5db37 67%, transparent 96%);
+    border-radius: 50% 50% 16% 16% / 1% 1% 0.4% 0.4%;
+  }
+  .bindery-tabletop .flipbook-reader-stage[data-book-view="spread"] .flipbook-paper-fold::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 45%;
+    height: 6px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at top, rgb(var(--table-ink) / 0.56), transparent 68%);
+  }
+  .bindery-linen-table .flipbook-reader-stage {
+    margin-inline: auto;
+    width: 100%;
+    max-width: min(100%, 76rem);
+  }
+}
+
+@media screen and (forced-colors: none) {
+  .bindery-linen-table { position: relative; isolation: isolate; }
+  /* Sample a crop of the same room photograph as a foreground worktop.
+     It starts behind the lower part of the book, not underneath the controls. */
+  .bindery-linen-table::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 68% 0 0;
+    pointer-events: none;
+    background: linear-gradient(168deg, #87624522, #3c251b45),
+      url("/preview-scenes/window-cafe-wide.webp") center bottom / auto 790% no-repeat,
+      #b18862;
+    box-shadow: 0 -1px 8px #34221535;
+  }
+  .bindery-tabletop .flip-page { isolation: isolate; }
+  .bindery-tabletop .flip-page::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    box-shadow: inset 0 1px #fff8e976, inset 0 -1px #3e281c38, inset -1px 0 #82624925;
+    background: linear-gradient(119deg, #fff5d716, transparent 35%, transparent 78%, #51382610);
+  }
+  @media (max-width: 40rem) {
+    .bindery-linen-table::before { inset-block-start: 61%; }
+  }
+}

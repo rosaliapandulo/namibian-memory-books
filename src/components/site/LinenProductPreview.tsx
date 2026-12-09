@@ -74,9 +74,9 @@ export function LinenProductReader({ onStart, canStart, openFromLink = false }: 
     <DialogContent className="max-h-[94dvh] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto p-4 sm:p-6">
       <DialogTitle>Linen Hardcover sample</DialogTitle>
       <DialogDescription>Turn the pages of the illustrated sample. Your size and finish choices stay selected.</DialogDescription>
-      <div className="min-w-0 rounded-lg bg-secondary/30 p-2 sm:p-4">
+      <div className="bindery-linen-table min-w-0 rounded-lg bg-secondary/30 p-2 sm:p-4">
         <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Opening the linen sample…</p>}>
-          <FlipBook design={sample} images={LINEN_SAMPLE_IMAGES} coverIllustration={LINEN_COVER_ILLUSTRATION} label="Linen Hardcover sample book" fallback={<div className="mx-auto max-w-xl"><OpeningSpread sample={sample} /><p className="mt-2 text-sm">Interactive page turning is unavailable. Here is the opening spread.</p></div>} />
+          <FlipBook design={sample} images={LINEN_SAMPLE_IMAGES} coverIllustration={LINEN_COVER_ILLUSTRATION} className="bindery-tabletop" label="Linen Hardcover sample book" fallback={<div className="mx-auto max-w-xl"><OpeningSpread sample={sample} /><p className="mt-2 text-sm">Interactive page turning is unavailable. Here is the opening spread.</p></div>} />
         </Suspense>
       </div>
       <div className="flex justify-end"><Button type="button" disabled={!canStart} onClick={onStart}>Start this book</Button></div>
