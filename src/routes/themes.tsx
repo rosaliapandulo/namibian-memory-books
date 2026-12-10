@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Menu, Plus } from "lucide-react";
+import { ArrowLeft, BookOpen, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { loadLocalDraft, startNewDraft } from "@/lib/book/local-draft";
@@ -21,9 +21,13 @@ import { catalogTemplates } from "@/lib/book/template-catalog";
 import { useTemplateCatalog } from "@/lib/book/template-catalog-client";
 import { SuggestButton } from "@/components/site/SuggestButton";
 
+const STYLES = { editorial: "Editorial", linen: "Linen look", photo: "Full photo", minimal: "Minimal" } as const;
+type StyleFilter = keyof typeof STYLES;
+
 export const Route = createFileRoute("/themes")({
-  validateSearch: (s: Record<string, unknown>): { occasion?: string; size?: string; finish?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { occasion?: string; style?: StyleFilter; size?: string; finish?: string } => ({
     ...(typeof s["occasion"] === "string" ? { occasion: s["occasion"] } : {}),
+    ...(typeof s["style"] === "string" && Object.hasOwn(STYLES, s["style"]) ? { style: s["style"] as StyleFilter } : {}),
     ...(typeof s["size"] === "string" ? { size: s["size"] } : {}),
     ...(typeof s["finish"] === "string" ? { finish: s["finish"] } : {}),
   }),
@@ -40,9 +44,9 @@ export const Route = createFileRoute("/themes")({
 const linkIdFor = (t: DesignTemplate) => (t.activeArt && t.coverArt?.find((a) => a.id === t.activeArt)?.linkId) || t.id;
 
 /** A small sample spread drawn with the real page renderer, the template's colours and its own sample pictures. */
-function SampleSpread({ template, flip }: { template: DesignTemplate; flip?: boolean }) {
+function SampleSpread({ template }: { template: DesignTemplate }) {
   const images = sampleImages(template);
-  const pages = sampleCardPages(template).slice(flip ? 2 : 0, flip ? 4 : 2);
+  const pages = sampleCardPages(template).slice(0, 2);
   return (
     <div className="studio-open-book pointer-events-none">
       {pages.map((page) => <StudioPageView key={page.id} palette={template.palette} font={template.cover.font} page={page} images={images} />)}
@@ -54,8 +58,15 @@ function ThemePicker() {
   const search = Route.useSearch();
   const { catalog, ready: templatesReady } = useTemplateCatalog();
   const navigate = useNavigate();
-  const [themeId, setThemeId] = useState<string>(getBookTheme(search.occasion)?.id ?? "all");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const themeId = getBookTheme(search.occasion)?.id ?? "all";
+  const selectOccasion = (id: string) => {
+    const { occasion: _occasion, ...rest } = search;
+    void navigate({ to: "/themes", replace: true, search: id === "all" ? rest : { ...rest, occasion: id } });
+  };
+  const selectStyle = (id: string) => {
+    const { style: _style, ...rest } = search;
+    void navigate({ to: "/themes", replace: true, search: Object.hasOwn(STYLES, id) ? { ...rest, style: id as StyleFilter } : rest });
+  };
   const [draft, setDraft] = useState<{ title: string } | null>(null);
   const [pending, setPending] = useState<{ label: string; go: () => void } | null>(null);
   const [flipTemplate, setFlipTemplate] = useState<DesignTemplate | null>(null);
@@ -78,7 +89,7 @@ function ThemePicker() {
   // A book in progress is put away in My books (never replaced) after asking, using an in-page dialog.
   const guard = (label: string, go: () => void) => (draft ? setPending({ label, go }) : go());
   const theme = getBookTheme(themeId);
-  const templates = (templatesReady ? catalogTemplates(catalog, theme) : []).map((t) => (art[t.id] && withCoverArt(t, art[t.id]!)) || t);
+  const templates = (templatesReady ? catalogTemplates(catalog, theme) : []).filter((t) => !search.style || t.cover.style === search.style).map((t) => (art[t.id] && withCoverArt(t, art[t.id]!)) || t);
 
   function choose(t: DesignTemplate) {
     const owner = theme ?? getBookTheme(catalog[t.id]?.themeIds[0]) ?? themeForTemplate(t.id);
@@ -86,73 +97,84 @@ function ThemePicker() {
     guard(t.name, () => void navigate({ to: "/create", search: { occasion: owner.id, template: linkIdFor(t), fresh: true } }));
   }
 
-  const categories = [{ id: "all", name: "All" }, ...BOOK_THEMES.map((b) => ({ id: b.id, name: b.name }))];
+  const categories = [{ id: "all", name: "All occasions" }, ...BOOK_THEMES.map((b) => ({ id: b.id, name: b.name }))];
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
-        <Button variant="ghost" size="icon" className={cn("md:hidden", BTN_FLAT)} aria-label="Theme categories" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu /></Button>
         <Logo />
-        <h1 className="sr-only font-display text-2xl sm:not-sr-only sm:border-l sm:border-border sm:pl-3">Select a theme</h1>
+        <h1 className="sr-only font-display text-2xl sm:not-sr-only sm:border-l sm:border-border sm:pl-3">Templates</h1>
         <Button asChild variant="ghost" size="sm" className={cn("ml-auto", BTN_FLAT)}>
           <Link to="/shop"><ArrowLeft />Back to shop</Link>
         </Button>
       </header>
       <div className="flex min-h-0 flex-1">
-        <aside className={cn("w-60 shrink-0 overflow-y-auto border-r border-border bg-card p-3", menuOpen ? "absolute inset-y-16 left-0 z-10 shadow-lift" : "hidden md:block")}>
-          <nav aria-label="Theme categories" className="space-y-1">
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => { setThemeId(c.id); setMenuOpen(false); }}
-                aria-current={themeId === c.id}
-                className={cn("min-h-11 w-full rounded-[4px] px-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", themeId === c.id ? "bg-foreground text-background" : "hover:bg-secondary")}
+        <main className="min-w-0 flex-1 overflow-y-auto bg-background px-4 pb-8 md:px-8">
+          <div className="mx-auto max-w-7xl">
+          <div className="mb-7 flex flex-wrap items-end gap-3 rounded-b-xl border border-t-0 border-border bg-card px-4 pb-4 pt-5 sm:px-6">
+            <div className="w-full">
+              <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">The template library</p>
+              <h2 className="font-display text-4xl leading-tight md:text-5xl">Give your photos a place to start</h2>
+              <p className="mt-2 text-muted-foreground">Browse by occasion or cover style. Open any design to turn through its sample pages.</p>
+              <p aria-live="polite" className="mt-0.5 text-sm text-muted-foreground">
+                {templatesReady ? `${templates.length} ${templates.length === 1 ? "design" : "designs"}` : "Loading designs"}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <label htmlFor="theme-occasion" className="text-sm font-medium">Occasion</label>
+              <select
+                id="theme-occasion"
+                value={themeId}
+                onChange={(event) => selectOccasion(event.currentTarget.value)}
+                className="min-h-11 max-w-[62vw] rounded border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {c.name}
-              </button>
-            ))}
-          </nav>
-        </aside>
-        <main className="min-w-0 flex-1 overflow-y-auto bg-background p-4 md:p-8">
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <label className="flex items-center gap-2 text-sm font-medium">
+              Style
+              <select value={search.style ?? ""} onChange={(event) => selectStyle(event.currentTarget.value)}
+                className="min-h-11 rounded border border-border bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring">
+                <option value="">All styles</option>
+                {Object.entries(STYLES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            {(theme || search.style) && (
+              <div className="flex w-full flex-wrap items-center gap-2" role="group" aria-label="Active filters">
+                {theme && <button type="button" aria-label={"Remove occasion: " + theme.name} onClick={() => selectOccasion("all")} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring">{theme.name}<X aria-hidden="true" className="size-4" /></button>}
+                {search.style && <button type="button" aria-label={"Remove style: " + STYLES[search.style]} onClick={() => selectStyle("")} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring">{STYLES[search.style]}<X aria-hidden="true" className="size-4" /></button>}
+              </div>
+            )}
+          </div>
           {draft && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-card px-4 py-3">
               <p className="text-sm">You have a book in progress: <strong>{draft.title}</strong></p>
               <Button asChild size="sm" className={`${BTN_FLAT} ${BTN_INK}`}><Link to="/create" search={{}}>Continue editing</Link></Button>
             </div>
           )}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <article className="flex flex-col rounded-[4px] border border-border bg-card p-4">
-              <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-4">
-                <div className="flex aspect-square items-center justify-center rounded-[4px] border border-dashed border-border bg-background">
-                  <Plus className="size-8 text-muted-foreground" />
-                </div>
-                <div className="space-y-3">
-                  {[0, 1].map((i) => <div key={i} className="aspect-[2/1] rounded-[4px] border border-border bg-background" />)}
-                </div>
-              </div>
-              <div className="mt-4 flex items-center justify-between gap-3">
-                <div><h2 className="text-2xl">Blank book</h2><p className="text-sm text-muted-foreground">Design your own from scratch</p></div>
-                <Button variant="outline" className={BTN_FLAT} onClick={() => guard("a blank book", () => void navigate({ to: "/create", search: { blank: true } }))}>Select</Button>
-              </div>
-            </article>
+          <div className="grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+            {templatesReady && !templates.length && <p className="col-span-full rounded border border-border bg-card p-4">No designs match those filters. Remove a filter to see more designs.</p>}
             {templates.map((t) => (
-              <article key={t.id} className="flex flex-col rounded-[4px] border border-border bg-card p-4">
-                <LazyMount className="aspect-[9/5] w-full" minHeight={0}>
-                  <div className="grid h-full min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-center gap-4">
-                    <div role="img" aria-label={`${t.name} front cover`} className="theme-card-cover pointer-events-none"><StudioTemplatePreview template={t} /></div>
-                    <div role="img" aria-label={`${t.name} sample inside pages`} className="space-y-3">
-                      <SampleSpread template={t} />
-                      <SampleSpread template={t} flip />
+              <article key={t.id} className="min-w-0">
+                <button type="button" onClick={() => setFlipTemplate(t)} aria-label={"Preview layout: " + t.name} className="group block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                  <LazyMount className="aspect-[5/4] w-full overflow-hidden rounded-t-xl border border-b-0 border-border bg-card px-4" minHeight={0}>
+                    <div aria-hidden="true" className="pointer-events-none grid h-full min-w-0 grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+                      <div className="theme-card-cover self-center transition-transform duration-300 motion-safe:group-hover:-translate-y-1"><StudioTemplatePreview template={t} /></div>
+                      <div className="space-y-2">
+                        <SampleSpread template={t} />
+                        <p className="text-center text-xs font-medium text-muted-foreground">Inside pages</p>
+                      </div>
                     </div>
-                  </div>
-                </LazyMount>
-                <div className="mt-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
-                  <div className="min-w-0 flex-1 basis-56">
+                  </LazyMount>
+                  <div className="rounded-b-xl border border-border bg-card px-4 py-4">
                     <p className="text-xs uppercase tracking-wide text-primary">{t.category}</p>
-                    <h2 className="mt-0.5 text-2xl leading-tight">{t.name}</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                    <h3 className="mt-1 font-display text-2xl leading-tight">{t.name}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">{t.description}</p>
+                    <span className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-foreground underline-offset-4 group-hover:underline"><BookOpen aria-hidden="true" className="size-4" />Preview layout</span>
+                  </div>
+                </button>
                     {t.coverArt && (
-                      <div role="group" aria-label={`${t.name} cover art`} className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <div role="group" aria-label={`${t.name} cover art`} className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
                         <span className="mr-1 text-xs text-muted-foreground">Cover art</span>
                         {[{ id: undefined, label: "Photo" }, ...t.coverArt].map((a) => (
                           <button key={a.id ?? "photo"} type="button" aria-pressed={t.activeArt === a.id} onClick={() => setArt((s) => ({ ...s, [t.id]: a.id }))}
@@ -160,16 +182,14 @@ function ThemePicker() {
                         ))}
                       </div>
                     )}
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    <Button variant="outline" className={BTN_FLAT} aria-label={`Flip through ${t.name}`} onClick={() => setFlipTemplate(t)}><BookOpen />Flip through</Button>
-                    <Button className={`${BTN_FLAT} ${BTN_INK}`} onClick={() => choose(t)}>Select</Button>
-                  </div>
-                </div>
               </article>
             ))}
           </div>
-          <div className="mt-8"><SuggestButton label="Missing a theme or style?" panel="Themes page" kind="template" /></div>
+          <div className="mt-8 border-t border-border pt-4">
+            <Button variant="ghost" className={BTN_FLAT} onClick={() => guard("a blank book", () => void navigate({ to: "/create", search: { blank: true } }))}>Start from blank</Button>
+          </div>
+          <div className="mt-4"><SuggestButton label="Missing a theme or style?" panel="Themes page" kind="template" /></div>
+          </div>
         </main>
       </div>
       <TemplateFlipDialog template={flipTemplate} onClose={() => setFlipTemplate(null)} onSelect={(t) => { setFlipTemplate(null); choose(t); }} />

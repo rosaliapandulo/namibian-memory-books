@@ -194,7 +194,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
       onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); if (editing.onEmptyClick) editing.onEmptyClick({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
       {cover.style !== "minimal" && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}
-      {kitOf(palette) && !cover.items?.length && <KitArt kit={kitOf(palette)!} role="cover" />}
+      {kitOf(palette) && (!cover.items?.length || cover.kitArtEdited) && <KitArt kit={kitOf(palette)!} role="cover" edited={cover.kitArtEdited} />}
       {Motif && <div className="studio-cover-ornament" aria-hidden="true"><Motif strokeWidth={1.3} /></div>}
       <div className={cn("studio-cover-type", `studio-placement-${cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
         {text("date", "p", "studio-cover-date")}
@@ -228,7 +228,7 @@ export function StudioCoverDisplay({ cover, images, binding, palette, back = fal
 const PAGE_COLOURS = /^(ivory|terracotta|sage|ink|rose)$/;
 export const pageLineColour = (c: string): string => c === "gold" ? "var(--gold)" : PAGE_COLOURS.test(c) ? `var(--studio-${c})` : isSafeCssColour(c) ? c : "currentColor";
 
-export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber, spreadHalf, flow, language }: {
+export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onSlotAction, onCropChange, onTextClick, onEmptyClick, photoMode, onPhotoChange, interactive = false, palette, font = "serif", itemEditing, pageNumber, spreadHalf, flow, language }: {
   /** Flowed lines of the magazine text frames in the book, and the book language (see useBookFlow). */
   flow?: BookFlow | undefined; language?: TextLanguage | undefined;
   /** This page's half of a picture that runs across the fold (see spreadHalf in spread.ts). Drawn above the photos and below the page's own text and clip art. */
@@ -239,6 +239,7 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   /** Selection and change handlers for clip art on this page. */
   itemEditing?: CoverEditing | undefined;
   page: BookPageData; images: Record<string, RenderImage>; selectedSlot?: number | null;
+  onSlotAction?: ((index: number, action: import("./PhotoFrameActions").FrameAction) => void) | undefined;
   onSlotSelect?: (index: number) => void; onCropChange?: (index: number, crop: { x: number; y: number; zoom: number }) => void;
   photoMode?: PhotoEditMode; onPhotoChange?: (index: number, value: PhotoTransform) => void;
   onTextClick?: () => void; interactive?: boolean;
@@ -250,12 +251,12 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onCro
   // Default text turns light on a dark page, so a caption never disappears into its background.
   const lightText = paper && readableItemColour(pageBackgroundColour(page, palette)) === "ivory";
   const themed = paper ? { ...template, theme: { ...template.theme, paper, ...(lightText ? { ink: "var(--studio-paper)" } : {}) } } : template;
-  const book = <BookPage page={page} template={themed} images={images} aspect={aspect} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
+  const book = <BookPage page={page} template={themed} images={images} aspect={aspect} interactive={interactive} selectedSlot={selectedSlot} onSlotSelect={onSlotSelect} onSlotAction={onSlotAction} onCropChange={onCropChange} onTextClick={onTextClick} onEmptyClick={onEmptyClick} photoMode={photoMode} onPhotoChange={onPhotoChange} />;
   const kit = kitOf(palette);
   if (!kit && !page.items?.length && !pageNumber && !page.border && !spreadHalf) return book;
   // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
   return <div className={cn("relative", kit && `nmb-kit nmb-kit-tex-${kit.texture}`)} style={{ containerType: "inline-size", color: themed.theme.ink }}>{book}
-    {kit && page.kit && <KitArt kit={kit} role={page.kit} />}
+    {kit && page.kit && <KitArt kit={kit} role={page.kit} edited={page.kitArtEdited} />}
     {spreadHalf && <div data-spread-half={spreadHalf.side} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden" style={spreadHalf.clipFoldPct ? { clipPath: spreadHalf.side === "left" ? `inset(0 ${spreadHalf.clipFoldPct}% 0 0)` : `inset(0 0 0 ${spreadHalf.clipFoldPct}%)` } : undefined}><CoverItemsLayer items={spreadHalf.items} images={images} scope="Page" flow={flow} language={language} /></div>}
     {!!page.items?.length && <CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" flow={flow} language={language} />}
     {page.border && <div data-page-border aria-hidden="true" className="pointer-events-none absolute z-10" style={{ inset: `${page.border.inset}%`, border: `${page.border.width}cqw solid ${pageLineColour(page.border.colour)}` }} />}

@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Trash2, X } from "lucide-react";
@@ -23,7 +24,7 @@ import { StorageFullError, requestPersistence } from "@/lib/book/storage-quota";
 import { DraftsButton } from "@/components/book/DraftsButton";
 import { StudioShell } from "@/components/book/StudioShell";
 import { shellFromSearch } from "@/lib/book/studio-shell";
-import { resolveStudioLocation, type StudioLocation } from "@/lib/book/studio-location";
+import { resolveStudioLocation, type StudioLocation, type StudioReaderMode } from "@/lib/book/studio-location";
 import { TaskOutline } from "@/components/book/TaskOutline";
 import { clearHistory, createHistory, recordChange, undoTo, type History } from "@/lib/book/design-history";
 
@@ -80,6 +81,7 @@ function CreateBookPage() {
   const loadFailed = useRef(false);
   const [studio, setStudio] = useState<StudioDesign | null>(null);
   const [studioLocation, setStudioLocation] = useState<StudioLocation>();
+  const [studioReaderMode, setStudioReaderMode] = useState<StudioReaderMode>();
   const [editorGeneration, setEditorGeneration] = useState(0);
   const rememberStudioLocation = useCallback((next: StudioLocation) => {
     setStudioLocation((previous) => previous?.section === next.section && previous?.pageId === next.pageId && previous?.pageIndex === next.pageIndex ? previous : next);
@@ -112,6 +114,7 @@ function CreateBookPage() {
     const migrated = migrateStudio(d);
     clearHistory(history.current); // a different book: Undo must never bring back the old one
     setStudioLocation(resolveStudioLocation(migrated.pages, d.studioLocation));
+    setStudioReaderMode(d.studioReaderMode === "tabletop" ? "tabletop" : undefined);
     setEditorGeneration((generation) => generation + 1);
     setStudio(migrated);
     setThemeId(migrated.occasionId);
@@ -149,9 +152,10 @@ function CreateBookPage() {
         // The theme picker already asked before replacing a draft in progress.
         // A blank book starts with the minimum page count, all empty, like a fresh printed book.
         const blank = migrateStudio({ title: "", order: [], layouts: [] });
-        const chosen = { ...blank, ...productChoice() };
+        const chosenProduct = productChoice();
+        const chosen = { ...blank, ...chosenProduct, ...(chosenProduct.coverStock === "linen" ? { front: { ...blank.front, style: "linen" as const } } : {}) };
         clearHistory(history.current);
-        setStudioLocation(undefined);
+        setStudioLocation(undefined); setStudioReaderMode(undefined);
         setEditorGeneration((generation) => generation + 1);
         setStudio({ ...chosen, pages: padStudioPages([], startPagesFor(chosen)) });
         setTitle("");
@@ -171,7 +175,7 @@ function CreateBookPage() {
     const next = isNew ? { ...themed, pages: padStudioPages(themed.pages, startPagesFor(themed)) } : themed;
     if (isNew) {
       clearHistory(history.current);
-      setStudioLocation(undefined);
+      setStudioLocation(undefined); setStudioReaderMode(undefined);
       setEditorGeneration((generation) => generation + 1);
     } else if (studio) recordChange(history.current, studio);
     setStudio(next);
@@ -190,6 +194,7 @@ function CreateBookPage() {
         title, step, order, layouts,
         ...(studio ? { studio } : {}),
         ...(studioLocation ? { studioLocation } : {}),
+        ...(studioReaderMode ? { studioReaderMode } : {}),
         ...(cloudProjectId ? { cloudProjectId } : {}),
         photos: photos.map((p) => ({ id: p.id, name: p.name, file: p.file })),
         savedAt: new Date().toISOString(),
@@ -217,13 +222,14 @@ function CreateBookPage() {
   };
 
   /** Size, cover and finish picked on a product page, applied to a newly started book. */
-  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "kind" | "finish" | "binding">> => {
+  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "kind" | "finish" | "binding" | "coverStock">> => {
     try {
       const c = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; finish?: string; cover?: string; kind?: string } | null;
       return {
         ...(isTrimId(c?.size) ? { sizeId: c.size } : {}),
         ...(isBookKind(c?.kind) ? { kind: c.kind } : {}),
         ...(c?.finish === "gloss" || c?.finish === "matte" ? { finish: c.finish } : {}),
+        ...(c?.cover === "linen" ? { coverStock: "linen" as const } : {}),
         ...(c?.cover === "softcover" ? { binding: "softcover" as const } : c?.cover ? { binding: "hardcover" as const } : {}),
       };
     } catch { return {}; }
@@ -245,7 +251,7 @@ function CreateBookPage() {
       const id = await saveDesignToAccount({
         userId: user.id, existingId: cloudProjectId, title, design: studio,
         photos: photos.map((p) => ({ id: p.id, file: p.file })),
-        options: { size: studio.sizeId ?? STUDIO_ORDER_SIZES[0]!, cover: studio.binding, pages },
+        options: { size: studio.sizeId ?? STUDIO_ORDER_SIZES[0]!, cover: studio.coverStock ?? studio.binding, pages },
         onProgress: ({ done, total }) => total && setSaveStatus(`Uploading photos to your account: ${done} of ${total}`),
       });
       setCloudProjectId(id);
@@ -285,7 +291,7 @@ function CreateBookPage() {
     if (pendingSave.current) clearTimeout(pendingSave.current);
     pendingSave.current = setTimeout(() => { pendingSave.current = null; void persistRef.current(false); }, 400);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, title, photos, order, layouts, step, studio, studioLocation, cloudProjectId]);
+  }, [loaded, title, photos, order, layouts, step, studio, studioLocation, studioReaderMode, cloudProjectId]);
   /** Writes any unsaved change now, so a book is complete in the store before it is put away or swapped. */
   const saveNow = async () => {
     if (pendingSave.current) { clearTimeout(pendingSave.current); pendingSave.current = null; }
@@ -308,7 +314,7 @@ function CreateBookPage() {
 
 
   const addPhotos = (files: File[]) => {
-    const added = files.filter((f) => f.type.startsWith("image/")).map((file) => ({ id: crypto.randomUUID(), name: file.name, url: makeUrl(file), file }));
+    const added = files.filter((f) => f.type.startsWith("image/")).map((file) => ({ id: localUuid(), name: file.name, url: makeUrl(file), file }));
     setPhotos((current) => [...current, ...added]);
     setOrder((current) => [...current, ...added.map((a) => a.id)]);
     return added.map((a) => a.id);
@@ -356,7 +362,7 @@ function CreateBookPage() {
     return <>
       <Frame>
       <Suspense fallback={<EditorSkeleton />}>
-      <BookStudio key={editorGeneration} initialLocation={studioLocation} onLocationChange={rememberStudioLocation} history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
+      <BookStudio key={editorGeneration} initialLocation={studioLocation} onLocationChange={rememberStudioLocation} initialReaderMode={studioReaderMode} onReaderModeChange={setStudioReaderMode} history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
       onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setThemesOpen(true)} onAddPhotos={addPhotos} onOrder={() => { setOrderSeen(true); setOrderOpen(true); }}
       draftsSlot={<DraftsButton beforeSwitch={saveNow} onOpened={(d) => { applyDraft(d); setSaveStatus(`Opened "${d.studio?.front.title || d.title || "Untitled book"}".`); }} onNew={async () => { await saveNow(); await startNewDraft(); void navigate({ to: "/themes" }); }} />} />
@@ -400,7 +406,7 @@ function CreateBookPage() {
               const files = Array.from(event.target.files ?? []);
               const images = files.filter((file) => file.type.startsWith("image/"));
               setError(images.length < files.length ? "Please choose image files only." : "");
-              const added = images.map((file) => ({ id: crypto.randomUUID(), name: file.name, url: makeUrl(file), file }));
+              const added = images.map((file) => ({ id: localUuid(), name: file.name, url: makeUrl(file), file }));
               setPhotos((current) => [...current, ...added]);
               setOrder((current) => [...current, ...added.map((a) => a.id)]);
               event.target.value = "";

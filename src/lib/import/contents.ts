@@ -10,6 +10,7 @@
  *   them out again and changes only the frames this page made (their ids start with "contents-").
  * See docs/text-book.md.
  */
+import { localUuid } from "@/lib/local-uuid";
 import { newCoverItem, type CoverItem, type StudioDesign } from "@/lib/book/studio";
 import { bookLimits, trimAspect } from "@/lib/book/trims";
 import type { BookPageData } from "@/lib/book/types";
@@ -93,7 +94,7 @@ const tooLong = (shown: number, all: number): string => (shown < all ? `Only the
 
 /** Adds a contents page after the title page. Never changes another page, except that the pages after it move one place on. */
 export function addContents(design: StudioDesign, env: ContentsEnv): ContentsResult {
-  const makeId = env.makeId ?? (() => crypto.randomUUID());
+  const makeId = env.makeId ?? (() => localUuid());
   if (contentsPageIndex(design) >= 0) return { ok: false, message: "This book already has a contents page. Use Update contents to refresh the numbers." };
   if (!contentsEntries(design).length) return { ok: false, message: "There are no chapter headings yet. Import a Word document, or set a heading in the Chapter title style, then add the contents page." };
 

@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { SuggestButton } from "@/components/site/SuggestButton";
 import { BTN_FLAT, BTN_INK, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 
+import { LinenProductGallery, LinenProductReader } from "@/components/site/LinenProductPreview";
 import "./product-book-editorial.css";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -32,9 +33,10 @@ export const Route = createFileRoute("/product/$slug")({
       { name: "description", content: loaderData?.product.short ?? "" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { size?: string; finish?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { size?: string; finish?: string; sample?: true } => ({
     ...(typeof s["size"] === "string" ? { size: s["size"] } : {}),
     ...(typeof s["finish"] === "string" ? { finish: s["finish"] } : {}),
+    ...(s["sample"] === true ? { sample: true } : {}),
   }),
   component: ProductPage,
 });
@@ -47,6 +49,7 @@ const COVER_PHOTO_CREDIT: Record<string, string> = {
 
 function ProductPage() {
   const { product } = Route.useLoaderData();
+  const linen = product.slug === "linen-photo-book";
   const occasion = product.occasion ? getOccasion(product.occasion) : undefined;
   const coverArtwork = occasion ? OCCASION_COVERS[occasion.id] : {
     title: product.name,
@@ -103,6 +106,7 @@ function ProductPage() {
     <>
       <div className={`${PAGE_WIDTH} product-editorial-grid`}>
         <div className="product-editorial-visual">
+          {linen ? <LinenProductGallery /> : <>
           <figure>
             <div className="product-editorial-stage" data-cover={product.cover}>
               <span aria-hidden="true" className="product-editorial-stage-label">Cover study</span>
@@ -118,7 +122,7 @@ function ProductPage() {
               View product illustrations
             </summary>
             <p className="mb-3 text-sm text-muted-foreground">These illustrations include generated images.</p>
-            <div className="overflow-hidden rounded-[4px] bg-muted">
+            <div className="overflow-hidden rounded-xl bg-muted ring-1 ring-border">
               <img src={product.images[image]!.src} srcSet={product.images[image]!.srcSet} sizes="(min-width: 768px) 55vw, 100vw" alt={product.name} loading="lazy" decoding="async" style={{ objectPosition: product.images[image]!.position }} className="aspect-square w-full object-cover" />
             </div>
             <div className="mt-3 grid grid-cols-4 gap-3">
@@ -136,26 +140,31 @@ function ProductPage() {
               ))}
             </div>
           </details>
+          </>}
         </div>
 
-        <div className="product-editorial-info">
+        <div className="product-editorial-info" data-linen={linen || undefined}>
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
             <Link to="/" className="inline-flex min-h-11 items-center hover:text-foreground">Home</Link><span aria-hidden="true">/</span><Link to="/shop" className="inline-flex min-h-11 items-center hover:text-foreground">Photo books</Link>
           </nav>
           <p className="product-editorial-kicker">{occasion?.name ?? (kind === "children" ? "Children's books" : "Personalised photo books")}</p>
           <h1 className="product-editorial-title font-display">{product.name}</h1>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">{product.short}</p>
-          <Link to="/" hash="sample-book" className="product-editorial-sample-link inline-flex min-h-11 items-center underline underline-offset-4">
+          {!linen && <Link to="/" hash="sample-book" className="product-editorial-sample-link inline-flex min-h-11 items-center underline underline-offset-4">
             Flip through a sample
-          </Link>
+          </Link>}
 
-          <div className="product-editorial-options">
+          <div className="product-editorial-options !rounded-2xl border border-border bg-secondary/25 p-4 sm:p-5" id="book-options">
+            <div className="mb-5 flex items-start justify-between gap-4">
+              <div><p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">Make it yours</p><h2 className="mt-1 text-2xl">Choose your book options</h2></div>
+              <Link to="/shop" hash="compare-covers" className="inline-flex min-h-11 shrink-0 items-center text-xs underline underline-offset-4">Compare covers</Link>
+            </div>
             <div className="border-b border-border pb-4">
               <p className="text-xs font-semibold uppercase tracking-wider">
                 Size{sizeObj && <span className="font-normal text-muted-foreground"> : {sizeObj.name} ({trimDimensions(sizeObj)})</span>}
               </p>
               <TrimPicker className="mt-3" trims={shownTrims} value={size ?? undefined} onChange={(id) => setSize(id)} />
-              {hiddenCount > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">More sizes coming. <SuggestButton label="Need another size?" panel="Product page" kind="size" template={product.name} /></p>}
+              {!linen && hiddenCount > 0 && <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">More sizes coming. <SuggestButton label="Need another size?" panel="Product page" kind="size" template={product.name} /></p>}
             </div>
 
             {kind === "children" && (
@@ -191,7 +200,7 @@ function ProductPage() {
                     key={f.id}
                     role="radio"
                     aria-checked={finish === f.id}
-                    title={f.description}
+                    title={linen ? undefined : f.description}
                     onClick={() => setFinish(f.id)}
                     className={cn(
                       "inline-flex min-h-11 items-center gap-2 rounded-[4px] border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -206,9 +215,12 @@ function ProductPage() {
 
           </div>
 
-          {price && <p className="mt-5 text-2xl font-medium tabular-nums">{price}</p>}
-          <p className="text-xs text-muted-foreground">{getCover(product.cover)?.name} &middot; {pages} pages included</p>
-
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border border-border bg-card px-4 py-3">
+            <div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Your selection</p>
+              <p className="mt-1 text-sm" aria-live="polite">{[getCover(product.cover)?.name, sizeObj?.name, FINISHES.find((f) => f.id === finish)?.name, `${pages} pages`].filter(Boolean).join(" · ")}</p>
+            </div>
+            {price && <p className="font-display text-xl tabular-nums">{price}</p>}
+          </div>
           {!ready && <p className="mt-5 text-sm text-foreground">Choose a size and finish to start.</p>}
           <div className="product-editorial-actions mt-5 flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-[4px] border border-border">
@@ -221,6 +233,7 @@ function ProductPage() {
             </Button>
           </div>
 
+          {linen && <LinenProductReader onStart={start} canStart={ready} openFromLink={search.sample === true} />}
           <p className="mt-3 text-sm text-muted-foreground">Starting a book makes a draft. You can review it before placing an order.</p>
           <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
             <li className="rounded-[4px] border border-border p-3"><Truck aria-hidden="true" className="mx-auto mb-1 size-4" />Nationwide delivery</li>

@@ -1,0 +1,48 @@
+@media screen and (forced-colors: none) {
+  .studio-workspace[data-cafe-seat] { position: relative; isolation: isolate; }
+  .studio-workspace[data-cafe-seat="window"] { --cafe-light: 16%; }
+  .studio-workspace[data-cafe-seat="corner"] { --cafe-light: 33%; }
+  .cafe-backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .cafe-model-room { display: block; width: 100%; height: 100%; opacity: 0; }
+  [data-cafe-model-ready] .cafe-model-room { opacity: 1; background: #cdb79d; }
+  [data-cafe-model-ready] .cafe-backdrop::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at var(--cafe-light) 25%, #ffe5b638, transparent 52%),
+      linear-gradient(0deg, #40301c22, transparent 60%);
+  }
+  [data-cafe-model-ready] #studio-canvas > .studio-fit { position: relative; }
+  [data-cafe-model-ready] #studio-canvas > .studio-fit::after {
+    content: ""; position: absolute; pointer-events: none; inset: 0;
+    background: radial-gradient(ellipse at var(--cafe-light) 0%, #ffdfa640, #fff1d30d 37%, transparent 66%);
+  }
+  [data-cafe-model-ready] .studio-canvas > .studio-canvas-tools,
+  [data-cafe-model-ready] > .studio-rail,
+  [data-cafe-model-ready] .studio-spread-navigation {
+    background: var(--immersive-glass, var(--card));
+    backdrop-filter: blur(7px);
+  }
+}
+@media (forced-colors: active) { .cafe-backdrop { display: none; } }
+.cafe-model-map-shell {
+  overflow: hidden; border-radius: 0.7rem; min-height: 9rem;
+  background: center 58% / cover no-repeat url("/preview-scenes/window-cafe-wide.webp");
+}
+.cafe-model-map { display: block; width: 100%; height: 10rem; background: #eee4d5; }
+.cafe-seat-point {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px;
+  color: #34251b; background: #fff7eb; border: 2px solid #795135;
+  border-radius: 50%; font-weight: 700; cursor: pointer;
+}
+.cafe-seat-point[aria-pressed="true"] { background: #4a3324; color: white; border-color: #fff7eb; }
+.cafe-seat-point:focus-visible { outline: 3px solid #553218; outline-offset: 3px; }
+.cafe-model-note { margin: 0; padding: 0.6rem; background: var(--card); color: var(--foreground); font-size: 0.75rem; }
+@media (pointer: coarse) { .cafe-picker-trigger { min-height: 44px; } }
+@media screen and (forced-colors: none) {
+  .cafe-photo-frame { position: absolute; inset: auto 0 0; width: 100%; height: 145%; object-fit: cover; object-position: 31% bottom; }
+  [data-cafe-mode="photo"] .studio-canvas > .studio-canvas-tools,
+  [data-cafe-mode="photo"] > .studio-rail {
+    background: var(--immersive-glass, var(--card));
+    backdrop-filter: blur(7px);
+  }
+}
+.cafe-seat-preview { width: 100%; height: 10rem; object-fit: cover; object-position: center 75%; }

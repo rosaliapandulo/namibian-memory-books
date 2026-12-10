@@ -1,0 +1,18 @@
+.studio-crop-dialog { z-index: 100; }
+.studio-crop-surface {
+  height: min(48dvh, 420px);
+  min-height: 135px;
+  overflow: hidden;
+  background: #28231f;
+}
+.studio-crop-surface > img { display: block; max-width: 100%; max-height: 100%; margin: auto; }
+.studio-crop-surface .cropper-point { width: 16px; height: 16px; opacity: 1; border-radius: 50%; border: 2px solid #fff; background: #3e3028; translate: -50% -50%; margin: 0; }
+.studio-crop-surface .cropper-point.point-e,
+.studio-crop-surface .cropper-point.point-ne,
+.studio-crop-surface .cropper-point.point-se { translate: 50% -50%; }
+.studio-crop-surface .cropper-point.point-s,
+.studio-crop-surface .cropper-point.point-sw { translate: -50% 50%; }
+.studio-crop-surface .cropper-point.point-se { translate: 50% 50%; }
+@media (pointer: coarse) {
+  .studio-crop-surface .cropper-point { width: 24px; height: 24px; }
+}

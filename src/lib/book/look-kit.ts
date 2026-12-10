@@ -56,6 +56,9 @@ export const LOOK_KITS: Record<string, LookKit> = Object.fromEntries([
 export const kitOf = (palette: Pick<StudioPalette, "look"> | undefined): LookKit | undefined => (palette?.look ? LOOK_KITS[palette.look] : undefined);
 
 export const kitArtFor = (k: LookKit, role: KitRole): KitArt[] => k.art.filter((a) => a.on === role);
+export const kitArtEntries = (k: LookKit, role: KitRole, edited?: readonly string[]) =>
+  kitArtFor(k, role).map((art, index) => ({ art, key: k.id + ":" + role + ":" + index }))
+    .filter(({ key }) => !edited?.includes(key));
 
 /** The role of page `index` (0 = first page): the first page is a start page, then one accent page in every `every`. */
 export const pageKitRole = (index: number, k: LookKit): "start" | "accent" | undefined =>

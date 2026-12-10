@@ -1,3 +1,5 @@
+export type StudioReaderMode = "reading" | "tabletop";
+
 export type StudioLocation =
   | { section: "front" | "back"; pageId?: never; pageIndex?: never }
   | { section: "pages"; pageId: string; pageIndex: number };

@@ -32,6 +32,8 @@ export interface Crop {
 export interface Slot {
   /** Added independently of the reusable layout. */
   free?: boolean;
+  /** Suppresses the template frame without shifting spatial slot indexes. */
+  hidden?: boolean;
   imageId: string | null;
   crop: Crop;
   frame?: PhotoFrame | undefined;
@@ -77,6 +79,7 @@ export interface BookPageData {
   spread?: { items: import("./studio").CoverItem[] } | undefined;
   /** Where the book's look kit puts corner art: "start" on the first page, "accent" on a few later pages. Set by look-kit.ts. */
   kit?: "start" | "accent" | undefined;
+  kitArtEdited?: string[] | undefined;
 }
 
 /** Page border: colour is a studio swatch name or any CSS colour; width and inset are percent of the page width. */

@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -58,7 +59,7 @@ export async function uploadPhoto(
   file: File,
   userId: string,
   projectId: string,
-  id: string = crypto.randomUUID(),
+  id: string = localUuid(),
 ) {
   if (file.size > MAX_UPLOAD_BYTES) throw new Error(`${file.name} is larger than 30 MB.`);
   const { blob, width, height } = await makePreview(file);

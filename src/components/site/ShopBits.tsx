@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import { Link } from "@tanstack/react-router";
 import { SIZES, getCover } from "@/lib/catalog";
 import { PAGE_COUNTS } from "@/lib/book/trims";
@@ -22,7 +23,12 @@ export function ProductCard({ product, showImage = true, artwork }: { product: S
   const fromPrice = pricesShown ? fromPriceLabel(product, settings) : null;
   return (
     <Link to="/product/$slug" params={{ slug: product.slug }} className="group block rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background">
-      {artwork ?? (showImage && <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-paper">
+      {artwork ?? (showImage && (product.cover === "linen" ? (
+        <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#e9dac5]">
+          <img src="/samples/linen-hardcover-concept.webp" width={1000} height={750} alt="Linen-style cover illustration with a framed dune photo" loading="lazy" decoding="async" className="size-full object-contain" />
+          <span className="absolute bottom-2 right-2 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground">Cover illustration</span>
+        </div>
+      ) : <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-paper">
         <img
           src={cardImage.src}
           srcSet={cardImage.srcSet}
@@ -40,7 +46,7 @@ export function ProductCard({ product, showImage = true, artwork }: { product: S
             {product.badge}
           </span>
         )}
-      </div>)}
+      </div>))}
       {!showImage && product.badge && <p className="text-xs text-muted-foreground">{product.badge}</p>}
       <p className="mt-4 text-xs font-medium uppercase leading-[1.4] tracking-[0.14em] text-muted-foreground">
         {getCover(product.cover)?.name}

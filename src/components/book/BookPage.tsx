@@ -1,3 +1,4 @@
+import type { FrameAction } from "./PhotoFrameActions";
 import type { CSSProperties } from "react";
 import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
@@ -35,6 +36,7 @@ interface PageProps {
   aspect: number;
   interactive?: boolean;
   selectedSlot?: number | null | undefined;
+  onSlotAction?: ((index: number, action: FrameAction) => void) | undefined;
   onSlotSelect?: ((index: number) => void) | undefined;
   onCropChange?: ((index: number, crop: Crop) => void) | undefined;
   photoMode?: PhotoEditMode | undefined;
@@ -52,6 +54,7 @@ export function BookPage({
   interactive,
   selectedSlot,
   onSlotSelect,
+  onSlotAction,
   onCropChange,
   photoMode,
   onPhotoChange,
@@ -72,6 +75,7 @@ export function BookPage({
       {Array.from({ length: Math.max(layout.slots.length, page.slots.length) }, (_, i) => {
         const rect = layout.slots[i];
         const slot = page.slots[i] ?? { imageId: null, crop: { zoom: 1, x: 50, y: 50 } };
+        if (slot.hidden) return null;
         const baseFrame = slot.frame ?? (rect ? { ...rect, rotation: 0, layer: i } : undefined);
         if (!baseFrame) return null;
         const frame = page.photoBorder && !baseFrame.border ? { ...baseFrame, border: page.photoBorder } : baseFrame;
@@ -86,6 +90,7 @@ export function BookPage({
             interactive={interactive}
             selected={selectedSlot === i}
             onSelect={() => onSlotSelect?.(i)}
+            onAction={onSlotAction ? (action) => onSlotAction(i, action) : undefined}
             onChange={onPhotoChange ? (value) => onPhotoChange(i, value) : onCropChange ? (value) => onCropChange(i, value.crop) : undefined}
             placeholderColor={`color-mix(in oklab, ${t.ink} 7%, ${t.paper})`}
           />

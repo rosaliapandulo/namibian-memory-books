@@ -73,12 +73,12 @@ export function arrangeDesign(
     if (!queue.length) break;
     const hasFree = pg.slots.some((s) => s.free);
     const hasPhoto = pg.slots.some((s) => !open(s.imageId));
-    if (hasPhoto || hasFree) {
+    if (hasPhoto || hasFree || pg.slots.some((s) => s.hidden)) {
       // A page the customer already worked on: only its empty spots are filled, in order.
       const layout = getLayout(pg.layoutId);
       let took = 0;
       pg.slots.forEach((slot, i) => {
-        if (!slot.free && open(slot.imageId) && queue.length) {
+        if (!slot.hidden && !slot.free && open(slot.imageId) && queue.length) {
           slot.imageId = queue.shift() ?? null; slot.crop = centred(); took++;
           const rect: Rect | undefined = slot.frame ?? layout.slots[i];
           if (rect && slot.imageId) ask(slot.imageId, (rect.w * page.widthMm) / (rect.h * page.heightMm));

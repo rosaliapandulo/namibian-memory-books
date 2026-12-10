@@ -1,14 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { OCCASIONS } from "@/lib/occasions";
+
 
 vi.mock("@tanstack/react-router", async () => (await import("@/test/router-mock")).routerMock);
-vi.mock("@/components/site/SampleBook", () => ({ SampleBook: () => <section id="sample-book"><h2>Flip through a sample</h2></section> }));
-vi.mock("@/lib/pricing/price-store", () => ({
-  usePriceSettings: () => ({ sizes: {}, covers: {}, delivery: {}, bulkTiers: [], coupons: [], giftCardAmountsCents: [] }),
-  usePricesShown: () => false,
-}));
-
 import { Route } from "./index";
 
 const Home = (Route as unknown as { options: { component: () => React.ReactElement } }).options.component;
@@ -18,29 +12,45 @@ describe("Home", () => {
     render(<Home />);
     const h1s = screen.getAllByRole("heading", { level: 1 });
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]!.textContent).toBe("Your photos, beautifully bound.");
+    expect(h1s[0]!.textContent).toBe("Make a book worth keeping.");
     expect(h1s[0]!.className).toContain("font-display");
     expect(h1s[0]!.className).not.toMatch(/uppercase|italic/);
   });
 
-  it("shows the credited photo in a sample cover", () => {
+  it("shows the approved linen illustration and links to that product's sample", () => {
     render(<Home />);
     const hero = document.querySelector("[data-hero]") as HTMLElement;
-    const photo = hero.querySelector('[src="/samples/thumb/dunes.webp"]');
-    expect(photo).not.toBeNull();
-    expect(within(hero).getByText(/sample cover designs/i)).toBeTruthy();
+    expect(within(hero).getByText("The linen collection")).toBeTruthy();
+    expect(within(hero).getByRole("img", { name: /illustrated linen-style hardcover/i }).getAttribute("src")).toBe(
+      "/samples/linen-hardcover-concept.webp",
+    );
+    const sample = within(hero).getByRole("link", { name: "Open the sample" });
+    expect(sample.getAttribute("href")).toBe("/product/linen-photo-book");
+    expect(sample.getAttribute("hash")).toBe("linen-sample");
+    const browse = within(hero).getByRole("link", { name: "Browse books" });
+    expect(browse.getAttribute("href")).toBe("#home-formats");
   });
 
-  it("offers one button and one text link in the hero, with the eyebrow", () => {
+  it("provides direct, visible paths into the sample, covers, and occasions", () => {
     render(<Home />);
-    const hero = document.querySelector("[data-hero]") as HTMLElement;
-    expect(within(hero).getByText("Personalised photo books")).toBeTruthy();
-    const buttons = within(hero).getAllByRole("link");
-    expect(buttons).toHaveLength(2);
-    expect(within(hero).getByRole("link", { name: "Create a book" }).getAttribute("href")).toBe("/themes");
-    const sample = within(hero).getByRole("link", { name: /flip through a sample/i });
-    expect(sample.getAttribute("href")).toBe("#sample-book");
-    expect(sample.className).not.toContain("bg-primary");
+    const index = screen.getByRole("navigation", { name: "Explore Goodness Bindery" });
+    for (const [label, target] of [
+      ["Look inside a book", "sample-book"],
+      ["Compare covers", "home-formats"],
+      ["Find your occasion", "home-occasions"],
+    ] as const) {
+      expect(within(index).getByRole("link", { name: label }).getAttribute("href")).toBe("#" + target);
+      expect(document.getElementById(target)).not.toBeNull();
+    }
+  });
+
+  it("preserves the homepage sample anchor and links size and finish to the same book", () => {
+    render(<Home />);
+    const sample = screen.getByRole("region", { name: "See what your book will look like" });
+    expect(sample.id).toBe("sample-book");
+    expect(within(sample).getByRole("link", { name: "Choose size and finish" }).getAttribute("href")).toBe(
+      "/product/linen-photo-book",
+    );
   });
 
   it("does not bring back a countdown or the order by line", () => {
@@ -49,15 +59,17 @@ describe("Home", () => {
     expect(document.body.textContent).not.toMatch(/order by|days left/i);
   });
 
-  it("keeps the four featured occasion destinations", () => {
+  it("separates format links from occasion links", () => {
     render(<Home />);
-    const tiles = document.querySelectorAll("[data-occasion-tile]");
-    expect(tiles).toHaveLength(4);
-    tiles.forEach((tile) => {
-      const occasion = OCCASIONS.find((item) => item.name === tile.querySelector("[data-occasion-name]")?.textContent);
-      expect(occasion).toBeDefined();
-      expect(tile.getAttribute("href")).toBe(`/occasions/${occasion!.id}`);
-    });
+    const formats = screen.getByRole("region", { name: "Find a book for your story" });
+    const occasions = screen.getByRole("region", { name: "Browse by occasion" });
+    expect(screen.getByRole("region", { name: "See what your book will look like" }).compareDocumentPosition(formats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(Array.from(formats.querySelectorAll("li a"), (link) => link.getAttribute("href"))).toEqual([
+      "/product/linen-photo-book", "/product/photo-hardcover-book", "/product/softcover-photo-book",
+    ]);
+    expect(Array.from(occasions.querySelectorAll("li a"), (link) => link.getAttribute("href"))).toEqual([
+      "/occasions/wedding", "/occasions/baby", "/occasions/travel",
+    ]);
   });
 
   it("keeps nothing visible only on hover", () => {

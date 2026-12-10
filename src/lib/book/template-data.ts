@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import type { DesignCategory } from "./design-templates";
 import { LAYOUTS, getLayout } from "./layouts";
 import { replaceSamplesInOrder } from "./sample-images";
@@ -12,7 +13,7 @@ import type { BookPageData, Crop, PageBorder, PhotoFrame, RenderImage, Slot } fr
 /** An item with its id removed (ids are made again when a template is loaded). */
 type PlainItem = Omit<CoverItem, "id">;
 type PlainCover = Omit<StudioCover, "items"> & { items?: PlainItem[] | undefined };
-export type TemplateSlot = { imageSlot: string | null; crop: Crop; frame?: PhotoFrame; free?: boolean };
+export type TemplateSlot = { imageSlot: string | null; crop: Crop; frame?: PhotoFrame; free?: boolean; hidden?: boolean };
 export type TemplatePage = {
   layoutId: BookPageData["layoutId"]; slots: TemplateSlot[]; text: string; textStyle?: BookPageData["textStyle"];
   background?: string; photoBorder?: BookPageData["photoBorder"]; textRect?: BookPageData["textRect"]; border?: PageBorder; items?: PlainItem[];
@@ -70,7 +71,7 @@ export function designToTemplate(design: StudioDesign, meta: TemplateMeta): Stud
   });
   const pages: TemplatePage[] = design.pages.map((p) => dropUndefined({
     layoutId: p.layoutId,
-    slots: p.slots.map((s) => dropUndefined({ imageSlot: map(s.imageId), crop: s.crop, frame: s.frame, free: s.free })),
+    slots: p.slots.map((s) => dropUndefined({ imageSlot: map(s.imageId), crop: s.crop, frame: s.frame, free: s.free, hidden: s.hidden })),
     text: p.text, textStyle: p.textStyle, background: p.background, photoBorder: p.photoBorder, textRect: p.textRect, border: p.border,
     items: p.items?.length ? plainItems(p.items, map) : undefined,
     spread: p.spread?.items.length ? { items: plainItems(p.spread.items, map)! } : undefined,
@@ -82,7 +83,7 @@ export function designToTemplate(design: StudioDesign, meta: TemplateMeta): Stud
   });
 }
 
-const withIds = (items: PlainItem[] | undefined): CoverItem[] | undefined => items?.map((i) => ({ id: crypto.randomUUID(), ...i }) as CoverItem);
+const withIds = (items: PlainItem[] | undefined): CoverItem[] | undefined => items?.map((i) => ({ id: localUuid(), ...i }) as CoverItem);
 const coverFrom = (c: PlainCover): StudioCover => {
   const { items, ...rest } = c;
   return { ...rest, ...(items ? { items: withIds(items)! } : {}) } as StudioCover;
@@ -92,7 +93,7 @@ const coverFrom = (c: PlainCover): StudioCover => {
 export function templateToDesign(t: StudioTemplateData, opts: { photos?: string[] } = {}): StudioDesign {
   const pages: BookPageData[] = t.pages.map((p) => {
     const { slots, items, spread, ...rest } = p;
-    return { id: crypto.randomUUID(), ...rest, slots: slots.map((s): Slot => ({ imageId: s.imageSlot, crop: s.crop ?? studioCrop(), ...(s.frame ? { frame: s.frame } : {}), ...(s.free ? { free: true } : {}) })), ...(items ? { items: withIds(items)! } : {}), ...(spread ? { spread: { items: withIds(spread.items)! } } : {}) };
+    return { id: localUuid(), ...rest, slots: slots.map((s): Slot => ({ imageId: s.imageSlot, crop: s.crop ?? studioCrop(), ...(s.frame ? { frame: s.frame } : {}), ...(s.free ? { free: true } : {}), ...(s.hidden ? { hidden: true, imageId: null } : {}) })), ...(items ? { items: withIds(items)! } : {}), ...(spread ? { spread: { items: withIds(spread.items)! } } : {}) };
   });
   const design: StudioDesign = dropUndefined({
     version: 1 as const, binding: t.binding, sizeId: t.sizeId, kind: t.kind, front: coverFrom(t.front), back: coverFrom(t.back), spine: t.spine,

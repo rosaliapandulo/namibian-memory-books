@@ -91,3 +91,8 @@
 @media (forced-colors: active) {
   .product-editorial-cover { border: 1px solid CanvasText; }
 }
+.linen-product-viewport { overflow:hidden; border-radius:.6rem; border:1px solid var(--border); touch-action:pan-y pinch-zoom; }
+.linen-product-slide { display:grid; place-items:center; min-width:0; flex:0 0 100%; aspect-ratio:4/3; background:radial-gradient(ellipse at 30% 19%,#f3e9d7,#d6c1a5); }
+.linen-product-spine { position:relative; width:clamp(2rem,6vw,4.1rem); height:65%; display:grid; place-items:center; border-radius:5px 2px 2px 5px; transform:rotate(-15deg) skewY(-6deg); color:#362b20; box-shadow:12px 14px 24px #644e3570; background:repeating-linear-gradient(91deg,#fff2 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,#4e3d301a 0 1px,transparent 1px 3px),linear-gradient(90deg,#af9671,#e5d4b7 62%,#bfa486); }
+.linen-product-spine::before { content:""; position:absolute; inset:0 auto 0 100%; width:48%; border-radius:0 5px 5px 0; border-block:3px solid #ad9776; background:repeating-linear-gradient(90deg,#d6c8af 0 1px,#f3ebda 1px 3px); }
+.linen-product-spine span { writing-mode:vertical-rl; font-size:clamp(.82rem,1.4vw,1.1rem); }

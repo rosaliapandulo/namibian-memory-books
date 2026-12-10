@@ -25,20 +25,24 @@ const MANUAL_TURN_WINDOW_MS = 1500;
 const prefersReducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** Each sheet is drawn in its own React root, so the page shape is given again here. */
-function SheetView(props: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
+function SheetView(props: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage>; coverIllustration?: string | undefined }) {
   return <PageShape sizeId={props.design.sizeId}><SheetBody {...props} /></PageShape>;
 }
 
-function SheetBody({ sheet, design, images }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage> }) {
+function SheetBody({ sheet, design, images, coverIllustration }: { sheet: FlipSheet; design: StudioDesign; images: Record<string, RenderImage>; coverIllustration?: string | undefined }) {
   const flow = useBookFlow(design);
+  if (sheet.kind === "front" && coverIllustration) return <div className="book-page w-full bg-secondary" style={{ aspectRatio: String(trimAspect(design.sizeId)) }}><img src={coverIllustration} className="size-full object-contain" alt="Linen Hardcover cover illustration" /></div>;
   if (sheet.kind === "page") return <StudioPageView palette={design.palette} flow={flow} language={design.language} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />;
   if (sheet.kind === "blank") return <div className="book-page w-full" style={{ aspectRatio: String(trimAspect(design.sizeId)), background: "var(--studio-paper)" }} />;
   return <StudioCoverView palette={design.palette} flow={flow} language={design.language} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
 }
 
 type Props = {
+  seated?: boolean;
   design: StudioDesign;
   images: Record<string, RenderImage>;
+  /** An illustrated front for a shop sample only. Never used for drafts or print. */
+  coverIllustration?: string | undefined;
   /** Shown if the page-turn engine cannot load (blocked script, very old browser). */
   fallback?: ReactNode;
   /** Turn a few pages by itself while the book is on screen (home page). Stops at the first touch. */
@@ -49,6 +53,7 @@ type Props = {
   className?: string;
   /** Optional footer owned by the sample dialog. Other readers retain their inline controls. */
   controlsContainer?: HTMLElement | null;
+  extraReadingTools?: React.ReactNode;
   /** Sheet the book opens on (0 is the front cover). */
   initialPosition?: number;
   /** Told whenever the visitor turns to a new place: the first visible sheet and the sheet count. */
@@ -62,7 +67,7 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer }: Props) {
+export function FlipBook({ design, images, coverIllustration, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer, extraReadingTools, seated = false }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const bedRef = useRef<HTMLDivElement>(null);
   const pageListRef = useRef<HTMLOListElement>(null);
@@ -75,6 +80,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   const audio = useRef<ReturnType<typeof createPaperFoley> | null>(null);
   const manualTurnUntil = useRef(0);
   const pointerOnBook = useRef<number | null>(null);
+  const seatedPress = useRef<{ id: number; x: number; y: number } | null>(null);
   const soundRef = useRef(false);
   const readRef = useRef<ReadToMeHandle>(null);
   const tour = useRef<{ on: boolean; step: number; timer: ReturnType<typeof setTimeout> | null }>({ on: false, step: 0, timer: null });
@@ -132,6 +138,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
+    let geometryObserver: ResizeObserver | undefined;
     const roots: Root[] = [];
     const wrap = document.createElement("div");
     host.appendChild(wrap);
@@ -140,7 +147,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
       if (cancelled) return;
       const sheetList = flipSheets(design);
       const drawn = new Set<number>();
-      const draw = (i: number) => { if (drawn.has(i) || !roots[i]) return; drawn.add(i); roots[i]!.render(<SheetView sheet={sheetList[i]!} design={design} images={imagesRef.current} />); };
+      const draw = (i: number) => { if (drawn.has(i) || !roots[i]) return; drawn.add(i); roots[i]!.render(<SheetView sheet={sheetList[i]!} design={design} images={imagesRef.current} coverIllustration={coverIllustration} />); };
       /* Only the sheets near the visitor's place are drawn, so only their photos are downloaded; the rest wait as blank paper. */
       const drawNear = (centre: number) => { for (let i = Math.max(0, centre - 3); i <= Math.min(sheetList.length - 1, centre + 4); i++) draw(i); };
       drawRef.current = drawNear;
@@ -174,14 +181,23 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
         bed.style.setProperty("--paper-top", rect.top + "px");
         bed.style.setProperty("--paper-width", rect.pageWidth + "px");
         bed.style.setProperty("--paper-height", rect.height + "px");
+        bed.parentElement?.style.setProperty("--paper-clearance", Math.max(0, rect.top + rect.height - bed.clientHeight) + "px");
       };
       api.on("update", syncBookBed);
+      if (bedRef.current && "ResizeObserver" in window) {
+        geometryObserver = new ResizeObserver(() => {
+          if (bedRef.current?.closest(".seated-flipbook")) api.update();
+          syncBookBed();
+        });
+        geometryObserver.observe(bedRef.current);
+      }
       api.on("changeState", (event) => {
         if (bedRef.current) bedRef.current.dataset.turning = String(event.data !== "read");
       });
       // The engine also emits "flip" for initialization, resizing and programmatic jumps.
       // Compare the previous spread and consume one fresh manual intent for a committed turn.
       let previous = api.getCurrentPageIndex();
+      let initialized = false;
       api.on("flip", (e) => {
         const nextPosition = Number(e.data);
         if (nextPosition !== previous) {
@@ -193,12 +209,13 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
             audio.current?.turn(hardcover, nextPosition < previous);
           }
         }
+        const changed = previous !== nextPosition;
         previous = nextPosition;
         drawNear(nextPosition);
         setPosition(nextPosition);
         setOrientation(api.getOrientation());
         syncBookBed();
-        changedRef.current?.(nextPosition, elements.length);
+        if (initialized && changed) changedRef.current?.(nextPosition, elements.length);
       });
       api.on("changeOrientation", () => {
         manualTurnUntil.current = 0;
@@ -211,17 +228,19 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
       setOrientation(api.getOrientation());
       syncBookBed();
       if (bedRef.current) bedRef.current.dataset.turning = "false";
+      initialized = true;
       setState("ready");
     }).catch(() => { if (!cancelled) setState("failed"); });
     return () => {
       cancelled = true;
+      geometryObserver?.disconnect();
       try { pf.current?.destroy(); } catch { /* already gone */ }
       pf.current = null;
       queueMicrotask(() => roots.forEach((r) => r.unmount()));
       host.replaceChildren();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [design, imagesKey]);
+  }, [design, imagesKey, coverIllustration]);
 
   /* Turn to a sheet when the parent asks (for example a thumbnail was chosen next to the book). */
   const lastJump = useRef(jump?.id ?? 0);
@@ -312,7 +331,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   );
   const readingTools = (
     <div className="flipbook-reader-tools">
-      <details className="flipbook-reader-disclosure">
+      <details className="flipbook-reader-disclosure" onClick={extraReadingTools ? (event) => { if (event.target instanceof Element && event.target.closest("[data-close-reading-tools]")) event.currentTarget.open = false; } : undefined}>
         <summary ref={toolsSummaryRef} className="flipbook-reader-summary">
           <SlidersHorizontal aria-hidden="true" />
           <span>Reading tools</span>
@@ -322,6 +341,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
           <Button type="button" variant="ghost" className="h-11 rounded-lg" aria-pressed={listOn} onClick={() => showList(!listOn)}><List aria-hidden="true" />Page list</Button>
           <Button type="button" variant="ghost" className="h-11 rounded-lg" disabled={state !== "ready" || listOn} onClick={(event) => { zoomOpenerRef.current = event.currentTarget; stopTour(); setZoom(1); setZoomOpen(true); }}><ZoomIn aria-hidden="true" />Zoom</Button>
           <Button type="button" variant="ghost" className="h-11 rounded-lg aria-pressed:bg-primary/10" aria-pressed={sound} disabled={state !== "ready" || listOn} onClick={toggleSound}>{sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}Page-turn sound</Button>
+          {extraReadingTools}
         </div>
       </details>
       {autoplay && !prefersReducedMotion() && (
@@ -345,8 +365,27 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
   return (
     <div data-book-materials={design.binding} className={cn("flipbook", className)} role="region" aria-roledescription="book" aria-label={label} onKeyDown={onKeyDown}>
       <div className="flipbook-reader-layout" data-list-view={listOn}>
-        <div hidden={listOn} className="flipbook-reader-stage relative overflow-x-clip" data-book-view={state !== "ready" ? "loading" : position <= 0 ? "front" : position >= total - 1 ? "back" : orientation === "landscape" ? "spread" : "single"} data-book-orientation={orientation} onDoubleClick={openZoom} onTouchEnd={onBookTouchEnd}>
-          <div ref={bedRef} className="flipbook-paper-bed relative transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
+        <div hidden={listOn} className="flipbook-reader-stage relative overflow-x-clip" data-book-view={state !== "ready" ? "loading" : position <= 0 ? "front" : position >= total - 1 ? "back" : orientation === "landscape" ? "spread" : "single"} data-book-orientation={orientation} onDoubleClick={seated ? undefined : openZoom} onTouchEnd={seated ? undefined : onBookTouchEnd}
+          onPointerDown={seated ? (e) => {
+            if (!e.isPrimary || e.button !== 0 || state !== "ready") return;
+            const rect = bedRef.current?.querySelector(".flipbook-paper-depth")?.getBoundingClientRect();
+            if (!rect || e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+            seatedPress.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } : undefined}
+          onPointerCancel={seated ? () => { seatedPress.current = null; } : undefined}
+          onPointerUp={seated ? (e) => {
+            const start = seatedPress.current;
+            seatedPress.current = null;
+            if (!start || start.id !== e.pointerId) return;
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            if (Math.abs(dx) > 24 && Math.abs(dx) > 1.35 * Math.abs(dy)) { step(dx < 0); return; }
+            if (Math.hypot(dx, dy) > 10) return;
+            const rect = bedRef.current?.querySelector(".flipbook-paper-depth")?.getBoundingClientRect();
+            if (rect) step(position <= 0 || (position < total - 1 && e.clientX >= rect.left + rect.width / 2));
+          } : undefined}>
+          <div ref={bedRef} className="flipbook-paper-bed relative transition-transform duration-500 motion-reduce:transition-none" style={{ transform: seated ? undefined : `translateX(${shift})` }}>
             <div className="flipbook-paper-depth" aria-hidden="true" />
             <div className="flipbook-paper-fold" aria-hidden="true" />
             <div ref={hostRef} onPointerDownCapture={(event) => {
@@ -406,7 +445,7 @@ export function FlipBook({ design, images, fallback, autoplay = false, autoStart
             onPointerDown={(e) => { if (e.pointerType !== "mouse") return; const el = e.currentTarget, start = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop }; el.setPointerCapture(e.pointerId); const move = (ev: PointerEvent) => { el.scrollLeft = start.l - (ev.clientX - start.x); el.scrollTop = start.t - (ev.clientY - start.y); }; const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); }; el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); }}
           >
             <div className="m-auto flex shrink-0" style={{ zoom }}>
-              {inView.map((i) => <div key={i} className="shrink-0" style={{ width: 520, height: 520 }}><SheetView sheet={sheets[i]!} design={design} images={images} /></div>)}
+              {inView.map((i) => <div key={i} className="shrink-0" style={{ width: 520, height: 520 }}><SheetView sheet={sheets[i]!} design={design} images={images} coverIllustration={coverIllustration} /></div>)}
             </div>
           </div>
         </DialogContent>
