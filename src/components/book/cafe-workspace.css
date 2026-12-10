@@ -18,8 +18,8 @@
   [data-cafe-model-ready] .studio-canvas > .studio-canvas-tools,
   [data-cafe-model-ready] > .studio-rail,
   [data-cafe-model-ready] .studio-spread-navigation {
-    background: color-mix(in srgb, var(--card) 88%, transparent);
-    backdrop-filter: blur(12px);
+    background: var(--immersive-glass, var(--card));
+    backdrop-filter: blur(7px);
   }
 }
 @media (forced-colors: active) { .cafe-backdrop { display: none; } }
@@ -41,8 +41,8 @@
   .cafe-photo-frame { position: absolute; inset: auto 0 0; width: 100%; height: 145%; object-fit: cover; object-position: 31% bottom; }
   [data-cafe-mode="photo"] .studio-canvas > .studio-canvas-tools,
   [data-cafe-mode="photo"] > .studio-rail {
-    background: color-mix(in srgb, var(--card) 89%, transparent);
-    backdrop-filter: blur(10px);
+    background: var(--immersive-glass, var(--card));
+    backdrop-filter: blur(7px);
   }
 }
 .cafe-seat-preview { width: 100%; height: 10rem; object-fit: cover; object-position: center 75%; }

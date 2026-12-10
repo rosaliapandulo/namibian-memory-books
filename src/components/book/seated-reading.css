@@ -1,6 +1,5 @@
 /* Seated preview changes only the reader's projection, never the editor or proof. */
 .seated-room {
-  --seated-photo: url("/preview-scenes/seated-table-window.webp");
   position: relative;
   isolation: isolate;
   display: grid;
@@ -9,21 +8,36 @@
   min-height: max(33rem, calc(100svh - 8.5rem));
   overflow: clip;
   padding: 1rem clamp(0.75rem, 3vw, 2rem) 1.25rem;
+  background: transparent;
+}
+/* Paint the camera plate behind the entire preview, not just the book stage. */
+.studio-preview-room[data-tabletop-seat] {
+  --seated-photo: url("/preview-scenes/seated-table-window.webp");
+  --seated-frame: 26% 49%;
+  isolation: isolate;
   background: #765338;
 }
-.seated-room[data-seat="corner"] { --seated-photo: url("/preview-scenes/seated-table-booth.webp"); }
-/* A single full-resolution camera plate keeps the table edge, grain and window light continuous. */
-.seated-room::before {
+.studio-preview-room[data-tabletop-seat="corner"] {
+  --seated-photo: url("/preview-scenes/seated-table-booth.webp");
+  --seated-frame: 34% 52%;
+}
+.studio-preview-room[data-tabletop-seat]::before {
   content: "";
-  position: absolute;
+  position: fixed;
   pointer-events: none;
   z-index: -1;
   inset: 0;
-  background: var(--seated-photo) 26% 49% / cover no-repeat;
+  background: var(--seated-photo) var(--seated-frame) / cover no-repeat;
 }
-.seated-room[data-seat="corner"]::before { background-position: 34% 52%; }
+.studio-preview-room[data-tabletop-seat] > .studio-room-controls {
+  background: var(--immersive-glass);
+  backdrop-filter: blur(7px);
+}
+.studio-preview-room[data-tabletop-seat] > .studio-room-controls [aria-pressed="false"] {
+  background: var(--immersive-panel);
+}
 .seated-room .seated-room-book {
-  width: min(100%, max(30rem, calc((100svh - 9rem) * 1.47)), 69rem);
+  width: min(83%, max(28rem, calc((100svh - 9rem) * 1.22)), 55rem);
   min-width: 0;
   margin-inline: auto;
 }
@@ -58,18 +72,20 @@
 .seated-flipbook .flipbook-reader-summary {
   color: var(--foreground);
   border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));
-  background: color-mix(in srgb, var(--card) 93%, transparent);
+  background: var(--immersive-panel, var(--card));
+  backdrop-filter: blur(6px);
   box-shadow: 0 2px 7px #2d190c24;
 }
 .seated-flipbook .flipbook-reader-layout .flipbook-reader-turn[aria-disabled="true"] { opacity: .62; }
 @media (max-width: 40rem) {
   .seated-room { min-height: max(29rem, calc(100svh - 9.5rem)); }
-  .seated-room::before { background-position: 18% 48%; }
-  .seated-room[data-seat="corner"]::before { background-position: 27% 50%; }
+  .studio-preview-room[data-tabletop-seat] { --seated-frame: 18% 48%; }
+  .studio-preview-room[data-tabletop-seat="corner"] { --seated-frame: 27% 50%; }
+  .seated-room .seated-room-book { width: min(100%, 37rem); }
   .seated-flipbook .flipbook-reader-stage { transform: perspective(850px) rotateX(35deg); }
 }
 @media (forced-colors: active) {
-  .seated-room { background: Canvas; }
-  .seated-room::before { display: none; }
+  .studio-preview-room[data-tabletop-seat] { background: Canvas; }
+  .studio-preview-room[data-tabletop-seat]::before { display: none; }
   .seated-flipbook .flipbook-reader-stage { transform: none; }
 }
