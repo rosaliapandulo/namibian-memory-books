@@ -38,6 +38,7 @@ function SheetBody({ sheet, design, images, coverIllustration }: { sheet: FlipSh
 }
 
 type Props = {
+  seated?: boolean;
   design: StudioDesign;
   images: Record<string, RenderImage>;
   /** An illustrated front for a shop sample only. Never used for drafts or print. */
@@ -65,7 +66,7 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, coverIllustration, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer }: Props) {
+export function FlipBook({ design, images, coverIllustration, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer, seated = false }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const bedRef = useRef<HTMLDivElement>(null);
   const pageListRef = useRef<HTMLOListElement>(null);
@@ -78,6 +79,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
   const audio = useRef<ReturnType<typeof createPaperFoley> | null>(null);
   const manualTurnUntil = useRef(0);
   const pointerOnBook = useRef<number | null>(null);
+  const seatedPress = useRef<{ id: number; x: number; y: number } | null>(null);
   const soundRef = useRef(false);
   const readRef = useRef<ReadToMeHandle>(null);
   const tour = useRef<{ on: boolean; step: number; timer: ReturnType<typeof setTimeout> | null }>({ on: false, step: 0, timer: null });
@@ -348,7 +350,26 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
   return (
     <div data-book-materials={design.binding} className={cn("flipbook", className)} role="region" aria-roledescription="book" aria-label={label} onKeyDown={onKeyDown}>
       <div className="flipbook-reader-layout" data-list-view={listOn}>
-        <div hidden={listOn} className="flipbook-reader-stage relative overflow-x-clip" data-book-view={state !== "ready" ? "loading" : position <= 0 ? "front" : position >= total - 1 ? "back" : orientation === "landscape" ? "spread" : "single"} data-book-orientation={orientation} onDoubleClick={openZoom} onTouchEnd={onBookTouchEnd}>
+        <div hidden={listOn} className="flipbook-reader-stage relative overflow-x-clip" data-book-view={state !== "ready" ? "loading" : position <= 0 ? "front" : position >= total - 1 ? "back" : orientation === "landscape" ? "spread" : "single"} data-book-orientation={orientation} onDoubleClick={seated ? undefined : openZoom} onTouchEnd={seated ? undefined : onBookTouchEnd}
+          onPointerDown={seated ? (e) => {
+            if (!e.isPrimary || e.button !== 0 || state !== "ready") return;
+            const rect = bedRef.current?.querySelector(".flipbook-paper-depth")?.getBoundingClientRect();
+            if (!rect || e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+            seatedPress.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } : undefined}
+          onPointerCancel={seated ? () => { seatedPress.current = null; } : undefined}
+          onPointerUp={seated ? (e) => {
+            const start = seatedPress.current;
+            seatedPress.current = null;
+            if (!start || start.id !== e.pointerId) return;
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            if (Math.abs(dx) > 24 && Math.abs(dx) > 1.35 * Math.abs(dy)) { step(dx < 0); return; }
+            if (Math.hypot(dx, dy) > 10) return;
+            const rect = bedRef.current?.querySelector(".flipbook-paper-depth")?.getBoundingClientRect();
+            if (rect) step(position <= 0 || (position < total - 1 && e.clientX >= rect.left + rect.width / 2));
+          } : undefined}>
           <div ref={bedRef} className="flipbook-paper-bed relative transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
             <div className="flipbook-paper-depth" aria-hidden="true" />
             <div className="flipbook-paper-fold" aria-hidden="true" />

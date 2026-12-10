@@ -1,0 +1,72 @@
+/* Seated preview changes only the reader's projection, never the editor or proof. */
+.seated-room {
+  --seated-photo: url("/preview-scenes/cafe-photo-window.jpg");
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: max(33rem, calc(100svh - 8.5rem));
+  overflow: clip;
+  padding: 1rem clamp(0.75rem, 3vw, 2rem) 1.25rem;
+  background: #765338;
+}
+.seated-room[data-seat="corner"] { --seated-photo: url("/preview-scenes/cafe-photo-booth.jpg"); }
+.seated-room::before, .seated-room::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+}
+.seated-room::before {
+  background: var(--seated-photo) 24% 15% / cover no-repeat;
+}
+.seated-room::after {
+  inset-block-start: 34%;
+  background: linear-gradient(167deg, #f9d19615, #130c0529 85%),
+    var(--seated-photo) 37% bottom / auto 625% no-repeat, #875d3c;
+  mask-image: linear-gradient(transparent, #000 8%);
+}
+.seated-room .seated-room-book {
+  width: min(100%, max(30rem, calc((100svh - 9rem) * 1.47)), 69rem);
+  margin-inline: auto;
+}
+.seated-flipbook .flipbook-reader-stage {
+  isolation: isolate;
+  touch-action: pan-y;
+  overflow: visible;
+  /* Layout-space isn't transformed: the label and arrow buttons stay flat. */
+  transform: perspective(1350px) rotateX(42deg);
+  transform-origin: center 96%;
+}
+.seated-flipbook .flipbook-paper-bed { pointer-events: none; }
+.seated-flipbook .flipbook-paper-depth::before {
+  inset: auto -1.2% -0.75rem;
+  height: clamp(1.5rem, 8%, 2.75rem);
+  border-radius: 42% 37%;
+  background: radial-gradient(ellipse at 47% 27%, #190f0adc 2%, #26170da5 31%, #25160c48 55%, transparent 76%);
+  filter: blur(clamp(5px, 0.85vw, 11px));
+}
+.seated-flipbook .flipbook-paper-depth::after {
+  box-shadow: 0 4px 3px -2px #1d100ada, 6px 15px 14px -9px #25180d99;
+}
+.seated-flipbook .flipbook-reader-layout .flipbook-reader-turn,
+.seated-flipbook .flipbook-reader-place,
+.seated-flipbook .flipbook-reader-summary {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));
+  background: color-mix(in srgb, var(--card) 93%, transparent);
+  box-shadow: 0 2px 7px #2d190c24;
+}
+.seated-flipbook .flipbook-reader-layout .flipbook-reader-turn[aria-disabled="true"] { opacity: .62; }
+@media (max-width: 40rem) {
+  .seated-room { min-height: max(29rem, calc(100svh - 9.5rem)); }
+  .seated-room::before { background-position: 22% 21%; }
+  .seated-room::after { inset-block-start: 43%; mask-image: linear-gradient(transparent, #000 9%); }
+  .seated-flipbook .flipbook-reader-stage { transform: perspective(850px) rotateX(35deg); }
+}
+@media (forced-colors: active) {
+  .seated-room { background: Canvas; }
+  .seated-room::after, .seated-room::before { display: none; }
+  .seated-flipbook .flipbook-reader-stage { transform: none; }
+}
