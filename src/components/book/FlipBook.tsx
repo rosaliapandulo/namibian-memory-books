@@ -197,6 +197,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
       // The engine also emits "flip" for initialization, resizing and programmatic jumps.
       // Compare the previous spread and consume one fresh manual intent for a committed turn.
       let previous = api.getCurrentPageIndex();
+      let initialized = false;
       api.on("flip", (e) => {
         const nextPosition = Number(e.data);
         if (nextPosition !== previous) {
@@ -208,12 +209,13 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
             audio.current?.turn(hardcover, nextPosition < previous);
           }
         }
+        const changed = previous !== nextPosition;
         previous = nextPosition;
         drawNear(nextPosition);
         setPosition(nextPosition);
         setOrientation(api.getOrientation());
         syncBookBed();
-        changedRef.current?.(nextPosition, elements.length);
+        if (initialized && changed) changedRef.current?.(nextPosition, elements.length);
       });
       api.on("changeOrientation", () => {
         manualTurnUntil.current = 0;
@@ -226,6 +228,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
       setOrientation(api.getOrientation());
       syncBookBed();
       if (bedRef.current) bedRef.current.dataset.turning = "false";
+      initialized = true;
       setState("ready");
     }).catch(() => { if (!cancelled) setState("failed"); });
     return () => {

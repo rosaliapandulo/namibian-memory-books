@@ -1,6 +1,6 @@
 import { localUuid } from "@/lib/local-uuid";
 import type { StudioDesign } from "./studio";
-import type { StudioLocation } from "./studio-location";
+import type { StudioLocation, StudioReaderMode } from "./studio-location";
 import { StorageFullError, isQuotaError } from "./storage-quota";
 import { narrationAudioIds } from "@/lib/narration/data";
 
@@ -17,6 +17,7 @@ export type StoredDraft = {
   studio?: StudioDesign;
   /** Browser-only resume position; deliberately not part of the book design or cloud payload. */
   studioLocation?: StudioLocation;
+  studioReaderMode?: StudioReaderMode;
   /** Stable id of this book in the browser's list of drafts; assigned by the store on first save. */
   draftId?: string;
   /** Account copy created by "Order"; reused while it is still a draft. */

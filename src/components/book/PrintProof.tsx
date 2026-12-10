@@ -21,14 +21,19 @@ function locationIndex(target: PrintProofTarget, count: number) {
 }
 
 /** A static design check. It does not create files, approve artwork, or change the draft. */
-export function PrintProof({ design, images, photoSizes, initialTarget = { kind: "front" } }: {
+export function PrintProof({ design, images, photoSizes, initialTarget = { kind: "front" }, onTargetChange }: {
   design: StudioDesign;
   images: Record<string, RenderImage>;
   photoSizes?: ImageSizes;
   initialTarget?: PrintProofTarget;
+  onTargetChange?: ((target: PrintProofTarget) => void) | undefined;
 }) {
   const spreadCount = Math.ceil(design.pages.length / 2);
-  const [location, setLocation] = useState(() => locationIndex(initialTarget, spreadCount));
+  const [location, updateLocation] = useState(() => locationIndex(initialTarget, spreadCount));
+  const setLocation = (next: number) => {
+    updateLocation(next);
+    onTargetChange?.(next === 0 ? { kind: "front" } : next >= spreadCount + 1 ? { kind: "back" } : { kind: "spread", start: (next - 1) * 2 });
+  };
   const [showGuides, setShowGuides] = useState(true);
   const active = Math.min(location, spreadCount + 1);
   const cover = active === 0 ? "front" : active === spreadCount + 1 ? "back" : null;

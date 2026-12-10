@@ -48,7 +48,7 @@ import { designSampleImages } from "@/lib/book/design-templates";
 import { ArrangeSummary, useArrange } from "./ArrangePanel";
 import { addStudioPhotoAt, AUTOFILL_STYLES, studioUsedImageIds, type AutofillStyle } from "@/lib/book/studio";
 import { studioPageIndex } from "@/lib/book/studio";
-import { resolveStudioLocation, type StudioLocation } from "@/lib/book/studio-location";
+import { resolveStudioLocation, type StudioLocation, type StudioReaderMode } from "@/lib/book/studio-location";
 import { changeStudioLayout, coverPhotoFrame, updateStudioSlot, defaultCaptionStyle, newStudioPage, placeStudioPhoto, selectStudioCoverStyle, STUDIO_COVER_STYLES, STUDIO_COLOURS, COVER_DECORATIONS, COVER_PATTERNS, addCoverItem, duplicateCoverItem, moveCoverItemLayer, newCoverItem, removeCoverItem, updateCoverItem, type CoverItem, type StudioCover, type StudioDesign } from "@/lib/book/studio";
 import { isNamibiaClipart, type CoverDecoration } from "@/lib/book/studio";
 import { moveItem } from "@/lib/book/local-draft";
@@ -128,6 +128,8 @@ type Props = {
   /** The undo and redo lists. The page passes its own so that changes made outside the editor (Themes, Change look) can be undone here too. */
   history?: History<StudioDesign>;
   initialLocation?: StudioLocation | undefined;
+  initialReaderMode?: StudioReaderMode | undefined;
+  onReaderModeChange?: ((mode: StudioReaderMode) => void) | undefined;
   onLocationChange?: (location: StudioLocation) => void;
 };
 
@@ -155,7 +157,7 @@ function PhotoAdjustments({ onStart }: { onStart: () => void }) {
   return <Button variant="outline" className="w-full" onClick={onStart}>Crop within frame</Button>;
 }
 
-export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder, draftsSlot, shell = "classic", onLeave, history: historyProp, initialLocation, onLocationChange }: Props) {
+export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder, draftsSlot, shell = "classic", onLeave, history: historyProp, initialLocation, onLocationChange, initialReaderMode, onReaderModeChange }: Props) {
   const studioShell = shell === "studio";
   const status = saveStatusLine(saveStatus);
   const [simple, setSimple] = useState(readSimpleMode);
@@ -199,13 +201,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const sheetOpener = useRef<HTMLElement | null>(null);
   const closeSheet = () => { setSheet("closed"); const opener = sheetOpener.current; sheetOpener.current = null; if (opener?.isConnected) opener.focus(); };
   const [preview, setPreview] = useState(false);
-  const [previewMode, setPreviewMode] = useState<"reading" | "tabletop" | "proof">("reading");
-  const atTable = previewMode === "tabletop";
   const slimPreview = studioShell && import.meta.env.VITE_GOODNESS_DESIGN_REVIEW === "1";
-  const previewPlace = useRef<"front" | "back" | { pageId: string } | null>(null);
+  const [previewMode, setPreviewMode] = useState<StudioReaderMode | "proof">(() => slimPreview && initialReaderMode === "tabletop" ? "tabletop" : "reading");
+  const atTable = previewMode === "tabletop";
   const previewOpener = useRef<HTMLElement | null>(null);
   const previewHeader = useRef<HTMLButtonElement>(null);
-  const lastReaderMode = useRef<"reading" | "tabletop">("reading");
+  const lastReaderMode = useRef<StudioReaderMode>(previewMode === "tabletop" ? "tabletop" : "reading");
   const openPreview = (opener: HTMLElement) => { previewOpener.current = opener; setPreview(true); };
   const closePreview = () => {
     setPreview(false);
@@ -213,7 +214,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     if (opener?.isConnected) requestAnimationFrame(() => opener.focus({ preventScroll: true }));
   };
   const showPreviewMode = (mode: "reading" | "tabletop" | "proof") => {
-    if (mode !== "proof") lastReaderMode.current = mode;
+    if (mode !== "proof") { lastReaderMode.current = mode; onReaderModeChange?.(mode); }
     setPreviewMode(mode);
     requestAnimationFrame(() => previewHeader.current?.focus({ preventScroll: true }));
   };
@@ -597,7 +598,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       el?.setSelectionRange(pos, pos);
     });
   };
-  const selectSection = (next: typeof section, index = 0, fromBook = false) => { setCoverView(null); if (bookView && !fromBook) setJump((j) => ({ to: next === "front" ? 0 : next === "back" ? -1 : index + 1, id: j.id + 1 })); setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); setPageEl(null); };
+  const followReadingLocation = (next: StudioLocation["section"], index = 0) => {
+    if (next === section && (next !== "pages" || index === currentIndex)) return;
+    setCoverView(null); setSection(next); setCurrentPage(index); setPhotoMode("frame");
+    setSlot(null); setCoverEl(null); setPageEl(null);
+  };
+  const selectSection =(next: typeof section, index = 0, fromBook = false) => { setCoverView(null); if (bookView && !fromBook) setJump((j) => ({ to: next === "front" ? 0 : next === "back" ? -1 : index + 1, id: j.id + 1 })); setPhotoMode("frame"); setSection(next); setCurrentPage(index); setSlot(null); setTool("design"); setConfirmRemove(false); setCoverEl(null); setPageEl(null); };
   // Offer a next step only for the untouched photo area of the first spread.
   const firstSpreadPages = design.pages.slice(0, 2);
   const firstSpreadHasPhoto = firstSpreadPages.some((p) =>
@@ -1503,13 +1509,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         onApply={changeCrop} onClose={closeCrop} onRestoreFocus={() => { if (cropLauncher.current?.isConnected && !cropLauncher.current.closest("[inert]")) cropLauncher.current.focus(); else backToCanvas(); }} />
     </Suspense>}
     {preview && (() => {
-      const saved = previewPlace.current;
-      const savedIndex = saved && typeof saved === "object" ? design.pages.findIndex(page => page.id === saved.pageId) : -1;
-      const position = slimPreview && saved === "front" ? 0 : slimPreview && saved === "back" ? 9999 :
-        slimPreview && savedIndex >= 0 ? savedIndex + 1 : section === "front" ? 0 : section === "back" ? 9999 : spreadStart + 1;
-      return <div role="dialog" aria-modal="true" aria-label="Book preview" data-slim-reader={slimPreview && previewMode !== "proof" ? "" : undefined} data-tabletop-seat={atTable ? cafeSeat ?? "window" : undefined} data-preview-scene={previewMode === "reading" ? previewScene : "plain"} className="studio-preview-room fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
+      const position = section === "front" ? 0 : section === "back" ? 9999 : (slimPreview ? currentIndex : spreadStart) + 1;
+      return <div role="dialog" aria-modal="true" aria-label="Book preview" data-preview-ui={slimPreview ? "" : undefined} data-slim-reader={slimPreview && previewMode !== "proof" ? "" : undefined} data-tabletop-seat={atTable ? cafeSeat ?? "window" : undefined} data-preview-scene={previewMode === "reading" ? previewScene : "plain"} className="studio-preview-room fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
       {slimPreview ? <header className="studio-room-controls studio-slim-preview-header">
-        <h2>{design.front.title || "Book preview"}</h2>
+        <div className="studio-preview-title"><h2>{design.front.title || "Book preview"}</h2><span>{previewMode === "proof" ? "Print proof" : atTable ? "Tabletop view" : "Reading view"}</span></div>
         <Button ref={previewHeader} type="button" size="sm" variant="outline" className="studio-slim-mode" onClick={() => showPreviewMode(previewMode === "proof" ? lastReaderMode.current : atTable ? "reading" : "tabletop")}>{previewMode === "proof" ? "Back to book" : atTable ? "Reading view" : "Tabletop view"}</Button>
         <Button variant="ghost" size="icon" aria-label="Close preview" onClick={closePreview}><X /></Button>
       </header> : <div className="studio-room-controls flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-4"><div className="min-w-0"><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={closePreview}><X /></Button></div>}
@@ -1530,15 +1533,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       {previewMode === "proof" ? (
         <div className="flex-1 px-4 py-6 sm:px-6">
           <Suspense fallback={<p role="status" className="py-12 text-center text-sm text-muted-foreground">Opening the print proof.</p>}>
-            <PrintProof design={design} images={images} photoSizes={photoSizes} initialTarget={position === 0 ? { kind: "front" } : position >= design.pages.length + 1 ? { kind: "back" } : { kind: "spread", start: Math.floor((position - 1) / 2) * 2 }} />
+            <PrintProof design={design} images={images} photoSizes={photoSizes} onTargetChange={slimPreview ? (target) => target.kind === "spread" ? followReadingLocation("pages", target.start) : followReadingLocation(target.kind) : undefined} initialTarget={position === 0 ? { kind: "front" } : position >= design.pages.length + 1 ? { kind: "back" } : { kind: "spread", start: Math.floor((position - 1) / 2) * 2 }} />
           </Suspense>
         </div>
       ) : <div data-seat={atTable ? cafeSeat ?? "window" : undefined} className={atTable ? "seated-room flex-1" : "studio-canvas studio-preview-scene flex-1 px-5 py-10"}><div className={atTable ? "seated-room-book" : "mx-auto max-w-5xl"}>
         <Suspense fallback={<p role="status" className="py-24 text-center text-sm text-muted-foreground">Opening the book…</p>}>
-          <FlipBook design={design} images={images} className={cn("bindery-tabletop", atTable && "seated-flipbook")} seated={atTable} label="Your book" initialPosition={position} onPositionChange={slimPreview ? (sheet, total) => {
-            const page = design.pages[sheet - 1];
-            previewPlace.current = sheet <= 0 ? "front" : sheet >= total - 1 ? "back" : page ? { pageId: page.id } : null;
-          } : undefined} extraReadingTools={slimPreview ? <>
+          <FlipBook design={design} images={images} className={cn("bindery-tabletop", atTable && "seated-flipbook")} seated={atTable} label="Your book" initialPosition={position} onPositionChange={slimPreview ? (sheet, total) => followReadingLocation(sheet <= 0 ? "front" : sheet >= total - 1 ? "back" : "pages", Math.max(0, sheet - 1)) : undefined} extraReadingTools={slimPreview ? <>
             <Button type="button" variant="ghost" className="h-11" data-close-reading-tools onClick={() => showPreviewMode("proof")}>Print proof</Button>
             {!atTable && <label className="studio-preview-background-choice"><span>Background</span><select value={previewScene} onChange={(event) => { const room = ROOMS.find(({ id }) => id === event.currentTarget.value); if (room) setPreviewScene(room.id); }}>
               {ROOMS.map(({ id, label }) => <option value={id} key={id}>{label}</option>)}

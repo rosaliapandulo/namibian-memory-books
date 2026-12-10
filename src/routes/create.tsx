@@ -24,7 +24,7 @@ import { StorageFullError, requestPersistence } from "@/lib/book/storage-quota";
 import { DraftsButton } from "@/components/book/DraftsButton";
 import { StudioShell } from "@/components/book/StudioShell";
 import { shellFromSearch } from "@/lib/book/studio-shell";
-import { resolveStudioLocation, type StudioLocation } from "@/lib/book/studio-location";
+import { resolveStudioLocation, type StudioLocation, type StudioReaderMode } from "@/lib/book/studio-location";
 import { TaskOutline } from "@/components/book/TaskOutline";
 import { clearHistory, createHistory, recordChange, undoTo, type History } from "@/lib/book/design-history";
 
@@ -81,6 +81,7 @@ function CreateBookPage() {
   const loadFailed = useRef(false);
   const [studio, setStudio] = useState<StudioDesign | null>(null);
   const [studioLocation, setStudioLocation] = useState<StudioLocation>();
+  const [studioReaderMode, setStudioReaderMode] = useState<StudioReaderMode>();
   const [editorGeneration, setEditorGeneration] = useState(0);
   const rememberStudioLocation = useCallback((next: StudioLocation) => {
     setStudioLocation((previous) => previous?.section === next.section && previous?.pageId === next.pageId && previous?.pageIndex === next.pageIndex ? previous : next);
@@ -113,6 +114,7 @@ function CreateBookPage() {
     const migrated = migrateStudio(d);
     clearHistory(history.current); // a different book: Undo must never bring back the old one
     setStudioLocation(resolveStudioLocation(migrated.pages, d.studioLocation));
+    setStudioReaderMode(d.studioReaderMode === "tabletop" ? "tabletop" : undefined);
     setEditorGeneration((generation) => generation + 1);
     setStudio(migrated);
     setThemeId(migrated.occasionId);
@@ -153,7 +155,7 @@ function CreateBookPage() {
         const chosenProduct = productChoice();
         const chosen = { ...blank, ...chosenProduct, ...(chosenProduct.coverStock === "linen" ? { front: { ...blank.front, style: "linen" as const } } : {}) };
         clearHistory(history.current);
-        setStudioLocation(undefined);
+        setStudioLocation(undefined); setStudioReaderMode(undefined);
         setEditorGeneration((generation) => generation + 1);
         setStudio({ ...chosen, pages: padStudioPages([], startPagesFor(chosen)) });
         setTitle("");
@@ -173,7 +175,7 @@ function CreateBookPage() {
     const next = isNew ? { ...themed, pages: padStudioPages(themed.pages, startPagesFor(themed)) } : themed;
     if (isNew) {
       clearHistory(history.current);
-      setStudioLocation(undefined);
+      setStudioLocation(undefined); setStudioReaderMode(undefined);
       setEditorGeneration((generation) => generation + 1);
     } else if (studio) recordChange(history.current, studio);
     setStudio(next);
@@ -192,6 +194,7 @@ function CreateBookPage() {
         title, step, order, layouts,
         ...(studio ? { studio } : {}),
         ...(studioLocation ? { studioLocation } : {}),
+        ...(studioReaderMode ? { studioReaderMode } : {}),
         ...(cloudProjectId ? { cloudProjectId } : {}),
         photos: photos.map((p) => ({ id: p.id, name: p.name, file: p.file })),
         savedAt: new Date().toISOString(),
@@ -288,7 +291,7 @@ function CreateBookPage() {
     if (pendingSave.current) clearTimeout(pendingSave.current);
     pendingSave.current = setTimeout(() => { pendingSave.current = null; void persistRef.current(false); }, 400);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, title, photos, order, layouts, step, studio, studioLocation, cloudProjectId]);
+  }, [loaded, title, photos, order, layouts, step, studio, studioLocation, studioReaderMode, cloudProjectId]);
   /** Writes any unsaved change now, so a book is complete in the store before it is put away or swapped. */
   const saveNow = async () => {
     if (pendingSave.current) { clearTimeout(pendingSave.current); pendingSave.current = null; }
@@ -359,7 +362,7 @@ function CreateBookPage() {
     return <>
       <Frame>
       <Suspense fallback={<EditorSkeleton />}>
-      <BookStudio key={editorGeneration} initialLocation={studioLocation} onLocationChange={rememberStudioLocation} history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
+      <BookStudio key={editorGeneration} initialLocation={studioLocation} onLocationChange={rememberStudioLocation} initialReaderMode={studioReaderMode} onReaderModeChange={setStudioReaderMode} history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
       onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setThemesOpen(true)} onAddPhotos={addPhotos} onOrder={() => { setOrderSeen(true); setOrderOpen(true); }}
       draftsSlot={<DraftsButton beforeSwitch={saveNow} onOpened={(d) => { applyDraft(d); setSaveStatus(`Opened "${d.studio?.front.title || d.title || "Untitled book"}".`); }} onNew={async () => { await saveNow(); await startNewDraft(); void navigate({ to: "/themes" }); }} />} />

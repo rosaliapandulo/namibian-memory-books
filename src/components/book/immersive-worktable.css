@@ -82,3 +82,35 @@
 button.worktable-photo-location { text-decoration: underline; text-underline-offset: .12rem; cursor: pointer; }
 @media (pointer: coarse) { button.worktable-photo-location { min-height: 40px; } }
 .worktable-photo-tile[data-dragging] { opacity: .45; }
+/* Shared proportions for room-backed tools; independent of the printed design. */
+[data-worktable], [data-preview-ui] {
+  --worktable-label: .875rem;
+  --worktable-caption: .8125rem;
+  --worktable-line: 1.45;
+}
+[data-worktable] :is(.worktable-tray summary, .worktable-photo-tabs button, .worktable-photo-tabs label, .studio-float-nav button, .studio-float-nav select),
+[data-preview-ui] :is(.studio-slim-mode, .flipbook-reader-summary, .flipbook-reader-location) {
+  font-size: var(--worktable-label);
+  line-height: var(--worktable-line);
+}
+[data-worktable] :is(.worktable-tray-body p, .studio-progress-label, .studio-print-check summary),
+[data-preview-ui] .studio-preview-title > span {
+  font-size: var(--worktable-caption);
+  line-height: var(--worktable-line);
+}
+[data-worktable] :is(.worktable-photo-tile span, .worktable-photo-location, .worktable-unused-count, .worktable-art-tile) {
+  font-size: .75rem;
+  line-height: 1.4;
+}
+[data-worktable] .worktable-tray-body { padding-inline: .65rem; padding-block-end: .65rem; }
+[data-worktable] .worktable-photo-strip { gap: .5rem; }
+[data-worktable] .worktable-photo-location { min-height: 1.55rem; }
+[data-preview-ui] .studio-preview-title { min-inline-size: 0; }
+[data-preview-ui] .studio-preview-title > span { display: block; color: var(--foreground); opacity: .8; }
+[data-preview-ui] .studio-slim-preview-header { padding-block: .28rem; }
+[data-preview-ui] .flipbook-reader-options { gap: .25rem; }
+@media (max-width: 26rem) {
+  [data-preview-ui] .flipbook-reader-summary svg:first-child { display: none; }
+  [data-preview-ui] .flipbook-reader-location { font-size: .8125rem; }
+  [data-worktable] .studio-float-nav { flex-wrap: wrap; justify-content: center; }
+}
