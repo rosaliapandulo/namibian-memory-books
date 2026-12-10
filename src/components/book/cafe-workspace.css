@@ -7,13 +7,13 @@
   [data-cafe-model-ready] .cafe-model-room { opacity: 1; background: #cdb79d; }
   [data-cafe-model-ready] .cafe-backdrop::after {
     content: ""; position: absolute; inset: 0;
-    background: radial-gradient(ellipse at var(--cafe-light) 25%, #ffe7bc43, transparent 50%),
+    background: radial-gradient(ellipse at var(--cafe-light) 25%, #ffe5b638, transparent 52%),
       linear-gradient(0deg, #40301c22, transparent 60%);
   }
   [data-cafe-model-ready] #studio-canvas > .studio-fit { position: relative; }
   [data-cafe-model-ready] #studio-canvas > .studio-fit::after {
     content: ""; position: absolute; pointer-events: none; inset: 0;
-    background: radial-gradient(ellipse at var(--cafe-light) 0%, #ffdda329, transparent 65%);
+    background: radial-gradient(ellipse at var(--cafe-light) 0%, #ffdfa640, #fff1d30d 37%, transparent 66%);
   }
   [data-cafe-model-ready] .studio-canvas > .studio-canvas-tools,
   [data-cafe-model-ready] > .studio-rail,
