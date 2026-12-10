@@ -1,3 +1,4 @@
+import { PhotoFrameActions, type FrameAction } from "./PhotoFrameActions";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ImagePlus, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,12 +22,13 @@ const scaleFrame = (frame: PhotoFrame, scale: number): PhotoFrame => {
 };
 
 /** One gesture = one saved change/undo step. Originals are never rewritten. */
-export function PhotoElement({ image, frame, crop, selected, interactive, mode = "frame", onSelect, onChange, label, placeholderColor, className, style, clampFrame: clampFrameProp }: {
+export function PhotoElement({ image, frame, crop, selected, interactive, mode = "frame", onSelect, onChange, label, placeholderColor, className, style, onAction, clampFrame: clampFrameProp }: {
   /** Keeps a moved, resized or turned frame inside its area. Default: the page. A spread passes its own, which allows the whole pair. */
   clampFrame?: (frame: PhotoFrame) => PhotoFrame;
   image?: RenderImage | undefined; frame: PhotoFrame; crop: Crop; selected?: boolean | undefined;
   interactive?: boolean | undefined; mode?: PhotoEditMode | undefined;
   onSelect?: (() => void) | undefined; onChange?: ((value: PhotoTransform) => void) | undefined;
+  onAction?: ((action: FrameAction) => void) | undefined;
   label: string; placeholderColor?: string | undefined; className?: string | undefined; style?: CSSProperties | undefined;
 }) {
   const pageAspect = usePageAspect();
@@ -100,9 +102,8 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
     {image ? <img src={image.url} alt="" draggable={false} className="pointer-events-none size-full select-none object-cover" style={{ objectPosition: `${own.crop.x}% ${own.crop.y}%`, transform: `scale(${own.crop.zoom})`, transformOrigin: `${own.crop.x}% ${own.crop.y}%` }} />
       : interactive && !ghost && <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground"><ImagePlus className="h-[12cqw] max-h-10 w-[12cqw] max-w-10 opacity-60" /><span className="text-[3.2cqw] opacity-70">Add photo</span></div>}
   </div>;
-  return <>
-    {moved && image && <div aria-hidden="true" data-drag-ghost className={cn("absolute studio-photo-element studio-drag-ghost", className)} style={{ ...style, left: `${frame.x}%`, top: `${frame.y}%`, width: `${frame.w}%`, height: `${frame.h}%`, transform: `rotate(${frame.rotation}deg)`, zIndex: frame.layer ?? undefined }}>{content({ frame, crop }, true)}</div>}
-    <div ref={ref} role={interactive ? "button" : undefined} tabIndex={interactive ? 0 : undefined}
+  const ghost = moved && image && <div aria-hidden="true" data-drag-ghost className={cn("absolute studio-photo-element studio-drag-ghost", className)} style={{ ...style, left: `${frame.x}%`, top: `${frame.y}%`, width: `${frame.w}%`, height: `${frame.h}%`, transform: `rotate(${frame.rotation}deg)`, zIndex: frame.layer ?? undefined }}>{content({ frame, crop }, true)}</div>;
+  const element = <div ref={ref} role={interactive ? "button" : undefined} tabIndex={interactive ? 0 : undefined}
       aria-label={interactive ? label : undefined} aria-pressed={interactive ? !!selected : undefined}
       className={cn("absolute studio-photo-element", className, interactive && "pointer-events-auto cursor-pointer", selected && "studio-photo-selected touch-none")}
       style={{ ...style, left: `${f.x}%`, top: `${f.y}%`, width: `${f.w}%`, height: `${f.h}%`, transform: `rotate(${f.rotation}deg)`, zIndex: f.layer ?? undefined }}
@@ -114,6 +115,6 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
         <Button variant="ghost" size="icon-sm" aria-label="Rotate photo" title="Rotate photo" className="studio-photo-handle studio-photo-rotate" onPointerDown={e => begin(e, "rotate")} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onClick={e => e.stopPropagation()}><RotateCw /></Button>
         {(["nw", "ne", "sw", "se"] as const).map(corner => <Button key={corner} variant="ghost" size="icon-sm" aria-label={`Resize photo ${corner}`} title="Resize photo" className={`studio-photo-handle studio-photo-${corner}`} onPointerDown={e => begin(e, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onClick={e => e.stopPropagation()} />)}
       </>}
-    </div>
-  </>;
+    </div>;
+  return <>{ghost}{interactive && onAction && mode === "frame" ? <PhotoFrameActions selected={!!selected && !moved} filled={!!image} x={f.x} y={f.y} w={f.w} onAction={onAction}>{element}</PhotoFrameActions> : element}</>;
 }

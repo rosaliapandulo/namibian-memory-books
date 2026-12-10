@@ -1,0 +1,116 @@
+/* Keep glass on the tools, never on the artwork or paper. */
+.worktable-tray {
+  margin: .15rem auto .35rem;
+  max-inline-size: calc(100% - 1rem);
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+.worktable-tray summary {
+  cursor: pointer;
+  list-style: none;
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  font-size: .8rem;
+  font-weight: 600;
+  padding-inline: .8rem;
+}
+.worktable-tray summary::-webkit-details-marker { display: none; }
+.worktable-tray-body { padding: 0 .45rem .45rem; }
+.worktable-tray-body p { margin: 0 0 .35rem; font-size: .73rem; text-align: center; }
+.worktable-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; }
+.worktable-art-tile {
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+  min-inline-size: 0;
+  padding: .35rem .42rem;
+  background: var(--immersive-panel, var(--card));
+  display: grid;
+  justify-items: center;
+  gap: .2rem;
+  font-size: .68rem;
+  cursor: grab;
+  touch-action: none;
+}
+.worktable-art-tile svg, .worktable-art-tile img { inline-size: 2rem; block-size: 2rem; object-fit: contain; }
+.worktable-art-tile[data-dragging] { opacity: .45; }
+.worktable-drag-preview { display: grid; place-items: center; width: 56px; height: 56px; color: #49352a; }
+.worktable-drag-preview :is(svg, img) { width: 100%; height: 100%; object-fit: contain; }
+.worktable-drop { position: absolute; inset: 0; z-index: 12; pointer-events: none; border-radius: .2rem; }
+.worktable-drop[data-cover] { inset-inline: 0; }
+@media (max-width: 639px) { .worktable-drop[data-cover] { inset-inline: 1rem; } }
+.worktable-drop[data-drop-active] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent); }
+.worktable-drop[data-drop-over] {
+  box-shadow: inset 0 0 0 3px var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+}
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  [data-worktable][data-preview-scene]:not([data-preview-scene="plain"]) :is(.worktable-tray, .studio-item-toolbar) {
+    border-color: color-mix(in srgb, var(--card) 38%, var(--border));
+    background: var(--immersive-glass, var(--card));
+    backdrop-filter: blur(9px) saturate(1.12);
+    box-shadow: 0 4px 18px rgb(29 19 10 / 15%), inset 0 1px rgb(255 255 255 / 26%);
+  }
+  [data-worktable][data-preview-scene]:not([data-preview-scene="plain"]) :is(.studio-properties, .studio-dock-panel-heading) {
+    background: var(--immersive-panel, var(--card));
+    backdrop-filter: blur(8px);
+  }
+}
+
+.worktable-tray-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: .25rem; padding-inline: .45rem; }
+.worktable-tray-row > .worktable-tray { margin-inline: 0; }
+.worktable-photos[open] { width: min(100%, 29rem); }
+.worktable-unused-count { color: var(--muted-foreground); font-size: .68rem; font-weight: 500; }
+.worktable-photo-tabs { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center; margin-block-end: .3rem; }
+.worktable-photo-tabs button, .worktable-photo-tabs label {
+  min-height: 44px; display: inline-flex; align-items: center; gap: .2rem; position: relative;
+  padding-inline: .55rem; font-size: .76rem; border-radius: .45rem; cursor: pointer;
+}
+.worktable-photo-tabs [aria-pressed="true"] { color: var(--primary-foreground); background: var(--primary); }
+.worktable-photo-tabs input { position: absolute; inset: 0; opacity: 0; inline-size: 100%; cursor: pointer; }
+.worktable-photo-tabs label:focus-within { outline: 2px solid var(--primary); }
+.worktable-photo-strip { display: flex; overflow-x: auto; gap: .32rem; padding: .2rem; scroll-snap-type: x proximity; }
+.worktable-photo-card { min-width: 0; flex: 0 0 5.5rem; display: grid; gap: .15rem; scroll-snap-align: start; }
+.worktable-photo-tile { display: grid; min-width: 0; padding: .22rem; border-radius: .55rem; background: var(--immersive-panel, var(--card)); cursor: grab; touch-action: none; }
+.worktable-photo-tile img { width: 100%; height: 3rem; object-fit: cover; border-radius: .35rem; }
+.worktable-photo-tile span, .worktable-photo-location { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .66rem; text-align: center; }
+.worktable-photo-location { min-height: 1.3rem; }
+button.worktable-photo-location { text-decoration: underline; text-underline-offset: .12rem; cursor: pointer; }
+@media (pointer: coarse) { button.worktable-photo-location { min-height: 40px; } }
+.worktable-photo-tile[data-dragging] { opacity: .45; }
+/* Shared proportions for room-backed tools; independent of the printed design. */
+[data-worktable], [data-preview-ui] {
+  --worktable-label: .875rem;
+  --worktable-caption: .8125rem;
+  --worktable-line: 1.45;
+}
+[data-worktable] :is(.worktable-tray summary, .worktable-photo-tabs button, .worktable-photo-tabs label, .studio-float-nav button, .studio-float-nav select),
+[data-preview-ui] :is(.studio-slim-mode, .flipbook-reader-summary, .flipbook-reader-location) {
+  font-size: var(--worktable-label);
+  line-height: var(--worktable-line);
+}
+[data-worktable] :is(.worktable-tray-body p, .studio-progress-label, .studio-print-check summary),
+[data-preview-ui] .studio-preview-title > span {
+  font-size: var(--worktable-caption);
+  line-height: var(--worktable-line);
+}
+[data-worktable] :is(.worktable-photo-tile span, .worktable-photo-location, .worktable-unused-count, .worktable-art-tile) {
+  font-size: .75rem;
+  line-height: 1.4;
+}
+[data-worktable] .worktable-tray-body { padding-inline: .65rem; padding-block-end: .65rem; }
+[data-worktable] .worktable-photo-strip { gap: .5rem; }
+[data-worktable] .worktable-photo-location { min-height: 1.55rem; }
+[data-preview-ui] .studio-preview-title { min-inline-size: 0; }
+[data-preview-ui] .studio-preview-title > span { display: block; color: var(--foreground); opacity: .8; }
+[data-preview-ui] .studio-slim-preview-header { padding-block: .28rem; }
+[data-preview-ui] .flipbook-reader-options { gap: .25rem; }
+@media (max-width: 26rem) {
+  [data-preview-ui] .flipbook-reader-summary svg:first-child { display: none; }
+  [data-preview-ui] .flipbook-reader-location { font-size: .8125rem; }
+  [data-worktable] .studio-float-nav { flex-wrap: wrap; justify-content: center; }
+}

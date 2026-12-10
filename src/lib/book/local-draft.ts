@@ -1,5 +1,6 @@
+import { localUuid } from "@/lib/local-uuid";
 import type { StudioDesign } from "./studio";
-import type { StudioLocation } from "./studio-location";
+import type { StudioLocation, StudioReaderMode } from "./studio-location";
 import { StorageFullError, isQuotaError } from "./storage-quota";
 import { narrationAudioIds } from "@/lib/narration/data";
 
@@ -16,6 +17,7 @@ export type StoredDraft = {
   studio?: StudioDesign;
   /** Browser-only resume position; deliberately not part of the book design or cloud payload. */
   studioLocation?: StudioLocation;
+  studioReaderMode?: StudioReaderMode;
   /** Stable id of this book in the browser's list of drafts; assigned by the store on first save. */
   draftId?: string;
   /** Account copy created by "Order"; reused while it is still a draft. */
@@ -117,7 +119,7 @@ export async function saveLocalDraft(d: StoredDraft): Promise<void> {
   // Photos that other saved drafts still use are kept; the book id stays the same across saves.
   const keep = referencedPhotoIds(await savedRecords(tx.objectStore(STORE)));
   const existing = (await req(tx.objectStore(STORE).get(KEY))) as StoredDraftRecord | undefined;
-  const draftId = d.draftId ?? existing?.draftId ?? crypto.randomUUID();
+  const draftId = d.draftId ?? existing?.draftId ?? localUuid();
   for (const [id, blob] of blobs) if (!known.has(id)) { photoStore.put(blob, id); known.add(id); }
   for (const id of [...known]) if (!blobs.has(id) && !keep.has(id)) { photoStore.delete(id); known.delete(id); }
   tx.objectStore(STORE).put({ ...record, draftId }, KEY);
@@ -222,7 +224,7 @@ export async function startNewDraft(replacingCloudProjectId?: string): Promise<v
   const store = tx.objectStore(STORE);
   const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
   if (hasDraftContent(current) && !(replacingCloudProjectId && current.cloudProjectId === replacingCloudProjectId)) {
-    const currentId = current.draftId ?? crypto.randomUUID();
+    const currentId = current.draftId ?? localUuid();
     store.put({ ...current, draftId: currentId }, SAVED + currentId);
   }
   store.delete(KEY);
@@ -252,7 +254,7 @@ export async function openSavedDraft(id: string): Promise<StoredDraft | undefine
   }
   const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
   if (hasDraftContent(current)) {
-    const currentId = current.draftId ?? crypto.randomUUID();
+    const currentId = current.draftId ?? localUuid();
     store.put({ ...current, draftId: currentId }, SAVED + currentId);
   }
   store.delete(SAVED + id);

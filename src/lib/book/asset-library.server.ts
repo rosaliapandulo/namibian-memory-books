@@ -19,9 +19,12 @@ async function readLocal(id: string): Promise<AssetRow | null> {
   }
 }
 
-async function listAssets(): Promise<LibraryAsset[]> {
+async function listAssets(admin: boolean): Promise<LibraryAsset[]> {
   const db = getShopEnv()?.nmb_shop;
-  if (db) return (await db.prepare("SELECT id, title, kind, mime FROM book_assets ORDER BY title, id").all<LibraryAsset>()).results;
+  if (db) {
+    const { results } = await db.prepare(admin ? "SELECT id, title, kind, mime, archived FROM book_assets ORDER BY title, id" : "SELECT id, title, kind, mime, archived FROM book_assets WHERE archived = 0 ORDER BY title, id").all<Omit<LibraryAsset, "archived"> & { archived: number }>();
+    return results.map((row) => ({ ...row, archived: row.archived === 1 }));
+  }
   const files = await fs.readdir(directory()).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return [];
     throw error;
@@ -30,7 +33,7 @@ async function listAssets(): Promise<LibraryAsset[]> {
   for (const file of files) {
     if (!file.endsWith(".json") || !safeId(file.slice(0, -5))) continue;
     const row = await readLocal(file.slice(0, -5));
-    if (row) rows.push({ id: row.id, title: row.title, kind: row.kind, mime: row.mime });
+    if (row && (admin || !row.archived)) rows.push({ id: row.id, title: row.title, kind: row.kind, mime: row.mime, archived: row.archived === true });
   }
   return rows.sort((a, b) => a.title.localeCompare(b.title));
 }
@@ -61,13 +64,37 @@ function imageMime(bytes: Buffer) {
   return null;
 }
 
+const localUpdates = new Map<string, Promise<boolean>>();
+async function updateLocal(id: string, title: string | undefined, archived: boolean | undefined) {
+  const next = (localUpdates.get(id) ?? Promise.resolve(true)).catch(() => false).then(async () => {
+    const row = await readLocal(id);
+    if (!row) return false;
+    const target = path.join(directory(), id + ".json");
+    const temporary = target + "." + randomUUID() + ".tmp";
+    try {
+      await fs.writeFile(temporary, JSON.stringify({ ...row, title: title ?? row.title, archived: archived ?? row.archived }), { flag: "wx" });
+      await fs.rename(temporary, target);
+    } finally {
+      await fs.rm(temporary, { force: true });
+    }
+    return true;
+  });
+  localUpdates.set(id, next);
+  try { return await next; }
+  finally { if (localUpdates.get(id) === next) localUpdates.delete(id); }
+}
+
 export async function handleBookAssets(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
   const db = getShopEnv()?.nmb_shop;
   if (id !== null && !safeId(id)) return json({ error: "Invalid asset." }, 400);
   if (request.method === "GET") {
-    if (!id) return json(await listAssets());
+    if (!id) {
+      const admin = url.searchParams.get("view") === "admin";
+      if (admin && !(await supabaseAdminCheck(request)).ok) return json({ error: "Administrator access required." }, 403);
+      return json(await listAssets(admin));
+    }
     const row = db
       ? await db.prepare("SELECT id, title, kind, mime, data FROM book_assets WHERE id = ?").bind(id).first<AssetRow>()
       : await readLocal(id);
@@ -82,12 +109,21 @@ export async function handleBookAssets(request: Request): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
   if (!(await supabaseAdminCheck(request)).ok) return json({ error: "Administrator access required." }, 403);
-  if (request.method === "DELETE" && id) {
-    if (db) await db.prepare("DELETE FROM book_assets WHERE id = ?").bind(id).run();
-    else await fs.rm(path.join(directory(), id + ".json"), { force: true });
-    return new Response(null, { status: 204 });
+  if (request.method === "DELETE") return json({ error: "Permanent deletion is disabled. Archive instead." }, 405);
+  if (request.method === "PATCH") {
+    if (!id) return json({ error: "Choose an asset." }, 400);
+    const title = url.searchParams.get("title")?.trim();
+    const status = url.searchParams.get("archived");
+    if ((title !== undefined && (!title || title.length > 100)) || (status !== null && status !== "true" && status !== "false") || (title === undefined && status === null)) {
+      return json({ error: "Invalid asset update." }, 400);
+    }
+    const archived = status === null ? undefined : status === "true";
+    const updated = db ? await db.prepare("UPDATE book_assets SET title = COALESCE(?, title), archived = COALESCE(?, archived) WHERE id = ? RETURNING id")
+      .bind(title ?? null, archived === undefined ? null : Number(archived), id).first<{ id: string }>()
+      : await updateLocal(id, title, archived);
+    return updated ? new Response(null, { status: 204 }) : json({ error: "Asset not found." }, 404);
   }
-  if (request.method !== "POST") return json({ error: "Choose an asset to remove." }, 400);
+  if (request.method !== "POST") return json({ error: "Unsupported method." }, 405);
 
   const title = url.searchParams.get("title")?.trim() ?? "";
   const kind = url.searchParams.get("kind");

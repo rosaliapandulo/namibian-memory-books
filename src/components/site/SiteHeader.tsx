@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, LogOut, Menu, Package, Shield, ShoppingBag, User, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, LogOut, Menu, Package, Shield, ShoppingBag, User, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +26,15 @@ export const NAV_LINKS = [
   { to: "/faq", label: "FAQ" },
 ] as const;
 
+const DEMO_NAV_LINKS = [
+  { to: "/shop", label: "Books" },
+  { to: "/themes", label: "Templates" },
+  { to: "/occasions", label: "Occasions" },
+  { to: "/how-it-works", label: "How it works" },
+] as const;
+
+const DEMO = import.meta.env.MODE === "demo" && import.meta.env["VITE_GOODNESS_DESIGN_REVIEW"] === "1";
+
 const NAV_LINK =
   "inline-flex h-11 items-center text-[15px] text-foreground decoration-primary decoration-1 underline-offset-[6px] transition-colors hover:text-primary-deep";
 
@@ -35,16 +44,17 @@ export function SiteHeader() {
   const cart = useCart();
   const signOut = useSignOut();
   const [open, setOpen] = useState(false);
+  const links = DEMO ? DEMO_NAV_LINKS : NAV_LINKS;
   const count = cart.data?.reduce((n, i) => n + i.quantity, 0) ?? 0;
 
   return (
     <header className="site-header sticky top-0 z-40 border-b border-border bg-background">
       <PromoBar />
-      <div data-header-bar className={`${PAGE_WIDTH} flex h-[72px] items-center justify-between gap-3 sm:gap-6`}>
-        <Logo markClassName="h-[52px]" />
+      <div data-header-bar className={`${PAGE_WIDTH} flex h-[72px] items-center justify-between gap-3 sm:gap-6 ${DEMO ? "max-sm:gap-1 max-sm:px-3" : ""}`}>
+        <Logo markClassName={DEMO ? "h-10 sm:h-[52px]" : "h-[52px]"} />
 
         <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
-          {NAV_LINKS.map((n) => (
+          {links.map((n) => (
             <Link key={n.to} to={n.to} className={NAV_LINK} activeProps={{ className: "underline" }}>
               {n.label}
             </Link>
@@ -52,11 +62,13 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
-          <Button asChild variant="outline" className="hidden text-[15px] lg:inline-flex">
+          {DEMO ? <Link to="/themes" search={{}} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md bg-foreground px-3 text-xs font-semibold text-background hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-4 sm:text-sm">
+            Make a book <ArrowUpRight className="hidden size-4 sm:block" aria-hidden="true" />
+          </Link> : <Button asChild variant="outline" className="hidden text-[15px] lg:inline-flex">
             <Link to="/themes" search={{}}>Create a book</Link>
-          </Button>
+          </Button>}
           <DisplayMenu />
-          <Link
+          {!DEMO && <Link
             to="/cart"
             aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}
             className="relative inline-flex h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md px-2 text-[15px] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -68,13 +80,13 @@ export function SiteHeader() {
                 {count}
               </span>
             )}
-          </Link>
-          {ready && !user && (
+          </Link>}
+          {!DEMO && ready && !user && (
             <Button asChild variant="ghost" className="hidden text-[15px] lg:inline-flex">
               <Link to="/auth" search={{}}>Sign in</Link>
             </Button>
           )}
-          {user && (
+          {!DEMO && user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Account menu" className="hidden lg:inline-flex">
@@ -135,7 +147,7 @@ export function SiteHeader() {
               </SheetHeader>
               <nav aria-label="Menu" className="px-5 py-6" onClick={() => setOpen(false)}>
                 <ul className="divide-y divide-border border-y border-border">
-                  {NAV_LINKS.map((n) => (
+                  {links.map((n) => (
                     <li key={n.to}>
                       <Link to={n.to} className="flex min-h-14 items-center font-display text-[28px] leading-none">
                         {n.label}
@@ -146,7 +158,7 @@ export function SiteHeader() {
                 <Button asChild variant="outline" size="lg" className="mt-8 w-full">
                   <Link to="/themes" search={{}}>Create a book</Link>
                 </Button>
-                <ul className="mt-6 space-y-1 text-base">
+                {!DEMO && <ul className="mt-6 space-y-1 text-base">
                   {user ? (
                     <>
                       <li><Link to="/books" className="flex min-h-11 items-center">My books</Link></li>
@@ -159,7 +171,7 @@ export function SiteHeader() {
                   ) : (
                     ready && <li><Link to="/auth" search={{}} className="flex min-h-11 items-center">Sign in</Link></li>
                   )}
-                </ul>
+                </ul>}
               </nav>
             </SheetContent>
           </Sheet>

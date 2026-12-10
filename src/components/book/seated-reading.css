@@ -1,0 +1,250 @@
+/* Seated preview changes only the reader's projection, never the editor or proof. */
+.seated-room {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: max(33rem, calc(100svh - 8.5rem));
+  overflow: clip;
+  padding: 1rem clamp(0.75rem, 3vw, 2rem) 1.25rem;
+  background: transparent;
+}
+/* Paint the camera plate behind the entire preview, not just the book stage. */
+.studio-preview-room[data-tabletop-seat] {
+  --seated-photo: url("/preview-scenes/seated-table-window.webp");
+  --seated-frame: 26% 49%;
+  isolation: isolate;
+  background: #765338;
+}
+.studio-preview-room[data-tabletop-seat="corner"] {
+  --seated-photo: url("/preview-scenes/seated-table-booth.webp");
+  --seated-frame: 34% 52%;
+}
+.studio-preview-room[data-tabletop-seat]::before {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background: var(--seated-photo) var(--seated-frame) / cover no-repeat;
+}
+.studio-preview-room[data-tabletop-seat] > .studio-room-controls {
+  background: var(--immersive-glass);
+  backdrop-filter: blur(7px);
+}
+.studio-preview-room[data-tabletop-seat] > .studio-room-controls [aria-pressed="false"] {
+  background: var(--immersive-panel);
+}
+.seated-room .seated-room-book {
+  width: min(83%, max(28rem, calc((100svh - 9rem) * 1.22)), 55rem);
+  min-width: 0;
+  margin-inline: auto;
+}
+.seated-flipbook .flipbook-reader-stage {
+  isolation: isolate;
+  touch-action: pan-y;
+  overflow: visible;
+  /* Layout-space isn't transformed: the label and arrow buttons stay flat. */
+  transform: perspective(1350px) rotateX(42deg);
+  transform-origin: center 96%;
+}
+.seated-flipbook .flipbook-paper-bed { pointer-events: none; }
+/* Contact follows the measured paper footprint on the same projected plane.
+   The first tight edge joins paper to wood; the softer falloff points away from the left window. */
+.seated-flipbook .flipbook-paper-depth::before {
+  inset: 0 -1px -4px;
+  height: auto;
+  border-radius: .3rem;
+  background: transparent;
+  filter: none;
+  box-shadow:
+    1px 2px 1px #1c100cce,
+    3px 5px 4px -1px #24150eaa,
+    9px 14px 13px -5px #25170e73,
+    16px 21px 24px -12px #20110a56;
+}
+.seated-flipbook .flipbook-paper-depth::after {
+  box-shadow: inset 0 -1px #79573a73, 1px 2px 2px #2415098c;
+}
+.seated-flipbook .flipbook-reader-layout .flipbook-reader-turn,
+.seated-flipbook .flipbook-reader-place,
+.seated-flipbook .flipbook-reader-summary {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--foreground) 16%, var(--border));
+  background: var(--immersive-panel, var(--card));
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 7px #2d190c24;
+}
+.seated-flipbook .flipbook-reader-layout .flipbook-reader-turn[aria-disabled="true"] { opacity: .62; }
+@media (max-width: 40rem) {
+  .seated-room { min-height: max(29rem, calc(100svh - 9.5rem)); }
+  .studio-preview-room[data-tabletop-seat] { --seated-frame: 18% 48%; }
+  .studio-preview-room[data-tabletop-seat="corner"] { --seated-frame: 27% 50%; }
+  .seated-room .seated-room-book { width: min(100%, 37rem); }
+  .seated-flipbook .flipbook-reader-stage { transform: perspective(850px) rotateX(35deg); }
+}
+@media (forced-colors: active) {
+  .studio-preview-room[data-tabletop-seat] { background: Canvas; }
+  .studio-preview-room[data-tabletop-seat]::before { display: none; }
+  .seated-flipbook .flipbook-reader-stage { transform: none; }
+}
+
+/* The approved demo reader has one header, one navigation row, and no checkout footer. */
+.studio-slim-preview-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .25rem clamp(.55rem, 2vw, 1.25rem);
+  border-block-end: 1px solid var(--border);
+  background: var(--card);
+}
+.studio-slim-preview-header h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(1rem, 2.6vw, 1.3rem);
+}
+.studio-slim-preview-header button { min-block-size: 44px; }
+.studio-slim-preview-header button[aria-label] { min-inline-size: 44px; }
+.studio-preview-room[data-tabletop-seat] .studio-slim-mode { background: var(--immersive-panel); }
+
+.studio-preview-room[data-slim-reader] > .seated-room {
+  min-block-size: 0;
+  overflow: visible;
+  padding: .65rem clamp(.55rem, 2vw, 1.25rem) max(.9rem, env(safe-area-inset-bottom));
+}
+.studio-preview-room[data-slim-reader] > .studio-preview-scene { padding-block: .7rem 1rem; }
+/* Give the book enough width to read, but stop a short display forcing the row below the fold. */
+.studio-preview-room[data-slim-reader] .seated-room-book {
+  width: min(88%, max(23rem, min(55rem, calc((100svh - 8rem) * 1.53))));
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-layout {
+  position: relative;
+  grid-template-columns: 2.75rem minmax(0, auto) minmax(0, auto) 2.75rem;
+  grid-template-areas: "stage stage stage stage" "prev place tools next";
+  column-gap: clamp(.22rem, 1.2vw, .65rem);
+  row-gap: .45rem;
+  justify-content: center;
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-stage,
+.studio-preview-room[data-slim-reader] .flipbook-reader-list { grid-column: 1 / -1; }
+.studio-preview-room[data-slim-reader] .flipbook-reader-layout:not([data-list-view="true"]) {
+  grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(0, auto) minmax(2.75rem, 1fr);
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-prev { justify-self: end; }
+.studio-preview-room[data-slim-reader] .flipbook-reader-next { justify-self: start; }
+.studio-preview-room[data-slim-reader] .flipbook-reader-place {
+  width: auto;
+  min-inline-size: 6rem;
+  padding-inline: .5rem;
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-tools { z-index: 2; }
+.studio-preview-room[data-slim-reader] .flipbook-reader-layout[data-list-view="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "stage" "tools";
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-options {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  inset-block-end: 3.15rem;
+  inline-size: min(100%, 24rem);
+  margin-inline: auto;
+  max-block-size: 42svh;
+  overflow: auto;
+  justify-content: start;
+  background: var(--card);
+  box-shadow: 0 12px 35px #24170d40;
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-layout[data-list-view="true"] .flipbook-reader-options {
+  position: static;
+}
+.studio-preview-background-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  align-items: center;
+  padding: .3rem .5rem;
+  font-size: .8rem;
+}
+.studio-preview-background-choice select {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+  color: var(--foreground);
+  padding-inline: .35rem;
+}
+@media (max-width: 40rem) {
+  .studio-preview-room[data-slim-reader] .seated-room-book { width: min(100%, 37rem); }
+  .studio-preview-room[data-slim-reader] .flipbook-reader-summary { padding-inline: .48rem; gap: .3rem; }
+  .studio-preview-room[data-slim-reader] .flipbook-reader-summary svg:last-child { display: none; }
+}
+/* Match the stock and light to the room without changing the page art or engine geometry. */
+@media screen and (forced-colors: none) {
+  .seated-flipbook .flipbook-reader-stage {
+    transform: perspective(1850px) rotateX(37deg);
+  }
+  .seated-flipbook .flipbook-paper-depth {
+    --seated-board: #765e49;
+    --seated-stack-depth: 6px;
+    --seated-board-depth: 2px;
+  }
+  .seated-flipbook[data-book-materials="softcover"] .flipbook-paper-depth {
+    --seated-stack-depth: 3px;
+    --seated-board-depth: 1px;
+  }
+  .studio-preview-room[data-tabletop-seat="corner"] .seated-flipbook .flipbook-paper-depth {
+    --seated-board: #54382c;
+  }
+  .seated-flipbook .flipbook-paper-depth::after,
+  .seated-flipbook[data-book-materials="hardcover"] .flipbook-paper-depth::after {
+    inset: 2px -2px calc(-1 * var(--seated-stack-depth));
+    border: 0;
+    border-radius: 1px 2px 4px 3px;
+    border-bottom: var(--seated-board-depth) solid var(--seated-board);
+    background: linear-gradient(90deg, #7a604534, transparent 24%, #ffeece30 65%, #7a60453a),
+      repeating-linear-gradient(180deg, #e0d0bb 0 .65px, #f6ead8 .65px 1.65px);
+    box-shadow: 0 1px 1px #311f1466;
+  }
+  .seated-flipbook .flipbook-reader-stage[data-book-view="back"] .flipbook-paper-depth::after {
+    inset-inline-start: -2px;
+    inset-inline-end: 0;
+  }
+  .seated-flipbook .flipbook-reader-stage[data-book-view="spread"] .flipbook-paper-fold {
+    width: clamp(1rem, 4.8%, 2.65rem);
+    background: linear-gradient(90deg, transparent, #75583a14 30%, #3e2b2449 48.5%,
+      #31222055 50%, #6d514118 53%, #fff5df44 61%, transparent);
+  }
+  .seated-flipbook .flip-page::after {
+    background: none;
+    box-shadow: inset 0 1px #fff8ec68, inset 0 -1px #40302529;
+  }
+  .seated-flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="front"]::after {
+    background: linear-gradient(90deg, #49372935, #f7e3c12e .8%, #49372920 1.45%, transparent 3.4%);
+  }
+  .seated-flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="back"]::after {
+    background: linear-gradient(270deg, #49372935, #f7e3c12e .8%, #49372920 1.45%, transparent 3.4%);
+  }
+  @media (max-width: 40rem) {
+    .seated-flipbook .flipbook-reader-stage { transform: perspective(1150px) rotateX(31deg); }
+  }
+}
+/* PageFlip can use a taller or wider sheet during a cover transition. Use its
+   measured footprint, rather than the nominal host width, to size the reserve. */
+.seated-flipbook .flipbook-reader-stage {
+  margin-block-end: min(3.25rem, var(--paper-clearance, 0px));
+}
+.seated-flipbook .flipbook-reader-stage[data-book-orientation="landscape"][data-book-view="front"] .flipbook-paper-bed {
+  transform: translateX(calc(50% - var(--paper-left, 0px) - var(--paper-width, 0px) * 1.5));
+}
+.seated-flipbook .flipbook-reader-stage[data-book-orientation="landscape"][data-book-view="back"] .flipbook-paper-bed {
+  transform: translateX(calc(50% - var(--paper-left, 0px) - var(--paper-width, 0px) * .5));
+}

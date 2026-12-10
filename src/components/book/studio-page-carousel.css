@@ -1,0 +1,114 @@
+.studio-page-carousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(.125rem, 1vw, .5rem);
+  min-inline-size: 0;
+  padding-inline: .25rem;
+}
+.studio-page-carousel-window {
+  overflow: hidden;
+  min-inline-size: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.studio-page-carousel-window:active { cursor: grabbing; }
+.studio-page-carousel-track { display: flex; align-items: center; padding-block: .55rem; }
+.studio-page-carousel-slide {
+  flex: 0 0 clamp(54px, 13vw, 82px);
+  position: relative;
+  min-inline-size: 0;
+  display: grid;
+  place-items: center;
+  z-index: 0;
+}
+.studio-page-carousel-slide[data-near] { z-index: 1; }
+.studio-page-carousel-slide[data-active],
+.studio-page-carousel-slide:focus-within { z-index: 2; }
+.studio-page-carousel-card {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.studio-page-carousel-card .studio-thumbnail {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: 52px;
+  block-size: 100%;
+  padding-inline: .25rem;
+  overflow: visible;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+}
+.studio-page-carousel-card .studio-thumbnail > :first-child {
+  opacity: .74;
+  transform: scale(.88);
+  transform-origin: bottom center;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+.studio-page-carousel-card .studio-thumbnail:hover > :first-child,
+[data-near] .studio-thumbnail > :first-child {
+  opacity: 1;
+  transform: scale(.97);
+}
+[data-active] .studio-thumbnail > :first-child,
+.studio-page-carousel-card:focus-within .studio-thumbnail > :first-child {
+  opacity: 1;
+  transform: scale(1.04);
+}
+.studio-page-carousel-card .studio-thumbnail:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.studio-page-carousel-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+.studio-page-carousel-arrow:disabled { opacity: .4; }
+.studio-page-carousel-arrow:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.studio-page-carousel-add { display: flex; justify-content: center; }
+@media (pointer: coarse) {
+  .studio-page-carousel-arrow { min-inline-size: 44px; min-block-size: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-page-carousel-card .studio-thumbnail > :first-child { transition: none; }
+}
+
+/* Let the book keep the room. The page browser is a compact tray, not a full-width sheet. */
+.studio-retractable-dock[data-position="bottom"] > .studio-dock-panel:has(.studio-page-carousel) {
+  inline-size: min(calc(100% - 1rem), 36rem);
+  margin-inline: auto;
+}
+.studio-page-carousel-slide { flex-basis: clamp(52px, 12vw, 72px); }
+.studio-page-carousel-track { padding-block: .4rem; }
+/* No sheet behind the pages. Each card and button carries its own contrast. */
+.studio-retractable-dock[data-position="bottom"] > .studio-dock-panel:has(.studio-page-carousel) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.studio-dock-panel:has(.studio-page-carousel) > nav { padding-block-end: 0; }
+.studio-page-carousel .studio-thumbnail {
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 7px rgb(30 20 13 / .2);
+}
+.studio-page-carousel .studio-thumbnail[aria-pressed="true"] {
+  background: var(--secondary);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), 0 4px 9px rgb(30 20 13 / .25);
+}
+.studio-page-carousel-add button {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}

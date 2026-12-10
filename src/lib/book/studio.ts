@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import { buildPages, type StoredDraft } from "./local-draft";
 import { getLayout } from "./layouts";
 import { isSampleImageId } from "./sample-images";
@@ -43,6 +44,7 @@ export type StudioCover = {
   /** Free-form objects layered above the template's own text and photo. */
   items?: CoverItem[] | undefined;
   pattern?: CoverPattern | undefined;
+  kitArtEdited?: string[] | undefined;
 };
 /** Cover-only selection: never changes customer content, colour, or interior typography. */
 export function selectStudioCoverStyle(cover: StudioCover, style: StudioCoverStyle): StudioCover {
@@ -59,6 +61,8 @@ export type PageNumberSettings = {
 export type StudioDesign = {
   version: 1;
   binding: "hardcover" | "softcover";
+  /** Ordered cover format, separate from the appearance of the book artwork. */
+  coverStock?: "linen" | "hardcover" | "softcover" | undefined;
   /** Cover lamination picked on the product page or at ordering. */
   finish?: "gloss" | "matte" | undefined;
   /** The customer asked the shop to finish this book for them (a paid extra); set by the order dialog. */
@@ -91,7 +95,7 @@ export function studioPageIndex(pages: BookPageData[], selectedId: string | null
   return found >= 0 ? found : Math.max(0, Math.min(Number.isFinite(fallbackIndex) ? Math.trunc(fallbackIndex) : 0, Math.max(0, pages.length - 1)));
 }
 export const newStudioPage = (layoutId: LayoutId = "full-caption", imageIds: string[] = []): BookPageData => ({
-  id: crypto.randomUUID(), layoutId, text: "",
+  id: localUuid(), layoutId, text: "",
   slots: Array.from({ length: getLayout(layoutId).slots.length }, (_, i) => ({ imageId: imageIds[i] ?? null, crop: studioCrop() })),
 });
 const defaultCover = (title: string, imageId: string | null): StudioCover => ({
@@ -107,7 +111,7 @@ export function migrateStudio(draft: Pick<StoredDraft, "title" | "order" | "layo
     const pages = draft.studio.pages.map(page => {
       if (page.id && !seen.has(page.id)) { seen.add(page.id); return page; }
       repaired = true;
-      const id = crypto.randomUUID(); seen.add(id);
+      const id = localUuid(); seen.add(id);
       return { ...page, id };
     });
     return repaired ? { ...draft.studio, pages } : draft.studio;
@@ -140,7 +144,7 @@ export function changeStudioLayout(design: StudioDesign, pageId: string, layoutI
 /** Move a photo to a slot; swap with its previous slot when occupied. Covers may reuse photos. */
 export function placeStudioPhoto(design: StudioDesign, photoId: string, pageId: string, slotIndex: number): StudioDesign {
   const destination = design.pages.find((p) => p.id === pageId)?.slots[slotIndex];
-  if (!destination || destination.imageId === photoId) return design;
+  if (!destination || destination.hidden || destination.imageId === photoId) return design;
   let swapped = false;
   return { ...design, pages: design.pages.map((p) => ({ ...p, slots: p.slots.map((s, i) => {
     if (p.id === pageId && i === slotIndex) return { ...s, imageId: photoId, crop: studioCrop() };
@@ -593,7 +597,7 @@ export function resizeCoverItem(item: CoverItem, dx: number, dy: number): CoverI
   return clampCoverItem({ ...item, w: item.w * scale, h: item.h * scale });
 }
 export function newCoverItem(kind: CoverItem["kind"], extra: Partial<CoverItem> = {}): CoverItem {
-  const base: CoverItem = { id: crypto.randomUUID(), kind, x: 30, y: 35, w: 40, h: 30, rotation: 0 };
+  const base: CoverItem = { id: localUuid(), kind, x: 30, y: 35, w: 40, h: 30, rotation: 0 };
   if (kind === "text") Object.assign(base, { x: 15, y: 40, w: 70, h: 14, text: "Your text", font: "serif", size: 6, colour: "ink", align: "center" });
   if (kind === "photo") Object.assign(base, { imageId: null, crop: studioCrop(), border: "none" });
   if (kind === "decoration") Object.assign(base, { x: 40, y: 40, w: 20, h: 20, decoration: "heart", colour: "terracotta" });
@@ -611,7 +615,7 @@ export function duplicateCoverItem<T extends ItemHolder>(cover: T, id: string): 
   const index = items.findIndex((i) => i.id === id);
   const source = items[index];
   if (!source) return { cover, id: null };
-  const copy = clampCoverItem({ ...source, id: crypto.randomUUID(), x: source.x + 4, y: source.y + 4 });
+  const copy = clampCoverItem({ ...source, id: localUuid(), x: source.x + 4, y: source.y + 4 });
   const next = [...items]; next.splice(index + 1, 0, copy);
   return { cover: withItems(cover, next), id: copy.id };
 }
@@ -672,6 +676,40 @@ export function photoOutsideSafeArea(frame: PhotoFrame): boolean {
   return cx - w / 2 < 5 || cy - h / 2 < 5 || cx + w / 2 > 95 || cy + h / 2 > 95;
 }
 
+/** Remove this frame from the page without deleting its source photo. */
+export function removeStudioSlot(design: StudioDesign, pageId: string, index: number): StudioDesign {
+  const page = design.pages.find(p => p.id === pageId);
+  const slot = page?.slots[index];
+  if (!page || !slot || slot.hidden) return design;
+  const slots = slot.free && index >= getLayout(page.layoutId).slots.length
+    ? page.slots.filter((_, i) => i !== index)
+    : page.slots.map((s, i) => i === index ? { ...s, hidden: true, imageId: null } : s);
+  return { ...design, pages: design.pages.map(p => p.id === pageId ? { ...p, slots } : p) };
+}
+
+/** Move a page photo one step in the visual stack without changing its slot or crop. */
+export function shiftStudioSlotLayer(design: StudioDesign, pageId: string, index: number, direction: 1 | -1): StudioDesign {
+  const page = design.pages.find(p => p.id === pageId);
+  if (!page?.slots[index]?.imageId || page.slots[index]?.hidden) return design;
+  const layout = getLayout(page.layoutId);
+  const ordered = page.slots.flatMap((slot, i) => {
+    const rect = layout.slots[i];
+    const frame = slot.frame ?? (rect ? { ...rect, rotation: 0, layer: i } : undefined);
+    return slot.hidden || !slot.imageId || !frame ? [] : [{ i, frame }];
+  }).sort((a, b) => (a.frame.layer ?? a.i) - (b.frame.layer ?? b.i) || a.i - b.i);
+  const pos = ordered.findIndex(s => s.i === index);
+  const other = pos + direction;
+  if (pos < 0 || other < 0 || other >= ordered.length) return design;
+  const source = ordered[pos]!;
+  ordered[pos] = ordered[other]!;
+  ordered[other] = source;
+  const layers = new Map(ordered.map(({ i, frame }, layer) => [i, { ...frame, layer }]));
+  return { ...design, pages: design.pages.map(p => p.id === pageId ? {
+    ...p, slots: p.slots.map((slot, i) => layers.has(i) ? { ...slot, frame: layers.get(i) } : slot),
+  } : p) };
+}
+
+
 export function updateStudioSlot(design: StudioDesign, pageId: string, index: number, patch: Partial<BookPageData["slots"][number]>): StudioDesign {
   return { ...design, pages: design.pages.map(p => p.id === pageId ? { ...p, slots: p.slots.map((s, i) => i === index ? { ...s, ...patch } : s) } : p) };
 }
@@ -685,8 +723,8 @@ export function duplicateStudioPage(design: StudioDesign, pageId: string): { des
   const index = design.pages.findIndex((p) => p.id === pageId);
   const source = design.pages[index];
   if (!source) return { design, id: null };
-  const copy: BookPageData = { ...structuredClone(source), id: crypto.randomUUID() };
-  if (copy.items) copy.items = copy.items.map((i) => ({ ...i, id: crypto.randomUUID() }));
+  const copy: BookPageData = { ...structuredClone(source), id: localUuid() };
+  if (copy.items) copy.items = copy.items.map((i) => ({ ...i, id: localUuid() }));
   // A copy lands on the other side of the pair, so it cannot carry the original's spread.
   delete copy.spread;
   const pages = [...design.pages];
@@ -745,7 +783,7 @@ export function autofillStudio(
   // A sample picture counts as an empty spot: the customer's photo takes its place.
   const open = (id: string | null) => !id || isSampleImageId(id);
   if (open(next.front.imageId) && queue.length) next.front.imageId = queue.shift() ?? null;
-  for (const page of next.pages) for (const slot of page.slots) if (open(slot.imageId) && queue.length) { slot.imageId = queue.shift() ?? null; touched.add(page.id); }
+  for (const page of next.pages) for (const slot of page.slots) if (!slot.hidden && open(slot.imageId) && queue.length) { slot.imageId = queue.shift() ?? null; touched.add(page.id); }
   let added = 0;
   const limit = bookLimits(next).max;
   while (queue.length && next.pages.length < limit) {

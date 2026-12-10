@@ -1,8 +1,26 @@
+/* Shared surfaces: only scene-backed controls use the translucent versions. */
+:is(.studio-workspace, .studio-preview-room) {
+  --immersive-glass: var(--card);
+  --immersive-panel: var(--card);
+}
+@media screen and (forced-colors: none) {
+  :is(.studio-workspace, .studio-preview-room) {
+    --immersive-glass: color-mix(in srgb, var(--card) 75%, transparent);
+    --immersive-panel: color-mix(in srgb, var(--card) 88%, transparent);
+  }
+}
+@media (prefers-contrast: more) {
+  :is(.studio-workspace, .studio-preview-room) {
+    --immersive-glass: var(--card);
+    --immersive-panel: var(--card);
+  }
+}
+
 /* The still lives on the room-sized parent, never on a book, a page, or an export. */
 @media screen and (forced-colors: none) {
   :is(.studio-workspace, .studio-preview-room)[data-preview-scene]:not([data-preview-scene="plain"]) {
-    --room-chrome: color-mix(in srgb, var(--card) 93%, transparent);
-    --room-panel: color-mix(in srgb, var(--card) 96%, transparent);
+    --room-chrome: var(--immersive-glass);
+    --room-panel: var(--immersive-panel);
     background-color: var(--studio-canvas);
     background-repeat: no-repeat;
     background-size: var(--room-background-size, cover);
@@ -36,12 +54,14 @@
   .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) > .studio-canvas > :is(.studio-room-controls, .studio-page-strip),
   .studio-preview-room[data-preview-scene]:not([data-preview-scene="plain"]) > .studio-room-controls {
     background: var(--room-chrome);
+    backdrop-filter: blur(7px);
   }
 
   /* Secondary actions have their own readable surface without hiding the foreground table. */
   .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-cover-invitation,
   .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-spread-navigation {
     background: var(--room-chrome);
+    backdrop-filter: blur(7px);
     border-radius: 0.375rem;
   }
   .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-cover-invitation {

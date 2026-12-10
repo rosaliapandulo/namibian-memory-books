@@ -1,3 +1,4 @@
+import { localUuid } from "@/lib/local-uuid";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, Copy, GripHorizontal, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -178,7 +179,7 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
   const duplicate = (i: number) => {
     const src = pages[i];
     if (!src) return;
-    const copy = { ...structuredClone(src), id: crypto.randomUUID() };
+    const copy = { ...structuredClone(src), id: localUuid() };
     const next = [...pages];
     next.splice(i + 1, 0, copy);
     onChange(next);

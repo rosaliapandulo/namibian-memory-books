@@ -65,9 +65,8 @@ export function OrderBookDialog({
   const addToCart = useAddToCart();
   const navigate = useNavigate();
   const [size, setSize] = useState<SizeId>(design.sizeId && STUDIO_ORDER_SIZES.includes(design.sizeId) ? design.sizeId : STUDIO_ORDER_SIZES[0]!);
-  const [cover, setCover] = useState<CoverId>(
-    design.binding === "softcover" ? "softcover" : "hardcover",
-  );
+  const draftCover = design.coverStock ?? design.binding;
+  const [cover, setCover] = useState<CoverId>(draftCover);
   const [finish, setFinish] = useState<FinishId>(design.finish ?? DEFAULT_FINISH);
   // Options stay folded away unless a stored value is missing or invalid.
   const [editing, setEditing] = useState(false);
@@ -78,9 +77,9 @@ export function OrderBookDialog({
     try { stored = parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY)); } catch { /* no saved choice */ }
     const r = resolveChoice({
       // The book's own page shape wins over a product page choice made earlier: the order must match what was designed.
-      stored: { size: design.sizeId, finish: design.finish, cover: design.binding === "softcover" ? "softcover" : "hardcover", ...stored, ...(design.sizeId ? { size: design.sizeId } : {}) },
+      stored: { size: design.sizeId, finish: design.finish, cover: draftCover, ...stored, ...(design.sizeId ? { size: design.sizeId } : {}), ...(design.coverStock ? { cover: draftCover } : {}), ...(design.finish ? { finish: design.finish } : {}) },
       orderable: STUDIO_ORDER_SIZES,
-      fallbackCover: design.binding === "softcover" ? "softcover" : "hardcover",
+      fallbackCover: draftCover,
       maxQuantity: MAX_QUANTITY,
     });
     setSize(r.size);
@@ -88,7 +87,7 @@ export function OrderBookDialog({
     setFinish(r.finish);
     setQuantity(r.quantity);
     setEditing(r.missing.length > 0);
-  }, [open, design.sizeId, design.finish, design.binding]);
+  }, [open, design.sizeId, design.finish, design.coverStock, draftCover]);
   const [quantity, setQuantity] = useState(1);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [busy, setBusy] = useState(false);

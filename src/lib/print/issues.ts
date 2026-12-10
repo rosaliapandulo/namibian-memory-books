@@ -152,7 +152,7 @@ function checkPage(c: Ctx, pg: BookPageData, index: number) {
   } else {
     const drawn = getLayout(pg.layoutId).slots.length;
     pg.slots.forEach((s, i) => {
-      if (s.imageId || (i >= drawn && !s.frame)) return;
+      if (s.hidden || s.imageId || (i >= drawn && !s.frame)) return;
       add(c, { rule: "empty-photo-space", severity: "info", pageId: pg.id, pageNumber: number, slotId: `slot-${i}`, message: `${where(number, pg.id)} has an empty photo space that will print as plain paper.`, fix: "Add a photo, or choose a layout with fewer photo spaces." });
     });
   }

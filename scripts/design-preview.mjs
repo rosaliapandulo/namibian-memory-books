@@ -16,13 +16,13 @@ const publicRoot = await realpath(join(build, "public"));
 const worker = (await import(pathToFileURL(join(build, "server", "index.mjs")).href)).default;
 
 // No auth, customer records, orders, server functions or Vite dev routes.
-const pages = new Set(["/", "/themes", "/create", "/sample-book", "/shop", "/pricing", "/how-it-works", "/print", "/delivery", "/returns", "/faq", "/privacy", "/terms", "/occasions"]);
+const pages = new Set(["/", "/themes", "/create", "/sample-book", "/shop", "/pricing", "/how-it-works", "/print", "/delivery", "/returns", "/faq", "/privacy", "/terms", "/occasions", "/design-review"]);
 const catalogue = /^\/(?:occasions|product)\/[a-z0-9-]+$/;
 const assets = /^\/(?:favicon\.ico|(?:assets|brand|clipart|fonts|preview-scenes|samples|sounds|vendor)\/[a-z0-9_./-]+)$/i;
 const contentTypes = {
   ".ico": "image/x-icon", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp",
   ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2",
-  ".wasm": "application/wasm", ".mp3": "audio/mpeg",
+  ".glb": "model/gltf-binary", ".wasm": "application/wasm", ".mp3": "audio/mpeg",
 };
 const responseHeaders = {
   "Cache-Control": "no-store",
@@ -44,7 +44,8 @@ const server = createServer(async (request, response) => {
     return send(405, "text/plain", "This preview does not accept uploads or server-side writes.");
   }
   try {
-    const pathname = new URL(request.url, origin).pathname;
+    const incoming = new URL(request.url, origin);
+    const pathname = incoming.pathname;
     const path = pathname.replace(/\/$/, "") || "/";
     if (assets.test(path) && !path.split("/").some((part) => part.startsWith("."))) {
       const type = contentTypes[extname(path)];
@@ -54,13 +55,24 @@ const server = createServer(async (request, response) => {
       return send(200, type, await readFile(file));
     }
     if (!pages.has(path) && !catalogue.test(path)) return unavailable();
-    let html = cache.get(path);
+    // Preserve only validated, public catalog filters for identical server and browser renders.
+    // In particular, do not pass arbitrary query parameters, auth tokens, or preview data.
+    const safe = new URLSearchParams();
+    if (path === "/themes") {
+      const occasion = incoming.searchParams.get("occasion");
+      const style = incoming.searchParams.get("style");
+      if (occasion && /^[a-z][a-z-]{0,39}$/.test(occasion)) safe.set("occasion", occasion);
+      if (style && ["editorial", "linen", "photo", "minimal"].includes(style)) safe.set("style", style);
+    }
+    const allowed = safe.toString();
+    const renderPath = allowed ? path + "?" + allowed : path;
+    let html = cache.get(renderPath);
     if (!html) {
       // Never forward a visitor’s cookies, headers, query strings or runtime bindings to SSR.
-      const result = await worker.fetch(new Request(origin + path), {}, { waitUntil() {} });
+      const result = await worker.fetch(new Request(origin + renderPath), {}, { waitUntil() {} });
       if (!result.ok) return send(result.status === 404 ? 404 : 503, "text/plain", "This preview page is unavailable.");
       html = await result.text();
-      if (cache.size < 32) cache.set(path, html);
+      if (cache.size < 32) cache.set(renderPath, html);
     }
     return send(200, "text/html; charset=utf-8", html);
   } catch {

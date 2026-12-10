@@ -8,6 +8,10 @@ import { StudioShell } from "./StudioShell";
 import { SIMPLE_MODE_KEY } from "@/lib/book/simple-mode";
 import { migrateStudio, newStudioPage } from "@/lib/book/studio";
 
+// Embla's visual snapping and drag live in the real-browser smoke test; this
+// suite drives logical page navigation without relying on jsdom layout.
+vi.mock("embla-carousel-react", () => ({ default: () => [() => {}, undefined] }));
+
 const blank = () => ({ ...migrateStudio({ title: "Dune walk", order: [], layouts: [] }), pages: [newStudioPage("full"), newStudioPage("full")] });
 const noop = () => undefined;
 
@@ -20,7 +24,11 @@ function renderEditor(ui: React.ReactElement) {
 function mount(over: Partial<React.ComponentProps<typeof BookStudio>> = {}) {
   return renderEditor(<BookStudio design={blank()} photos={[]} order={[]} saveStatus="" onChange={noop} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" {...over} />);
 }
-const rail = () => screen.getByRole("navigation", { name: "Editor tools" });
+const rail = () => {
+  const dock = screen.queryByRole("button", { name: "Editing tools" });
+  if (dock?.getAttribute("aria-expanded") === "false") fireEvent.click(dock);
+  return screen.getByRole("navigation", { name: "Editor tools" });
+};
 const railNames = () => within(rail()).getAllByRole("button").map((b) => b.textContent);
 
 beforeEach(() => { localStorage.clear(); localStorage.setItem("nmb-editor-tips-done", "1"); });
@@ -113,8 +121,17 @@ it("jumps directly to a specific page and stays in sync with thumbnails and cove
   const onChange = vi.fn();
   mount({ design, onChange });
   const jump = screen.getByRole("combobox", { name: "Go to page" });
+  fireEvent.click(screen.getByRole("button", { name: "Page thumbnails" }));
   const thumbnails = screen.getByRole("navigation", { name: "Book page thumbnails" });
   expect(jump).toHaveValue("front");
+  const pageOne = within(thumbnails).getByRole("button", { name: "Select page 1" });
+  expect(pageOne).toHaveAttribute("tabindex", "-1");
+  fireEvent.click(pageOne);
+  expect(pageOne).toHaveAttribute("aria-pressed", "true");
+  expect(pageOne).not.toHaveAttribute("tabindex", "-1");
+  expect(jump).toHaveValue(`page:${design.pages[0].id}`);
+  fireEvent.click(within(thumbnails).getByRole("button", { name: "Next page thumbnail" }));
+  expect(jump).toHaveValue(`page:${design.pages[1].id}`);
   fireEvent.change(jump, { target: { value: `page:${design.pages[1].id}` } });
   expect(within(thumbnails).getByRole("button", { name: "Select page 2" })).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(within(thumbnails).getByRole("button", { name: "Select page 1" }));
@@ -156,17 +173,22 @@ describe("top bar", () => {
   });
 });
 
-it("makes thumbnails optional while keeping the page jump available", () => {
+it("starts thumbnails retracted and lets users show, pin and hide them", () => {
   mount();
-  const hide = screen.getByRole("button", { name: "Hide page thumbnails" });
-  expect(hide).toHaveAttribute("aria-expanded", "true");
-  fireEvent.click(hide);
+  const dock = screen.getByRole("button", { name: "Page thumbnails" });
+  expect(dock).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("navigation", { name: "Book page thumbnails" })).toBeNull();
   expect(screen.getByRole("combobox", { name: "Go to page" })).toBeInTheDocument();
-  const show = screen.getByRole("button", { name: "Show page thumbnails" });
-  expect(show).toHaveAttribute("aria-expanded", "false");
-  fireEvent.click(show);
+  fireEvent.click(dock);
   expect(screen.getByRole("navigation", { name: "Book page thumbnails" })).toBeInTheDocument();
+  const pin = screen.getByRole("button", { name: "Pin page thumbnails" });
+  fireEvent.click(pin);
+  expect(pin).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(dock);
+  expect(dock).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("button", { name: "Pin page thumbnails" })).toBeNull();
+  fireEvent.click(dock);
+  expect(screen.getByRole("button", { name: "Pin page thumbnails" })).toHaveAttribute("aria-pressed", "false");
 });
 
 describe("first spread invitation", () => {
@@ -316,4 +338,45 @@ describe("Keyboard shortcuts", () => {
     fireEvent.keyDown(window, { key: "y", ctrlKey: true });
     expect(latest.front.items.length).toBe(0);
   }, 60000);
+});
+
+it("opens the editing sidebar on demand and collapses it even when pinned", () => {
+  mount();
+  const trigger = screen.getByRole("button", { name: "Editing tools" });
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("navigation", { name: "Editor tools" })).toBeNull();
+  fireEvent.click(trigger);
+  expect(rail()).toBeInTheDocument();
+  const pin = screen.getByRole("button", { name: "Pin editing tools" });
+  fireEvent.click(pin);
+  expect(pin).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(trigger);
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(trigger);
+  expect(pin).toHaveAttribute("aria-pressed", "false");
+  fireEvent.keyDown(rail(), { key: "Escape" });
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(trigger).toHaveFocus();
+});
+it("dismisses the thumbnail tray on an outside tap unless it is pinned", () => {
+  mount();
+  const tray = screen.getByRole("button", { name: "Page thumbnails" });
+  fireEvent.click(tray);
+  expect(tray).toHaveAttribute("aria-expanded", "true");
+  fireEvent.pointerDown(document.getElementById("studio-canvas")!);
+  expect(tray).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(tray);
+  fireEvent.click(screen.getByRole("button", { name: "Pin page thumbnails" }));
+  fireEvent.pointerDown(document.getElementById("studio-canvas")!);
+  expect(tray).toHaveAttribute("aria-expanded", "true");
+});
+
+it("shrinks the tool list when scrolling its properties and can show labels again", () => {
+  mount();
+  const tools = rail();
+  fireEvent.scroll(screen.getByRole("complementary", { name: "Tool panel" }), { target: { scrollTop: 40 } });
+  expect(tools).toHaveAttribute("data-compact-tools", "true");
+  expect(within(tools).getByRole("button", { name: "Photos" })).toBeInTheDocument();
+  fireEvent.click(within(tools).getByRole("button", { name: "Expand tool labels" }));
+  expect(tools).not.toHaveAttribute("data-compact-tools");
 });

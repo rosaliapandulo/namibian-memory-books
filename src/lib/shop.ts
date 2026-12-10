@@ -176,7 +176,7 @@ export function getShopProduct(slug: string): ShopProduct | undefined {
   return SHOP_PRODUCTS.find((p) => p.slug === slug);
 }
 
-export const POPULAR_BOOKS = ["photo-hardcover-book", "softcover-photo-book", "wedding-photo-book", "travel-photo-book"]
+export const POPULAR_BOOKS = ["linen-photo-book", "photo-hardcover-book", "softcover-photo-book", "travel-photo-book"]
   .map(getShopProduct)
   .filter((p): p is ShopProduct => Boolean(p));
 
