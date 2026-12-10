@@ -197,6 +197,22 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [preview, setPreview] = useState(false);
   const [previewMode, setPreviewMode] = useState<"reading" | "tabletop" | "proof">("reading");
   const atTable = previewMode === "tabletop";
+  const slimPreview = studioShell && import.meta.env.VITE_GOODNESS_DESIGN_REVIEW === "1";
+  const previewPlace = useRef<"front" | "back" | { pageId: string } | null>(null);
+  const previewOpener = useRef<HTMLElement | null>(null);
+  const previewHeader = useRef<HTMLButtonElement>(null);
+  const lastReaderMode = useRef<"reading" | "tabletop">("reading");
+  const openPreview = (opener: HTMLElement) => { previewOpener.current = opener; setPreview(true); };
+  const closePreview = () => {
+    setPreview(false);
+    const opener = previewOpener.current;
+    if (opener?.isConnected) requestAnimationFrame(() => opener.focus({ preventScroll: true }));
+  };
+  const showPreviewMode = (mode: "reading" | "tabletop" | "proof") => {
+    if (mode !== "proof") lastReaderMode.current = mode;
+    setPreviewMode(mode);
+    requestAnimationFrame(() => previewHeader.current?.focus({ preventScroll: true }));
+  };
   const [previewScene, setPreviewScene] = useStudioRoom();
   const [cafeSeat, setCafeSeat] = useState<CafeSeat | null>(null);
   const [cafeMode, setCafeMode] = useState<CafeMode>("3d");
@@ -225,10 +241,11 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   // Full-screen preview must close with Escape, like any modal dialog.
   useEffect(() => {
     if (!preview) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPreview(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) closePreview(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [preview]);
+  useEffect(() => { if (preview && slimPreview) previewHeader.current?.focus({ preventScroll: true }); }, [preview, slimPreview]);
   const [reorganize, setReorganize] = useState(false);
   const sheetWasOpen = useRef(false);
   // Escape closes the sheet. When it opens, focus moves into it and the book is scrolled up so it shows above the sheet.
@@ -843,7 +860,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <Button variant="ghost" size="sm" hidden={focusCanvas} onClick={() => setCompactHeader((compact) => !compact)} aria-expanded={!compactHeader} title={compactHeader ? "Show full header" : "Minimise header"} className="studio-header-toggle">{compactHeader ? <ChevronDown /> : <ChevronUp />}<span>{compactHeader ? "Show header" : "Minimise"}</span></Button>
           <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
             <Button variant="outline" className="max-sm:w-11 max-sm:px-0" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span></Button>
-            <Button variant="outline" className="max-sm:w-11 max-sm:px-0" onClick={() => { if (needsNetwork("The preview")) return; setPreview(true); }}><Eye /><span className="max-sm:sr-only">Preview</span></Button>
+            <Button variant="outline" className="max-sm:w-11 max-sm:px-0" onClick={(event) => { if (needsNetwork("The preview")) return; openPreview(event.currentTarget); }}><Eye /><span className="max-sm:sr-only">Preview</span></Button>
             {onOrder && <Button data-header-secondary className="studio-cart-btn min-h-11" onClick={() => { if (needsNetwork("Ordering")) return; onOrder(); }}><ShoppingBag /><span>Add to cart</span></Button>}
           </div>
         </div>
@@ -862,7 +879,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         {draftsSlot}
         <div className="flex gap-2 max-sm:w-full">
         <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:flex-1" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span>{saving ? "Saving…" : "Save draft"}</span></Button>
-        <Button size="sm" variant="outline" className="max-sm:h-11 max-sm:flex-1" onClick={() => { if (needsNetwork("The preview")) return; setPreview(true); }}><Eye /><span className="hidden sm:inline">Preview book</span><span className="sm:hidden">Preview</span></Button>
+        <Button size="sm" variant="outline" className="max-sm:h-11 max-sm:flex-1" onClick={(event) => { if (needsNetwork("The preview")) return; openPreview(event.currentTarget); }}><Eye /><span className="hidden sm:inline">Preview book</span><span className="sm:hidden">Preview</span></Button>
         {onOrder && <Button size="sm" className="studio-cart-btn max-sm:h-11 max-sm:flex-1" onClick={() => { if (needsNetwork("Ordering")) return; onOrder(); }}><ShoppingBag /><span>Add to cart</span></Button>}
         </div>
       </div>
@@ -1366,16 +1383,25 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <PhotoCropDialog key={cropImage.id} src={cropImage.url} crop={cropTarget} aspect={aspect * cropFrame.w / cropFrame.h}
         onApply={changeCrop} onClose={closeCrop} onRestoreFocus={() => { if (cropLauncher.current?.isConnected && !cropLauncher.current.closest("[inert]")) cropLauncher.current.focus(); else backToCanvas(); }} />
     </Suspense>}
-    {preview && <div role="dialog" aria-modal="true" aria-label="Book preview" data-tabletop-seat={atTable ? cafeSeat ?? "window" : undefined} data-preview-scene={previewMode === "reading" ? previewScene : "plain"} className="studio-preview-room fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
-      <div className="studio-room-controls flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-4"><div className="min-w-0"><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={() => setPreview(false)}><X /></Button></div>
-      {!atTable && studioShell && !design.front.imageId && <p className="studio-room-controls border-b border-border bg-secondary/50 px-5 py-2 text-center text-sm">Add a cover photo to finish your cover.</p>}
-      {!atTable && <div className="studio-room-controls px-5 pt-3"><TaskOutline id="preview" current={1} className="max-w-2xl" /></div>}
-      <div role="group" aria-label="Preview mode" className="studio-room-controls flex flex-wrap items-center justify-center gap-1.5 border-b border-border bg-card px-3 py-1.5">
+    {preview && (() => {
+      const saved = previewPlace.current;
+      const savedIndex = saved && typeof saved === "object" ? design.pages.findIndex(page => page.id === saved.pageId) : -1;
+      const position = slimPreview && saved === "front" ? 0 : slimPreview && saved === "back" ? 9999 :
+        slimPreview && savedIndex >= 0 ? savedIndex + 1 : section === "front" ? 0 : section === "back" ? 9999 : spreadStart + 1;
+      return <div role="dialog" aria-modal="true" aria-label="Book preview" data-slim-reader={slimPreview && previewMode !== "proof" ? "" : undefined} data-tabletop-seat={atTable ? cafeSeat ?? "window" : undefined} data-preview-scene={previewMode === "reading" ? previewScene : "plain"} className="studio-preview-room fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background">
+      {slimPreview ? <header className="studio-room-controls studio-slim-preview-header">
+        <h2>{design.front.title || "Book preview"}</h2>
+        <Button ref={previewHeader} type="button" size="sm" variant="outline" className="studio-slim-mode" onClick={() => showPreviewMode(previewMode === "proof" ? lastReaderMode.current : atTable ? "reading" : "tabletop")}>{previewMode === "proof" ? "Back to book" : atTable ? "Reading view" : "Tabletop view"}</Button>
+        <Button variant="ghost" size="icon" aria-label="Close preview" onClick={closePreview}><X /></Button>
+      </header> : <div className="studio-room-controls flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-4"><div className="min-w-0"><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={closePreview}><X /></Button></div>}
+      {!slimPreview && !atTable && studioShell && !design.front.imageId && <p className="studio-room-controls border-b border-border bg-secondary/50 px-5 py-2 text-center text-sm">Add a cover photo to finish your cover.</p>}
+      {!slimPreview && !atTable && <div className="studio-room-controls px-5 pt-3"><TaskOutline id="preview" current={1} className="max-w-2xl" /></div>}
+      {!slimPreview && <div role="group" aria-label="Preview mode" className="studio-room-controls flex flex-wrap items-center justify-center gap-1.5 border-b border-border bg-card px-3 py-1.5">
         <Button type="button" variant={previewMode === "reading" ? "default" : "outline"} aria-pressed={previewMode === "reading"} onClick={() => setPreviewMode("reading")}>Reading view</Button>
         {studioShell && import.meta.env.VITE_GOODNESS_DESIGN_REVIEW === "1" && <Button type="button" variant={atTable ? "default" : "outline"} aria-pressed={atTable} onClick={() => setPreviewMode("tabletop")}>Tabletop view</Button>}
         <Button type="button" variant={previewMode === "proof" ? "default" : "outline"} aria-pressed={previewMode === "proof"} onClick={() => setPreviewMode("proof")}>Print proof</Button>
-      </div>
-      {previewMode === "reading" && <div role="group" aria-label="Preview background" className="studio-room-controls flex flex-wrap items-center justify-center gap-1.5 border-b border-border bg-card px-3 py-1.5">
+      </div>}
+      {!slimPreview && previewMode === "reading" && <div role="group" aria-label="Preview background" className="studio-room-controls flex flex-wrap items-center justify-center gap-1.5 border-b border-border bg-card px-3 py-1.5">
         <span className="mr-1 text-xs font-medium text-muted-foreground">Background</span>
         {ROOMS.map(({ id, label }) => (
           <Button key={id} type="button" size="sm" variant={previewScene === id ? "default" : "outline"} aria-pressed={previewScene === id}
@@ -1385,15 +1411,24 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       {previewMode === "proof" ? (
         <div className="flex-1 px-4 py-6 sm:px-6">
           <Suspense fallback={<p role="status" className="py-12 text-center text-sm text-muted-foreground">Opening the print proof.</p>}>
-            <PrintProof design={design} images={images} photoSizes={photoSizes} initialTarget={section === "front" ? { kind: "front" } : section === "back" ? { kind: "back" } : { kind: "spread", start: spreadStart }} />
+            <PrintProof design={design} images={images} photoSizes={photoSizes} initialTarget={position === 0 ? { kind: "front" } : position >= design.pages.length + 1 ? { kind: "back" } : { kind: "spread", start: Math.floor((position - 1) / 2) * 2 }} />
           </Suspense>
         </div>
       ) : <div data-seat={atTable ? cafeSeat ?? "window" : undefined} className={atTable ? "seated-room flex-1" : "studio-canvas studio-preview-scene flex-1 px-5 py-10"}><div className={atTable ? "seated-room-book" : "mx-auto max-w-5xl"}>
         <Suspense fallback={<p role="status" className="py-24 text-center text-sm text-muted-foreground">Opening the book…</p>}>
-          <FlipBook design={design} images={images} className={cn("bindery-tabletop", atTable && "seated-flipbook")} seated={atTable} label="Your book" initialPosition={section === "front" ? 0 : section === "back" ? 9999 : spreadStart + 1} fallback={<><div className="studio-preview-stage">{canvas(true)}</div><div className="flex items-center justify-center gap-4 p-5"><Button variant="outline" size="icon" aria-label="Previous preview spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button><span className="text-sm">{section === "pages" ? `Pages ${spreadStart + 1}–${Math.min(spreadStart + 2, design.pages.length)}` : section === "front" ? "Front cover" : "Back cover"}</span><Button variant="outline" size="icon" aria-label="Next preview spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button></div></>} />
+          <FlipBook design={design} images={images} className={cn("bindery-tabletop", atTable && "seated-flipbook")} seated={atTable} label="Your book" initialPosition={position} onPositionChange={slimPreview ? (sheet, total) => {
+            const page = design.pages[sheet - 1];
+            previewPlace.current = sheet <= 0 ? "front" : sheet >= total - 1 ? "back" : page ? { pageId: page.id } : null;
+          } : undefined} extraReadingTools={slimPreview ? <>
+            <Button type="button" variant="ghost" className="h-11" data-close-reading-tools onClick={() => showPreviewMode("proof")}>Print proof</Button>
+            {!atTable && <label className="studio-preview-background-choice"><span>Background</span><select value={previewScene} onChange={(event) => { const room = ROOMS.find(({ id }) => id === event.currentTarget.value); if (room) setPreviewScene(room.id); }}>
+              {ROOMS.map(({ id, label }) => <option value={id} key={id}>{label}</option>)}
+            </select></label>}
+            {onOrder && <Button type="button" variant="ghost" className="h-11" data-close-reading-tools onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button>}
+          </> : undefined} fallback={<><div className="studio-preview-stage">{canvas(true)}</div><div className="flex items-center justify-center gap-4 p-5"><Button variant="outline" size="icon" aria-label="Previous preview spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button><span className="text-sm">{section === "pages" ? `Pages ${spreadStart + 1}–${Math.min(spreadStart + 2, design.pages.length)}` : section === "front" ? "Front cover" : "Back cover"}</span><Button variant="outline" size="icon" aria-label="Next preview spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button></div></>} />
         </Suspense>
       </div></div>}
-      <div className="studio-room-controls space-y-2 border-t border-border p-5 text-center">{onOrder ? <Button onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button> : <Button disabled>Add to cart</Button>}<p className="text-sm text-muted-foreground">You choose size and finish on the next step. Prices and payment details are confirmed at checkout.</p></div>
-    </div>}
+      {(!slimPreview || previewMode === "proof") && <div className="studio-room-controls space-y-2 border-t border-border p-5 text-center">{onOrder ? <Button onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button> : <Button disabled>Add to cart</Button>}<p className="text-sm text-muted-foreground">You choose size and finish on the next step. Prices and payment details are confirmed at checkout.</p></div>}
+    </div>; })()}
   </section></PageShape>;
 }

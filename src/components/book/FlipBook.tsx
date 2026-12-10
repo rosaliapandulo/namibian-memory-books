@@ -53,6 +53,7 @@ type Props = {
   className?: string;
   /** Optional footer owned by the sample dialog. Other readers retain their inline controls. */
   controlsContainer?: HTMLElement | null;
+  extraReadingTools?: React.ReactNode;
   /** Sheet the book opens on (0 is the front cover). */
   initialPosition?: number;
   /** Told whenever the visitor turns to a new place: the first visible sheet and the sheet count. */
@@ -66,7 +67,7 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, coverIllustration, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer, seated = false }: Props) {
+export function FlipBook({ design, images, coverIllustration, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer, extraReadingTools, seated = false }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const bedRef = useRef<HTMLDivElement>(null);
   const pageListRef = useRef<HTMLOListElement>(null);
@@ -317,7 +318,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
   );
   const readingTools = (
     <div className="flipbook-reader-tools">
-      <details className="flipbook-reader-disclosure">
+      <details className="flipbook-reader-disclosure" onClick={extraReadingTools ? (event) => { if (event.target instanceof Element && event.target.closest("[data-close-reading-tools]")) event.currentTarget.open = false; } : undefined}>
         <summary ref={toolsSummaryRef} className="flipbook-reader-summary">
           <SlidersHorizontal aria-hidden="true" />
           <span>Reading tools</span>
@@ -327,6 +328,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
           <Button type="button" variant="ghost" className="h-11 rounded-lg" aria-pressed={listOn} onClick={() => showList(!listOn)}><List aria-hidden="true" />Page list</Button>
           <Button type="button" variant="ghost" className="h-11 rounded-lg" disabled={state !== "ready" || listOn} onClick={(event) => { zoomOpenerRef.current = event.currentTarget; stopTour(); setZoom(1); setZoomOpen(true); }}><ZoomIn aria-hidden="true" />Zoom</Button>
           <Button type="button" variant="ghost" className="h-11 rounded-lg aria-pressed:bg-primary/10" aria-pressed={sound} disabled={state !== "ready" || listOn} onClick={toggleSound}>{sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}Page-turn sound</Button>
+          {extraReadingTools}
         </div>
       </details>
       {autoplay && !prefersReducedMotion() && (

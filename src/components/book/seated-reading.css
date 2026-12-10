@@ -89,3 +89,101 @@
   .studio-preview-room[data-tabletop-seat]::before { display: none; }
   .seated-flipbook .flipbook-reader-stage { transform: none; }
 }
+
+/* The approved demo reader has one header, one navigation row, and no checkout footer. */
+.studio-slim-preview-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .25rem clamp(.55rem, 2vw, 1.25rem);
+  border-block-end: 1px solid var(--border);
+  background: var(--card);
+}
+.studio-slim-preview-header h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(1rem, 2.6vw, 1.3rem);
+}
+.studio-slim-preview-header button { min-block-size: 44px; }
+.studio-slim-preview-header button[aria-label] { min-inline-size: 44px; }
+.studio-preview-room[data-tabletop-seat] .studio-slim-mode { background: var(--immersive-panel); }
+
+.studio-preview-room[data-slim-reader] > .seated-room {
+  min-block-size: 0;
+  overflow: visible;
+  padding: .65rem clamp(.55rem, 2vw, 1.25rem) max(.9rem, env(safe-area-inset-bottom));
+}
+.studio-preview-room[data-slim-reader] > .studio-preview-scene { padding-block: .7rem 1rem; }
+/* Give the book enough width to read, but stop a short display forcing the row below the fold. */
+.studio-preview-room[data-slim-reader] .seated-room-book {
+  width: min(88%, max(23rem, min(55rem, calc((100svh - 8rem) * 1.53))));
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-layout {
+  position: relative;
+  grid-template-columns: 2.75rem minmax(0, auto) minmax(0, auto) 2.75rem;
+  grid-template-areas: "stage stage stage stage" "prev place tools next";
+  column-gap: clamp(.22rem, 1.2vw, .65rem);
+  row-gap: .45rem;
+  justify-content: center;
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-stage,
+.studio-preview-room[data-slim-reader] .flipbook-reader-list { grid-column: 1 / -1; }
+.studio-preview-room[data-slim-reader] .flipbook-reader-layout:not([data-list-view="true"]) {
+  grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(0, auto) minmax(2.75rem, 1fr);
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-prev { justify-self: end; }
+.studio-preview-room[data-slim-reader] .flipbook-reader-next { justify-self: start; }
+.studio-preview-room[data-slim-reader] .flipbook-reader-place {
+  width: auto;
+  min-inline-size: 6rem;
+  padding-inline: .5rem;
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-tools { z-index: 2; }
+.studio-preview-room[data-slim-reader] .flipbook-reader-layout[data-list-view="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "stage" "tools";
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-options {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  inset-block-end: 3.15rem;
+  inline-size: min(100%, 24rem);
+  margin-inline: auto;
+  max-block-size: 42svh;
+  overflow: auto;
+  justify-content: start;
+  background: var(--card);
+  box-shadow: 0 12px 35px #24170d40;
+}
+.studio-preview-room[data-slim-reader] .flipbook-reader-layout[data-list-view="true"] .flipbook-reader-options {
+  position: static;
+}
+.studio-preview-background-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  align-items: center;
+  padding: .3rem .5rem;
+  font-size: .8rem;
+}
+.studio-preview-background-choice select {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+  color: var(--foreground);
+  padding-inline: .35rem;
+}
+@media (max-width: 40rem) {
+  .studio-preview-room[data-slim-reader] .seated-room-book { width: min(100%, 37rem); }
+  .studio-preview-room[data-slim-reader] .flipbook-reader-summary { padding-inline: .48rem; gap: .3rem; }
+  .studio-preview-room[data-slim-reader] .flipbook-reader-summary svg:last-child { display: none; }
+}
