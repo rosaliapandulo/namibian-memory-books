@@ -201,7 +201,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const sheetOpener = useRef<HTMLElement | null>(null);
   const closeSheet = () => { setSheet("closed"); const opener = sheetOpener.current; sheetOpener.current = null; if (opener?.isConnected) opener.focus(); };
   const [preview, setPreview] = useState(false);
-  const slimPreview = studioShell && import.meta.env.VITE_GOODNESS_DESIGN_REVIEW === "1";
+  const slimPreview = studioShell && (import.meta.env.MODE === "production" || import.meta.env.VITE_GOODNESS_DESIGN_REVIEW === "1");
   const [previewMode, setPreviewMode] = useState<StudioReaderMode | "proof">(() => slimPreview && initialReaderMode === "tabletop" ? "tabletop" : "reading");
   const atTable = previewMode === "tabletop";
   const previewOpener = useRef<HTMLElement | null>(null);
@@ -390,7 +390,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   /* Magazine text frames: the selected text item wherever it lives (cover, page or across the fold) and how to add or change one. */
   const spreadLeft = design.pages[spreadStart];
   const spreadFrame = spreadEl ? spreadItemsOf(design, spreadStart).find((i) => i.id === spreadEl && i.kind === "text") : undefined;
-  const worktable = studioShell && import.meta.env.VITE_GOODNESS_DESIGN_REVIEW === "1";
+  const worktable = slimPreview;
   const lookKit = worktable ? kitOf(design.palette) : undefined;
   const placeWorktableArt = (decoration: CoverDecoration, target?: string, point?: WorktablePoint) => {
     if (section !== "pages") {
