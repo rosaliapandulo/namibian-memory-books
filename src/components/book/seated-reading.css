@@ -1,6 +1,6 @@
 /* Seated preview changes only the reader's projection, never the editor or proof. */
 .seated-room {
-  --seated-photo: url("/preview-scenes/cafe-photo-window.jpg");
+  --seated-photo: url("/preview-scenes/seated-table-window.webp");
   position: relative;
   isolation: isolate;
   display: grid;
@@ -11,23 +11,17 @@
   padding: 1rem clamp(0.75rem, 3vw, 2rem) 1.25rem;
   background: #765338;
 }
-.seated-room[data-seat="corner"] { --seated-photo: url("/preview-scenes/cafe-photo-booth.jpg"); }
-.seated-room::before, .seated-room::after {
+.seated-room[data-seat="corner"] { --seated-photo: url("/preview-scenes/seated-table-booth.webp"); }
+/* A single full-resolution camera plate keeps the table edge, grain and window light continuous. */
+.seated-room::before {
   content: "";
   position: absolute;
   pointer-events: none;
   z-index: -1;
   inset: 0;
+  background: var(--seated-photo) 26% 49% / cover no-repeat;
 }
-.seated-room::before {
-  background: var(--seated-photo) 24% 15% / cover no-repeat;
-}
-.seated-room::after {
-  inset-block-start: 34%;
-  background: linear-gradient(167deg, #f9d19615, #130c0529 85%),
-    var(--seated-photo) 37% bottom / auto 625% no-repeat, #875d3c;
-  mask-image: linear-gradient(transparent, #000 8%);
-}
+.seated-room[data-seat="corner"]::before { background-position: 34% 52%; }
 .seated-room .seated-room-book {
   width: min(100%, max(30rem, calc((100svh - 9rem) * 1.47)), 69rem);
   min-width: 0;
@@ -42,15 +36,22 @@
   transform-origin: center 96%;
 }
 .seated-flipbook .flipbook-paper-bed { pointer-events: none; }
+/* Contact follows the measured paper footprint on the same projected plane.
+   The first tight edge joins paper to wood; the softer falloff points away from the left window. */
 .seated-flipbook .flipbook-paper-depth::before {
-  inset: auto -1.2% -0.75rem;
-  height: clamp(1.5rem, 8%, 2.75rem);
-  border-radius: 42% 37%;
-  background: radial-gradient(ellipse at 47% 27%, #190f0adc 2%, #26170da5 31%, #25160c48 55%, transparent 76%);
-  filter: blur(clamp(5px, 0.85vw, 11px));
+  inset: 0 -1px -4px;
+  height: auto;
+  border-radius: .3rem;
+  background: transparent;
+  filter: none;
+  box-shadow:
+    1px 2px 1px #1c100cce,
+    3px 5px 4px -1px #24150eaa,
+    9px 14px 13px -5px #25170e73,
+    16px 21px 24px -12px #20110a56;
 }
 .seated-flipbook .flipbook-paper-depth::after {
-  box-shadow: 0 4px 3px -2px #1d100ada, 6px 15px 14px -9px #25180d99;
+  box-shadow: inset 0 -1px #79573a73, 1px 2px 2px #2415098c;
 }
 .seated-flipbook .flipbook-reader-layout .flipbook-reader-turn,
 .seated-flipbook .flipbook-reader-place,
@@ -63,12 +64,12 @@
 .seated-flipbook .flipbook-reader-layout .flipbook-reader-turn[aria-disabled="true"] { opacity: .62; }
 @media (max-width: 40rem) {
   .seated-room { min-height: max(29rem, calc(100svh - 9.5rem)); }
-  .seated-room::before { background-position: 22% 21%; }
-  .seated-room::after { inset-block-start: 43%; mask-image: linear-gradient(transparent, #000 9%); }
+  .seated-room::before { background-position: 18% 48%; }
+  .seated-room[data-seat="corner"]::before { background-position: 27% 50%; }
   .seated-flipbook .flipbook-reader-stage { transform: perspective(850px) rotateX(35deg); }
 }
 @media (forced-colors: active) {
   .seated-room { background: Canvas; }
-  .seated-room::after, .seated-room::before { display: none; }
+  .seated-room::before { display: none; }
   .seated-flipbook .flipbook-reader-stage { transform: none; }
 }
