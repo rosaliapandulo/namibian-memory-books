@@ -22,7 +22,7 @@ const assets = /^\/(?:favicon\.ico|(?:assets|brand|clipart|fonts|preview-scenes|
 const contentTypes = {
   ".ico": "image/x-icon", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp",
   ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2",
-  ".wasm": "application/wasm", ".mp3": "audio/mpeg",
+  ".glb": "model/gltf-binary", ".wasm": "application/wasm", ".mp3": "audio/mpeg",
 };
 const responseHeaders = {
   "Cache-Control": "no-store",

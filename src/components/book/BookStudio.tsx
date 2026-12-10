@@ -10,6 +10,7 @@ import "./book-preview-scenes.css";
 import { ROOMS, RoomPicker, useStudioRoom } from "./RoomPicker";
 import "./editor-tab-palettes.css";
 import { StudioAppearance } from "./StudioAppearance";
+import { CafeBackdrop, CafeSeatPicker, type CafeSeat } from "./CafeWorkspace";
 import { TAB_PALETTES, TAB_PALETTE_ON_ACCENT, readTabPalette, writeTabPalette } from "./editor-tab-palettes";
 import { DisplayMenu } from "@/components/site/DisplayMenu";
 import { Hint } from "./Hint";
@@ -195,6 +196,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const [preview, setPreview] = useState(false);
   const [previewMode, setPreviewMode] = useState<"reading" | "proof">("reading");
   const [previewScene, setPreviewScene] = useStudioRoom();
+  const [cafeSeat, setCafeSeat] = useState<CafeSeat | null>(null);
+  const [cafeReady, setCafeReady] = useState(false);
+  const changeWorkspaceRoom = (room: typeof previewScene) => { setCafeSeat(null); setCafeReady(false); setPreviewScene(room); };
   // A new tool opens at the top of its panel (tools that scroll to a part of the panel do so after this).
   useEffect(() => { panelRef.current?.scrollTo?.({ top: 0 }); }, [tool]);
   // Work that is not needed for the first paint (tips, photo picker, panels) waits until the browser is idle.
@@ -245,6 +249,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const photoQuality = useMemo(() => (studioShell ? qualityByPhoto(design, photoSizes) : {}), [studioShell, design, photoSizes]);
   const [zoom, setZoom] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const activeCafeSeat = studioShell && !preview && !focusMode && previewScene === "cafe" ? cafeSeat : null;
   const focusCanvas = studioShell && focusMode && !bookView && !coverView;
   const headerIsCompact = compactHeader || focusCanvas;
   const [saving, setSaving] = useState(false);
@@ -863,12 +868,13 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       <span role="status">{saveStatus || "Saved on this device"}</span>
     </div></>}
     {!studioShell && readingStatus}
-    <div data-preview-scene={previewScene} data-tab-palette={studioShell ? tabPalette.id : undefined} style={studioShell ? {
+    <div data-preview-scene={previewScene} data-cafe-seat={activeCafeSeat ?? undefined} data-cafe-model-ready={activeCafeSeat && cafeReady ? "" : undefined} data-tab-palette={studioShell ? tabPalette.id : undefined} style={studioShell ? {
       "--editor-tab-accent": tabPalette.accent,
       "--editor-tab-tint": tabPalette.tint,
       "--editor-tab-ink": tabPalette.ink,
       "--editor-tab-on-accent": TAB_PALETTE_ON_ACCENT,
     } as React.CSSProperties : undefined} className={cn("studio-workspace", studioShell && "studio-ribbon-workspace lg:min-h-0! lg:flex-1")}>
+      {activeCafeSeat && <CafeBackdrop seat={activeCafeSeat} onReady={setCafeReady} />}
       {(() => { const toolsNav = studioShell ? <nav ref={rail.navRef} className="studio-rail studio-ribbon" data-compact-tools={!phone && toolLabelsCompact || undefined} aria-label="Editor tools">
         {rail.liveRegion}
         {groups.main.map(railButton)}
@@ -1231,7 +1237,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             <Button type="button" variant="outline" size="sm" aria-haspopup="dialog" onClick={openCrop} className="studio-crop-shortcut min-h-10 gap-2 px-3 [@media(pointer:coarse)]:min-h-11">
               <CropIcon aria-hidden="true" />Crop photo
             </Button>
-          )}{studioShell ? <StudioAppearance room={previewScene} onRoomChange={setPreviewScene} palette={tabPalette} onPaletteChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} /> : <RoomPicker room={previewScene} onChange={setPreviewScene} />}<Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button>{studioShell ? (
+          )}{studioShell ? <StudioAppearance room={previewScene} onRoomChange={changeWorkspaceRoom} onTryCafe={import.meta.env.VITE_GOODNESS_DESIGN_REVIEW === "1" ? () => { setPreviewScene("cafe"); setFocusMode(false); setCafeReady(false); setCafeSeat("window"); } : undefined} palette={tabPalette} onPaletteChange={(next) => { setTabPalette(next); writeTabPalette(next.id); }} /> : <RoomPicker room={previewScene} onChange={setPreviewScene} />}<Button size="sm" variant={bookView ? "secondary" : "ghost"} aria-pressed={bookView} aria-label={bookView ? "Edit view" : "Book view"} onClick={() => { setCoverView(null); if (bookView) { setBookView(false); } else { setCompactHeader(true); setBookView(true); } }}><BookOpen /><span className="hidden sm:inline">{bookView ? "Edit view" : "Book view"}</span></Button>{activeCafeSeat && <CafeSeatPicker seat={activeCafeSeat} onChange={setCafeSeat} onExit={() => changeWorkspaceRoom("plain")} />}{studioShell ? (
             <div className="studio-canvas-modes" role="group" aria-label="Canvas view">
               <Button variant="ghost" size="sm" disabled={bookView || !!coverView} aria-pressed={!focusCanvas} aria-controls="studio-canvas" onClick={() => setFocusMode(false)}>Fit spread</Button>
               <Button variant="ghost" size="sm" disabled={bookView || !!coverView} aria-pressed={focusCanvas} aria-controls="studio-canvas" onClick={() => setFocusMode(true)}>Focus mode</Button>
