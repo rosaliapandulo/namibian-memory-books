@@ -138,6 +138,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
+    let geometryObserver: ResizeObserver | undefined;
     const roots: Root[] = [];
     const wrap = document.createElement("div");
     host.appendChild(wrap);
@@ -180,8 +181,16 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
         bed.style.setProperty("--paper-top", rect.top + "px");
         bed.style.setProperty("--paper-width", rect.pageWidth + "px");
         bed.style.setProperty("--paper-height", rect.height + "px");
+        bed.parentElement?.style.setProperty("--paper-clearance", Math.max(0, rect.top + rect.height - bed.clientHeight) + "px");
       };
       api.on("update", syncBookBed);
+      if (bedRef.current && "ResizeObserver" in window) {
+        geometryObserver = new ResizeObserver(() => {
+          if (bedRef.current?.closest(".seated-flipbook")) api.update();
+          syncBookBed();
+        });
+        geometryObserver.observe(bedRef.current);
+      }
       api.on("changeState", (event) => {
         if (bedRef.current) bedRef.current.dataset.turning = String(event.data !== "read");
       });
@@ -221,6 +230,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
     }).catch(() => { if (!cancelled) setState("failed"); });
     return () => {
       cancelled = true;
+      geometryObserver?.disconnect();
       try { pf.current?.destroy(); } catch { /* already gone */ }
       pf.current = null;
       queueMicrotask(() => roots.forEach((r) => r.unmount()));
@@ -372,7 +382,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
             const rect = bedRef.current?.querySelector(".flipbook-paper-depth")?.getBoundingClientRect();
             if (rect) step(position <= 0 || (position < total - 1 && e.clientX >= rect.left + rect.width / 2));
           } : undefined}>
-          <div ref={bedRef} className="flipbook-paper-bed relative transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${shift})` }}>
+          <div ref={bedRef} className="flipbook-paper-bed relative transition-transform duration-500 motion-reduce:transition-none" style={{ transform: seated ? undefined : `translateX(${shift})` }}>
             <div className="flipbook-paper-depth" aria-hidden="true" />
             <div className="flipbook-paper-fold" aria-hidden="true" />
             <div ref={hostRef} onPointerDownCapture={(event) => {

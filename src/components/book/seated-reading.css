@@ -187,3 +187,64 @@
   .studio-preview-room[data-slim-reader] .flipbook-reader-summary { padding-inline: .48rem; gap: .3rem; }
   .studio-preview-room[data-slim-reader] .flipbook-reader-summary svg:last-child { display: none; }
 }
+/* Match the stock and light to the room without changing the page art or engine geometry. */
+@media screen and (forced-colors: none) {
+  .seated-flipbook .flipbook-reader-stage {
+    transform: perspective(1850px) rotateX(37deg);
+  }
+  .seated-flipbook .flipbook-paper-depth {
+    --seated-board: #765e49;
+    --seated-stack-depth: 6px;
+    --seated-board-depth: 2px;
+  }
+  .seated-flipbook[data-book-materials="softcover"] .flipbook-paper-depth {
+    --seated-stack-depth: 3px;
+    --seated-board-depth: 1px;
+  }
+  .studio-preview-room[data-tabletop-seat="corner"] .seated-flipbook .flipbook-paper-depth {
+    --seated-board: #54382c;
+  }
+  .seated-flipbook .flipbook-paper-depth::after,
+  .seated-flipbook[data-book-materials="hardcover"] .flipbook-paper-depth::after {
+    inset: 2px -2px calc(-1 * var(--seated-stack-depth));
+    border: 0;
+    border-radius: 1px 2px 4px 3px;
+    border-bottom: var(--seated-board-depth) solid var(--seated-board);
+    background: linear-gradient(90deg, #7a604534, transparent 24%, #ffeece30 65%, #7a60453a),
+      repeating-linear-gradient(180deg, #e0d0bb 0 .65px, #f6ead8 .65px 1.65px);
+    box-shadow: 0 1px 1px #311f1466;
+  }
+  .seated-flipbook .flipbook-reader-stage[data-book-view="back"] .flipbook-paper-depth::after {
+    inset-inline-start: -2px;
+    inset-inline-end: 0;
+  }
+  .seated-flipbook .flipbook-reader-stage[data-book-view="spread"] .flipbook-paper-fold {
+    width: clamp(1rem, 4.8%, 2.65rem);
+    background: linear-gradient(90deg, transparent, #75583a14 30%, #3e2b2449 48.5%,
+      #31222055 50%, #6d514118 53%, #fff5df44 61%, transparent);
+  }
+  .seated-flipbook .flip-page::after {
+    background: none;
+    box-shadow: inset 0 1px #fff8ec68, inset 0 -1px #40302529;
+  }
+  .seated-flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="front"]::after {
+    background: linear-gradient(90deg, #49372935, #f7e3c12e .8%, #49372920 1.45%, transparent 3.4%);
+  }
+  .seated-flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="back"]::after {
+    background: linear-gradient(270deg, #49372935, #f7e3c12e .8%, #49372920 1.45%, transparent 3.4%);
+  }
+  @media (max-width: 40rem) {
+    .seated-flipbook .flipbook-reader-stage { transform: perspective(1150px) rotateX(31deg); }
+  }
+}
+/* PageFlip can use a taller or wider sheet during a cover transition. Use its
+   measured footprint, rather than the nominal host width, to size the reserve. */
+.seated-flipbook .flipbook-reader-stage {
+  margin-block-end: min(3.25rem, var(--paper-clearance, 0px));
+}
+.seated-flipbook .flipbook-reader-stage[data-book-orientation="landscape"][data-book-view="front"] .flipbook-paper-bed {
+  transform: translateX(calc(50% - var(--paper-left, 0px) - var(--paper-width, 0px) * 1.5));
+}
+.seated-flipbook .flipbook-reader-stage[data-book-orientation="landscape"][data-book-view="back"] .flipbook-paper-bed {
+  transform: translateX(calc(50% - var(--paper-left, 0px) - var(--paper-width, 0px) * .5));
+}
