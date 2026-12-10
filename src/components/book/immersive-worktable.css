@@ -60,3 +60,25 @@
     backdrop-filter: blur(8px);
   }
 }
+
+.worktable-tray-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: .25rem; padding-inline: .45rem; }
+.worktable-tray-row > .worktable-tray { margin-inline: 0; }
+.worktable-photos[open] { width: min(100%, 29rem); }
+.worktable-unused-count { color: var(--muted-foreground); font-size: .68rem; font-weight: 500; }
+.worktable-photo-tabs { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center; margin-block-end: .3rem; }
+.worktable-photo-tabs button, .worktable-photo-tabs label {
+  min-height: 44px; display: inline-flex; align-items: center; gap: .2rem; position: relative;
+  padding-inline: .55rem; font-size: .76rem; border-radius: .45rem; cursor: pointer;
+}
+.worktable-photo-tabs [aria-pressed="true"] { color: var(--primary-foreground); background: var(--primary); }
+.worktable-photo-tabs input { position: absolute; inset: 0; opacity: 0; inline-size: 100%; cursor: pointer; }
+.worktable-photo-tabs label:focus-within { outline: 2px solid var(--primary); }
+.worktable-photo-strip { display: flex; overflow-x: auto; gap: .32rem; padding: .2rem; scroll-snap-type: x proximity; }
+.worktable-photo-card { min-width: 0; flex: 0 0 5.5rem; display: grid; gap: .15rem; scroll-snap-align: start; }
+.worktable-photo-tile { display: grid; min-width: 0; padding: .22rem; border-radius: .55rem; background: var(--immersive-panel, var(--card)); cursor: grab; touch-action: none; }
+.worktable-photo-tile img { width: 100%; height: 3rem; object-fit: cover; border-radius: .35rem; }
+.worktable-photo-tile span, .worktable-photo-location { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .66rem; text-align: center; }
+.worktable-photo-location { min-height: 1.3rem; }
+button.worktable-photo-location { text-decoration: underline; text-underline-offset: .12rem; cursor: pointer; }
+@media (pointer: coarse) { button.worktable-photo-location { min-height: 40px; } }
+.worktable-photo-tile[data-dragging] { opacity: .45; }
