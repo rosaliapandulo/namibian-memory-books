@@ -194,7 +194,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
       onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); if (editing.onEmptyClick) editing.onEmptyClick({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
       {cover.style !== "minimal" && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}
-      {kitOf(palette) && !cover.items?.length && <KitArt kit={kitOf(palette)!} role="cover" />}
+      {kitOf(palette) && (!cover.items?.length || cover.kitArtEdited) && <KitArt kit={kitOf(palette)!} role="cover" edited={cover.kitArtEdited} />}
       {Motif && <div className="studio-cover-ornament" aria-hidden="true"><Motif strokeWidth={1.3} /></div>}
       <div className={cn("studio-cover-type", `studio-placement-${cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
         {text("date", "p", "studio-cover-date")}
@@ -256,7 +256,7 @@ export function StudioPageView({ page, images, selectedSlot, onSlotSelect, onSlo
   if (!kit && !page.items?.length && !pageNumber && !page.border && !spreadHalf) return book;
   // The wrapper is its own size container so text boxes (sized in cqw) scale with the page, as they do on the cover.
   return <div className={cn("relative", kit && `nmb-kit nmb-kit-tex-${kit.texture}`)} style={{ containerType: "inline-size", color: themed.theme.ink }}>{book}
-    {kit && page.kit && <KitArt kit={kit} role={page.kit} />}
+    {kit && page.kit && <KitArt kit={kit} role={page.kit} edited={page.kitArtEdited} />}
     {spreadHalf && <div data-spread-half={spreadHalf.side} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden" style={spreadHalf.clipFoldPct ? { clipPath: spreadHalf.side === "left" ? `inset(0 ${spreadHalf.clipFoldPct}% 0 0)` : `inset(0 0 0 ${spreadHalf.clipFoldPct}%)` } : undefined}><CoverItemsLayer items={spreadHalf.items} images={images} scope="Page" flow={flow} language={language} /></div>}
     {!!page.items?.length && <CoverItemsLayer items={page.items} images={images} editing={itemEditing} scope="Page" flow={flow} language={language} />}
     {page.border && <div data-page-border aria-hidden="true" className="pointer-events-none absolute z-10" style={{ inset: `${page.border.inset}%`, border: `${page.border.width}cqw solid ${pageLineColour(page.border.colour)}` }} />}

@@ -44,6 +44,7 @@ export type StudioCover = {
   /** Free-form objects layered above the template's own text and photo. */
   items?: CoverItem[] | undefined;
   pattern?: CoverPattern | undefined;
+  kitArtEdited?: string[] | undefined;
 };
 /** Cover-only selection: never changes customer content, colour, or interior typography. */
 export function selectStudioCoverStyle(cover: StudioCover, style: StudioCoverStyle): StudioCover {
