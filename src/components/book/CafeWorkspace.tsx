@@ -5,6 +5,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import "./cafe-workspace.css";
 
 export type CafeSeat = "window" | "corner";
+export type CafeMode = "photo" | "3d";
+const cafePhotos: Record<CafeSeat, string> = {
+  window: "/preview-scenes/cafe-photo-window.jpg",
+  corner: "/preview-scenes/cafe-photo-booth.jpg",
+};
 const seats = {
   window: { label: "Window seat", target: "-0.28m 0.98m -0.48m", orbit: "-18deg 78deg 3.05m", hotspot: "-1.27m 1.14m -0.55m" },
   corner: { label: "Corner booth", target: "0.34m 0.98m -0.48m", orbit: "23deg 78deg 3.05m", hotspot: "1.46m 1.14m -0.56m" },
@@ -75,9 +80,17 @@ export function CafeBackdrop({ seat, onReady }: { seat: CafeSeat; onReady: (read
   return <div className="cafe-backdrop" aria-hidden="true"><CafeViewer seat={seat} onReady={onReady} /></div>;
 }
 
-export function CafeSeatPicker({ seat, onChange, onExit }: {
+export function CafePhotoBackdrop({ seat }: { seat: CafeSeat }) {
+  return <div className="cafe-backdrop cafe-photo-backdrop" aria-hidden="true">
+    <img key={seat} src={cafePhotos[seat]} className="cafe-photo-frame" alt="" decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
+  </div>;
+}
+
+export function CafeSeatPicker({ seat, mode, onChange, onModeChange, onExit }: {
   seat: CafeSeat;
+  mode: CafeMode;
   onChange: (seat: CafeSeat) => void;
+  onModeChange: (mode: CafeMode) => void;
   onExit: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -87,8 +100,14 @@ export function CafeSeatPicker({ seat, onChange, onExit }: {
     </Button></PopoverTrigger>
     <PopoverContent align="end" collisionPadding={12} aria-label="Café seats" className="z-[60] max-h-[var(--radix-popover-content-available-height)] w-[min(22rem,calc(100vw-1.5rem))] overflow-auto p-3 motion-reduce:animate-none">
       <p className="font-semibold">Choose your seat</p>
-      <p className="mb-2 text-xs text-muted-foreground">The room moves. Your book stays right where you left it.</p>
-      <div className="cafe-model-map-shell">{open && <CafeViewer seat={seat} select={(id) => { onChange(id); setOpen(false); }} />}</div>
+      <p className="mb-2 text-xs text-muted-foreground">Compare the same seat in a still photo or live 3D. Your draft stays put.</p>
+      <div role="group" aria-label="Café display" className="mb-2 grid grid-cols-2 gap-2">
+        <Button size="sm" type="button" className="min-h-11" variant={mode === "photo" ? "secondary" : "outline"} aria-pressed={mode === "photo"} onClick={() => onModeChange("photo")}>Photo</Button>
+        <Button size="sm" type="button" className="min-h-11" variant={mode === "3d" ? "secondary" : "outline"} aria-pressed={mode === "3d"} onClick={() => onModeChange("3d")}>Live 3D</Button>
+      </div>
+      <div className="cafe-model-map-shell">
+        {open && (mode === "3d" ? <CafeViewer seat={seat} select={(id) => { onChange(id); setOpen(false); }} /> : <img key={seat} src={cafePhotos[seat]} className="cafe-seat-preview" alt="" decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />)}
+      </div>
       <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Choose your seat">
         {seatIds.map((id, index) => <Button key={id} type="button" className="h-11" size="sm" variant={seat === id ? "default" : "outline"} aria-label={seats[id].label} aria-pressed={seat === id} onClick={() => { onChange(id); setOpen(false); }}>
           <span aria-hidden="true">{index + 1}.</span>{seats[id].label}

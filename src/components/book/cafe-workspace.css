@@ -37,3 +37,12 @@
 .cafe-seat-point:focus-visible { outline: 3px solid #553218; outline-offset: 3px; }
 .cafe-model-note { margin: 0; padding: 0.6rem; background: var(--card); color: var(--foreground); font-size: 0.75rem; }
 @media (pointer: coarse) { .cafe-picker-trigger { min-height: 44px; } }
+@media screen and (forced-colors: none) {
+  .cafe-photo-frame { position: absolute; inset: auto 0 0; width: 100%; height: 145%; object-fit: cover; object-position: 31% bottom; }
+  [data-cafe-mode="photo"] .studio-canvas > .studio-canvas-tools,
+  [data-cafe-mode="photo"] > .studio-rail {
+    background: color-mix(in srgb, var(--card) 89%, transparent);
+    backdrop-filter: blur(10px);
+  }
+}
+.cafe-seat-preview { width: 100%; height: 10rem; object-fit: cover; object-position: center 75%; }

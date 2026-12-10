@@ -1,13 +1,14 @@
-import { Armchair, Palette } from "lucide-react";
+import { Armchair, Image, Palette } from "lucide-react";
 import { PopoverClose } from "@radix-ui/react-popover";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ROOMS, type Room } from "./RoomPicker";
+import type { CafeMode } from "./CafeWorkspace";
 import { TAB_PALETTES, type TabPalette } from "./editor-tab-palettes";
 
 export function StudioAppearance({ room, palette, onRoomChange, onPaletteChange, onTryCafe }: {
   room: Room;
-  onTryCafe?: () => void;
+  onTryCafe?: (mode: CafeMode) => void;
   palette: TabPalette;
   onRoomChange: (room: Room) => void;
   onPaletteChange: (palette: TabPalette) => void;
@@ -31,7 +32,13 @@ export function StudioAppearance({ room, palette, onRoomChange, onPaletteChange,
             </button>
           ))}
         </div>
-        {onTryCafe && <PopoverClose asChild><Button type="button" size="sm" variant="outline" className="mt-2 h-11 w-full justify-start" onClick={onTryCafe}><Armchair aria-hidden="true" />Try the 3D café</Button></PopoverClose>}
+        {onTryCafe && <div className="mt-2" role="group" aria-label="Compare café versions">
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Compare two café seats</p>
+          <div className="grid grid-cols-2 gap-2">
+            <PopoverClose asChild><Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => onTryCafe("photo")}><Image aria-hidden="true" />Photo café</Button></PopoverClose>
+            <PopoverClose asChild><Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => onTryCafe("3d")}><Armchair aria-hidden="true" />Live 3D café</Button></PopoverClose>
+          </div>
+        </div>}
         <div role="group" aria-label="Tab colours" className="mt-3 grid grid-cols-2 gap-1 border-t border-border pt-2">
           {TAB_PALETTES.map((preset) => (
             <Button key={preset.id} type="button" variant={palette.id === preset.id ? "secondary" : "ghost"} className="h-11 justify-start gap-2"
