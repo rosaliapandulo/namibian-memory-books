@@ -5,6 +5,7 @@
   isolation: isolate;
   display: grid;
   align-items: end;
+  grid-template-columns: minmax(0, 1fr);
   min-height: max(33rem, calc(100svh - 8.5rem));
   overflow: clip;
   padding: 1rem clamp(0.75rem, 3vw, 2rem) 1.25rem;
@@ -29,6 +30,7 @@
 }
 .seated-room .seated-room-book {
   width: min(100%, max(30rem, calc((100svh - 9rem) * 1.47)), 69rem);
+  min-width: 0;
   margin-inline: auto;
 }
 .seated-flipbook .flipbook-reader-stage {
