@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const KEY = "nmb-book-stand";
 const DEFAULTS = { tilt: 42, lift: 0, shift: 0 };
@@ -28,18 +28,26 @@ const SLIDERS: { key: keyof Stand; label: string; low: string; high: string }[] 
 /** How the reader has set the book on the table: its angle and where it sits. Remembered on this device. */
 export function BookStand() {
   const [stand, setStand] = useState(read);
+  const control = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
-    const root = document.documentElement;
+    const root = control.current?.closest<HTMLElement>(".studio-ribbon-workspace");
+    if (!root) return;
     root.style.setProperty("--book-tilt", `${stand.tilt}deg`);
     root.style.setProperty("--book-lift", `${stand.lift}px`);
     root.style.setProperty("--book-shift", `${stand.shift}px`);
     // Propped up far enough, the book needs a ledge to rest on.
     root.toggleAttribute("data-book-propped", stand.tilt <= 28);
     try { localStorage.setItem(KEY, JSON.stringify(stand)); } catch { /* the setting just isn't remembered */ }
+    return () => {
+      root.style.removeProperty("--book-tilt");
+      root.style.removeProperty("--book-lift");
+      root.style.removeProperty("--book-shift");
+      root.removeAttribute("data-book-propped");
+    };
   }, [stand]);
 
-  return <details className="studio-book-stand">
+  return <details ref={control} className="studio-book-stand">
     <summary>Book stand</summary>
     <div role="group" aria-label="Book stand">
       {SLIDERS.map(({ key, label, low, high }) => <label key={key}>

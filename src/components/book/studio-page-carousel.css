@@ -112,3 +112,40 @@
   border: 1px solid var(--border);
   border-radius: 50%;
 }
+
+/* A single feature card with the adjacent pages peeking out behind it. */
+.studio-page-carousel-window {
+  inline-size: min(100%, 12rem);
+  justify-self: center;
+}
+.studio-page-carousel-slide { flex-basis: 3.85rem; }
+.studio-page-carousel-card {
+  inline-size: 5.6rem;
+  min-block-size: 4rem;
+  opacity: 0;
+  transition: transform 180ms ease, opacity 140ms ease;
+}
+.studio-page-carousel-slide[data-near] .studio-page-carousel-card {
+  opacity: .78;
+  transform: scale(.78) translateY(3px);
+}
+.studio-page-carousel-slide[data-active] .studio-page-carousel-card,
+.studio-page-carousel-slide:focus-within .studio-page-carousel-card {
+  opacity: 1;
+  transform: none;
+}
+.studio-page-carousel-slide:not([data-near]):not([data-active]):not(:focus-within) .studio-page-carousel-card {
+  pointer-events: none;
+}
+.studio-ribbon-workspace .studio-retractable-dock[data-position="bottom"] > .studio-dock-panel:has(.studio-page-carousel) {
+  inline-size: min(calc(100% - .75rem), 22rem);
+  position: relative;
+  inset: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-page-carousel-card { transition: none; }
+}

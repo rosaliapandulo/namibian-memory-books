@@ -31,6 +31,7 @@ type Props = {
   onChange: (pages: StudioDesign["pages"]) => void;
   onOpenPage: (index: number) => void;
   onClose: () => void;
+  activePageId?: string | undefined;
 };
 
 /**
@@ -38,7 +39,7 @@ type Props = {
  * Drag a grip to an insertion edge, or tap/activate one thumbnail and then another
  * to move it without dragging. Only a completed move changes the book.
  */
-export function ReorganizePages({ design, images, onChange, onOpenPage, onClose }: Props) {
+export function ReorganizePages({ design, images, onChange, onOpenPage, onClose, activePageId }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
   const pageGrid = useRef<HTMLDivElement>(null);
@@ -194,8 +195,8 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
   for (let i = 0; i < pages.length; i += 2) spreads.push(i + 1 < pages.length ? [i, i + 1] : [i]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="Reorganize pages">
-      <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-card px-4 py-2">
+    <div className="studio-reorganize fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-modal="true" aria-label="Reorganize pages">
+      <header className="studio-reorganize-bar flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-card px-4 py-2">
         <h2 className="font-display text-2xl leading-tight">Reorganize pages</h2>
         <span className="text-xs text-muted-foreground">{pages.length} pages</span>
         <p role="status" className="order-last basis-full text-sm text-muted-foreground md:order-none md:basis-auto">
@@ -228,12 +229,12 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto bg-studio-canvas p-4 md:p-8">
         <div ref={pageGrid} className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {spreads.map((spread) => (
-            <div key={spread.join("-")} className="studio-open-book" style={{ gridTemplateColumns: spread.length === 1 ? "1fr 1fr" : undefined }}>
+            <div key={spread.join("-")} className="studio-open-book studio-reorganize-spread" style={{ gridTemplateColumns: spread.length === 1 ? "1fr 1fr" : undefined }}>
               {spread.map((i) => {
                 const page = pages[i]!;
                 const isPicked = picked === i;
                 return (
-                  <div key={page.id} data-reorder-page={page.id} className={cn("group relative min-w-0", isPicked && "z-10 ring-4 ring-primary")}>
+                  <div key={page.id} data-reorder-page={page.id} data-editor-current={page.id === activePageId || undefined} className={cn("group relative min-w-0", isPicked && "z-10 ring-4 ring-primary")}>
                     <button
                       type="button"
                       data-page-number={i + 1}
@@ -264,8 +265,8 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose 
                     {dropTarget?.id === page.id && (
                       <span aria-hidden="true" data-reorder-drop={dropTarget.side} className={cn("pointer-events-none absolute inset-y-0 z-30 w-1 rounded-full bg-primary ring-2 ring-card", dropTarget.side === "before" ? "start-0" : "end-0")} />
                     )}
-                    <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-1 bg-background/95 px-1 py-0.5">
-                      <span className="pl-1 text-[10px] tabular-nums text-muted-foreground">{i + 1}</span>
+                    <div className="studio-reorganize-actions absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-1 bg-background/95 px-1 py-0.5">
+                      <Button type="button" size="icon-sm" variant="ghost" className="studio-reorganize-page-number tabular-nums" aria-label={`Open page ${i + 1} in editor`} aria-current={page.id === activePageId ? "page" : undefined} onClick={() => onOpenPage(i)}>{i + 1}</Button>
                       <div className="flex">
                         <Button size="icon-sm" variant="ghost" aria-label={`Move page ${i + 1} earlier`} disabled={i === 0} onClick={() => move(i, i - 1)}><ArrowLeft /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={`Move page ${i + 1} later`} disabled={i === pages.length - 1} onClick={() => move(i, i + 1)}><ArrowRight /></Button>
