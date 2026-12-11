@@ -20,10 +20,10 @@ function readDone(): boolean {
 }
 
 /** Four first-run tips for the editor, shown once per browser. Keyboard reachable; no animation. */
-export function CoachMarks() {
+export function CoachMarks({ hidden = false }: { hidden?: boolean } = {}) {
   const [step, setStep] = useState<number | null>(null);
   useEffect(() => { if (!readDone()) setStep(0); }, []);
-  if (step === null) return null;
+  if (step === null || hidden) return null;
   const tip = COACH_TIPS[step]!;
   const finish = () => {
     try { localStorage.setItem(COACH_KEY, "1"); } catch { /* ignore */ }
@@ -31,10 +31,10 @@ export function CoachMarks() {
   };
   const last = step === COACH_TIPS.length - 1;
   return (
-    <div role="dialog" aria-modal="false" aria-labelledby="coach-title" className="fixed bottom-4 left-4 z-40 w-[min(340px,calc(100vw-2rem))] rounded-md border border-border bg-card p-4 shadow-lift min-[901px]:left-24">
+    <div role="dialog" aria-modal="false" aria-labelledby="coach-title" className="studio-coach-card fixed bottom-4 left-4 z-40 w-[min(340px,calc(100vw-2rem))] rounded-md border border-border bg-card p-4 shadow-lift min-[901px]:left-24">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs uppercase tracking-wider text-primary">Tip {step + 1} of {COACH_TIPS.length}</p>
+          <div className="studio-coach-steps" aria-hidden="true">{COACH_TIPS.map(({ id }, index) => <span key={id} data-step-current={step === index || undefined} />)}</div><p className="text-xs uppercase tracking-wider text-primary">Tip {step + 1} of {COACH_TIPS.length}</p>
           <h2 id="coach-title" className="mt-1 font-sans text-base font-medium">{tip.title}</h2>
         </div>
         <Button size="icon-sm" variant="ghost" aria-label="Close tips" onClick={finish}><X /></Button>

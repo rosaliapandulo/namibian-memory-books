@@ -4,10 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ROOMS, type Room } from "./RoomPicker";
 import type { CafeMode } from "./CafeWorkspace";
+import type { StudioReaderMode } from "@/lib/book/studio-location";
 import { TAB_PALETTES, type TabPalette } from "./editor-tab-palettes";
 
-export function StudioAppearance({ room, palette, onRoomChange, onPaletteChange, onTryCafe }: {
+export function StudioAppearance({ room, palette, onRoomChange, onPaletteChange, onTryCafe, presentation, onPresentationChange }: {
   room: Room;
+  presentation?: StudioReaderMode;
+  onPresentationChange?: (mode: StudioReaderMode) => void;
   onTryCafe?: (mode: CafeMode) => void;
   palette: TabPalette;
   onRoomChange: (room: Room) => void;
@@ -23,6 +26,13 @@ export function StudioAppearance({ room, palette, onRoomChange, onPaletteChange,
       <PopoverContent aria-label="Appearance" align="end" collisionPadding={12}
         className="z-[60] max-h-[var(--radix-popover-content-available-height)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto p-3 motion-reduce:animate-none">
         <p className="mb-2 text-xs text-muted-foreground">Only you see these settings. They won’t appear in your book.</p>
+        {presentation && onPresentationChange && <div role="group" aria-label="Book presentation" className="mb-3 grid grid-cols-2 gap-2">
+          <p className="col-span-2 text-xs font-medium text-muted-foreground">Book presentation</p>
+          <Button type="button" size="sm" className="min-h-11" variant={presentation === "reading" ? "secondary" : "outline"}
+            aria-pressed={presentation === "reading"} onClick={() => onPresentationChange("reading")}>Floating</Button>
+          <Button type="button" size="sm" className="min-h-11" variant={presentation === "tabletop" ? "secondary" : "outline"}
+            aria-pressed={presentation === "tabletop"} onClick={() => onPresentationChange("tabletop")}>Tabletop</Button>
+        </div>}
         <div role="group" aria-label="Workspace background" className="grid grid-cols-2 gap-2">
           {ROOMS.map(({ id, label, detail, image }) => (
             <button key={id} type="button" aria-pressed={room === id} title={detail} onClick={() => onRoomChange(id)}
