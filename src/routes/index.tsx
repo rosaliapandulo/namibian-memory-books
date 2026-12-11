@@ -44,7 +44,7 @@ const FEATURED_FORMATS = [
 
 const FEATURED_OCCASIONS = [
   { slug: "wedding", title: "Weddings", description: "The promises, the people, the hours after.", photo: "/samples/thumb/wedding-field.webp" },
-  { slug: "baby", title: "Baby’s first year", photo: "baby-feet-held" },
+  { slug: "baby", title: "Baby’s first year", photo: "/samples/thumb/baby-feet-held.webp" },
   { slug: "travel", title: "Travel", description: "The places you keep going back to.", photo: "/samples/walvis-bay-coast.webp" },
 ] as const;
 
@@ -55,10 +55,10 @@ function Home() {
         <div className={`${PAGE_WIDTH} home-landing-hero`}>
           <div className="home-cover-story-copy min-w-0">
             <p className="home-editorial-label">The linen collection</p>
-            <h1 id="home-title" className="home-editorial-title mt-4 max-w-xl font-display font-medium">Make a book worth keeping.</h1>
+            <h1 id="home-title" className="home-editorial-title mt-4 max-w-xl font-display font-light">Make a book worth keeping.</h1>
             <p className="mt-5 max-w-sm text-base leading-relaxed text-muted-foreground">Design a photo book with the moments you want to hold onto. Printed in Namibia.</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Button asChild size="lg" className={BTN_INK}><Link to="/product/$slug" params={{ slug: "linen-photo-book" }} search={{ sample: true }} hash="linen-sample">Open the sample <ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
+              <Button asChild size="lg" variant="cta"><Link to="/product/$slug" params={{ slug: "linen-photo-book" }} search={{ sample: true }} hash="linen-sample">Open the sample <ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
               <a href="#home-formats" className="home-section-link inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Browse books</a>
             </div>
           </div>

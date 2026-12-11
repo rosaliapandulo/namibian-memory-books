@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode, useRef } from "react";
+import { flatPoint, flatRect } from "@/lib/book/table-plane";
 import { createPortal } from "react-dom";
-import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { Image, Plus, Smile } from "lucide-react";
 import { NamibiaClipart } from "./NamibiaClipart";
 import { isNamibiaClipart, type CoverDecoration } from "@/lib/book/studio";
@@ -12,37 +13,52 @@ const art = [
   ["wc-wed-bouquet", "Bouquet"], ["wc-wed-dove", "Dove"], ["wc-trv-compass", "Compass"], ["wc-sossusvlei", "Dunes"],
 ] as const;
 
-export function WorktableDrag({ children, enabled, place, placePhoto }: { children: ReactNode; enabled: boolean; placePhoto: PhotoPlace; place: (art: CoverDecoration, target?: string, point?: WorktablePoint) => void }) {
-  return enabled ? <DragSurface place={place} placePhoto={placePhoto}>{children}</DragSurface> : children;
+export type DragSample = { key: string; label: string; url: string };
+type SamplePlace = (sample: DragSample, target: string, point: WorktablePoint) => void;
+
+export function WorktableDrag({ children, enabled, place, placePhoto, placeSample }: { children: ReactNode; enabled: boolean; placePhoto: PhotoPlace; placeSample: SamplePlace; place: (art: CoverDecoration, target?: string, point?: WorktablePoint) => void }) {
+  return enabled ? <DragSurface place={place} placePhoto={placePhoto} placeSample={placeSample}>{children}</DragSurface> : children;
 }
-function DragSurface({ children, place, placePhoto }: { children: ReactNode; placePhoto: PhotoPlace; place: (art: CoverDecoration, target: string, point: WorktablePoint) => void }) {
-  const [active, setActive] = useState<{ art?: CoverDecoration; photo?: TrayPhoto } | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor));
+/** Anything outside the trays that can be dragged onto the book. A click still does what it did before. */
+export function DragSource({ data, children }: { data: { art?: CoverDecoration; photo?: TrayPhoto; sample?: DragSample }; children: ReactNode }) {
+  const { listeners, setNodeRef, isDragging } = useDraggable({ id: useId(), data });
+  // Pointer only: the keyboard listener would swallow Enter and Space on the button inside.
+  const { onKeyDown: _keyboard, ...pointerListeners } = listeners ?? {};
+  return <div ref={setNodeRef} {...pointerListeners} className="worktable-drag-source" data-dragging={isDragging || undefined} onDragStart={(event) => event.preventDefault()}>{children}</div>;
+}
+function DragSurface({ children, place, placePhoto, placeSample }: { children: ReactNode; placePhoto: PhotoPlace; placeSample: SamplePlace; place: (art: CoverDecoration, target: string, point: WorktablePoint) => void }) {
+  const [active, setActive] = useState<{ art?: CoverDecoration; photo?: TrayPhoto; sample?: DragSample } | null>(null);
+  // A mouse drags at once; a finger holds first, so the side panel can still be scrolled.
+  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }), useSensor(KeyboardSensor));
   const end = ({ active, over, activatorEvent, delta }: DragEndEvent) => {
     setActive(null);
     const id = active.data.current?.art;
     const photo = active.data.current?.photo as TrayPhoto | undefined;
-    if (!over || (!photo && !isNamibiaClipart(id)) || typeof over.id !== "string" || !over.rect.width || !over.rect.height) return;
-    const box = over.rect;
-    const mouse = "clientX" in activatorEvent ? activatorEvent as PointerEvent : null;
+    const sample = active.data.current?.sample as DragSample | undefined;
+    if (!over || (!photo && !sample && !isNamibiaClipart(id)) || typeof over.id !== "string" || !over.rect.width || !over.rect.height) return;
+    const node = (over.data.current?.["node"] as { current: HTMLElement | null } | undefined)?.current;
+    const box = node ? flatRect(node) : over.rect;
+    const mouse = "clientX" in activatorEvent ? activatorEvent as MouseEvent : (activatorEvent as TouchEvent).touches?.[0] ?? null;
     const pos = mouse
-      ? { x: (mouse.clientX + delta.x - box.left) / box.width * 100, y: (mouse.clientY + delta.y - box.top) / box.height * 100 }
+      ? (() => { const x = mouse.clientX + delta.x, y = mouse.clientY + delta.y, at = node ? flatPoint(node, x, y) : { x, y }; return { x: (at.x - box.left) / box.width * 100, y: (at.y - box.top) / box.height * 100 }; })()
       : { x: 50, y: 50 };
-    if (photo) placePhoto(photo.id, over.id, pos); else if (isNamibiaClipart(id)) place(id, over.id, pos);
+    if (sample) placeSample(sample, over.id, pos); else if (photo) placePhoto(photo.id, over.id, pos); else if (isNamibiaClipart(id)) place(id, over.id, pos);
   };
   return <DndContext sensors={sensors} autoScroll={false} collisionDetection={(args) => args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)}
-    onDragStart={({ active }) => { const data = active.data.current; if (data?.photo) setActive({ photo: data.photo }); else if (isNamibiaClipart(data?.art)) setActive({ art: data?.art }); }}
+    onDragStart={({ active }) => { const data = active.data.current; if (data?.sample) setActive({ sample: data.sample }); else if (data?.photo) setActive({ photo: data.photo }); else if (isNamibiaClipart(data?.art)) setActive({ art: data?.art }); }}
     onDragCancel={() => setActive(null)} onDragEnd={end}>
     {children}
     {typeof document !== "undefined" && createPortal(<DragOverlay dropAnimation={null}>
-      {active?.photo ? <span className="worktable-drag-preview"><img src={active.photo.url} alt="" /></span> : isNamibiaClipart(active?.art) ? <span className="worktable-drag-preview"><NamibiaClipart id={active.art} /></span> : null}
+      {active?.sample ? <span className="worktable-drag-preview"><img src={active.sample.url} alt="" /></span> : active?.photo ? <span className="worktable-drag-preview"><img src={active.photo.url} alt="" /></span> : isNamibiaClipart(active?.art) ? <span className="worktable-drag-preview"><NamibiaClipart id={active.art} /></span> : null}
     </DragOverlay>, document.body)}
   </DndContext>;
 }
 
 export function WorktableDrop({ id, cover }: { id: string; cover?: boolean }) {
-  const { isOver, setNodeRef, active } = useDroppable({ id });
-  return <span ref={setNodeRef} aria-hidden="true" className="worktable-drop" data-cover={cover || undefined} data-drop-active={!!active || undefined} data-drop-over={isOver || undefined} />;
+  const node = useRef<HTMLSpanElement | null>(null);
+  const { isOver, setNodeRef, active } = useDroppable({ id, data: { node } });
+  return <span ref={(el) => { node.current = el; setNodeRef(el); }} aria-hidden="true" className="worktable-drop" data-cover={cover || undefined} data-drop-active={!!active || undefined} data-drop-over={isOver || undefined} />;
 }
 function ArtTile({ artId, name, onPick }: { artId: (typeof art)[number][0]; name: string; onPick: () => void }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: artId, data: { art: artId } });

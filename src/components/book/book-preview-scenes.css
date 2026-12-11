@@ -4,13 +4,14 @@
   --immersive-panel: var(--card);
 }
 @media screen and (forced-colors: none) {
-  :is(.studio-workspace, .studio-preview-room) {
-    --immersive-glass: color-mix(in srgb, var(--card) 75%, transparent);
-    --immersive-panel: color-mix(in srgb, var(--card) 88%, transparent);
+  :is(.studio-workspace, .studio-preview-room)[data-preview-scene]:not([data-preview-scene="plain"]) {
+    --immersive-glass: color-mix(in srgb, var(--card) 38%, transparent);
+    --immersive-panel: color-mix(in srgb, var(--card) 58%, transparent);
   }
 }
 @media (prefers-contrast: more) {
-  :is(.studio-workspace, .studio-preview-room) {
+  :is(.studio-workspace, .studio-preview-room, .bindery-linen-table),
+  :is(.studio-workspace, .studio-preview-room)[data-preview-scene]:not([data-preview-scene="plain"]) {
     --immersive-glass: var(--card);
     --immersive-panel: var(--card);
   }
@@ -54,7 +55,16 @@
   .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) > .studio-canvas > :is(.studio-room-controls, .studio-page-strip),
   .studio-preview-room[data-preview-scene]:not([data-preview-scene="plain"]) > .studio-room-controls {
     background: var(--room-chrome);
-    backdrop-filter: blur(7px);
+    border-color: color-mix(in srgb, var(--border) 48%, transparent);
+    backdrop-filter: blur(8px) saturate(1.1);
+  }
+  :is(.studio-workspace, .studio-preview-room)[data-preview-scene]:not([data-preview-scene="plain"])
+    :is(.studio-book-view-banner, .flipbook-reader-turn, .flipbook-reader-place, .flipbook-reader-summary, .flipbook-reader-options, .flipbook-reader-list),
+  .bindery-linen-table
+    :is(.flipbook-reader-turn, .flipbook-reader-place, .flipbook-reader-summary, .flipbook-reader-options, .flipbook-reader-list) {
+    background: var(--immersive-panel, color-mix(in srgb, var(--card) 58%, transparent));
+    border-color: color-mix(in srgb, var(--border) 48%, transparent);
+    backdrop-filter: blur(8px) saturate(1.1);
   }
 
   /* Secondary actions have their own readable surface without hiding the foreground table. */

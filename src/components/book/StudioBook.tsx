@@ -1,4 +1,5 @@
 import "./book-materials.css";
+import { flatPoint, flatRect } from "@/lib/book/table-plane";
 import { BookPage } from "./BookPage";
 import { usePageAspect } from "./page-shape";
 import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
@@ -96,14 +97,16 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
     if (!editing || typing === item.id) return;
     e.stopPropagation(); e.preventDefault();
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
-    drag.current = { mode, px: e.clientX, py: e.clientY, item, moved: false, wasSelected: editing.selected === `item:${item.id}` };
+    const at = flatPoint(ref.current ?? e.currentTarget, e.clientX, e.clientY);
+    drag.current = { mode, px: at.x, py: at.y, item, moved: false, wasSelected: editing.selected === `item:${item.id}` };
     if (!drag.current.wasSelected) setTyping(null);
     editing.onSelect(`item:${item.id}`);
   };
   const move = (e: React.PointerEvent) => {
-    const d = drag.current; const r = ref.current?.getBoundingClientRect();
-    if (!d || !r) return;
-    const dx = (e.clientX - d.px) / r.width * 100, dy = (e.clientY - d.py) / r.height * 100;
+    const d = drag.current; const el = ref.current;
+    if (!d || !el) return;
+    const r = flatRect(el), at = flatPoint(el, e.clientX, e.clientY);
+    const dx = (at.x - d.px) / r.width * 100, dy = (at.y - d.py) / r.height * 100;
     if (Math.abs(dx) + Math.abs(dy) > 0.5) d.moved = true;
     if (d.moved && d.mode === "move") {
       // Snap to the page centre and to the other items, and show the guide lines while the item is held.
@@ -191,7 +194,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
     <div className={cn("studio-cover book-page w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover",
       cover.pattern && cover.pattern !== "none" && `studio-pattern-${cover.pattern}`,
       editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={{ ...vars, aspectRatio: String(aspect) }}
-      onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); if (editing.onEmptyClick) editing.onEmptyClick({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
+      onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = flatRect(e.currentTarget), at = flatPoint(e.currentTarget, e.clientX, e.clientY); if (editing.onEmptyClick) editing.onEmptyClick({ x: (at.x - r.left) / r.width * 100, y: (at.y - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
       {cover.style !== "minimal" && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}
       {kitOf(palette) && (!cover.items?.length || cover.kitArtEdited) && <KitArt kit={kitOf(palette)!} role="cover" edited={cover.kitArtEdited} />}

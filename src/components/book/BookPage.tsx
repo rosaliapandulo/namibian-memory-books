@@ -1,4 +1,5 @@
 import type { FrameAction } from "./PhotoFrameActions";
+import { flatPoint, flatRect } from "@/lib/book/table-plane";
 import type { CSSProperties } from "react";
 import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
 import { getLayout } from "@/lib/book/layouts";
@@ -70,7 +71,7 @@ export function BookPage({
     <div
       className={cn("book-page w-full", className)}
       style={{ aspectRatio: String(aspect), background: t.paper, color: t.ink }}
-      onClick={interactive && onEmptyClick ? e => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); onEmptyClick({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }); } : undefined}
+      onClick={interactive && onEmptyClick ? e => { if (e.target !== e.currentTarget) return; const r = flatRect(e.currentTarget), at = flatPoint(e.currentTarget, e.clientX, e.clientY); onEmptyClick({ x: (at.x - r.left) / r.width * 100, y: (at.y - r.top) / r.height * 100 }); } : undefined}
     >
       {Array.from({ length: Math.max(layout.slots.length, page.slots.length) }, (_, i) => {
         const rect = layout.slots[i];

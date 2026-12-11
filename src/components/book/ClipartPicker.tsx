@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Check, ChevronDown, Search } from "lucide-react";
 import "./clipart-picker.css";
 import { NamibiaClipart } from "./NamibiaClipart";
+import { DragSource } from "./WorktableDrag";
 import { CLIPART_CATEGORIES, clipartCategoryForTheme, searchClipart, type ClipartCategory, type CoverDecoration } from "@/lib/book/studio";
 import { cn } from "@/lib/utils";
 import { SuggestButton } from "@/components/site/SuggestButton";
@@ -97,7 +98,7 @@ export function ClipartPicker({ current, onPick, themeId }: { current?: string |
       const label = CLIPART_STYLES.find((st) => st.id === style)?.name;
       return <div key={c.id} className="relative min-w-0">
         <PinStar className="mr-1.5 mt-1.5" name={`${c.name} clip art`} pressed={pins.includes(c.id)} onToggle={() => togglePinned(c.id)} />
-        <button type="button" aria-label={`${c.name} clip art`} aria-pressed={selected} title={c.name} data-art-style={style}
+        <DragSource data={{ art: c.id }}><button type="button" aria-label={`${c.name} clip art`} aria-pressed={selected} title={c.name} data-art-style={style}
           className="clipart-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => pick(c.id)}>
           <span className="clipart-tile-art">
             <NamibiaClipart id={c.id} />
@@ -107,7 +108,7 @@ export function ClipartPicker({ current, onPick, themeId }: { current?: string |
             <span className="clipart-tile-name">{c.name}</span>
             {label && <span className="clipart-tile-style">{label}</span>}
           </span>
-        </button>
+        </button></DragSource>
       </div>;
     })}</div>}
     {hasMore && <div ref={end} aria-hidden="true" className="h-8" />}

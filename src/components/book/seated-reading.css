@@ -21,13 +21,26 @@
   --seated-photo: url("/preview-scenes/seated-table-booth.webp");
   --seated-frame: 34% 52%;
 }
+/* The table stays in the room the reader chose. These photos already include a wooden table in
+   the lower third, so they are enlarged from the bottom edge until the book rests on the wood. */
+.studio-preview-room[data-tabletop-seat][data-table-room="sitting-room"] { --seated-photo: url("/preview-scenes/sitting-room-wide.webp"); }
+.studio-preview-room[data-tabletop-seat][data-table-room="coastal-nook"] { --seated-photo: url("/preview-scenes/coastal-nook.webp"); }
+.studio-preview-room[data-tabletop-seat][data-table-room="garden-veranda"] { --seated-photo: url("/preview-scenes/garden-veranda.webp"); }
+.studio-preview-room[data-tabletop-seat]:is([data-table-room="sitting-room"], [data-table-room="coastal-nook"], [data-table-room="garden-veranda"]) {
+  --seated-frame: 50% 100%;
+}
+/* Enlarging only works on wide screens; on a portrait tablet it leaves nothing but wood. */
+@media (orientation: landscape) {
+  .studio-preview-room[data-tabletop-seat]:is([data-table-room="sitting-room"], [data-table-room="coastal-nook"], [data-table-room="garden-veranda"]) { --seated-size: max(100%, 293vh) auto; }
+}
+.studio-preview-room[data-tabletop-seat][data-table-room="plain"] { --seated-photo: linear-gradient(var(--muted), var(--muted)); background: var(--muted); }
 .studio-preview-room[data-tabletop-seat]::before {
   content: "";
   position: fixed;
   pointer-events: none;
   z-index: -1;
   inset: 0;
-  background: var(--seated-photo) var(--seated-frame) / cover no-repeat;
+  background: var(--seated-photo) var(--seated-frame) / var(--seated-size, cover) no-repeat;
 }
 .studio-preview-room[data-tabletop-seat] > .studio-room-controls {
   background: var(--immersive-glass);
@@ -37,7 +50,7 @@
   background: var(--immersive-panel);
 }
 .seated-room .seated-room-book {
-  width: min(83%, max(28rem, calc((100svh - 9rem) * 1.22)), 55rem);
+  width: min(83%, max(28rem, calc((100svh - 9rem) * 1.35)), 76rem);
   min-width: 0;
   margin-inline: auto;
 }
@@ -96,8 +109,9 @@
   inset-block-start: 0;
   z-index: 3;
   flex: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: .5rem;
   padding: .25rem clamp(.55rem, 2vw, 1.25rem);
@@ -113,6 +127,37 @@
 .studio-slim-preview-header button { min-block-size: 44px; }
 .studio-slim-preview-header button[aria-label] { min-inline-size: 44px; }
 .studio-preview-room[data-tabletop-seat] .studio-slim-mode { background: var(--immersive-panel); }
+.studio-slim-preview-header > .studio-preview-title { flex: 1 1 8rem; min-inline-size: 0; }
+/* At the table there is no header bar: the title and buttons float on the room as glass. */
+@media screen and (forced-colors: none) {
+  .studio-preview-room[data-tabletop-seat] > .studio-slim-preview-header {
+    /* Fixed, so the title can never be scrolled out of the window. */
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 3;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    pointer-events: none;
+  }
+  .studio-preview-room[data-tabletop-seat] > .studio-slim-preview-header > * {
+    pointer-events: auto;
+    border: 1px solid color-mix(in srgb, var(--border) 48%, transparent);
+    border-radius: .65rem;
+    background: color-mix(in srgb, var(--card) 58%, transparent);
+    backdrop-filter: blur(8px) saturate(1.1);
+  }
+  .studio-preview-room[data-tabletop-seat] > .studio-slim-preview-header > .studio-preview-title {
+    flex: 0 1 auto;
+    margin-inline-end: auto;
+    max-inline-size: 100%;
+    padding: .2rem .8rem;
+  }
+}
+@media screen and (forced-colors: none) and (prefers-contrast: more) {
+  .studio-preview-room[data-tabletop-seat] > .studio-slim-preview-header > * { background: var(--card); }
+}
 
 .studio-preview-room[data-slim-reader] > .seated-room {
   min-block-size: 0;
@@ -123,6 +168,10 @@
 /* Give the book enough width to read, but stop a short display forcing the row below the fold. */
 .studio-preview-room[data-slim-reader] .seated-room-book {
   width: min(88%, max(23rem, min(55rem, calc((100svh - 8rem) * 1.53))));
+}
+/* A table is larger than a reading column: let the book use the empty wood on wide screens. */
+.studio-preview-room[data-slim-reader][data-tabletop-seat] .seated-room-book {
+  width: min(88%, max(23rem, min(76rem, calc((100svh - 8rem) * 1.35))));
 }
 .studio-preview-room[data-slim-reader] .flipbook-reader-layout {
   position: relative;
@@ -233,6 +282,27 @@
   .seated-flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="back"]::after {
     background: linear-gradient(270deg, #49372935, #f7e3c12e .8%, #49372920 1.45%, transparent 3.4%);
   }
+  /* A real hardcover has body: a thick page block, a board edge and a tight shadow where it meets the wood. */
+  .seated-flipbook[data-book-materials="hardcover"] .flipbook-paper-depth {
+    --seated-stack-depth: 13px;
+    --seated-board-depth: 5px;
+  }
+  .seated-flipbook[data-book-materials="hardcover"] .flipbook-paper-depth::before {
+    inset: auto -3% calc(-1 * var(--seated-stack-depth) - 12px) -1%;
+    height: clamp(1.8rem, 11%, 3.4rem);
+    border-radius: 18%;
+    background: radial-gradient(ellipse at 46% 40%, #140a04b8, #1d0f0766 46%, transparent 72%);
+    filter: blur(8px);
+  }
+  /* Cloth weave on the boards: two fine thread directions, with light falling from the window side. */
+  .seated-flipbook[data-book-materials="hardcover"] .flip-page:is([data-material-sheet="front"], [data-material-sheet="back"])::after {
+    background:
+      linear-gradient(90deg, #49372945, #f7e3c13d .8%, #49372930 1.45%, transparent 3.4%),
+      linear-gradient(115deg, #fff6e02e, transparent 38%, #3b261526),
+      repeating-linear-gradient(0deg, #5b44300d 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, #fff8ec14 0 1px, #5b443009 1px 2px, transparent 2px 4px);
+    box-shadow: inset 0 1px 0 #fff8ec8a, inset -1px -2px 0 #3d2b1c40;
+  }
   @media (max-width: 40rem) {
     .seated-flipbook .flipbook-reader-stage { transform: perspective(1150px) rotateX(31deg); }
   }
@@ -247,4 +317,23 @@
 }
 .seated-flipbook .flipbook-reader-stage[data-book-orientation="landscape"][data-book-view="back"] .flipbook-paper-bed {
   transform: translateX(calc(50% - var(--paper-left, 0px) - var(--paper-width, 0px) * .5));
+}
+/* An unfilled frame says so in Preview, so an unfinished page never looks like a page that failed to load. */
+.studio-preview-room .flip-page .studio-photo-content:empty {
+  display: grid;
+  place-items: center;
+  border: 1px dashed #6b5b4a80;
+}
+.studio-preview-room .flip-page .studio-photo-content:empty::after {
+  content: "No photo yet";
+  color: #6b5b4a;
+  font-size: max(.7rem, 3.2cqw);
+}
+
+/* Upright shows one page, which is as tall as it is wide: leave room for the header and the page controls. */
+@media (orientation: portrait) {
+  .studio-preview-room[data-slim-reader] .seated-room-book,
+  .studio-preview-room[data-slim-reader][data-tabletop-seat] .seated-room-book { width: min(88%, calc(100svh - 28rem)); }
+  /* Reading view has its own container. */
+  .studio-preview-room[data-slim-reader] > .studio-preview-scene > div { max-inline-size: calc(100svh - 28rem); margin-inline: auto; }
 }

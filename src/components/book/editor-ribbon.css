@@ -326,26 +326,93 @@
     min-height: 44px;
   }
 }
-/* Let the room show through the collapsed docks without losing legibility. */
+/* Let the room show through all studio docks, trays, and bars with one unified glass theme. */
 @media screen and (forced-colors: none) {
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) {
     --studio-quiet-rail: color-mix(in srgb, var(--card) 35%, transparent);
-    --studio-quiet-control: color-mix(in srgb, var(--card) 76%, transparent);
+    --studio-quiet-control: color-mix(in srgb, var(--card) 56%, transparent);
     --studio-glass-edge: color-mix(in srgb, var(--border) 48%, transparent);
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
-    > [data-position="left"]:not([data-pinned]) {
+    > [data-position="left"]:not([data-pinned]),
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    > .studio-canvas > .studio-canvas-tools {
     background: var(--studio-quiet-rail);
+    border-color: var(--studio-glass-edge);
+    backdrop-filter: none;
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    [data-position="left"] > .studio-dock-panel {
+    background: var(--studio-quiet-control);
+    border-color: var(--studio-glass-edge);
+    backdrop-filter: blur(12px) saturate(1.12);
+    box-shadow: 0 8px 24px rgb(29 19 10 / 14%), inset 0 1px rgb(255 255 255 / 24%);
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    [data-position="left"] > .studio-dock-panel :is(.studio-dock-panel-heading, .studio-ribbon, .studio-properties) {
+    background: transparent;
     border-color: var(--studio-glass-edge);
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     [data-position="left"]:not([data-open]) > .studio-dock-trigger,
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
-    [data-position="bottom"] .studio-dock-controls > :is(.studio-dock-trigger, .studio-dock-pin) {
+    [data-position="bottom"] .studio-dock-controls > :is(.studio-dock-trigger, .studio-dock-pin),
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-canvas-tools :is(.studio-section-tabs, .studio-canvas-modes),
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-canvas-tools > div:not(.studio-section-tabs) > button,
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    :is(.studio-page-carousel-arrow, .studio-page-carousel-add button) {
+    background: var(--studio-quiet-control);
+    border: 1px solid var(--studio-glass-edge);
+    border-radius: .5rem;
+    color: var(--foreground);
+    backdrop-filter: blur(8px) saturate(1.1);
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    :is(.studio-page-carousel-arrow, .studio-page-carousel-add button) {
+    border-radius: 50%;
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-page-carousel .studio-thumbnail:not([aria-pressed="true"]) {
     background: var(--studio-quiet-control);
     border-color: var(--studio-glass-edge);
-    color: var(--foreground);
     backdrop-filter: blur(6px);
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-canvas-tools .studio-crop-shortcut {
+    border-color: var(--primary);
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-canvas-tools > div:not(.studio-section-tabs) > button:hover {
+    background: color-mix(in srgb, var(--secondary) 78%, transparent);
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-canvas-tools > div:not(.studio-section-tabs) > button[aria-pressed="true"] {
+    background: var(--foreground);
+    border-color: var(--foreground);
+    color: var(--background);
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-section-tabs button,
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-canvas-modes button {
+    border-radius: .375rem;
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-canvas-modes button:not([aria-pressed="true"]) {
+    background: transparent;
+  }
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
+    .studio-canvas-modes button:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, var(--secondary) 70%, transparent);
+  }
+}
+@media (prefers-contrast: more) {
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) {
+    --studio-quiet-rail: var(--card);
+    --studio-quiet-control: var(--card);
+    --studio-glass-edge: var(--border);
   }
 }
 [data-studio-shell] [data-position="bottom"] .studio-dock-controls > .studio-dock-trigger {
@@ -389,17 +456,24 @@
 }
 @media screen and (forced-colors: none) {
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) {
-    --studio-float-glass: color-mix(in srgb, var(--card) 64%, transparent);
-    --studio-button-glass: color-mix(in srgb, var(--card) 84%, transparent);
+    --studio-float-glass: var(--studio-quiet-rail);
+    --studio-button-glass: var(--studio-quiet-control);
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) > .studio-canvas
-    > :is(.studio-canvas-tools, .studio-float-nav, .studio-reading-footer, .studio-cover-invitation) {
+    > :is(.studio-float-nav, .studio-reading-footer, .studio-cover-invitation) {
     background: var(--studio-float-glass);
-    backdrop-filter: blur(7px);
+    border: 1px solid var(--studio-glass-edge);
+    backdrop-filter: blur(8px) saturate(1.1);
+    box-shadow: 0 4px 16px rgb(29 19 10 / 10%), inset 0 1px rgb(255 255 255 / 24%);
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-float-nav
-    :is(select, button:not([aria-label])) {
+    :is(select, button:not([aria-label])),
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-cover-invitation
+    button.bg-card,
+  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-print-check-menu {
     background: var(--studio-button-glass);
+    border-color: var(--studio-glass-edge);
+    backdrop-filter: blur(8px) saturate(1.1);
   }
 }
 @media (max-width: 1023px) {
@@ -491,5 +565,22 @@
   [data-studio-shell] [data-position="left"] > .studio-dock-panel > .studio-ribbon[data-compact-tools] {
     max-block-size: none;
     overflow: visible;
+  }
+}
+
+/* An open, unpinned tools panel must not lie on top of the book or its cover/page tabs:
+   move the whole canvas aside by the panel's width. Phones keep the overlay, where there is no room. */
+@media (min-width: 40rem) {
+  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"][data-open]:not([data-pinned])) > .studio-canvas[data-canvas-mode] {
+    padding-inline-start: 19.4rem;
+  }
+  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"][data-open]:not([data-pinned])) > .studio-canvas[data-canvas-mode] > .studio-canvas-tools {
+    flex-wrap: wrap;
+    padding-inline-start: .45rem;
+  }
+}
+@media (min-width: 64rem) {
+  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"][data-open]:not([data-pinned])) > .studio-canvas[data-canvas-mode] {
+    padding-inline-start: 16.2rem;
   }
 }
