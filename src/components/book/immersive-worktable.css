@@ -50,14 +50,18 @@
 }
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   [data-worktable][data-preview-scene]:not([data-preview-scene="plain"]) :is(.worktable-tray, .studio-item-toolbar) {
-    border-color: color-mix(in srgb, var(--card) 38%, var(--border));
-    background: var(--immersive-glass, var(--card));
-    backdrop-filter: blur(9px) saturate(1.12);
-    box-shadow: 0 4px 18px rgb(29 19 10 / 15%), inset 0 1px rgb(255 255 255 / 26%);
+    border-color: var(--studio-glass-edge, color-mix(in srgb, var(--border) 48%, transparent));
+    background: var(--studio-quiet-rail, var(--immersive-glass, var(--card)));
+    backdrop-filter: blur(10px) saturate(1.12);
+    box-shadow: 0 4px 18px rgb(29 19 10 / 12%), inset 0 1px rgb(255 255 255 / 28%);
+  }
+  [data-worktable][data-preview-scene]:not([data-preview-scene="plain"]) :is(.worktable-photo-tile, .worktable-art-tile) {
+    background: var(--studio-quiet-control, var(--immersive-panel, var(--card)));
+    border-color: var(--studio-glass-edge, color-mix(in srgb, var(--border) 48%, transparent));
   }
   [data-worktable][data-preview-scene]:not([data-preview-scene="plain"]) :is(.studio-properties, .studio-dock-panel-heading) {
-    background: var(--immersive-panel, var(--card));
-    backdrop-filter: blur(8px);
+    background: transparent;
+    backdrop-filter: none;
   }
 }
 
@@ -113,4 +117,193 @@ button.worktable-photo-location { text-decoration: underline; text-underline-off
   [data-preview-ui] .flipbook-reader-summary svg:first-child { display: none; }
   [data-preview-ui] .flipbook-reader-location { font-size: .8125rem; }
   [data-worktable] .studio-float-nav { flex-wrap: wrap; justify-content: center; }
+}
+/* Left-pane pictures that can be dragged onto the book. */
+.worktable-drag-source { min-width: 0; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.worktable-drag-source[data-dragging] { opacity: .5; }
+.worktable-drag-source > button:disabled { pointer-events: none; }
+
+/* The editing spread is a real hardcover lying open, so photos are added straight into the book.
+   Only paint changes (shadows and gutter): page size and position stay put, so drag and crop stay aligned. */
+@media screen and (forced-colors: none) {
+  .studio-ribbon-workspace #studio-canvas .studio-open-book {
+    --board: var(--cover-colour, #4a3023);
+    box-shadow:
+      -1px 1px 0 #f6f0e4, 1px 1px 0 #f6f0e4,
+      -2px 2px 0 #d9d0bf, 2px 2px 0 #d9d0bf,
+      -3px 3px 0 #f3ecde, 3px 3px 0 #f3ecde,
+      -4px 4px 0 #cfc5b2, 4px 4px 0 #cfc5b2,
+      0 0 0 7px var(--board),
+      0 5px 0 7px color-mix(in srgb, var(--board) 70%, #000),
+      0 11px 10px 6px #1c100c99,
+      0 28px 38px -4px #1c100c8c;
+  }
+  .studio-ribbon-workspace #studio-canvas .studio-open-book::after {
+    left: 41%;
+    width: 18%;
+    background: linear-gradient(90deg, transparent, #2a1a1012 30%, #2a1a1040 46%, #2a1a1066 50%, #ffffff40 55%, #2a1a1012 72%, transparent);
+  }
+  .studio-ribbon-workspace #studio-canvas .studio-cover {
+    box-shadow:
+      inset 14px 0 10px -10px #00000059, inset 17px 0 0 -15px #ffffff40,
+      4px 3px 0 #f3ecde, 7px 5px 0 #cfc5b2, 9px 7px 0 var(--cover-colour, #4a3023),
+      12px 20px 26px -4px #1c100c99;
+  }
+}
+
+/* Tabletop chosen: the editor is the Tabletop view you can work in. Same room backdrop, same
+   seated angle, and the book stays lying there while you drag (see lib/book/table-plane). */
+@media screen and (forced-colors: none) {
+  .studio-ribbon-workspace[data-presentation="tabletop"][data-preview-scene="cafe"] { --table-photo: url("/preview-scenes/seated-table-window.webp"); }
+  .studio-ribbon-workspace[data-presentation="tabletop"][data-preview-scene="sitting-room"] { --table-photo: url("/preview-scenes/sitting-room-wide.webp"); }
+  .studio-ribbon-workspace[data-presentation="tabletop"][data-preview-scene="coastal-nook"] { --table-photo: url("/preview-scenes/coastal-nook.webp"); }
+  .studio-ribbon-workspace[data-presentation="tabletop"][data-preview-scene="garden-veranda"] { --table-photo: url("/preview-scenes/garden-veranda.webp"); }
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) {
+    position: relative;
+    isolation: isolate;
+    background-image: none;
+  }
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"])::before {
+    content: "";
+    /* Inside the workspace only: a full-window layer would paint over the top bar. */
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    /* Enlarged from the bottom edge, so the wooden top reaches up under the whole book. */
+    background: var(--table-photo) center bottom / max(100%, 293vh) auto no-repeat;
+  }
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) > .studio-canvas > .studio-canvas-viewport {
+    align-items: flex-end;
+  }
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) .studio-canvas-viewport > * {
+    margin-block: auto 0;
+  }
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) #studio-canvas :is(.studio-open-book, .studio-cover) {
+    transform: perspective(1350px) rotateX(var(--book-tilt, 42deg));
+    transform-origin: center bottom;
+  }
+}
+@media screen and (orientation: portrait) and (min-width: 40rem) {
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) { min-block-size: calc(100svh - 7rem); }
+}
+@media screen and (forced-colors: none) {
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) .studio-canvas-viewport > * {
+    translate: var(--book-shift, 0px) calc(-1 * var(--book-lift, 0px));
+  }
+  /* The stand's ledge: a wooden lip the propped book rests on. */
+  [data-book-propped] .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) #studio-canvas :is(.studio-open-book, .studio-cover)::before {
+    content: "";
+    position: absolute;
+    z-index: 20;
+    inset: auto -4% -22px;
+    block-size: 18px;
+    border-radius: 3px;
+    pointer-events: none;
+    background: linear-gradient(#c99a6a, #8a5a35 35%, #5a3720);
+    box-shadow: inset 0 1px #f0cfa6, 0 12px 16px -4px #1c100cb3;
+  }
+}
+.studio-book-stand { position: relative; }
+.studio-book-stand > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: .75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+  font-size: .875rem;
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+}
+.studio-book-stand > div {
+  position: absolute;
+  inset: calc(100% + .35rem) 0 auto auto;
+  z-index: 30;
+  /* A short row above the book, so the book stays in view while it is adjusted. */
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  inline-size: min(34rem, calc(100vw - 2rem));
+  padding: .4rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--card);
+  box-shadow: 0 10px 28px #0004;
+}
+.studio-book-stand label { display: grid; flex: 1; min-inline-size: 0; font-size: .8rem; }
+.studio-book-stand input { inline-size: 100%; min-block-size: 32px; accent-color: var(--foreground); }
+.studio-book-stand small { display: flex; justify-content: space-between; color: var(--muted-foreground); }
+.studio-book-stand button { padding-inline: .75rem; min-block-size: 36px; border: 1px solid var(--border); border-radius: 999px; }
+/* A book with weight: a thick page block on its boards, pages that rise from the spine and roll
+   into the gutter, warm light from the room and a shadow where it meets the wood. Paint and width
+   only, so everything on the page can still be edited. */
+@media screen and (forced-colors: none) {
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) #studio-canvas .studio-open-book {
+    --board: var(--cover-colour, #4a3023);
+    max-width: 620px;
+    margin-block-end: 3rem;
+    border-radius: 2px 2px 7px 7px;
+    box-shadow:
+      0 1px 0 #f4eee2,
+      0 2px 0 #cdc3b0,
+      0 3px 0 #f4eee2,
+      0 4px 0 #cdc3b0,
+      0 5px 0 #f4eee2,
+      0 6px 0 #cdc3b0,
+      0 7px 0 #f4eee2,
+      0 8px 0 #cdc3b0,
+      0 9px 0 #f4eee2,
+      0 10px 0 #cdc3b0,
+      0 11px 0 #f4eee2,
+      0 12px 0 #cdc3b0,
+      0 13px 0 #f4eee2,
+      0 14px 0 #cdc3b0,
+      0 15px 0 #f4eee2,
+      0 16px 0 #cdc3b0,
+      0 0 0 6px var(--board),
+      0 16px 0 6px var(--board),
+      0 21px 0 6px color-mix(in srgb, var(--board) 65%, #000),
+      -3px 25px 5px 5px #140a05b3,
+      -14px 34px 22px 2px #1c100c8c,
+      -34px 50px 55px -6px #1c100c73;
+  }
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) #studio-canvas .studio-open-book::after {
+    left: 0;
+    width: 100%;
+    z-index: 15;
+    border-radius: inherit;
+    mix-blend-mode: multiply;
+    background:
+      linear-gradient(90deg,
+        #b9a184 0, #e9ddca 1.2%, #fff 9%, #fffdf8 24%, #f2e8d8 36%, #d3c2a8 45%, #8f7a62 49.2%,
+        #5d4a39 50%, #937e66 50.8%, #d8c8ae 55%, #fff8ec 66%, #fff 80%, #f4ead9 94%, #cdb89b 100%),
+      linear-gradient(200deg, #fff4de 0, #fff 45%, #e6d3b8 100%);
+  }
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) #studio-canvas .studio-cover {
+    max-width: 330px;
+    margin-block-end: 3rem;
+    box-shadow:
+      inset 16px 0 12px -12px #00000066, inset 19px 0 0 -17px #ffffff40,
+       0 1px 0 #f4eee2, 0 2px 0 #cdc3b0, 0 3px 0 #f4eee2, 0 4px 0 #cdc3b0, 0 5px 0 #f4eee2, 0 6px 0 #cdc3b0, 0 7px 0 #f4eee2, 0 8px 0 #cdc3b0, 0 9px 0 #f4eee2, 0 10px 0 #cdc3b0, 0 11px 0 #f4eee2, 0 12px 0 #cdc3b0, 0 13px 0 #f4eee2, 0 14px 0 #cdc3b0, 0 15px 0 #f4eee2, 0 16px 0 #cdc3b0,
+      0 21px 0 var(--cover-colour, #4a3023),
+      -3px 25px 5px #140a05b3, -14px 34px 22px #1c100c8c, -34px 50px 55px -6px #1c100c73;
+  }
+}
+/* Page thumbnails open over the trays and page controls, so they carry their own glass sheet
+   and fade out at the ends instead of cutting a page in half. */
+.studio-ribbon-workspace .studio-retractable-dock[data-position="bottom"] > .studio-dock-panel:has(.studio-page-carousel) {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 1rem;
+  box-shadow: 0 10px 28px #1c100c59;
+  backdrop-filter: blur(10px);
+}
+.studio-ribbon-workspace .studio-page-carousel-window {
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+/* Held upright there is less room left of the button, so the sliders stack. */
+@media (orientation: portrait) {
+  .studio-book-stand > div { flex-wrap: wrap; inline-size: min(20rem, calc(100vw - 2rem)); }
+  .studio-book-stand > div > label { flex-basis: 100%; }
 }

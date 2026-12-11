@@ -1,4 +1,5 @@
 import { PhotoFrameActions, type FrameAction } from "./PhotoFrameActions";
+import { flatPoint, flatRect } from "@/lib/book/table-plane";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ImagePlus, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -48,9 +49,9 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
     if (!onChange || (!selected && e.pointerType === "touch")) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const parent = ref.current?.parentElement?.getBoundingClientRect();
-    const own = ref.current?.getBoundingClientRect();
+    points.current.set(e.pointerId, flatPoint(ref.current ?? e.currentTarget, e.clientX, e.clientY));
+    const parent = ref.current?.parentElement ? flatRect(ref.current.parentElement) : undefined;
+    const own = ref.current ? flatRect(ref.current) : undefined;
     if (!parent || !own) return;
     const [first, second] = [...points.current.values()];
     if (!first) return;
@@ -60,7 +61,7 @@ export function PhotoElement({ image, frame, crop, selected, interactive, mode =
     const g = gesture.current;
     if (!g || !points.current.has(e.pointerId)) return;
     e.stopPropagation(); e.preventDefault();
-    points.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    points.current.set(e.pointerId, flatPoint(ref.current ?? e.currentTarget, e.clientX, e.clientY));
     const [first, second] = [...points.current.values()];
     if (!first) return;
     // One finger left after a pinch: wait until both have lifted so the photo never jumps.

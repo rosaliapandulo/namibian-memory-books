@@ -39,6 +39,8 @@ function SheetBody({ sheet, design, images, coverIllustration }: { sheet: FlipSh
 
 type Props = {
   seated?: boolean;
+  /** Show one large page, not a spread, while the screen is held upright. */
+  singleWhenUpright?: boolean;
   design: StudioDesign;
   images: Record<string, RenderImage>;
   /** An illustrated front for a shop sample only. Never used for drafts or print. */
@@ -67,7 +69,7 @@ type Props = {
  * renderer as the editor, so this is what will be printed. Also has a plain-text list view, zoom with pinch,
  * and optional page sound. Respects reduced motion (no autoplay, much shorter turns).
  */
-export function FlipBook({ design, images, coverIllustration, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer, extraReadingTools, seated = false }: Props) {
+export function FlipBook({ design, images, coverIllustration, fallback, autoplay = false, autoStart = true, label = "Book preview", className, initialPosition = 0, onPositionChange, jump, controlsContainer, extraReadingTools, seated = false, singleWhenUpright = false }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const bedRef = useRef<HTMLDivElement>(null);
   const pageListRef = useRef<HTMLOListElement>(null);
@@ -99,6 +101,14 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
   imagesRef.current = images;
   const imagesKey = Object.values(images).map((i) => `${i.id}:${i.url}`).join("|");
   const startRef = useRef(initialPosition);
+  const [upright, setUpright] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(orientation: portrait)").matches);
+  useEffect(() => {
+    const query = window.matchMedia?.("(orientation: portrait)");
+    const update = () => setUpright(!!query?.matches);
+    query?.addEventListener?.("change", update);
+    return () => query?.removeEventListener?.("change", update);
+  }, []);
+  const single = singleWhenUpright && upright;
   const changedRef = useRef(onPositionChange);
   changedRef.current = onPositionChange;
 
@@ -162,12 +172,16 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
         wrap.appendChild(el);
         return el;
       });
-      draw(0); drawNear(startRef.current);
+      draw(0); drawNear(Math.min(startRef.current, sheetList.length - 1));
       await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
       if (cancelled) return;
       const reduced = prefersReducedMotion();
+      // The engine shows one page when the space is narrower than two minimum pages. It also applies the
+      // minimum as a CSS min-width, so stay safely under the space available.
+      const room = host.clientWidth;
+      const minWidth = single && room ? Math.floor(room * 0.6) : Math.round(180 * aspect);
       const api = new PageFlip(wrap, {
-        width: Math.round(400 * aspect), height: 400, size: "stretch", minWidth: Math.round(180 * aspect), maxWidth: Math.round(700 * aspect), minHeight: 180, maxHeight: 700,
+        width: Math.round(400 * aspect), height: 400, size: "stretch", minWidth, maxWidth: Math.max(Math.round(700 * aspect), room), minHeight: 180, maxHeight: single ? Math.max(700, Math.ceil(room / aspect)) : 700,
         showCover: true, maxShadowOpacity: 0.20, drawShadow: true, flippingTime: reduced ? 160 : 620, usePortrait: true,
         startZIndex: 0, autoSize: true, mobileScrollSupport: false, swipeDistance: 24, clickEventForward: true, showPageCorners: true,
       });
@@ -183,10 +197,11 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
         bed.style.setProperty("--paper-height", rect.height + "px");
         bed.parentElement?.style.setProperty("--paper-clearance", Math.max(0, rect.top + rect.height - bed.clientHeight) + "px");
       };
+      api.on("init", syncBookBed);
       api.on("update", syncBookBed);
       if (bedRef.current && "ResizeObserver" in window) {
         geometryObserver = new ResizeObserver(() => {
-          if (bedRef.current?.closest(".seated-flipbook")) api.update();
+          api.update(); // also after leaving the table, so no stale page size is left behind
           syncBookBed();
         });
         geometryObserver.observe(bedRef.current);
@@ -211,6 +226,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
         }
         const changed = previous !== nextPosition;
         previous = nextPosition;
+        startRef.current = nextPosition; // a rebuild (turning the tablet) keeps this page
         drawNear(nextPosition);
         setPosition(nextPosition);
         setOrientation(api.getOrientation());
@@ -240,7 +256,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
       host.replaceChildren();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [design, imagesKey, coverIllustration]);
+  }, [design, imagesKey, coverIllustration, single]);
 
   /* Turn to a sheet when the parent asks (for example a thumbnail was chosen next to the book). */
   const lastJump = useRef(jump?.id ?? 0);

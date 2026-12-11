@@ -65,6 +65,14 @@ export function LinenProductGallery() {
     </figcaption>
   </figure>;
 }
+const SAMPLE_PLACE_KEY = "nmb-linen-sample-place";
+/** The reader's last page, so closing the dialog or reloading returns there. */
+function readSamplePlace() {
+  try { return Math.max(0, Number(window.localStorage.getItem(SAMPLE_PLACE_KEY)) || 0); } catch { return 0; }
+}
+function writeSamplePlace(position: number) {
+  try { window.localStorage.setItem(SAMPLE_PLACE_KEY, String(position)); } catch { /* storage blocked: the sample still turns */ }
+}
 export function LinenProductReader({ onStart, canStart, openFromLink = false }: { onStart: () => void; canStart: boolean; openFromLink?: boolean }) {
   const sample = useMemo(buildLinenProductSample, []);
   const [open, setOpen] = useState(false);
@@ -76,7 +84,7 @@ export function LinenProductReader({ onStart, canStart, openFromLink = false }: 
       <DialogDescription>Turn the pages of the illustrated sample. Your size and finish choices stay selected.</DialogDescription>
       <div className="bindery-linen-table min-w-0 rounded-lg bg-secondary/30 p-2 sm:p-4">
         <Suspense fallback={<p role="status" className="p-8 text-center text-sm">Opening the linen sample…</p>}>
-          <FlipBook design={sample} images={LINEN_SAMPLE_IMAGES} coverIllustration={LINEN_COVER_ILLUSTRATION} className="bindery-tabletop" label="Linen Hardcover sample book" fallback={<div className="mx-auto max-w-xl"><OpeningSpread sample={sample} /><p className="mt-2 text-sm">Interactive page turning is unavailable. Here is the opening spread.</p></div>} />
+          <FlipBook design={sample} images={LINEN_SAMPLE_IMAGES} coverIllustration={LINEN_COVER_ILLUSTRATION} className="bindery-tabletop" label="Linen Hardcover sample book" initialPosition={readSamplePlace()} onPositionChange={writeSamplePlace}fallback={<div className="mx-auto max-w-xl"><OpeningSpread sample={sample} /><p className="mt-2 text-sm">Interactive page turning is unavailable. Here is the opening spread.</p></div>} />
         </Suspense>
       </div>
       <div className="flex justify-end"><Button type="button" disabled={!canStart} onClick={onStart}>Start this book</Button></div>
