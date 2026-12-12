@@ -90,12 +90,16 @@
   }
 }
 
-/* Put the tools and inspector together in a left dock. Only pinning uses canvas width. */
-@media (min-width: 1024px) {
+/* The canvas uses the remaining width beside the open tools, including hover and keyboard focus. */
+@media (min-width: 768px) {
   [data-studio-shell] .studio-ribbon-workspace:has(> .studio-retractable-dock[data-position="left"]) {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 0 minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
+  [data-studio-shell] .studio-ribbon-workspace:has(> .studio-retractable-dock[data-position="left"][data-open]) {
+    grid-template-columns: var(--studio-sidebar-width) minmax(0, 1fr);
+  }
+  [data-studio-shell] .studio-ribbon-workspace > .studio-docked-canvas { grid-area: 1 / 2; }
   .studio-ribbon-workspace > .studio-retractable-dock[data-position="left"] > .studio-dock-panel {
     inline-size: 19rem;
     max-block-size: calc(100dvh - 7rem);
@@ -105,11 +109,6 @@
   .studio-ribbon-workspace > .studio-retractable-dock[data-position="left"] .studio-properties {
     border-right: 0;
     border-radius: 0 0 .65rem .65rem;
-  }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  [data-studio-shell] .studio-ribbon-workspace:has(> .studio-retractable-dock[data-position="left"]) {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* The room stays full bleed; the book itself fits the clear area, not a small fixed mockup box. */
@@ -174,8 +173,10 @@
 [data-studio-shell] .studio-crop-shortcut:hover { background: var(--secondary); }
 
 /* The side tools belong to the workspace, not to the book or its room. */
-[data-studio-shell] .studio-retractable-dock[data-position="left"] {
+[data-studio-shell] .studio-ribbon-workspace {
   --studio-sidebar-width: 19rem;
+}
+[data-studio-shell] .studio-retractable-dock[data-position="left"] {
   --studio-sidebar-rail: 3.25rem;
   --studio-sidebar-top: 3.25rem;
   background: var(--card);
@@ -246,14 +247,15 @@
   border-radius: 0;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] {
+    grid-area: 1 / 1;
     inline-size: var(--studio-sidebar-rail);
     min-block-size: 0;
     align-items: stretch;
     border-inline-end: 1px solid var(--border);
   }
-  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"][data-pinned] {
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"][data-open] {
     inline-size: var(--studio-sidebar-width);
   }
   [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] > .studio-dock-trigger {
@@ -272,6 +274,7 @@
     white-space: nowrap;
   }
   [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] > .studio-dock-panel {
+    position: absolute;
     display: flex;
     flex-direction: column;
     inline-size: var(--studio-sidebar-width);
@@ -295,6 +298,9 @@
     overscroll-behavior: contain;
   }
   [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] .studio-properties {
+    position: static;
+    height: auto;
+    box-shadow: none;
     flex: 1 1 auto;
     min-block-size: 0;
     border-radius: 0;
@@ -302,7 +308,10 @@
     overscroll-behavior: contain;
   }
 }
-@media (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-studio-shell] .studio-ribbon-workspace { --studio-sidebar-width: clamp(15rem, 30vw, 19rem); }
+}
+@media (max-width: 767px) {
   [data-studio-shell] .studio-ribbon-workspace > [data-position="left"] {
     border-block-end: 1px solid var(--border);
     padding-inline: .4rem;
@@ -331,7 +340,7 @@
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     [data-position="left"] > .studio-dock-panel {
-    background: color-mix(in srgb, var(--card) 68%, transparent);
+    background: color-mix(in srgb, var(--card) var(--studio-panel-opacity, 68%), transparent);
     border-color: var(--studio-glass-edge);
     box-shadow: 0 8px 24px rgb(29 19 10 / 10%);
   }
@@ -423,7 +432,7 @@
     border-color: var(--studio-glass-edge);
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   [data-studio-shell] .studio-ribbon-workspace > [data-position="left"]:not([data-pinned]) {
     position: absolute;
     inset: .35rem auto auto .4rem;
@@ -454,6 +463,7 @@
   [data-studio-shell] .studio-canvas-tools button { padding-inline: .45rem; }
 }
 @media (max-width: 639px) {
+  [data-studio-shell] [data-position="left"] { --studio-panel-opacity: 97%; }
   [data-studio-shell] .studio-reading-footer {
     flex-wrap: nowrap;
     align-items: center;
@@ -469,10 +479,12 @@
   [data-studio-shell] .studio-appearance-trigger span { display: none; }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   [data-studio-shell] [data-position="left"] > .studio-dock-panel > .studio-ribbon[data-compact-tools] {
     display: flex;
     flex-wrap: wrap;
+    flex-direction: row;
+    align-content: flex-start;
     padding: .3rem;
     gap: .15rem;
   }
@@ -494,7 +506,7 @@
     white-space: nowrap;
   }
 }
-@media (min-width: 1024px) and (pointer: coarse) {
+@media (min-width: 768px) and (pointer: coarse) {
   [data-studio-shell] [data-position="left"] > .studio-dock-panel > .studio-ribbon[data-compact-tools] .studio-rail-btn {
     flex-basis: 44px;
     min-block-size: 44px;
@@ -507,22 +519,10 @@
     scrollbar-color: color-mix(in srgb, var(--foreground) 40%, transparent) transparent;
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   [data-studio-shell] [data-position="left"] > .studio-dock-panel > .studio-ribbon[data-compact-tools] {
     max-block-size: none;
     overflow: visible;
-  }
-}
-
-/* An open, unpinned tools panel must not lie on top of the book or its cover/page tabs:
-   move the whole canvas aside by the panel's width. Phones keep the overlay, where there is no room. */
-@media (min-width: 40rem) {
-  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"][data-open]:not([data-pinned])) > .studio-canvas[data-canvas-mode] {
-    padding-inline-start: 19.4rem;
-  }
-  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"][data-open]:not([data-pinned])) > .studio-canvas[data-canvas-mode] > .studio-canvas-tools {
-    flex-wrap: wrap;
-    padding-inline-start: .45rem;
   }
 }
 
@@ -533,8 +533,8 @@
 }
 
 /* Closed, the tools are just their button in the top strip: no column down the side. */
-@media (min-width: 1024px) {
-  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"]:not([data-pinned]) {
+@media (min-width: 768px) {
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"]:not([data-open]) {
     position: absolute;
     inset: 0 auto 0 0;
     z-index: 15;
@@ -542,7 +542,6 @@
     border: 0;
     pointer-events: none;
   }
-  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"]:not([data-pinned]) > * { pointer-events: auto; }
-  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"]:not([data-pinned])) > .studio-canvas { grid-column: 1 / -1; }
-  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"]:not([data-pinned])) > .studio-canvas[data-canvas-mode] > .studio-canvas-tools { padding-inline-start: 3.6rem; }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"]:not([data-open]) > .studio-dock-trigger { pointer-events: auto; }
+  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"]:not([data-open])) > .studio-canvas[data-canvas-mode] > .studio-canvas-tools { padding-inline-start: 3.6rem; }
 }

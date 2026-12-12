@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 
-/** The tool panel is a bottom sheet below this width (the editor keeps its side panel from 1024 px up). */
-export const PHONE_QUERY = "(max-width: 1023px)";
-
 export type SheetState = "closed" | "half" | "full";
 
 /** What a tap on a tool tab does to the sheet. Tapping the tool that is already showing closes it. */
@@ -16,16 +13,16 @@ export function toggleSheetSize(state: SheetState): SheetState {
   return state === "half" ? "full" : state === "full" ? "half" : "closed";
 }
 
-/** True while the screen is narrower than 1024 px. False on the server and in the first render. */
-export function usePhoneLayout(): boolean {
+/** The studio docks its tools from 768px up. The classic editor stacks until 1024px. */
+export function usePhoneLayout(studioShell: boolean): boolean {
   const [phone, setPhone] = useState(false);
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
-    const mql = window.matchMedia(PHONE_QUERY);
+    const mql = window.matchMedia(studioShell ? "(max-width: 767.98px)" : "(max-width: 1023px)");
     const sync = () => setPhone(mql.matches);
     sync();
     mql.addEventListener("change", sync);
     return () => mql.removeEventListener("change", sync);
-  }, []);
+  }, [studioShell]);
   return phone;
 }

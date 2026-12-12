@@ -392,49 +392,6 @@ button.worktable-photo-location { text-decoration: underline; text-underline-off
 }
 
 /* Page picking and rearranging use the same glass and paper surfaces as the page tray. */
-.studio-page-jump-trigger { border-radius: 999px; min-block-size: 2.5rem; }
-.studio-page-jump {
-  inline-size: min(27rem, calc(100vw - 1.5rem));
-  max-block-size: var(--radix-popover-content-available-height, 75svh);
-  display: flex;
-  flex-direction: column;
-  border-radius: 1.1rem;
-  padding: .75rem;
-  color: var(--foreground);
-  background: color-mix(in srgb, var(--card) 91%, transparent);
-  backdrop-filter: blur(16px) saturate(1.12);
-  box-shadow: inset 0 1px #ffffff45, 0 14px 38px #21160e30;
-}
-.studio-page-jump-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .45rem;
-  min-block-size: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding: .25rem;
-}
-.studio-page-jump-grid .studio-thumbnail {
-  justify-content: end;
-  min-inline-size: 0;
-  white-space: normal;
-  gap: .25rem;
-  padding: .35rem;
-  border: 1px solid var(--border);
-  border-radius: .65rem;
-  background: var(--card);
-}
-.studio-page-jump-grid .studio-thumbnail[aria-pressed="true"] {
-  border-color: var(--primary);
-  background: var(--secondary);
-  box-shadow: 0 0 0 1px var(--primary);
-}
-.studio-page-jump-grid .studio-thumbnail > div {
-  contain: inline-size;
-}
-.studio-page-jump-grid .studio-thumbnail :is(.studio-cover-type, .studio-cover-ornament) {
-  overflow: hidden;
-}
 .studio-reorganize-bar {
   z-index: 1;
   background: color-mix(in srgb, var(--card) 91%, transparent);
@@ -460,7 +417,6 @@ button.worktable-photo-location { text-decoration: underline; text-underline-off
   background: var(--secondary);
   box-shadow: inset 0 0 0 1px var(--primary);
 }
-@media (max-width: 340px) { .studio-page-jump-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-contrast: more), (forced-colors: active) {
-  .studio-page-jump, .studio-reorganize-bar { background: var(--card); backdrop-filter: none; }
+  .studio-reorganize-bar { background: var(--card); backdrop-filter: none; }
 }

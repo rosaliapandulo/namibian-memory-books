@@ -33,9 +33,9 @@ function DragSurface({ children, place, placePhoto, placeSample }: { children: R
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }), useSensor(KeyboardSensor));
   const end = ({ active, over, activatorEvent, delta }: DragEndEvent) => {
     setActive(null);
-    const id = active.data.current?.art;
-    const photo = active.data.current?.photo as TrayPhoto | undefined;
-    const sample = active.data.current?.sample as DragSample | undefined;
+    const id = active.data.current?.["art"];
+    const photo = active.data.current?.["photo"] as TrayPhoto | undefined;
+    const sample = active.data.current?.["sample"] as DragSample | undefined;
     if (!over || (!photo && !sample && !isNamibiaClipart(id)) || typeof over.id !== "string" || !over.rect.width || !over.rect.height) return;
     const node = (over.data.current?.["node"] as { current: HTMLElement | null } | undefined)?.current;
     const box = node ? flatRect(node) : over.rect;
@@ -46,7 +46,12 @@ function DragSurface({ children, place, placePhoto, placeSample }: { children: R
     if (sample) placeSample(sample, over.id, pos); else if (photo) placePhoto(photo.id, over.id, pos); else if (isNamibiaClipart(id)) place(id, over.id, pos);
   };
   return <DndContext sensors={sensors} autoScroll={false} collisionDetection={(args) => args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)}
-    onDragStart={({ active }) => { const data = active.data.current; if (data?.sample) setActive({ sample: data.sample }); else if (data?.photo) setActive({ photo: data.photo }); else if (isNamibiaClipart(data?.art)) setActive({ art: data?.art }); }}
+    onDragStart={({ active }) => {
+      const { sample, photo, art } = active.data.current ?? {};
+      if (sample) setActive({ sample });
+      else if (photo) setActive({ photo });
+      else if (isNamibiaClipart(art)) setActive({ art });
+    }}
     onDragCancel={() => setActive(null)} onDragEnd={end}>
     {children}
     {typeof document !== "undefined" && createPortal(<DragOverlay dropAnimation={null}>

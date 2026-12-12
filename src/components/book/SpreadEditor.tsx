@@ -10,7 +10,7 @@ import {
   addSpreadItem, applySpreadLayout, clearSpread, completePairs, hiddenSpreadPages, leftIndexOfPair, newSpreadPhoto, pairIndexOf, removeSpreadItem, setSpreadItemPhoto,
   SPREAD_FOLD_HINT, spreadGeometry, SPREAD_LAYOUTS, SPREAD_WIDTH, spreadItemsOf, updateSpreadItem, type SpreadLayoutId,
 } from "@/lib/book/spread";
-import { studioUsedImageIds, type CoverItem, type StudioDesign } from "@/lib/book/studio";
+import { artworkName, studioUsedImageIds, type CoverItem, type StudioDesign } from "@/lib/book/studio";
 import type { RenderImage } from "@/lib/book/types";
 import { cn } from "@/lib/utils";
 import type { BookFlow } from "@/lib/typography/book-flow";
@@ -54,7 +54,8 @@ export function SpreadPanel({ design, pageIndex, photos, order, selectedId, onSe
   const complete = pair < completePairs(design);
   const left = design.pages[leftIndexOfPair(pair)];
   const items = spreadItemsOf(design, pageIndex);
-  const selected = items.find((i) => i.id === selectedId && i.kind === "photo");
+  const selectedItem = items.find(i => i.id === selectedId);
+  const selected = selectedItem?.kind === "photo" ? selectedItem : undefined;
   const hidden = hiddenSpreadPages(design);
   const pageNames = `${leftIndexOfPair(pair) + 1}–${leftIndexOfPair(pair) + 2}`;
   if (!page || !left) return null;
@@ -75,7 +76,10 @@ export function SpreadPanel({ design, pageIndex, photos, order, selectedId, onSe
           <span className="min-w-0 flex-1 whitespace-normal"><span className="block text-sm">{l.name}</span><span className="block text-[11px] font-normal text-muted-foreground">{l.hint}</span></span>
         </Button>)}
       </div></CollapsibleSection>
-      {!!left.spread?.items.length && !selected && <p className="text-xs text-muted-foreground">Tap the picture on the book to move, resize, turn or crop it.</p>}
+      {!!left.spread?.items.length && !selectedItem && <p className="text-xs text-muted-foreground">Tap the picture on the book to move, resize, turn or crop it.</p>}
+      {selectedItem?.kind === "decoration" && <Button variant="outline" className="min-h-11" onClick={() => {
+        onChange(removeSpreadItem(design, page.id, selectedItem.id)); onSelect(null);
+      }}><Trash2 />Remove {artworkName(selectedItem.decoration)} from pages {pageNames}</Button>}
       {selected && <div className="space-y-4" aria-label="Spread photo controls">
         <p className="text-xs text-muted-foreground">Drag the picture to move it, a round corner to resize, and the turn handle to rotate. Open Crop photo to trim the image without moving the frame.</p>
         <div className="grid max-h-40 grid-cols-4 gap-2 overflow-y-auto">
@@ -94,7 +98,7 @@ export function SpreadPanel({ design, pageIndex, photos, order, selectedId, onSe
           <Button size="sm" variant="ghost" onClick={() => { onSelect(null); }}>Done</Button>
         </div>
       </div>}
-      {!!left.spread?.items.length && !selected && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => { onChange(clearSpread(design, page.id)); onSelect(null); }}><Trash2 />Remove everything across these pages</Button>}
+      {!!left.spread?.items.length && !selectedItem && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => { onChange(clearSpread(design, page.id)); onSelect(null); }}><Trash2 />Remove everything across these pages</Button>}
     </>}
     {hidden.length > 0 && <p role="status" className="rounded-md border border-border bg-secondary/50 p-3 text-xs text-muted-foreground">A picture across the fold on page {hidden.map((i) => i + 1).join(", ")} is hidden, because that page is now on the right-hand side or has no partner. Move the page back with Reorganize, or Undo, and it shows again. A page and the one after it always belong to the same pair, so add pages two at a time.</p>}
   </section>;

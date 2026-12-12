@@ -21,7 +21,7 @@ export function Hint({ id, children }: { id: string; children: ReactNode }) {
           <X className="size-4" aria-hidden="true" />
         </button>
       </div>
-      <button type="button" onClick={turnAllOff} className="mt-1 min-h-8 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+      <button type="button" onClick={turnAllOff} className="mt-1 min-h-11 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
         Don't show hints again
       </button>
     </div>

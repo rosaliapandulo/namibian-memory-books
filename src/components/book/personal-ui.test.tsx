@@ -80,11 +80,14 @@ describe("ClipartPicker filters", () => {
   const pieces = () => screen.queryAllByRole("button").filter((b) => b.hasAttribute("aria-pressed") && /clip art$/.test(b.getAttribute("aria-label") ?? "") && !/^(Pin|Unpin) /.test(b.getAttribute("aria-label") ?? ""));
   it("choosing a category clears a leftover art style so the list is not blank", async () => {
     const { ClipartPicker } = await import("./ClipartPicker");
-    render(<ClipartPicker onPick={() => undefined} />);
+    const onPick = vi.fn();
+    render(<ClipartPicker onPick={onPick} />);
     fireEvent.click(screen.getByRole("button", { name: "Watercolour" }));
     fireEvent.click(screen.getByRole("button", { name: "Kids" }));
     expect(screen.getByRole("button", { name: "All styles" }).getAttribute("aria-pressed")).toBe("true");
-    expect(pieces().length).toBeGreaterThan(0);
+    expect(pieces()).toHaveLength(24);
+    fireEvent.click(screen.getByRole("button", { name: "Happy sun clip art" }));
+    expect(onPick).toHaveBeenCalledWith("kids-sun");
   }, 20000);
   it("a category and style with nothing in it says so, never 'Nothing matches' an empty search", async () => {
     const { ClipartPicker } = await import("./ClipartPicker");

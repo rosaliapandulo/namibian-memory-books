@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { assetLibraryKey } from "@/lib/book/asset-library-client";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { renderEditor } from "@/test/render-editor";
 import type { CreationPhoto } from "@/lib/book/creation-draft";
 import { canSuggestFirstSpread, firstSpreadProposals } from "@/lib/book/first-spread-suggestions";
 import { migrateStudio, newStudioPage, type StudioDesign } from "@/lib/book/studio";
@@ -22,27 +21,23 @@ function mount() {
   const initial = blank();
   const change = vi.fn();
   const imported = vi.fn();
-  const query = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } } });
-  query.setQueryData(assetLibraryKey, []);
   function Host({ override }: { override?: StudioDesign }) {
     const [design, setDesign] = useState(initial);
     const [photos, setPhotos] = useState<CreationPhoto[]>([]);
     return (
-      <QueryClientProvider client={query}>
-        <BookStudio design={override ?? design} photos={photos} order={photos.map((photo) => photo.id)}
-          saveStatus="" shell="studio" onChange={(next) => { change(next); setDesign(next); }} onOrderChange={noop}
-          onSave={async () => undefined} onBack={noop} onDesigns={noop}
-          onAddPhotos={(batch) => {
-            imported(batch);
-            const next = batch.map((file, index) => ({ id: `photo-${index}`, name: file.name, url: `/test-${index}.jpg`, file }));
-            setPhotos(next);
-            return next.map((photo) => photo.id);
-          }} />
-      </QueryClientProvider>
+      <BookStudio design={override ?? design} photos={photos} order={photos.map((photo) => photo.id)}
+        saveStatus="" shell="studio" onChange={(next) => { change(next); setDesign(next); }} onOrderChange={noop}
+        onSave={async () => undefined} onBack={noop} onDesigns={noop}
+        onAddPhotos={(batch) => {
+          imported(batch);
+          const next = batch.map((file, index) => ({ id: `photo-${index}`, name: file.name, url: `/test-${index}.jpg`, file }));
+          setPhotos(next);
+          return next.map((photo) => photo.id);
+        }} />
     );
   }
-  const rendered = render(<Host />);
-  fireEvent.click(screen.getByRole("button", { name: "Select page 1" }));
+  const rendered = renderEditor(<Host />);
+  fireEvent.click(screen.getByRole("button", { name: "Pages" }));
   return { ...rendered, Host, initial, change, imported };
 }
 

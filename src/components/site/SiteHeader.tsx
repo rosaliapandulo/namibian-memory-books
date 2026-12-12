@@ -131,21 +131,22 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent
               side="right"
+              aria-describedby={undefined}
+              onClick={(event) => {
+                if (event.target instanceof Element && event.target.closest("a[href]")) setOpen(false);
+              }}
               className="w-full max-w-none overflow-y-auto bg-background p-0 sm:max-w-none [&>button[class*='absolute']]:hidden"
             >
               <SheetHeader className="flex-row items-center justify-between border-b border-border px-5 py-3">
-                <SheetTitle asChild>
-                  <div>
-                    <Logo />
-                  </div>
-                </SheetTitle>
+                <SheetTitle className="sr-only">Site menu</SheetTitle>
+                <Logo />
                 <SheetClose asChild>
                   <Button variant="ghost" size="icon" className="-mr-2 h-11 w-11" aria-label="Close menu">
                     <X className="!size-6" />
                   </Button>
                 </SheetClose>
               </SheetHeader>
-              <nav aria-label="Menu" className="px-5 py-6" onClick={() => setOpen(false)}>
+              <nav aria-label="Menu" className="px-5 py-6">
                 <ul className="divide-y divide-border border-y border-border">
                   {links.map((n) => (
                     <li key={n.to}>
@@ -165,7 +166,7 @@ export function SiteHeader() {
                       <li><Link to="/orders" className="flex min-h-11 items-center">My orders</Link></li>
                       {isAdmin && <li><Link to="/admin" search={{}} className="flex min-h-11 items-center">Admin dashboard</Link></li>}
                       <li>
-                        <button type="button" onClick={signOut} className="flex min-h-11 w-full items-center text-left">Sign out</button>
+                        <button type="button" onClick={() => { setOpen(false); signOut(); }} className="flex min-h-11 w-full items-center text-left">Sign out</button>
                       </li>
                     </>
                   ) : (

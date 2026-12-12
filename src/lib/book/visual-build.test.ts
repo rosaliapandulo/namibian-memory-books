@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { autofillStudio, migrateStudio, newStudioPage, studioUsedImageIds } from "./studio";
+import { autofillStudio, migrateStudio, newCoverItem, newStudioPage, studioPhotoLocations, studioUsedImageIds } from "./studio";
 import { moveItem } from "./local-draft";
 import { addPreviewCartItem, placePreviewOrder, readPreviewCart, readPreviewOrders, removePreviewItem, setPreviewQuantity } from "@/lib/dev-auth";
 import { isTrimId, trimAspect } from "./trims";
@@ -34,6 +34,25 @@ describe("Autofill and used photos", () => {
     const d = autofillStudio(blankBook(), ["a", "b"]).design;
     d.back = { ...d.back, items: [{ id: "x", kind: "photo", imageId: "z", x: 0, y: 0, w: 10, h: 10, rotation: 0 }] } as typeof d.back;
     expect([...studioUsedImageIds(d)].sort()).toEqual(["a", "b", "z"]);
+  });
+  it("lists visible photo destinations in reading order, once per place", () => {
+    const book = blankBook();
+    const photo = () => newCoverItem("photo", { imageId: "album" });
+    book.front = { ...book.front, style: "minimal", imageId: "covered", items: [photo(), photo()] };
+    const [left, right] = book.pages;
+    left!.slots[0]!.imageId = "album";
+    left!.items = [photo()];
+    left!.spread = { items: [photo(), photo()] };
+    right!.slots[0] = { ...right!.slots[0]!, hidden: true, imageId: "hidden" };
+    book.back = { ...book.back, style: "editorial", imageId: "album" };
+    const uses = studioPhotoLocations(book);
+    expect([...uses.keys()]).toEqual(["album"]);
+    expect(uses.get("album")).toEqual([
+      { section: "front", label: "Front cover" },
+      { section: "pages", label: "Page 1", pageId: left!.id },
+      { section: "pages", label: "Pages 1–2", pageId: left!.id },
+      { section: "back", label: "Back cover" },
+    ]);
   });
 });
 

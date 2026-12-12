@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { renderEditor } from "@/test/render-editor";
 import { BookStudio } from "./BookStudio";
 import { migrateStudio, newStudioPage } from "@/lib/book/studio";
 
@@ -10,13 +11,17 @@ const realMatchMedia = window.matchMedia;
 function setPhone(phone: boolean) {
   Object.defineProperty(window, "matchMedia", {
     writable: true,
-    value: (query: string) => ({ matches: phone && query.includes("1023px"), media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }),
+    value: (query: string) => ({ matches: phone && query === "(max-width: 767.98px)", media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }),
   });
 }
 function mount() {
-  return render(<BookStudio design={blank()} photos={[]} order={[]} saveStatus="" onChange={noop} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" />);
+  return renderEditor(<BookStudio design={blank()} photos={[]} order={[]} saveStatus="" onChange={noop} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" />);
 }
-const rail = () => screen.getByRole("navigation", { name: "Editor tools" });
+const rail = () => {
+  const toggle = screen.getByRole("button", { name: "Editing tools" });
+  if (toggle.getAttribute("aria-expanded") === "false") fireEvent.click(toggle);
+  return screen.getByRole("navigation", { name: "Editor tools" });
+};
 const panel = () => screen.getByLabelText("Tool panel");
 
 beforeEach(() => { localStorage.clear(); localStorage.setItem("nmb-editor-tips-done", "1"); });
@@ -54,7 +59,7 @@ describe("tool panel as a bottom sheet on phones", () => {
     setPhone(true);
     mount();
     const photos = within(rail()).getByRole("button", { name: "Photos" });
-    photos.focus();
+    act(() => photos.focus());
     fireEvent.click(photos);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(panel()).toHaveAttribute("data-sheet", "closed");

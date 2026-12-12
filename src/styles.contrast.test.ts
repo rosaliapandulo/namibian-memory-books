@@ -169,10 +169,11 @@ describe("editor rail grows with the text size", () => {
     expect(css).toMatch(/\.studio-workspace \{ display: grid; grid-template-columns: 6rem /);
     expect(css).toMatch(/\.studio-rail-btn span \{[^}]*overflow-wrap: normal/);
   });
-  it("source: the full-screen studio sizes its rail column in rem as well, so the label grows with the text", () => {
-    const studio = readFileSync(path.resolve(__dirname, "components/book/BookStudio.tsx"), "utf8");
-    expect(studio).toMatch(/grid-cols-\[6rem_280px/);
-    expect(studio).not.toMatch(/grid-cols-\[88px_/);
+  it("sizes the open tools panel in rem and allows its button labels to wrap", () => {
+    const ribbon = readFileSync(path.resolve(__dirname, "components/book/editor-ribbon.css"), "utf8");
+    expect(ribbon).toMatch(/--studio-sidebar-width:\s*[\d.]+rem;/);
+    expect(ribbon).toMatch(/> \.studio-dock-panel\s*\{[^}]*inline-size: var\(--studio-sidebar-width\)/);
+    expect(ribbon).toMatch(/\.studio-ribbon \.studio-rail-btn\s*\{[^}]*white-space: normal/);
   });
 });
 

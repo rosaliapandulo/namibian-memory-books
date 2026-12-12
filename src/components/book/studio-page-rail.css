@@ -29,7 +29,18 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.studio-rail-page[data-current] { inline-size: calc(5.5rem * var(--thumb-aspect)); }
+.studio-rail-page[data-current] { position: relative; inline-size: calc(5.5rem * var(--thumb-aspect)); }
+.studio-rail-page > button:first-child { inline-size: 100%; }
+.studio-page-number { text-decoration: underline; text-underline-offset: .2em; min-height: 44px; }
+.studio-page-jump {
+  position: absolute; inset-block-end: 0; z-index: 2;
+  display: flex; align-items: end; gap: .5rem; padding: .5rem;
+  color: var(--foreground); background: var(--card); text-shadow: none;
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.studio-page-jump label { display: grid; gap: .25rem; }
+.studio-page-jump input, .studio-page-jump button { min-height: 44px; border: 1px solid var(--border); border-radius: var(--radius); padding-inline: .5rem; }
+.studio-page-jump input { width: 5rem; }
 /* The label keeps its line on every page, so the three stay level. */
 .studio-rail-page:not([data-current]) > .studio-rail-page-label { visibility: hidden; }
 .studio-rail-page-art {
@@ -40,8 +51,8 @@
   border-radius: var(--radius);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--rail-shade) 70%, transparent), 0 4px 10px color-mix(in srgb, var(--rail-shade) 35%, transparent);
 }
-.studio-rail-page[data-current] > .studio-rail-page-art { box-shadow: 0 0 0 4px color-mix(in srgb, var(--rail-shade) 85%, transparent), 0 0 0 6px var(--rail-ink), 0 6px 14px color-mix(in srgb, var(--rail-shade) 45%, transparent); }
-.studio-rail-page:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.studio-rail-page[data-current] .studio-rail-page-art { box-shadow: 0 0 0 4px color-mix(in srgb, var(--rail-shade) 85%, transparent), 0 0 0 6px var(--rail-ink), 0 6px 14px color-mix(in srgb, var(--rail-shade) 45%, transparent); }
+.studio-page-rail :is(button, input):focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .studio-page-rail-actions {
   display: flex;
   flex-direction: column;
@@ -97,4 +108,11 @@
 }
 @media (pointer: coarse) {
   .studio-page-rail button { min-inline-size: 44px; min-block-size: 44px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  @container studio-desk (min-width: 40rem) {
+    .studio-page-rail { margin-inline-end: 0; }
+    [data-studio-shell] .studio-page-rail .studio-page-rail-actions button { inline-size: calc(2.75rem + var(--actions-grow)); }
+    .studio-page-rail-actions button span { position: static; inline-size: auto; block-size: auto; clip-path: none; }
+  }
 }

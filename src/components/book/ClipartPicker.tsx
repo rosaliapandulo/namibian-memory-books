@@ -19,13 +19,15 @@ export const CLIPART_PAGE = 30;
 /** Art style of a clip art piece, read from its id prefix. */
 const CLIPART_STYLES = [{ id: "all", name: "All styles" }, { id: "sticker", name: "Sticker" }, { id: "watercolour", name: "Watercolour" }, { id: "open", name: "Open source" }] as const;
 type ClipartStyleFilter = (typeof CLIPART_STYLES)[number]["id"];
-const clipartStyleOf = (id: string): Exclude<ClipartStyleFilter, "all"> | "legacy" => id.startsWith("open-") ? "open" : id.startsWith("st-") ? "sticker" : id.startsWith("wc-") ? "watercolour" : "legacy";
+const clipartStyleOf = (id: string): Exclude<ClipartStyleFilter, "all"> | undefined => id.startsWith("open-") ? "open" : id.startsWith("st-") ? "sticker" : id.startsWith("wc-") ? "watercolour" : undefined;
 
 /** Clip-art chooser shared by the cover and interior-page panels. */
 export function ClipartPicker({ current, onPick, themeId }: { current?: string | undefined; onPick: (d: CoverDecoration) => void; themeId?: string | undefined }) {
   const [query, setQuery] = useState("");
   const { pins, recents, addRecent, togglePinned } = usePinsAndRecents("clipart");
-  const library = useMemo(() => new Map(searchClipart("", "all").namibia.filter((c) => clipartStyleOf(c.id) !== "legacy").map((c) => [c.id as string, c])), []);
+  const library = useMemo(() => new Map(searchClipart("", "all").namibia
+    .filter((c) => c.category === "kids" || clipartStyleOf(c.id))
+    .map((c) => [c.id as string, c])), []);
   // A recent is saved when a picture is really placed, never on hover.
   const pick = (id: CoverDecoration) => { if (library.has(id)) addRecent(id); onPick(id); };
   const quick = (ids: string[]): QuickItem[] => ids.flatMap((id) => { const c = library.get(id); return c ? [{ id, label: `${c.name} clip art`, onUse: () => pick(c.id), content: <NamibiaClipart id={c.id} className="size-10" /> }] : []; });
@@ -81,7 +83,7 @@ export function ClipartPicker({ current, onPick, themeId }: { current?: string |
       </summary>
     <CollapsibleSection id="clipart-categories" title="Categories" summary={`Showing: ${[searching ? "every category" : categoryName, artStyle !== "all" ? styleName : ""].filter(Boolean).join(", ")}`}><div role="group" aria-label="Clip art categories" className="flex flex-wrap gap-1.5">
       {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={!searching && category === c.id} onClick={() => { setQuery(""); setCategory(c.id); setArtStyle("all"); }}
-        className={cn("touch-target rounded-sm border px-3 py-1 text-xs", !searching && category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
+        className={cn("touch-target min-w-11 rounded-sm border px-3 py-1 text-xs", !searching && category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
     </div></CollapsibleSection>
     <CollapsibleSection id="clipart-styles" title="Art styles" summary={`Showing: ${styleName}`}><div role="group" aria-label="Clip art styles" className="flex flex-wrap gap-1.5">
       {CLIPART_STYLES.map((st) => <button key={st.id} type="button" aria-pressed={artStyle === st.id} onClick={() => { setArtStyle(st.id); if (st.id === "open") setCategory("all"); }}

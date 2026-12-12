@@ -68,7 +68,7 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose,
 
   const locateDrop = (d: PageDrag): DropTarget | null => {
     const tile = document.elementFromPoint?.(d.x, d.y)?.closest<HTMLElement>("[data-reorder-page]");
-    const id = tile?.dataset.reorderPage;
+    const id = tile?.dataset["reorderPage"];
     if (!tile || !id || id === d.id || !pageGrid.current?.contains(tile)) return null;
     const bounds = tile.getBoundingClientRect();
     const isLeft = d.x < bounds.left + bounds.width / 2;
@@ -110,11 +110,19 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose,
     setDropTarget(null);
   };
 
+  const escape = useRef(() => {});
+  escape.current = () => {
+    if (picked === null) return onClose();
+    setPicked(null);
+    setMoveNotice("");
+  };
+
   useEffect(() => {
     const cancel = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !drag.current) return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       event.stopPropagation();
+      if (!drag.current) return escape.current();
       clearDrag();
       setMoveNotice("Drag cancelled.");
     };
@@ -132,7 +140,7 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose,
     const id = focusMoved.current;
     focusMoved.current = null;
     const tile = Array.from(pageGrid.current?.querySelectorAll<HTMLElement>("[data-reorder-page]") ?? [])
-      .find((node) => node.dataset.reorderPage === id);
+      .find((node) => node.dataset["reorderPage"] === id);
     tile?.querySelector<HTMLElement>("[data-page-number]")?.focus({ preventScroll: true });
   }, [pages]);
 

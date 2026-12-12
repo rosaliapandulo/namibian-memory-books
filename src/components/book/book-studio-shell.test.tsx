@@ -1,25 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { assetLibraryKey } from "@/lib/book/asset-library-client";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderEditor } from "@/test/render-editor";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { BookStudio } from "./BookStudio";
 import { StudioShell } from "./StudioShell";
 import { SIMPLE_MODE_KEY } from "@/lib/book/simple-mode";
 import { migrateStudio, newStudioPage } from "@/lib/book/studio";
 
-// Embla's visual snapping and drag live in the real-browser smoke test; this
-// suite drives logical page navigation without relying on jsdom layout.
-vi.mock("embla-carousel-react", () => ({ default: () => [() => {}, undefined] }));
-
 const blank = () => ({ ...migrateStudio({ title: "Dune walk", order: [], layouts: [] }), pages: [newStudioPage("full"), newStudioPage("full")] });
 const noop = () => undefined;
-
-function renderEditor(ui: React.ReactElement) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } } });
-  client.setQueryData(assetLibraryKey, []);
-  return render(ui, { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
-}
 
 function mount(over: Partial<React.ComponentProps<typeof BookStudio>> = {}) {
   return renderEditor(<BookStudio design={blank()} photos={[]} order={[]} saveStatus="" onChange={noop} onOrderChange={noop} onSave={async () => undefined} onBack={noop} onDesigns={noop} onOrder={noop} onAddPhotos={() => []} shell="studio" {...over} />);
@@ -41,13 +30,14 @@ describe("full-screen studio, Simple mode", () => {
   });
   it("More opens Clip art, Borders, Backgrounds, Themes and Product, and closes again", () => {
     mount();
-    const more = within(rail()).getByRole("button", { name: "More" });
+    const tools = within(rail());
+    const more = tools.getByRole("button", { name: "More" });
     expect(more).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(more);
     expect(more).toHaveAttribute("aria-expanded", "true");
-    for (const n of ["Clip art", "Borders", "Backgrounds", "Themes", "Product"]) expect(within(rail()).getByRole("button", { name: n })).toBeInTheDocument();
+    for (const n of ["Clip art", "Borders", "Backgrounds", "Themes", "Product"]) expect(tools.getByRole("button", { name: n })).toBeInTheDocument();
     fireEvent.click(more);
-    expect(within(rail()).queryByRole("button", { name: "Clip art" })).toBeNull();
+    expect(tools.queryByRole("button", { name: "Clip art" })).toBeNull();
   });
   it("Show all tools lists every tool, remembers the choice, and can go back", () => {
     const { unmount } = mount();
@@ -83,8 +73,8 @@ describe("full-screen studio, Simple mode", () => {
 });
 
 it("offers ready-to-use photos and imports one without changing the design", async () => {
-  const fetchPhoto = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-    new Response(new Blob(["image"], { type: "image/jpeg" })),
+  const fetchPhoto = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+    new Response(new Uint8Array([1, 2, 3]), { headers: { "Content-Type": "image/jpeg" } }),
   );
   try {
     const onAddPhotos = vi.fn<NonNullable<React.ComponentProps<typeof BookStudio>["onAddPhotos"]>>(() => ["sample-id"]);
@@ -116,31 +106,153 @@ it("shows the front and back independently in Whole cover and can open the spine
   expect(screen.getByRole("heading", { name: "Spine" })).toBeInTheDocument();
 });
 
-it("jumps directly to a specific page and stays in sync with thumbnails and covers", () => {
+it("keeps page selection, the book and the section tabs in sync", () => {
   const design = blank();
   const onChange = vi.fn();
   mount({ design, onChange });
-  const jump = screen.getByRole("button", { name: "Choose page" });
+  const sections = within(screen.getByRole("group", { name: "Book sections" }));
+  expect(sections.getByRole("button", { name: "Front cover" })).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(screen.getByRole("button", { name: "Page thumbnails" }));
-  const thumbnails = screen.getByRole("navigation", { name: "Book page thumbnails" });
-  expect(jump).toHaveTextContent("Front cover");
-  const pageOne = within(thumbnails).getByRole("button", { name: "Select page 1" });
-  expect(pageOne).toHaveAttribute("tabindex", "-1");
+  const thumbnails = within(screen.getByRole("navigation", { name: "Book page thumbnails" }));
+  const pageOne = thumbnails.getByRole("button", { name: "Select page 1" });
   fireEvent.click(pageOne);
   expect(pageOne).toHaveAttribute("aria-pressed", "true");
-  expect(pageOne).not.toHaveAttribute("tabindex", "-1");
-  expect(jump).toHaveTextContent("Page 1 of 2");
-  fireEvent.click(within(thumbnails).getByRole("button", { name: "Next page thumbnail" }));
-  expect(jump).toHaveTextContent("Page 2 of 2");
-  fireEvent.click(jump); fireEvent.click(within(screen.getByRole("dialog", { name: "Choose page" })).getByRole("button", { name: "Select page 2" }));
-  expect(within(thumbnails).getByRole("button", { name: "Select page 2" })).toHaveAttribute("aria-pressed", "true");
-  fireEvent.click(within(thumbnails).getByRole("button", { name: "Select page 1" }));
-  expect(jump).toHaveTextContent("Page 1 of 2");
-  fireEvent.click(jump); fireEvent.click(within(screen.getByRole("dialog", { name: "Choose page" })).getByRole("button", { name: "Select back cover" }));
-  expect(within(thumbnails).getByRole("button", { name: "Select back cover" })).toHaveAttribute("aria-pressed", "true");
-  fireEvent.click(jump); fireEvent.click(within(screen.getByRole("dialog", { name: "Choose page" })).getByRole("button", { name: "Select front cover" }));
-  expect(within(thumbnails).getByRole("button", { name: "Select front cover" })).toHaveAttribute("aria-pressed", "true");
+  expect(sections.getByRole("button", { name: "Pages" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(thumbnails.getByRole("button", { name: "Next page" }));
+  expect(thumbnails.getByRole("button", { name: "Select page 2" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByLabelText("Page 2")).toHaveAttribute("aria-current", "page");
+  expect(thumbnails.getByRole("button", { name: "Next page" })).toBeDisabled();
+  fireEvent.click(thumbnails.getByRole("button", { name: "Select page 1" }));
+  expect(screen.getByLabelText("Page 1")).toHaveAttribute("aria-current", "page");
+  for (const name of ["Back cover", "Front cover"]) {
+    const cover = sections.getByRole("button", { name });
+    fireEvent.click(cover);
+    expect(cover).toHaveAttribute("aria-pressed", "true");
+    expect(thumbnails.queryByRole("button", { pressed: true })).toBeNull();
+  }
   expect(onChange).not.toHaveBeenCalled();
+});
+
+it.each(["background", "photo"] as const)("opens the first spread from the right cover edge over the %s", (surface) => {
+  const design = blank();
+  design.front.style = "photo";
+  const photos = surface === "photo" ? [{ id: "cover", name: "Cover.jpg", url: "/samples/cover.jpg", file: new File([], "Cover.jpg") }] : [];
+  if (surface === "photo") design.front.imageId = "cover";
+  const onChange = vi.fn();
+  mount({ design, photos, onChange });
+  const canvas = screen.getByRole("region", { name: /Book canvas/ });
+  const photo = within(canvas).getByRole("button", { name: "Edit cover photograph" });
+  const cover = photo.closest<HTMLElement>(".studio-cover")!;
+  vi.spyOn(cover, "getBoundingClientRect").mockReturnValue({
+    x: 0, y: 0, left: 0, top: 0, right: 300, bottom: 400, width: 300, height: 400, toJSON: noop,
+  });
+  const target = surface === "photo" ? photo : cover;
+  function pointer(type: string, x: number, y: number, element = target) {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+    fireEvent(element, Object.assign(event, { pointerId: 1, pointerType: "touch", isPrimary: true }));
+  }
+
+  // Starting in the middle, scrolling down, tapping and cancelling all keep the cover open for edits.
+  pointer("pointerdown", 170, 100, cover);
+  pointer("pointerup", 80, 100, cover);
+  expect(cover).toBeInTheDocument();
+  for (const [toX, toY] of [[245, 200], [289, 100]] as const) {
+    pointer("pointerdown", 290, 100);
+    pointer("pointerup", toX, toY);
+    expect(cover).toBeInTheDocument();
+  }
+  pointer("pointerdown", 290, 100);
+  pointer("pointercancel", 280, 100);
+  pointer("pointerup", 165, 100);
+  expect(cover).toBeInTheDocument();
+
+  pointer("pointerdown", 290, 100);
+  pointer("pointerup", 165, 105);
+  expect(within(canvas).getByLabelText("Page 1")).toHaveAttribute("aria-current", "page");
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+it("jumps to a distant page by number and returns focus when the jump is cancelled", () => {
+  const design = { ...blank(), pages: Array.from({ length: 12 }, () => newStudioPage("full")) };
+  const onLocationChange = vi.fn();
+  mount({ design, onLocationChange });
+  fireEvent.click(screen.getByRole("button", { name: "Page thumbnails" }));
+  const nav = within(screen.getByRole("navigation", { name: "Book page thumbnails" }));
+  const trigger = nav.getByRole("button", { name: "Go to page, current page 1" });
+  fireEvent.click(trigger);
+  const field = nav.getByRole("spinbutton");
+  expect(field).toHaveFocus();
+  fireEvent.change(field, { target: { value: "13" } });
+  expect(field).toBeInvalid();
+  fireEvent.keyDown(field, { key: "Escape" });
+  expect(trigger).toHaveFocus();
+  fireEvent.click(trigger);
+  fireEvent.change(nav.getByRole("spinbutton"), { target: { value: "12" } });
+  fireEvent.click(nav.getByRole("button", { name: "Go" }));
+  expect(onLocationChange).toHaveBeenLastCalledWith({ section: "pages", pageIndex: 11, pageId: design.pages[11]!.id });
+  expect(nav.getByRole("button", { name: "Select page 12" })).toHaveAttribute("aria-pressed", "true");
+});
+
+it.each([390, 768, 820, 1024, 1440])("opens a used photo's page from the library at a %i px viewport", async (width) => {
+  const original = window.matchMedia;
+  const media = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+    ...original(query), matches: width <= Number(query.match(/^\(max-width: ([\d.]+)px\)$/)?.[1]),
+  }));
+  try {
+    const design = blank();
+    const name = "Dunes.jpg";
+    design.front = { ...design.front, style: "editorial", imageId: "dunes" };
+    design.pages[1]!.slots[0]!.imageId = "dunes";
+    const onLocationChange = vi.fn();
+    const onChange = vi.fn();
+    mount({ design, photos: [{ id: "dunes", name, url: "/samples/dunes.jpg", file: new File([], name) }], order: ["dunes"], onLocationChange, onChange });
+    fireEvent.click(within(rail()).getByRole("button", { name: "Photos" }));
+    const panel = screen.getByLabelText("Tool panel");
+    if (width >= 768) {
+      expect(panel.closest('[data-position="left"][data-open]')).toBeInTheDocument();
+      expect(panel).not.toHaveAttribute("data-sheet");
+    }
+    const tools = within(panel);
+    const filters = within(tools.getByRole("group", { name: "Show photos" }));
+    fireEvent.click(filters.getByRole("button", { name: "unused" }));
+    expect(tools.getByText("All your photos are in the book.")).toBeInTheDocument();
+    fireEvent.click(filters.getByRole("button", { name: "used" }));
+    expect(filters.getByRole("button", { name: "used" })).toHaveAttribute("aria-pressed", "true");
+    const uses = tools.getByRole("combobox", { name: "Where Dunes.jpg is used" });
+    expect(within(uses).getByRole("option", { name: "Front cover" })).toBeInTheDocument();
+    fireEvent.change(uses, { target: { value: "Page 2" } });
+    expect(onLocationChange).toHaveBeenLastCalledWith({ section: "pages", pageIndex: 1, pageId: design.pages[1]!.id });
+    if (width < 768) expect(panel).toHaveAttribute("inert");
+    const canvas = screen.getByRole("region", { name: "Book canvas, page 2" });
+    await waitFor(() => expect(canvas).toHaveFocus());
+    expect(onChange).not.toHaveBeenCalled();
+  } finally {
+    media.mockRestore();
+  }
+});
+
+it("adds to a full page, then replaces only the newly selected photo", () => {
+  const design = blank();
+  design.pages[0]!.slots[0]!.imageId = "first";
+  design.pages[1]!.slots[0]!.imageId = "other";
+  const order = ["first", "other", "new"];
+  const photos = order.map(id => ({ id, name: id + ".jpg", url: "/samples/dunes.jpg", file: new File([], id + ".jpg") }));
+  const props = { photos, order, saveStatus: "", onOrderChange: noop, onSave: async () => undefined, onBack: noop, onDesigns: noop, onOrder: noop };
+  const onChange = vi.fn();
+  function Editor() {
+    const [book, setBook] = useState(design);
+    return <BookStudio {...props} design={book} onChange={next => { onChange(next); setBook(next); }}
+      initialLocation={{ section: "pages", pageId: design.pages[0]!.id, pageIndex: 0 }} shell="studio" />;
+  }
+  renderEditor(<Editor />);
+  fireEvent.click(within(rail()).getByRole("button", { name: "Photos" }));
+  const panel = within(screen.getByLabelText("Tool panel"));
+  expect(panel.getByRole("button", { name: "Go to Page 2 for other.jpg" })).toBeInTheDocument();
+  fireEvent.click(panel.getByRole("button", { name: "Add photo to page 1: new.jpg" }));
+  expect(onChange.mock.lastCall?.[0].pages[0].slots).toMatchObject([{ imageId: "first" }, { imageId: "new", free: true }]);
+  fireEvent.click(panel.getByRole("button", { name: "Replace photo on page 1: other.jpg" }));
+  expect(onChange.mock.lastCall?.[0].pages[0].slots).toMatchObject([{ imageId: "first" }, { imageId: "other", free: true }]);
+  expect(onChange.mock.lastCall?.[0].pages[1]).toEqual(design.pages[1]);
 });
 
 describe("top bar", () => {
@@ -178,7 +290,7 @@ it("starts thumbnails retracted and lets users show, pin and hide them", () => {
   const dock = screen.getByRole("button", { name: "Page thumbnails" });
   expect(dock).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("navigation", { name: "Book page thumbnails" })).toBeNull();
-  expect(screen.getByRole("button", { name: "Choose page" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Choose page" })).toBeNull();
   fireEvent.click(dock);
   expect(screen.getByRole("navigation", { name: "Book page thumbnails" })).toBeInTheDocument();
   const pin = screen.getByRole("button", { name: "Pin page thumbnails" });
@@ -197,7 +309,7 @@ describe("first spread invitation", () => {
     const onChange = vi.fn();
     mount({ design: { ...d, front: { ...d.front, imageId: "cover-photo" } }, onChange });
     fireEvent.click(screen.getByRole("button", { name: "Edit first spread" }));
-    expect(screen.getByRole("button", { name: "Choose page" })).toHaveTextContent("Page 1 of 2");
+    expect(screen.getByRole("button", { name: "Page thumbnails" })).toHaveTextContent("Page 1 of 2");
     fireEvent.click(screen.getByRole("button", { name: "Add a photo to the first spread" }));
     expect(await screen.findByRole("dialog", { name: "Add photo" })).toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();

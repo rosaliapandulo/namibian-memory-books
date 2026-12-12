@@ -14,10 +14,12 @@ describe("first-run tips", () => {
   it("describes the Simple mode rail and where the other tools are", () => {
     expect(COACH_TIPS[0].text).toContain("More");
     expect(COACH_TIPS[0].text).toContain("clip art");
+    expect(COACH_TIPS[0].text).toContain("Editing tools");
+    expect(COACH_TIPS[2].text).toContain("page thumbnails below the book");
   });
-  it("sits beside the rail on wide screens, not over it", () => {
+  it("sits bottom right from 768px, clear of the tools panel", () => {
     render(<CoachMarks />);
-    // The rail is 88px wide; the tip starts at 96px from the left edge from 901px up.
-    expect(screen.getByRole("dialog").className).toContain("min-[901px]:left-24");
+    // The tools panel and the cover buttons are both on the left.
+    expect(screen.getByRole("dialog").className).toContain("md:right-4");
   });
 });

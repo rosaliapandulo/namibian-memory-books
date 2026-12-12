@@ -20,7 +20,7 @@ export function PhotoQualityBadge({ quality, interactive = false, compact = fals
   const id = useId();
   const { icon: Icon, chip } = LOOK[quality.level];
   const body = <><Icon aria-hidden="true" className="size-3 shrink-0" /><span>{quality.label}</span></>;
-  const base = cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 shadow-sm", compact && "px-1.5", chip);
+  const base = cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 shadow-sm", compact && "max-w-[calc(100%-0.5rem)] whitespace-normal rounded-md px-1 text-left leading-3", chip);
   if (!interactive) return <span data-quality={quality.level} title={quality.explain} className={cn(base, className)}>{body}</span>;
   return (
     <span className={cn("group/quality relative inline-flex", className)}>
