@@ -71,7 +71,10 @@ export function sampleInteriorPages(template: DesignTemplate, count: number): Bo
  * pictures. Drawn by the real renderer, so it matches what a customer would get.
  */
 export function buildSampleDesign(template: DesignTemplate, quality: SampleQuality = "full"): { design: StudioDesign; images: Record<string, RenderImage> } {
-  if (template.interior) return { design: templateToDesign(template.interior), images: sampleImages(template, quality) };
+  if (template.interior) {
+    const design = templateToDesign(template.interior);
+    return { design: { ...design, palette: template.palette, front: sampleCover(template) }, images: sampleImages(template, quality) };
+  }
   return {
     design: { version: 1, binding: "hardcover", front: sampleCover(template), back: sampleCover(template, true), pages: sampleInteriorPages(template, 8), palette: template.palette },
     images: sampleImages(template, quality),

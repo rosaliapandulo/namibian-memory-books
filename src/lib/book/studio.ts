@@ -46,6 +46,23 @@ export type StudioCover = {
   pattern?: CoverPattern | undefined;
   kitArtEdited?: string[] | undefined;
 };
+/** Remove the template illustration and its rule, leaving the customer's own layers intact. */
+export function withoutTemplatePainting(cover: StudioCover): StudioCover {
+  const items = cover.items ?? [];
+  const [art, line] = items;
+  // Earlier painted books assigned UUIDs to both layers. Their paired geometry identifies the old preset.
+  const legacy = art?.kind === "decoration" && art.decoration?.startsWith("wc-")
+    && art.x === 18 && art.y === 7 && art.w === 64 && art.h === 60
+    && line?.decoration === "line" && line.x === 38 && line.y === 68 && line.w === 24 && line.h === 6;
+  const kept = items.filter((item, i) => !(legacy && i < 2)
+    && !(item.kind === "decoration" && (item.id.endsWith("-art") || item.id.endsWith("-line"))));
+  return kept.length === items.length ? cover : { ...cover, items: kept };
+}
+
+export function setStudioCoverPhoto(cover: StudioCover, imageId: string): StudioCover {
+  return { ...withoutTemplatePainting(cover), imageId, style: cover.style === "minimal" ? "editorial" : cover.style,
+    crop: studioCrop() };
+}
 /** Cover-only selection: never changes customer content, colour, or interior typography. */
 export function selectStudioCoverStyle(cover: StudioCover, style: StudioCoverStyle): StudioCover {
   return { ...cover, style, placement: style === "minimal" ? "center" : "bottom" };

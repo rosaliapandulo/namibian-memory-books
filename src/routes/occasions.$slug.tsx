@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { getOccasion } from "@/lib/occasions";
 import { DesignGallery } from "@/components/book/DesignGallery";
-import { BookCoverArtwork, OCCASION_COVERS } from "@/components/site/BookCoverArtwork";
+import { OccasionCover } from "@/components/site/OccasionCover";
+import { templateLinkId } from "@/lib/book/design-templates";
 import { PAGE_WIDTH } from "@/components/site/layout";
 
 export const Route = createFileRoute("/occasions/$slug")({
@@ -66,14 +67,14 @@ function OccasionPage() {
           <p className="mt-4 max-w-lg text-muted-foreground">{o.description}</p>
         </div>
         <div className="grid aspect-[6/4] place-items-center rounded-[4px] bg-muted">
-          <BookCoverArtwork {...OCCASION_COVERS[o.id]} className="w-[48%]" />
+          <OccasionCover id={o.id} className="w-[48%]" />
         </div>
       </section>
 
       <div ref={gallery}>
         <DesignGallery key={o.id} initialThemeId={o.id} fixedOccasion
           onBack={() => void navigate({ to: "/occasions" })}
-          onUse={(template) => void navigate({ to: "/create", search: { occasion: o.id, template: template.id } })} />
+          onUse={(template) => void navigate({ to: "/create", search: { occasion: o.id, template: templateLinkId(template) } })} />
       </div>
     </>
   );

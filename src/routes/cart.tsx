@@ -419,7 +419,7 @@ function CartPage() {
           <Button
             type="submit"
             form="checkout"
-            className="mt-6 w-full bg-foreground text-background hover:bg-foreground/85"
+            className="mt-6 w-full"
             size="lg"
             disabled={busy || !payment}
           >

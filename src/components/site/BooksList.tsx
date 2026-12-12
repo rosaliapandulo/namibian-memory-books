@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { BTN_FLAT, BTN_INK, CARD } from "@/components/site/layout";
+import { BTN_FLAT, CARD } from "@/components/site/layout";
 
 export type BooksViewState = "loading" | "error" | "empty" | "list";
 
@@ -45,7 +45,7 @@ export function DraftRow({ title, savedAt }: { title: string; savedAt: string })
           </p>
         )}
       </div>
-      <Button asChild className={`shrink-0 ${BTN_FLAT} ${BTN_INK}`}>
+      <Button asChild className={`shrink-0 ${BTN_FLAT}`}>
         <Link to="/create" search={{}}>Continue editing</Link>
       </Button>
     </li>

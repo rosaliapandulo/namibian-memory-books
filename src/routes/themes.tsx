@@ -5,7 +5,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { loadLocalDraft, startNewDraft } from "@/lib/book/local-draft";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
-import { withCoverArt, type DesignTemplate } from "@/lib/book/design-templates";
+import { CoverArtPicker, displayedCover } from "@/components/book/CoverArtPicker";
+import { templateLinkId, type DesignTemplate } from "@/lib/book/design-templates";
 import { BOOK_THEMES, getBookTheme, themeForTemplate } from "@/lib/book/themes";
 import { sampleImages, StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import { StudioPageView } from "@/components/book/StudioBook";
@@ -16,7 +17,7 @@ import { STUDIO_ORDER_SIZES } from "@/lib/book/cloud-save";
 import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
 import { parseStoredChoice, resolveChoice } from "@/lib/order-choice";
 import { cn } from "@/lib/utils";
-import { BTN_FLAT, BTN_INK } from "@/components/site/layout";
+import { BTN_FLAT } from "@/components/site/layout";
 import { catalogTemplates } from "@/lib/book/template-catalog";
 import { useTemplateCatalog } from "@/lib/book/template-catalog-client";
 import { SuggestButton } from "@/components/site/SuggestButton";
@@ -39,9 +40,6 @@ export const Route = createFileRoute("/themes")({
   }),
   component: ThemePicker,
 });
-
-/** The id to link to for a template. A cover art choice links with the id that design had before, which opens the same cover. */
-const linkIdFor = (t: DesignTemplate) => (t.activeArt && t.coverArt?.find((a) => a.id === t.activeArt)?.linkId) || t.id;
 
 /** A small sample spread drawn with the real page renderer, the template's colours and its own sample pictures. */
 function SampleSpread({ template }: { template: DesignTemplate }) {
@@ -70,7 +68,7 @@ function ThemePicker() {
   const [draft, setDraft] = useState<{ title: string } | null>(null);
   const [pending, setPending] = useState<{ label: string; go: () => void } | null>(null);
   const [flipTemplate, setFlipTemplate] = useState<DesignTemplate | null>(null);
-  // The cover art picked on a travel card (template id to art id). A card without a choice shows its own cover.
+  // Each card keeps its selection while the customer browses other designs.
   const [art, setArt] = useState<Record<string, string | undefined>>({});
   // Size and finish in the link win over the stored choice. Valid ones are kept so the order step shows them.
   useEffect(() => {
@@ -89,12 +87,11 @@ function ThemePicker() {
   // A book in progress is put away in My books (never replaced) after asking, using an in-page dialog.
   const guard = (label: string, go: () => void) => (draft ? setPending({ label, go }) : go());
   const theme = getBookTheme(themeId);
-  const templates = (templatesReady ? catalogTemplates(catalog, theme) : []).filter((t) => !search.style || t.cover.style === search.style).map((t) => (art[t.id] && withCoverArt(t, art[t.id]!)) || t);
-
+  const templates = (templatesReady ? catalogTemplates(catalog, theme) : []).filter((t) => !search.style || t.cover.style === search.style);
   function choose(t: DesignTemplate) {
     const owner = theme ?? getBookTheme(catalog[t.id]?.themeIds[0]) ?? themeForTemplate(t.id);
     if (!owner) return;
-    guard(t.name, () => void navigate({ to: "/create", search: { occasion: owner.id, template: linkIdFor(t), fresh: true } }));
+    guard(t.name, () => void navigate({ to: "/create", search: { occasion: owner.id, template: templateLinkId(t), fresh: true } }));
   }
 
   const categories = [{ id: "all", name: "All occasions" }, ...BOOK_THEMES.map((b) => ({ id: b.id, name: b.name }))];
@@ -149,12 +146,14 @@ function ThemePicker() {
           {draft && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-card px-4 py-3">
               <p className="text-sm">You have a book in progress: <strong>{draft.title}</strong></p>
-              <Button asChild size="sm" className={`${BTN_FLAT} ${BTN_INK}`}><Link to="/create" search={{}}>Continue editing</Link></Button>
+              <Button asChild size="sm" className={`${BTN_FLAT}`}><Link to="/create" search={{}}>Continue editing</Link></Button>
             </div>
           )}
           <div className="grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
             {templatesReady && !templates.length && <p className="col-span-full rounded border border-border bg-card p-4">No designs match those filters. Remove a filter to see more designs.</p>}
-            {templates.map((t) => (
+            {templates.map((base) => {
+              const t = displayedCover(base, art[base.id]);
+              return (
               <article key={t.id} className="min-w-0">
                 <button type="button" onClick={() => setFlipTemplate(t)} aria-label={"Preview layout: " + t.name} className="group block w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                   <LazyMount className="aspect-[5/4] w-full overflow-hidden rounded-t-xl border border-b-0 border-border bg-card px-4" minHeight={0}>
@@ -173,17 +172,9 @@ function ThemePicker() {
                     <span className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-foreground underline-offset-4 group-hover:underline"><BookOpen aria-hidden="true" className="size-4" />Preview layout</span>
                   </div>
                 </button>
-                    {t.coverArt && (
-                      <div role="group" aria-label={`${t.name} cover art`} className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
-                        <span className="mr-1 text-xs text-muted-foreground">Cover art</span>
-                        {[{ id: undefined, label: "Photo" }, ...t.coverArt].map((a) => (
-                          <button key={a.id ?? "photo"} type="button" aria-pressed={t.activeArt === a.id} onClick={() => setArt((s) => ({ ...s, [t.id]: a.id }))}
-                            className={cn("min-h-9 rounded-[4px] border px-2.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", t.activeArt === a.id ? "border-foreground bg-foreground text-background" : "border-border hover:bg-secondary")}>{a.label}</button>
-                        ))}
-                      </div>
-                    )}
+                <CoverArtPicker base={base} selected={t} onChange={(id) => setArt((previous) => ({ ...previous, [base.id]: id }))} />
               </article>
-            ))}
+            ); })}
           </div>
           <div className="mt-8 border-t border-border pt-4">
             <Button variant="ghost" className={BTN_FLAT} onClick={() => guard("a blank book", () => void navigate({ to: "/create", search: { blank: true } }))}>Start from blank</Button>

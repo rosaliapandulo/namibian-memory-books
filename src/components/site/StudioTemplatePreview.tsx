@@ -78,7 +78,11 @@ export const sampleImages = (template: DesignTemplate, quality: SampleQuality = 
 };
 
 export const sampleCover = (template: DesignTemplate, back = false): StudioCover => {
-  if (template.interior) { const d = templateToDesign(template.interior); return { ...(back ? d.back : d.front) }; }
+  if (template.interior) {
+    const d = templateToDesign(template.interior);
+    if (back) return { ...d.back };
+    return template.activeArt ? { ...d.front, style: template.cover.style, items: template.cover.items ?? [], imageId: null } : { ...d.front };
+  }
   const lead = samplePhotoKeys(template)[0]!;
   return {
     ...template.cover, colour: "template", textColour: "template", date: "", dedication: "",

@@ -109,7 +109,7 @@ export function CafeSeatPicker({ seat, mode, onChange, onModeChange, onExit }: {
         {open && (mode === "3d" ? <CafeViewer seat={seat} select={(id) => { onChange(id); setOpen(false); }} /> : <img key={seat} src={cafePhotos[seat]} className="cafe-seat-preview" alt="" decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />)}
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Choose your seat">
-        {seatIds.map((id, index) => <Button key={id} type="button" className="h-11" size="sm" variant={seat === id ? "default" : "outline"} aria-label={seats[id].label} aria-pressed={seat === id} onClick={() => { onChange(id); setOpen(false); }}>
+        {seatIds.map((id, index) => <Button key={id} type="button" className="h-11" size="sm" variant={seat === id ? "ink" : "outline"} aria-label={seats[id].label} aria-pressed={seat === id} onClick={() => { onChange(id); setOpen(false); }}>
           <span aria-hidden="true">{index + 1}.</span>{seats[id].label}
         </Button>)}
       </div>

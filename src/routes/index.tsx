@@ -5,7 +5,7 @@ import { HomeLinenSample } from "@/components/site/HomeLinenSample";
 import { BookCoverArtwork } from "@/components/site/BookCoverArtwork";
 import { LINEN_COVER_ILLUSTRATION } from "@/components/site/LinenProductPreview";
 import { DeliveryStrip } from "@/components/site/DeliveryStrip";
-import { BTN_INK, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
+import { PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 import "./home-book-hero.css";
 
 export const Route = createFileRoute("/")({
@@ -177,7 +177,7 @@ function Home() {
               <p className="mt-3 text-muted-foreground">Pick a theme, add your photos and see every page before you order.</p>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 md:mt-0">
-              <Button asChild size="lg" className={BTN_INK}>
+              <Button asChild size="lg">
                 <Link to="/themes" search={{}}>Choose a theme</Link>
               </Button>
               <Link to="/pricing" className="inline-flex h-11 items-center text-[15px] underline-offset-4 hover:underline">See sizes and prices</Link>

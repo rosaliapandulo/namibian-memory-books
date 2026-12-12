@@ -68,8 +68,8 @@ function ArtTile({ artId, name, onPick }: { artId: (typeof art)[number][0]; name
   </button>;
 }
 export function WorktableTray({ onPick }: { onPick: (art: CoverDecoration) => void }) {
-  return <details className="worktable-tray">
-    <summary><Smile aria-hidden="true" size={16} />Clip art tray</summary>
+  return <details name="worktable-trays" className="worktable-tray">
+    <summary title="Clip art tray"><Smile aria-hidden="true" size={16} /><span>Clip art<span className="sr-only"> tray</span></span></summary>
     <div className="worktable-tray-body"><p>Drag onto the book, or tap to place.</p><div className="worktable-tiles">
       {art.map(([id, name]) => <ArtTile key={id} artId={id} name={name} onPick={() => onPick(id)} />)}
     </div></div>
@@ -91,8 +91,8 @@ export function WorktablePhotos({ photos, usage, onPick, onJump, onUpload }: {
   const [unusedOnly, setUnusedOnly] = useState(false);
   const unused = photos.filter(p => !usage.has(p.id));
   const shown = unusedOnly ? unused : photos;
-  return <details className="worktable-tray worktable-photos">
-    <summary><Image aria-hidden="true" size={16} />Photo tray{photos.length > 0 && <span className="worktable-unused-count">{unused.length} unused</span>}</summary>
+  return <details name="worktable-trays" className="worktable-tray worktable-photos">
+    <summary title="Photo tray"><Image aria-hidden="true" size={16} /><span>Photo tray</span>{photos.length > 0 && <span className="worktable-unused-count">{unused.length} unused</span>}</summary>
     <div className="worktable-tray-body">
       <div className="worktable-photo-tabs" role="group" aria-label="Filter tray photos">
         <button type="button" aria-pressed={!unusedOnly} onClick={() => setUnusedOnly(false)}>All photos</button>

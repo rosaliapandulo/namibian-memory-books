@@ -25,5 +25,3 @@ export const LINK_HIT = "inline-flex min-h-11 items-center";
 /** Hairline card: 4px corners, a 1px border, no shadow. */
 export const CARD = "rounded-[4px] border border-border bg-card";
 
-/** The quiet dark button: ink fill with paper text in light mode, paper fill with ink text in dark mode. Use with the default Button variant. */
-export const BTN_INK = "bg-foreground text-background hover:bg-foreground/85";
