@@ -16,7 +16,7 @@ import { ProductCard } from "@/components/site/ShopBits";
 import { STUDIO_ORDER_SIZES } from "@/lib/book/cloud-save";
 import { cn } from "@/lib/utils";
 import { SuggestButton } from "@/components/site/SuggestButton";
-import { BTN_FLAT, BTN_INK, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
+import { BTN_FLAT, PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 
 import { LinenProductGallery, LinenProductReader } from "@/components/site/LinenProductPreview";
 import "./product-book-editorial.css";
@@ -228,7 +228,7 @@ function ProductPage() {
               <span className="w-8 text-center text-sm tabular-nums" aria-live="polite">{qty}</span>
               <Button variant="ghost" size="icon-sm" className="h-11 w-11" aria-label="More copies" disabled={qty >= MAX_QUANTITY} onClick={() => setQty(qty + 1)}><Plus /></Button>
             </div>
-            <Button size="lg" className={`flex-1 min-w-[10rem] min-h-11 ${BTN_FLAT} ${BTN_INK}`} disabled={!ready} onClick={start}>
+            <Button size="lg" className={`flex-1 min-w-[10rem] min-h-11 ${BTN_FLAT}`} disabled={!ready} onClick={start}>
               Start this book
             </Button>
           </div>

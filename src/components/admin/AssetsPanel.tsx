@@ -197,7 +197,7 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
     {demo && <p className="rounded-md border border-border bg-muted/40 p-3 text-sm">Design preview. Changes stay in this browser and do not affect the shared library.</p>}
     <div className="space-y-3 border-y border-border py-3">
       <div className="flex flex-wrap gap-1" role="group" aria-label="Asset collection">
-        {groups.map(([id, label]) => <Button key={id} variant={group === id ? "default" : "ghost"} aria-pressed={group === id}
+        {groups.map(([id, label]) => <Button key={id} variant={group === id ? "ink" : "ghost"} aria-pressed={group === id}
           className="min-h-11" onClick={() => { setGroup(id); setLimit(PAGE_SIZE); }}>{label}</Button>)}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">

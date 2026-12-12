@@ -41,3 +41,5 @@ use the editor.
 - Crop mode uses one shared contextual panel and crop-only document patches; frame tools and handles remain outside it to prevent accidental geometry changes.
 - Editor page selection follows stable page IDs with bounded index fallback after deletion; thumbnail artwork is noninteractive and horizontal swipes never select a page.
 - In-book photo picking targets cover/page IDs and exact slots; free interior photos are marked slots with saved frame geometry and survive layout switches through the shared renderer.
+
+- Before any work on the website or editor, read `docs/site-skill/SKILL.md` (who does what, design and editor rules).

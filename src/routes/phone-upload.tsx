@@ -76,7 +76,7 @@ export function PhoneUploadPage({ code, relay, resize = resizeForUpload }: PageP
       {expired ? (
         <p role="alert" className="rounded-[4px] border border-border bg-card p-4 text-base">This code has run out. On the computer, choose "Make a new code", then scan the new QR code.</p>
       ) : (
-        <label className="flex min-h-14 w-full cursor-pointer items-center justify-center rounded-[4px] bg-primary px-4 text-lg font-medium text-primary-foreground hover:bg-primary-deep focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
+        <label className="flex min-h-14 w-full cursor-pointer items-center justify-center rounded-[4px] bg-cta px-4 text-lg font-medium text-cta-foreground hover:bg-primary-deep focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
           Choose photos
           <input type="file" accept="image/*" multiple className="sr-only" aria-label="Choose photos" onChange={onChoose} />
         </label>

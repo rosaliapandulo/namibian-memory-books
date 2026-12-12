@@ -1,0 +1,36 @@
+.design-carousel { max-width: 62rem; margin: 1.5rem auto 0; }
+.design-carousel-stage {
+  --angle: 36deg;
+  --distance: 87%;
+  --tilt: 0deg;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow: clip;
+  perspective: 65rem;
+  padding: 2rem 0;
+  touch-action: pan-y pinch-zoom;
+  background: var(--secondary);
+}
+.design-carousel[data-arrangement="stack"] .design-carousel-stage { --angle: 16deg; --distance: 64%; --tilt: 5deg; }
+.design-carousel[data-arrangement="playful"] .design-carousel-stage { --angle: 21deg; --distance: 76%; --tilt: 12deg; }
+.design-carousel[data-arrangement="filmstrip"] .design-carousel-stage { --angle: 9deg; --distance: 104%; }
+.design-carousel-cover {
+  grid-area: 1 / 1;
+  display: block;
+  width: min(42%, 18rem);
+  cursor: pointer;
+  transition: transform 280ms ease;
+}
+.design-carousel-cover[data-position="0"] { z-index: 1; }
+.design-carousel-cover[data-position="-1"] {
+  transform: translateX(calc(-1 * var(--distance))) rotateY(var(--angle)) rotate(calc(-1 * var(--tilt))) scale(.78);
+}
+.design-carousel-cover[data-position="1"] {
+  transform: translateX(var(--distance)) rotateY(calc(-1 * var(--angle))) rotate(var(--tilt)) scale(.78);
+}
+.design-carousel-cover:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.design-carousel-selector { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: .6rem; }
+@media (prefers-reduced-motion: reduce) {
+  .design-carousel-cover { transition: none; }
+}

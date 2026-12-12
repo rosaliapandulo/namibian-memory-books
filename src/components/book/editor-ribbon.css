@@ -145,16 +145,6 @@
   background: var(--secondary);
   color: var(--foreground);
 }
-.studio-canvas[data-canvas-mode] > [data-position="bottom"] > .studio-dock-controls > .studio-dock-trigger {
-  border-color: transparent;
-  border-radius: .45rem;
-  color: var(--muted-foreground);
-  margin-block-end: .2rem;
-}
-.studio-canvas[data-canvas-mode] > [data-position="bottom"] > .studio-dock-controls > .studio-dock-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  border-color: var(--border);
-  color: var(--foreground);
-}
 @media (min-width: 1024px) {
   [data-studio-shell] .studio-canvas[data-canvas-mode] .studio-fit-cover {
     max-width: min(100%, 36rem, calc(max(100px, 100cqh) * var(--cover-k)));
@@ -329,12 +319,10 @@
 /* Let the room show through all studio docks, trays, and bars with one unified glass theme. */
 @media screen and (forced-colors: none) {
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) {
-    --studio-quiet-rail: color-mix(in srgb, var(--card) 35%, transparent);
-    --studio-quiet-control: color-mix(in srgb, var(--card) 56%, transparent);
+    --studio-quiet-rail: color-mix(in srgb, var(--card) 18%, transparent);
+    --studio-quiet-control: color-mix(in srgb, var(--card) 48%, transparent);
     --studio-glass-edge: color-mix(in srgb, var(--border) 48%, transparent);
   }
-  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
-    > [data-position="left"]:not([data-pinned]),
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     > .studio-canvas > .studio-canvas-tools {
     background: var(--studio-quiet-rail);
@@ -343,10 +331,9 @@
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     [data-position="left"] > .studio-dock-panel {
-    background: var(--studio-quiet-control);
+    background: color-mix(in srgb, var(--card) 68%, transparent);
     border-color: var(--studio-glass-edge);
-    backdrop-filter: blur(12px) saturate(1.12);
-    box-shadow: 0 8px 24px rgb(29 19 10 / 14%), inset 0 1px rgb(255 255 255 / 24%);
+    box-shadow: 0 8px 24px rgb(29 19 10 / 10%);
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     [data-position="left"] > .studio-dock-panel :is(.studio-dock-panel-heading, .studio-ribbon, .studio-properties) {
@@ -356,28 +343,15 @@
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     [data-position="left"]:not([data-open]) > .studio-dock-trigger,
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
-    [data-position="bottom"] .studio-dock-controls > :is(.studio-dock-trigger, .studio-dock-pin),
-  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     .studio-canvas-tools :is(.studio-section-tabs, .studio-canvas-modes),
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     .studio-canvas-tools > div:not(.studio-section-tabs) > button,
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
-    :is(.studio-page-carousel-arrow, .studio-page-carousel-add button) {
+    :is(.studio-bottom-controls .studio-dock-controls > button, .studio-bottom-controls .studio-cover-invitation button:not(.bg-cta), .studio-reading-status) {
     background: var(--studio-quiet-control);
     border: 1px solid var(--studio-glass-edge);
     border-radius: .5rem;
     color: var(--foreground);
-    backdrop-filter: blur(8px) saturate(1.1);
-  }
-  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
-    :is(.studio-page-carousel-arrow, .studio-page-carousel-add button) {
-    border-radius: 50%;
-  }
-  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
-    .studio-page-carousel .studio-thumbnail:not([aria-pressed="true"]) {
-    background: var(--studio-quiet-control);
-    border-color: var(--studio-glass-edge);
-    backdrop-filter: blur(6px);
   }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"])
     .studio-canvas-tools .studio-crop-shortcut {
@@ -415,19 +389,6 @@
     --studio-glass-edge: var(--border);
   }
 }
-[data-studio-shell] [data-position="bottom"] .studio-dock-controls > .studio-dock-trigger {
-  min-block-size: 2rem;
-  gap: .45rem;
-  border-radius: .65rem;
-  padding-inline: .7rem;
-}
-@media (pointer: coarse) {
-  [data-studio-shell] [data-position="bottom"] .studio-dock-controls > :is(.studio-dock-trigger, .studio-dock-pin) {
-    min-block-size: 44px;
-    min-inline-size: 44px;
-  }
-}
-
 [data-studio-shell] .studio-ribbon-workspace { position: relative; }
 [data-studio-shell] .studio-canvas .studio-float-nav {
   padding: .1rem .3rem;
@@ -449,31 +410,17 @@
   background: transparent;
 }
 [data-studio-shell] .studio-reading-footer .studio-progress-label { font-size: .72rem; }
-[data-studio-shell] .studio-reading-footer .studio-print-check { padding-inline: .4rem; }
-[data-studio-shell] .studio-reading-footer .studio-print-check summary { font-size: .72rem; }
-[data-studio-shell] .studio-reading-footer .studio-print-check-menu {
-  inset: auto 0 calc(100% + .3rem) auto;
-}
 @media screen and (forced-colors: none) {
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) {
     --studio-float-glass: var(--studio-quiet-rail);
     --studio-button-glass: var(--studio-quiet-control);
   }
-  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) > .studio-canvas
-    > :is(.studio-float-nav, .studio-reading-footer, .studio-cover-invitation) {
-    background: var(--studio-float-glass);
-    border: 1px solid var(--studio-glass-edge);
-    backdrop-filter: blur(8px) saturate(1.1);
-    box-shadow: 0 4px 16px rgb(29 19 10 / 10%), inset 0 1px rgb(255 255 255 / 24%);
-  }
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-float-nav
     :is(select, button:not([aria-label])),
   [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-cover-invitation
-    button.bg-card,
-  [data-studio-shell] .studio-workspace[data-preview-scene]:not([data-preview-scene="plain"]) .studio-print-check-menu {
+    button.bg-card {
     background: var(--studio-button-glass);
     border-color: var(--studio-glass-edge);
-    backdrop-filter: blur(8px) saturate(1.1);
   }
 }
 @media (max-width: 1023px) {
@@ -505,7 +452,6 @@
     gap: .25rem;
   }
   [data-studio-shell] .studio-canvas-tools button { padding-inline: .45rem; }
-  [data-studio-shell] .studio-canvas > .studio-float-nav button { min-block-size: 44px; }
 }
 @media (max-width: 639px) {
   [data-studio-shell] .studio-reading-footer {
@@ -579,8 +525,24 @@
     padding-inline-start: .45rem;
   }
 }
-@media (min-width: 64rem) {
-  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"][data-open]:not([data-pinned])) > .studio-canvas[data-canvas-mode] {
-    padding-inline-start: 16.2rem;
+
+/* Phones: the book sections stay on one row and swipe sideways instead of wrapping. */
+@media (max-width: 40rem) {
+  .studio-canvas-tools .studio-section-tabs { flex-wrap: nowrap; max-inline-size: 100%; overflow-x: auto; scrollbar-width: none; }
+  .studio-canvas-tools .studio-section-tabs > button { flex: none; }
+}
+
+/* Closed, the tools are just their button in the top strip: no column down the side. */
+@media (min-width: 1024px) {
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"]:not([data-pinned]) {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 15;
+    background: transparent;
+    border: 0;
+    pointer-events: none;
   }
+  [data-studio-shell] .studio-ribbon-workspace > [data-position="left"]:not([data-pinned]) > * { pointer-events: auto; }
+  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"]:not([data-pinned])) > .studio-canvas { grid-column: 1 / -1; }
+  [data-studio-shell] .studio-ribbon-workspace:has(> [data-position="left"]:not([data-pinned])) > .studio-canvas[data-canvas-mode] > .studio-canvas-tools { padding-inline-start: 3.6rem; }
 }

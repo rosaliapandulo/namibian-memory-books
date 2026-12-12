@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AccountGate, StatusPill } from "@/components/site/AccountGate";
 import { booksViewState, DraftRow, EmptyState } from "@/components/site/BooksList";
-import { BTN_FLAT, BTN_INK, CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
+import { BTN_FLAT, CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 import { useMyProjects } from "@/lib/account-data";
 import { useAddToCart } from "@/lib/cart";
 import { getCover, getSize } from "@/lib/catalog";
@@ -160,7 +160,7 @@ function BooksPage() {
                   {getSize(p.size)?.name ?? p.size} · {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
                 </p>
                 <div className="mt-5 flex flex-wrap items-start gap-2">
-                  <Button size="sm" className={`${BTN_FLAT} ${BTN_INK}`} disabled={busy !== null} onClick={() => void open(p.id)}>
+                  <Button size="sm" className={`${BTN_FLAT}`} disabled={busy !== null} onClick={() => void open(p.id)}>
                     {busy === `${p.id}:open` ? <Loader2 className="animate-spin" /> : null}{p.status === "draft" ? "Continue editing" : "Open in editor"}
                   </Button>
                   {p.status === "draft" && (

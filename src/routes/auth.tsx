@@ -141,7 +141,7 @@ function AuthPage() {
               <Label htmlFor="reset-email">Email</Label>
               <Input id="reset-email" name="email" type="email" autoComplete="email" required className="min-h-12" />
             </div>
-            <Button type="submit" className="min-h-11 w-full bg-foreground text-background hover:bg-foreground/85" disabled={busy}>
+            <Button type="submit" className="min-h-11 w-full" disabled={busy}>
               {busy && <Loader2 className="animate-spin" />} Send reset link
             </Button>
             <Button type="button" variant="link" className="w-full" onClick={() => setForgot(false)}>
@@ -169,7 +169,7 @@ function AuthPage() {
                     </div>
                     <Input id="si-password" name="password" type="password" autoComplete="current-password" aria-describedby={signInError ? "signin-error" : undefined} className="min-h-12" required />
                   </div>
-                  <Button type="submit" className="min-h-11 w-full bg-foreground text-background hover:bg-foreground/85" disabled={busy}>
+                  <Button type="submit" className="min-h-11 w-full" disabled={busy}>
                     {busy && <Loader2 className="animate-spin" />} Sign in
                   </Button>
                 </form>
@@ -187,7 +187,7 @@ function AuthPage() {
                     <Label htmlFor="su-password">Password</Label>
                     <Input id="su-password" name="password" type="password" autoComplete="new-password" minLength={8} required className="min-h-12" />
                   </div>
-                  <Button type="submit" className="min-h-11 w-full bg-foreground text-background hover:bg-foreground/85" disabled={busy}>
+                  <Button type="submit" className="min-h-11 w-full" disabled={busy}>
                     {busy && <Loader2 className="animate-spin" />} Create account
                   </Button>
                 </form>

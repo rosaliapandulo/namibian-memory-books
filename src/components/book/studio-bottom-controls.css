@@ -1,0 +1,94 @@
+.studio-docked-canvas { container: studio-desk / inline-size; }
+.studio-bottom-controls {
+  position: relative;
+  z-index: 14;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 4.25rem;
+  padding: .25rem 1rem;
+}
+.studio-bottom-controls .studio-cover-invitation {
+  position: absolute;
+  inset-inline-start: 1rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: .75rem;
+  padding: 0;
+}
+.studio-bottom-controls .studio-cover-invitation button { gap: .25rem; padding-inline: .5rem; }
+/* The page rail tucks away like the tools panel: its button shows it, the pin keeps it. */
+.studio-bottom-controls .studio-retractable-dock[data-position="bottom"] {
+  position: static;
+  inline-size: auto;
+  align-items: center;
+}
+.studio-bottom-controls [data-position="bottom"] > .studio-dock-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.studio-bottom-controls [data-position="bottom"]:not([data-pinned]) > .studio-dock-panel {
+  /* Reaches down to the button so the pointer can travel onto it. */
+  inset: auto 0 calc(100% - 1.1rem);
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 1rem);
+  margin-inline: auto;
+  padding-block-end: .25rem;
+}
+.studio-bottom-controls [data-position="bottom"][data-pinned] > .studio-dock-panel { max-inline-size: 100%; padding-block-end: .5rem; }
+.studio-bottom-controls:has([data-position="bottom"][data-pinned]) { height: 11.75rem; }
+
+/* Where the rail needs the width, the cover buttons sit just above it. */
+@container studio-desk (max-width: 76rem) {
+  .studio-bottom-controls .studio-cover-invitation { inset-block-end: calc(100% - .25rem); }
+}
+
+/* Book progress sits in the middle of the top strip. */
+[data-studio-shell] .studio-canvas-tools { position: relative; }
+[data-studio-shell] .studio-canvas-tools .studio-reading-status {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding-inline: .4rem;
+}
+[data-studio-shell] .studio-canvas-tools .studio-progress { flex-direction: row; align-items: center; }
+[data-studio-shell] .studio-canvas-tools .studio-progress-track { flex: none; inline-size: 9rem; }
+@container studio-desk (max-width: 62rem) {
+  [data-studio-shell] .studio-canvas-tools .studio-reading-status { position: static; translate: none; }
+  [data-studio-shell] .studio-canvas-tools .studio-progress-track { inline-size: 3rem; }
+}
+/* A cover occupies exactly one half of the available spread. The viewport, including
+   its centre, is independent of which footer controls and panels are visible. */
+[data-studio-shell] .studio-docked-canvas #studio-canvas { container-type: size; align-items: center; }
+[data-studio-shell] .studio-docked-canvas #studio-canvas > .studio-fit {
+  --page-width: min(50cqw, 34rem, calc(100cqh * var(--cover-k)));
+  margin-block: auto;
+}
+[data-studio-shell] .studio-docked-canvas[data-canvas-mode="focus"] #studio-canvas > .studio-fit {
+  --page-width: min(50cqw, 44rem, calc(100cqh * var(--cover-k)));
+}
+[data-studio-shell] .studio-docked-canvas #studio-canvas > .studio-fit-cover { max-width: var(--page-width); }
+[data-studio-shell] .studio-docked-canvas #studio-canvas > .studio-fit-spread { max-width: calc(2 * var(--page-width)); }
+.studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) #studio-canvas .studio-fit-cover .studio-cover { margin-block-end: 0; }
+.studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"]) #studio-canvas .studio-open-book.studio-fit { margin-block: auto; }
+
+@container studio-desk (max-width: 56rem) {
+  .studio-bottom-controls .studio-cover-invitation button span {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 1023px) {
+  [data-studio-shell] .studio-docked-canvas #studio-canvas { flex: none; height: clamp(15rem, 45svh, 32rem); min-height: 0; }
+}
+
+/* 44px touch targets on tablets and phones. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .studio-bottom-controls button { min-block-size: 44px; }
+}

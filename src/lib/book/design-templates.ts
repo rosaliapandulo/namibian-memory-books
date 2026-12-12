@@ -1,6 +1,5 @@
-import { localUuid } from "@/lib/local-uuid";
 import { bookLimits } from "./trims";
-import { autofillStudio, newStudioPage, padStudioPages, STARTER_LAYOUTS, type CoverItem, type CoverDecoration, type CoverItemColour, type StudioCover, type StudioDesign, type StudioPalette } from "./studio";
+import { CLIPART_LIBRARY, withoutTemplatePainting, autofillStudio, newStudioPage, padStudioPages, STARTER_LAYOUTS, type CoverItem, type CoverDecoration, type ClipartId, type CoverItemColour, type StudioCover, type StudioDesign, type StudioPalette } from "./studio";
 import type { BookPageData, LayoutId, RenderImage } from "./types";
 import { templateImages, templateToDesign, type StudioTemplateData } from "./template-data";
 import { isSampleImageId } from "./sample-images";
@@ -59,6 +58,7 @@ export type DesignTemplate = {
   interior?: StudioTemplateData;
   /** Cover art choices (travel templates). */
   coverArt?: CoverArt[];
+  paintings?: readonly ClipartId[];
   /** Set on a template returned for one cover art choice. */
   activeArt?: string;
 };
@@ -235,7 +235,7 @@ const LEGACY_INTERIORS: Record<string, StudioTemplateData> = { "namibia-sample-m
 /** The template with cover art `artId`: the same template (same id, pages and layouts) with the art on its cover and the art's colour. */
 export function withCoverArt(template: DesignTemplate, artId: string): DesignTemplate | undefined {
   const art = template.coverArt?.find((a) => a.id === artId);
-  if (!art) return undefined;
+  if (!art) return withPainting(template, artId);
   return {
     ...template, activeArt: art.id,
     palette: { ...template.palette, cover: art.cover, coverText: art.light ? PHOTO_COVER_PALETTE_TEXT : "oklch(0.25 0.03 50)" },
@@ -246,11 +246,80 @@ export function withCoverArt(template: DesignTemplate, artId: string): DesignTem
   };
 }
 
+// The first painting preserves the original painted cover and its art- link.
+const PAINTINGS: Record<string, readonly ClipartId[]> = {
+  "cream-gold-wedding": ["wc-wed-bouquet", "wc-wed-dove", "wc-mem-locket"],
+  "soft-rose-anniversary": ["wc-wed-dove", "wc-wed-bouquet", "wc-mem-postcard"],
+  "pale-pink-baby": ["wc-baby-moon", "wc-baby-rattle", "wc-fam-kite"],
+  "childrens-story-book": ["wc-baby-rattle", "wc-trv-balloon", "wc-baby-moon"],
+  "orange-cream-birthday": ["wc-bday-cupcake", "wc-bday-gift", "wc-trv-balloon"],
+  "navy-gold-graduation": ["wc-grad-diploma", "wc-grad-books", "wc-trv-compass"],
+  "school-yearbook": ["wc-grad-books", "wc-grad-diploma", "wc-frd-headphones"],
+  "cream-green-family": ["wc-fam-tree", "wc-fam-kite", "wc-mem-locket"],
+  "family-cookbook": ["wc-frd-coffee", "wc-bday-cupcake", "wc-fam-tree"],
+  "travel-magazine": ["wc-trv-compass", "wc-trv-balloon", "wc-mem-postcard"],
+  "bush-green-travel": ["wc-damaraland"],
+  "yellow-black-friends": ["wc-frd-headphones", "wc-frd-coffee", "wc-mem-postcard"],
+  "white-memorial": ["wc-mrl-lily", "wc-mrl-feather", "wc-wed-dove"],
+  "charcoal-album": ["wc-mem-locket", "wc-mem-postcard", "wc-fam-tree"],
+  "portrait-gallery": ["wc-mem-postcard", "wc-mem-locket", "wc-wed-bouquet"],
+};
+for (const t of DESIGN_TEMPLATES) if (PAINTINGS[t.id]) t.paintings = PAINTINGS[t.id]!;
+
+export function coverArtChoices(t: DesignTemplate) {
+  return [
+    ...(t.coverArt ?? []).map(({ id, label }) => ({ id, label })),
+    ...(t.paintings ?? []).map((id) => ({
+      id, label: CLIPART_LIBRARY.find((clip) => clip.id === id)!.name.replace(/ watercolour$/i, ""),
+    })),
+  ];
+}
+/** Travel designs show this cover art until the customer picks another. */
+export const DEFAULT_ART: Record<string, string> = { "dune-red-travel": "damaraland", "coast-travel": "fish-river", "bush-green-travel": "zambezi" };
+
+/** The design with its painting on the cover. Colours, pages and layouts stay as they are. */
+export function withPainting(template: DesignTemplate, id: string | undefined = template.paintings?.[0]): DesignTemplate | undefined {
+  const clip = template.paintings?.find((choice) => choice === id);
+  if (!clip) return undefined;
+  const lightText = Number(/oklch\(([\d.]+)/.exec(template.palette.coverText)?.[1] ?? 0) > 0.6;
+  const colour: CoverItemColour = lightText ? "ivory" : "ink";
+  return {
+    ...template, activeArt: clip,
+    cover: { ...template.cover, style: "minimal", items: [
+      { id: `${template.id}-art`, kind: "decoration", decoration: clip, colour, x: 18, y: 7, w: 64, h: 60, rotation: 0 },
+      { id: `${template.id}-line`, kind: "decoration", decoration: "line", colour, x: 38, y: 68, w: 24, h: 6, rotation: 0 },
+    ] },
+  };
+}
+
+/** How a design's cover is shown when the customer has not picked one: its travel art, else its painting. */
+export const coveredTemplate = (t: DesignTemplate): DesignTemplate => withCoverArt(t, DEFAULT_ART[t.id] ?? t.coverArt?.[0]?.id ?? t.paintings?.[0] ?? "") ?? t;
+
+/** The id to link to so that /create opens the same cover that was shown. */
+export function templateLinkId(t: DesignTemplate): string {
+  if (!t.activeArt) return t.id;
+  if (DESIGN_TEMPLATES.some((base) => base.id === t.id)) {
+    const old = t.coverArt?.find((art) => art.id === t.activeArt);
+    if (old) return old.linkId;
+    if (!t.coverArt?.length && t.activeArt === t.paintings?.[0]) return `art-${t.id}`;
+  }
+  return `${t.id}~${t.activeArt}`;
+}
+
 /** A template by id. An old id gives the template that replaced it (with its cover art, if the old design was a destination cover). */
 export function getDesignTemplate(id: string | undefined): DesignTemplate | undefined {
   if (!id) return undefined;
   const direct = DESIGN_TEMPLATES.find((t) => t.id === id);
   if (direct) return direct;
+  if (id.includes("~")) {
+    const [key, art] = id.split("~");
+    const base = DESIGN_TEMPLATES.find((t) => t.id === key);
+    return base && art ? withCoverArt(base, art) : undefined;
+  }
+  if (id.startsWith("art-")) {
+    const plain = DESIGN_TEMPLATES.find((t) => t.id === id.slice(4));
+    return plain && (!plain.coverArt?.length && withPainting(plain) || plain);
+  }
   const alias = TEMPLATE_ALIASES[id];
   const base = alias && DESIGN_TEMPLATES.find((t) => t.id === alias.to);
   if (!alias || !base) return undefined;
@@ -262,11 +331,13 @@ export const getInteriorData = (id: string | undefined): StudioTemplateData | un
 
 /** New books use template defaults; existing books keep all interior pages and customer content. */
 export function selectCoverDesign(design: StudioDesign, template: DesignTemplate, occasionId: string, order: string[]): StudioDesign {
-  if (resolveTemplateId(design.templateId) === template.id && !template.activeArt) return { ...design, occasionId };
-  const next = applyDesignTemplate(design, template, order);
+  const clean = withoutTemplatePainting(design.front);
+  if (resolveTemplateId(design.templateId) === template.id && !template.activeArt && clean === design.front) return { ...design, occasionId };
+  const next = applyDesignTemplate({ ...design, front: clean }, template, order);
   // A new book starts with the template's name as its title; the cover shows the plainer cover title instead.
   const front = design.front.title === template.name ? { ...next.front, title: template.coverTitle } : next.front;
-  return { ...next, front, occasionId, ...(design.templateId ? { pages: design.pages } : {}) };
+  const items = [...(template.cover.items ?? []), ...(clean.items ?? [])];
+  return { ...next, front: design.templateId ? { ...front, items } : front, occasionId, ...(design.templateId ? { pages: design.pages } : {}) };
 }
 
 /** True when the customer has changed styling that applying a new template would replace. */
@@ -307,8 +378,9 @@ function applyInteriorTemplate(design: StudioDesign, template: DesignTemplate, d
   const words = photos.length > 0;
   const pages = words ? built.pages.map(withPlaceholderWords) : built.pages;
   const previous = getDesignTemplate(design.templateId);
+  const painted = template.activeArt ? { imageId: photos[0] ?? null, style: template.cover.style, items: template.cover.items ?? [] } : {};
   const front = {
-    ...built.front, title: design.front.title || built.front.title, date: design.front.date, dedication: words ? design.front.dedication : built.front.dedication,
+    ...built.front, ...painted, title: design.front.title || built.front.title, date: design.front.date, dedication: words ? design.front.dedication : built.front.dedication,
     subtitle: !design.front.subtitle || design.front.subtitle === previous?.cover.subtitle ? built.front.subtitle : design.front.subtitle,
   };
   const back = { ...built.back, title: !design.back.title || design.back.title === previous?.backTitle ? built.back.title : design.back.title };
@@ -346,7 +418,7 @@ function applyTemplatePages(design: StudioDesign, template: DesignTemplate, orde
   return {
     // Start at the minimum printable page count, in the theme's own mix of layouts.
     ...design, templateId: template.id, palette: template.palette, pages: padStudioPages(pages, bookLimits(design).min, [...new Set([...template.layouts, ...STARTER_LAYOUTS])]),
-    front: { ...design.front, ...template.cover, ...(template.cover.items ? { items: template.cover.items.map((i) => ({ ...i, id: localUuid() })) } : {}), subtitle: !design.front.subtitle || design.front.subtitle === previous?.cover.subtitle ? template.cover.subtitle : design.front.subtitle, colour: "template", textColour, imageId: design.front.imageId ?? photos[0] ?? null },
+    front: { ...design.front, ...template.cover, subtitle: !design.front.subtitle || design.front.subtitle === previous?.cover.subtitle ? template.cover.subtitle : design.front.subtitle, colour: "template", textColour, imageId: design.front.imageId ?? photos[0] ?? null },
     back: { ...design.back, style: "minimal", font: template.cover.font, placement: "center", colour: "template", textColour, title: !design.back.title || design.back.title === previous?.backTitle ? template.backTitle : design.back.title },
   };
 }

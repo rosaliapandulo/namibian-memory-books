@@ -1,0 +1,100 @@
+/* A soft see-through panel with light marks on it (owner's mockup): no border, shadow or blur.
+   Add page and Reorganize are icons until pointed at; the margin keeps their room, so nothing shifts. */
+.studio-page-rail {
+  --rail-ink: var(--background);
+  --rail-shade: var(--foreground);
+  --actions-grow: 7.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: .75rem 1rem .5rem 1.25rem;
+  margin-inline-end: var(--actions-grow);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--rail-shade) 20%, transparent);
+  color: var(--rail-ink);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--rail-shade) 70%, transparent);
+}
+.studio-page-rail:has(.studio-page-rail-actions:is(:hover, :focus-within)) { margin-inline-end: 0; }
+.studio-page-rail-pages { display: flex; align-items: center; gap: 1.25rem; padding-block-start: .25rem; }
+.studio-rail-page {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  inline-size: calc(3.75rem * var(--thumb-aspect));
+  color: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.studio-rail-page[data-current] { inline-size: calc(5.5rem * var(--thumb-aspect)); }
+/* The label keeps its line on every page, so the three stay level. */
+.studio-rail-page:not([data-current]) > .studio-rail-page-label { visibility: hidden; }
+.studio-rail-page-art {
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rail-shade) 70%, transparent), 0 4px 10px color-mix(in srgb, var(--rail-shade) 35%, transparent);
+}
+.studio-rail-page[data-current] > .studio-rail-page-art { box-shadow: 0 0 0 4px color-mix(in srgb, var(--rail-shade) 85%, transparent), 0 0 0 6px var(--rail-ink), 0 6px 14px color-mix(in srgb, var(--rail-shade) 45%, transparent); }
+.studio-rail-page:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.studio-page-rail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  align-self: stretch;
+  justify-content: center;
+  padding-inline-start: .75rem;
+  border-inline-start: 1px solid color-mix(in srgb, var(--rail-ink) 45%, transparent);
+}
+
+[data-studio-shell] .studio-page-rail > button,
+[data-studio-shell] .studio-page-rail .studio-page-rail-actions button {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--rail-ink);
+}
+[data-studio-shell] .studio-page-rail > button:hover { background: color-mix(in srgb, var(--rail-shade) 30%, transparent); }
+[data-studio-shell] .studio-page-rail .studio-page-rail-actions button {
+  justify-content: flex-start;
+  block-size: 2.75rem;
+  inline-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding-inline: .75rem;
+  gap: .75rem;
+}
+.studio-page-rail-actions button span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-studio-shell] .studio-page-rail .studio-page-rail-actions:is(:hover, :focus-within) button {
+  inline-size: calc(2.75rem + var(--actions-grow));
+  background: color-mix(in srgb, var(--rail-shade) 45%, transparent);
+}
+[data-studio-shell] .studio-page-rail .studio-page-rail-actions button:hover { background: color-mix(in srgb, var(--rail-shade) 65%, transparent); }
+.studio-page-rail-actions:is(:hover, :focus-within) button span {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  clip-path: none;
+}
+
+@container studio-desk (max-width: 39rem) {
+  /* No room to grow on a phone: the two stay icons. */
+  .studio-page-rail { gap: .25rem; padding-inline: .25rem; --actions-grow: 0rem; }
+  .studio-page-rail-pages { gap: .5rem; }
+  .studio-page-rail-pages > :not([data-current]) { display: none; }
+  .studio-page-rail-actions { padding-inline-start: .25rem; }
+  .studio-page-rail-actions button span { display: none; }
+}
+@media (pointer: coarse) {
+  .studio-page-rail button { min-inline-size: 44px; min-block-size: 44px; }
+}

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { OCCASIONS } from "@/lib/occasions";
-import { BookCoverArtwork, OCCASION_COVERS } from "@/components/site/BookCoverArtwork";
+import { OccasionCover } from "@/components/site/OccasionCover";
 import { PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 
 export const Route = createFileRoute("/occasions/")({
@@ -39,7 +39,7 @@ function OccasionsPage() {
             className="group block rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             <div className="grid aspect-[4/5] place-items-center rounded-[4px] bg-muted">
-              <BookCoverArtwork {...OCCASION_COVERS[o.id]} className="w-[58%]" />
+              <OccasionCover id={o.id} className="w-[58%]" />
             </div>
             <div className="pt-3">
               <h2 className="text-2xl md:text-3xl">{o.name}</h2>

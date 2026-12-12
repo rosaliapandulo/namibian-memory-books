@@ -197,8 +197,8 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
             }}>Close editor</Button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant={mode === "cover" ? "default" : "outline"} aria-pressed={mode === "cover"} onClick={() => setMode("cover")}>Cover</Button>
-            <Button type="button" variant={mode === "pages" ? "default" : "outline"} aria-pressed={mode === "pages"} onClick={() => setMode("pages")}>Inside pages</Button>
+            <Button type="button" variant={mode === "cover" ? "ink" : "outline"} aria-pressed={mode === "cover"} onClick={() => setMode("cover")}>Cover</Button>
+            <Button type="button" variant={mode === "pages" ? "ink" : "outline"} aria-pressed={mode === "pages"} onClick={() => setMode("pages")}>Inside pages</Button>
             <Button type="button" variant="outline" aria-pressed={previewing} onClick={() => setPreviewing(!previewing)}>{previewing ? "Back to editing" : "Customer preview"}</Button>
             {!previewing && <Button type="button" onClick={saveDraft}>Save draft</Button>}
           </div>
@@ -327,7 +327,7 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
           </label>
           <div role="group" aria-label="Template status" className="flex flex-wrap gap-1">
             {(["all", "available", "removed"] as const).map((status) => <Button key={status} className="min-h-11 capitalize"
-              variant={visibility === status ? "default" : "ghost"} aria-pressed={visibility === status} onClick={() => setVisibility(status)}>{status}</Button>)}
+              variant={visibility === status ? "ink" : "ghost"} aria-pressed={visibility === status} onClick={() => setVisibility(status)}>{status}</Button>)}
           </div>
         </div>
         <p aria-live="polite" className="text-sm text-muted-foreground">{tiles.length} {tiles.length === 1 ? "template" : "templates"}</p>

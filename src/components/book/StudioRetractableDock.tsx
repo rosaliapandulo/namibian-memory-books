@@ -2,9 +2,9 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronUp, PanelLeftClose, PanelLeftOpen, Pin, PinOff } from "lucide-react";
 import "./studio-retractable-dock.css";
 
-export function StudioRetractableDock({ position, label, children, onOpenChange, openRequest }: {
+export function StudioRetractableDock({ position, label, text, children, onOpenChange, openRequest }: {
   position: "left" | "bottom";
-  label: string;
+  label: string; /** Shown on the trigger instead of the label. */ text?: string;
   children: ReactNode;
   onOpenChange?: (open: boolean) => void;
   openRequest?: number;
@@ -57,7 +57,7 @@ export function StudioRetractableDock({ position, label, children, onOpenChange,
           setExpanded(true);
           setDismissed(false);
         }}
-      ><Icon size={16} aria-hidden="true" /><span>{label}</span></button>
+      ><Icon size={16} aria-hidden="true" /><span>{text ?? label}</span></button>
   );
   const pin = (
           <button

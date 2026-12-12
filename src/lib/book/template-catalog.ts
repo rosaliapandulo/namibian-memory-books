@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DESIGN_TEMPLATES, getDesignTemplate, type DesignTemplate } from "./design-templates";
+import { DESIGN_TEMPLATES, getDesignTemplate, withCoverArt, type DesignTemplate } from "./design-templates";
 import { LAYOUTS } from "./layouts";
 import { BOOK_THEMES, type BookTheme } from "./themes";
 
@@ -32,13 +32,18 @@ export function defaultsFor(base: DesignTemplate): TemplateFields {
 
 export function catalogTemplate(id: string | undefined, catalog: TemplateCatalog): DesignTemplate | undefined {
   if (!id) return undefined;
+  if (id.includes("~")) {
+    const [key, art] = id.split("~");
+    const base = catalogTemplate(key, catalog);
+    return base && art ? withCoverArt(base, art) : undefined;
+  }
   const original = getDesignTemplate(id);
   const key = original?.id ?? id;
   if (!Object.hasOwn(catalog, key)) return original;
   const fields = catalog[key];
   if (!fields) return undefined;
   const source = DESIGN_TEMPLATES.find((t) => t.id === fields.baseId);
-  const base = original ?? (source ? { ...source, coverArt: [] } : undefined);
+  const base = original ?? source;
   if (!base) return undefined;
   const palette = fields.coverColour && !base.activeArt ? { ...base.palette, cover: fields.coverColour } : base.palette;
   return {
