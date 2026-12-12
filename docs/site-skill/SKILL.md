@@ -23,7 +23,7 @@ Where this file disagrees with `docs/design-language.md` or `docs/HANDOVER.md` o
 ## 2. What matters most, in order
 
 1. **The book.** It is the biggest, clearest thing on screen. Nothing sits on top of it.
-2. **Stillness.** The book does not jump, resize or drift when the user changes page, opens a tray or a panel.
+2. **Stillness.** Keep the book steady while turning pages or using a tray. On tablet and desktop, centre it in the space beside the open tools panel and recentre it when the panel closes.
 3. **Visual hierarchy.** One main action per view (blue). Selected state is dark, not blue. Everything else is quiet.
 4. **Room to breathe.** Few things per screen, even spacing, no information overload. Cut noise before adding.
 5. **Tablet and phone** work as well as desktop. Full screen on tablet.
@@ -49,7 +49,7 @@ The owner wants translucent, **not frosted**: see-through card colour, thin bord
 - **No footer bar and no side column.** Closed, the tools are only their button in the top strip; the panel opens from it. Under the book, sit the page rail and, on the cover, the cover photo buttons on the left.
 - **Page rail** (`StudioPageRail.tsx`, drawn by the owner): tucked away under the book like the tools panel (indicator button in the middle; hover or click to show, pin to keep, pinned takes its own space; same rule for any future panel). Inside, centred: previous arrow, previous page, **current page larger with "Page 18" under it**, next page, next arrow, divider, "Add page" and "Reorganize". No covers in it. A soft see-through panel with light icons and label (owner mockup); Add page and Reorganize are stacked icons that show their names on hover or focus, without shifting the pages.
 - No control appears twice. Photos and clip art live only in the tools panel. The rail is the page picker. **Print check was removed** by the owner; do not bring it back to the editor.
-- Panels open over the scene; they never push the book.
+- From 768px wide, the open tools panel takes its own left column. Pinning keeps that column open. On phones the tools use a bottom sheet.
 - A new control goes into the top strip, the tools panel or the page rail. Never a new bar under the book.
 - The book stays on the table while editing and dragging. Book stand handles position and angle.
 - The 3D viewing book was tried and rejected. Do not bring it back.

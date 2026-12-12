@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router", async () => (await import("@/test/router-mock")).routerMock);
@@ -93,5 +93,20 @@ describe("SiteHeader", () => {
     state.user = { email: "a@b.c" };
     render(<SiteHeader />);
     expect(screen.getByRole("button", { name: "Account menu" })).toBeTruthy();
+  });
+
+  it("names the tablet menu and closes it when a destination is activated", () => {
+    render(<SiteHeader />);
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+    for (const name of ["Goodness Bindery home", "Occasions"]) {
+      fireEvent.click(trigger);
+      const dialog = screen.getByRole("dialog", { name: "Site menu" });
+      fireEvent.click(within(dialog).getByRole("navigation", { name: "Menu" }));
+      expect(trigger).toHaveAttribute("aria-expanded", "true");
+      const link = within(dialog).getByRole("link", { name });
+      link.addEventListener("click", event => event.preventDefault(), { once: true });
+      fireEvent.click(link);
+      expect(trigger).toHaveAttribute("aria-expanded", "false");
+    }
   });
 });

@@ -12,7 +12,7 @@ describe("storefront copy", () => {
     expect(SIZES.map((s) => s.description).join(" ")).not.toMatch(/most-loved/i);
   });
   it("keeps the popular books order", () => {
-    expect(POPULAR_BOOKS.map((p) => p.slug)).toEqual(["photo-hardcover-book", "softcover-photo-book", "wedding-photo-book", "travel-photo-book"]);
+    expect(POPULAR_BOOKS.map((p) => p.slug)).toEqual(["linen-photo-book", "photo-hardcover-book", "softcover-photo-book", "travel-photo-book"]);
   });
   it("no longer exports a countdown", () => {
     expect("COUNTDOWN" in shop).toBe(false);

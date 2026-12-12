@@ -57,7 +57,7 @@
 }
 [data-studio-shell] .studio-canvas-tools .studio-progress { flex-direction: row; align-items: center; }
 [data-studio-shell] .studio-canvas-tools .studio-progress-track { flex: none; inline-size: 9rem; }
-@container studio-desk (max-width: 62rem) {
+@container studio-desk (max-width: 76rem) {
   [data-studio-shell] .studio-canvas-tools .studio-reading-status { position: static; translate: none; }
   [data-studio-shell] .studio-canvas-tools .studio-progress-track { inline-size: 3rem; }
 }
@@ -85,10 +85,10 @@
   }
 }
 @media (max-width: 1023px) {
-  [data-studio-shell] .studio-docked-canvas #studio-canvas { flex: none; height: clamp(15rem, 45svh, 32rem); min-height: 0; }
+  [data-studio-shell] .studio-docked-canvas #studio-canvas { min-height: 15rem; }
 }
 
 /* 44px touch targets on tablets and phones. */
 @media (max-width: 1023px), (pointer: coarse) {
-  .studio-bottom-controls button { min-block-size: 44px; }
+  .studio-bottom-controls button { min-block-size: 44px; min-inline-size: 44px; }
 }

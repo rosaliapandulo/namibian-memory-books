@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { testPriceSettings } from "@/lib/pricing/price-display";
 import { EMPTY_PRICE_SETTINGS } from "@/lib/pricing/pricing-model";
-import { POPULAR_BOOKS } from "@/lib/shop";
+import { getShopProduct } from "@/lib/shop";
 
 vi.mock("@tanstack/react-router", async () => (await import("@/test/router-mock")).routerMock);
 const prices = vi.hoisted(() => ({ settings: null as unknown }));
@@ -14,7 +14,7 @@ vi.mock("@/lib/pricing/price-store", () => ({
 
 import { ProductCard, PromoBar } from "./ShopBits";
 
-const product = POPULAR_BOOKS[0]!;
+const product = getShopProduct("photo-hardcover-book")!;
 
 describe("ProductCard", () => {
   beforeEach(() => {
@@ -37,7 +37,7 @@ describe("ProductCard", () => {
     expect(img.getAttribute("height")).toBe("1000");
     expect(img.parentElement!.className).toContain("aspect-[4/5]");
     expect(img.parentElement!.className).toContain("bg-paper");
-    expect(img.parentElement!.className).toContain("rounded-[4px]");
+    expect(img.parentElement!).toHaveClass("rounded-xl");
   });
 
   it("sets the title in Cormorant and keeps nothing hidden until hover", () => {

@@ -9,9 +9,9 @@ import { TAB_PALETTES, type TabPalette } from "./editor-tab-palettes";
 
 export function StudioAppearance({ room, palette, onRoomChange, onPaletteChange, onTryCafe, presentation, onPresentationChange }: {
   room: Room;
-  presentation?: StudioReaderMode;
+  presentation?: StudioReaderMode | undefined;
   onPresentationChange?: (mode: StudioReaderMode) => void;
-  onTryCafe?: (mode: CafeMode) => void;
+  onTryCafe?: ((mode: CafeMode) => void) | undefined;
   palette: TabPalette;
   onRoomChange: (room: Room) => void;
   onPaletteChange: (palette: TabPalette) => void;

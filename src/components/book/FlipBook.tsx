@@ -59,7 +59,7 @@ type Props = {
   /** Sheet the book opens on (0 is the front cover). */
   initialPosition?: number;
   /** Told whenever the visitor turns to a new place: the first visible sheet and the sheet count. */
-  onPositionChange?: (position: number, total: number) => void;
+  onPositionChange?: ((position: number, total: number) => void) | undefined;
   /** Ask the book to turn to a sheet (negative means the back cover). Each request needs a new id. */
   jump?: { to: number; id: number };
 };
@@ -164,7 +164,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
       const elements = sheetList.map((sheet) => {
         const el = document.createElement("div");
         el.className = "flip-page";
-        el.dataset.materialSheet = sheet.kind;
+        el.dataset["materialSheet"] = sheet.kind;
         if (sheet.kind === "front" || sheet.kind === "back") el.setAttribute("data-density", "hard");
         const root = createRoot(el);
         roots.push(root);
@@ -207,7 +207,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
         geometryObserver.observe(bedRef.current);
       }
       api.on("changeState", (event) => {
-        if (bedRef.current) bedRef.current.dataset.turning = String(event.data !== "read");
+        if (bedRef.current) bedRef.current.dataset["turning"] = String(event.data !== "read");
       });
       // The engine also emits "flip" for initialization, resizing and programmatic jumps.
       // Compare the previous spread and consume one fresh manual intent for a committed turn.
@@ -243,7 +243,7 @@ export function FlipBook({ design, images, coverIllustration, fallback, autoplay
       setPosition(api.getCurrentPageIndex());
       setOrientation(api.getOrientation());
       syncBookBed();
-      if (bedRef.current) bedRef.current.dataset.turning = "false";
+      if (bedRef.current) bedRef.current.dataset["turning"] = "false";
       initialized = true;
       setState("ready");
     }).catch(() => { if (!cancelled) setState("failed"); });

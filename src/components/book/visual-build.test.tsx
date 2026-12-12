@@ -12,7 +12,7 @@ describe("Reorganize pages view", () => {
     const onChange = vi.fn();
     render(<ReorganizePages design={d} images={{}} onChange={onChange} onOpenPage={() => {}} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Pick up page 1" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Move page 1 here" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Move page 1 here, to page 2" }));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange.mock.calls[0]![0].map((p: { id: string }) => p.id)).toEqual([d.pages[1]!.id, d.pages[0]!.id, d.pages[2]!.id]);
   });

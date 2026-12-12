@@ -12,14 +12,14 @@ describe("in-place frame actions", () => {
   it("opens crop directly from a selected photo", () => {
     const onAction = vi.fn();
     render(<PhotoFrameActions {...position} selected filled onAction={onAction}><button>Photo slot</button></PhotoFrameActions>);
-    fireEvent.click(screen.getByRole("button", { name: "Crop", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Crop$/ }));
     expect(onAction).toHaveBeenCalledOnce();
     expect(onAction).toHaveBeenCalledWith("crop");
   });
   it("offers Add and Remove, not crop or rotate, for an empty frame", () => {
     const onAction = vi.fn();
     render(<PhotoFrameActions {...position} selected filled={false} onAction={onAction}><button>Empty photo slot</button></PhotoFrameActions>);
-    fireEvent.click(screen.getByRole("button", { name: "Add", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Add$/ }));
     expect(onAction).toHaveBeenCalledWith("pick");
     fireEvent.contextMenu(screen.getByRole("button", { name: "Empty photo slot" }));
     expect(screen.queryByRole("menuitem", { name: "Crop photo" })).not.toBeInTheDocument();

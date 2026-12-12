@@ -21,10 +21,18 @@ const code = (file: string) =>
     .filter((line) => !/^\s*(\/\/|\/\*|\*)/.test(line))
     .join("\n");
 
+const theme = code("styles.css");
+
 describe.each(FILES)("%s", (file) => {
   const text = code(file);
   it("has no em dash in copy or titles", () => expect(text).not.toContain("—"));
   it("has no text under 12px", () => expect(text).not.toMatch(/text-\[(?:[0-9]|10|11)(?:\.\d+)?px\]/));
   it("has no gradient fills", () => expect(text).not.toMatch(/bg-gradient|bg-dune|bg-ink-grad|bg-paper-grad/));
-  it("uses 4px corners on cards, not 8px or 12px", () => expect(text).not.toMatch(/\brounded-(?:lg|xl|2xl)\b/));
+  it("keeps large named corner utilities at the site's 4px radius", () => {
+    expect(theme).toMatch(/:root\s*\{[^}]*--radius:\s*0\.25rem;/);
+    for (const [, size] of text.matchAll(/\brounded-(lg|xl|[2-4]xl)\b/g)) {
+      expect(theme).toContain(`--radius-${size}: var(--radius);`);
+    }
+    expect(text).not.toMatch(/\brounded-\[(?:8|12)px\]/);
+  });
 });

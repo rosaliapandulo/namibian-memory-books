@@ -1,6 +1,7 @@
 import { localUuid } from "@/lib/local-uuid";
 import { buildPages, type StoredDraft } from "./local-draft";
 import { getLayout } from "./layouts";
+import { kitOf } from "./look-kit";
 import { isSampleImageId } from "./sample-images";
 import type { PhotoBorderId } from "./photo-borders";
 import type { BookPageData, CaptionStyle, Crop, LayoutId, PhotoFrame } from "./types";
@@ -557,6 +558,13 @@ export function searchClipart(query: string, category: ClipartCategory = "all") 
   };
 }
 export type CoverDecoration = (typeof COVER_DECORATIONS)[number] | ClipartId;
+
+const clipartNames = new Map<string, string>(CLIPART_LIBRARY.map(({ id, name }) => [id, name]));
+export function artworkName(decoration: CoverDecoration | undefined): string {
+  if (!decoration) return "Decoration";
+  if (decoration === "rect") return "Rectangle";
+  return clipartNames.get(decoration) ?? decoration[0]!.toUpperCase() + decoration.slice(1);
+}
 export const COVER_PATTERNS = ["none", "dots", "stripes", "grid", "waves"] as const;
 export type CoverPattern = (typeof COVER_PATTERNS)[number];
 export type CoverItemColour = CaptionStyle["colour"] | "ivory";
@@ -624,6 +632,12 @@ export function newCoverItem(kind: CoverItem["kind"], extra: Partial<CoverItem> 
 type ItemHolder = { items?: CoverItem[] | undefined };
 const withItems = <T extends ItemHolder>(cover: T, items: CoverItem[]): T => ({ ...cover, items });
 export const addCoverItem = <T extends ItemHolder>(cover: T, item: CoverItem): T => withItems(cover, [...(cover.items ?? []), item]);
+
+/** Keep visible kit art when a customer adds the first layer. Older covers with custom layers retain their own artwork. */
+export function addStudioCoverItem(cover: StudioCover, item: CoverItem, palette: StudioPalette | undefined): StudioCover {
+  const keepKit = !cover.items?.length && !cover.kitArtEdited && kitOf(palette);
+  return addCoverItem(keepKit ? { ...cover, kitArtEdited: [] } : cover, item);
+}
 export const updateCoverItem = <T extends ItemHolder>(cover: T, id: string, patch: Partial<CoverItem>): T =>
   withItems(cover, (cover.items ?? []).map((i) => i.id === id ? i.kind === "photo" ? { ...i, ...patch, ...clampPhotoFrame({ ...i, ...patch }) } : clampCoverItem({ ...i, ...patch }) : i));
 export const removeCoverItem = <T extends ItemHolder>(cover: T, id: string): T => withItems(cover, (cover.items ?? []).filter((i) => i.id !== id));
@@ -747,6 +761,36 @@ export function duplicateStudioPage(design: StudioDesign, pageId: string): { des
   const pages = [...design.pages];
   pages.splice(index + 1, 0, copy);
   return { design: { ...design, pages }, id: copy.id };
+}
+
+export type StudioPhotoLocation = { section: "front" | "back" | "pages"; label: string; pageId?: string };
+
+/** One destination per cover, page or spread where a photo can be seen. */
+export function studioPhotoLocations(design: StudioDesign) {
+  const locations = new Map<string, StudioPhotoLocation[]>();
+  function record(ids: (string | null | undefined)[], location: StudioPhotoLocation) {
+    for (const id of new Set(ids)) {
+      if (!id) continue;
+      const existing = locations.get(id);
+      if (existing) existing.push(location);
+      else locations.set(id, [location]);
+    }
+  }
+  const photosOn = (items?: CoverItem[]) => (items ?? []).filter(i => i.kind === "photo").map(i => i.imageId);
+  const recordCover = (section: "front" | "back", label: string) => {
+    const cover = design[section];
+    record([cover.style === "minimal" ? null : cover.imageId, ...photosOn(cover.items)], { section, label });
+  };
+  recordCover("front", "Front cover");
+  design.pages.forEach((page, index) => {
+    record([...page.slots.filter(s => !s.hidden).map(s => s.imageId), ...photosOn(page.items)],
+      { section: "pages", pageId: page.id, label: `Page ${index + 1}` });
+    if (index % 2 === 0 && design.pages[index + 1]) {
+      record(photosOn(page.spread?.items), { section: "pages", pageId: page.id, label: `Pages ${index + 1}–${index + 2}` });
+    }
+  });
+  recordCover("back", "Back cover");
+  return locations;
 }
 
 /** Every customer photo id placed anywhere in the book (covers, cover elements, page slots). Sample pictures (s1, s2, ...) are not photos. */

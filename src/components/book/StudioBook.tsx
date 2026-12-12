@@ -2,12 +2,13 @@ import "./book-materials.css";
 import { flatPoint, flatRect } from "@/lib/book/table-plane";
 import { BookPage } from "./BookPage";
 import { usePageAspect } from "./page-shape";
+import { useCoverOpenSwipe } from "./useCoverOpenSwipe";
 import { PhotoElement, type PhotoEditMode, type PhotoTransform } from "./PhotoElement";
 import { Fragment, useRef, useState } from "react";
 import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from "lucide-react";
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
 import { NamibiaClipart } from "./NamibiaClipart";
-import { clampCoverItem, resizeCoverItem, coverPhotoFrame, isNamibiaClipart, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
+import { artworkName, clampCoverItem, resizeCoverItem, coverPhotoFrame, isNamibiaClipart, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
 import type { SpreadHalf } from "@/lib/book/spread";
 import type { PhotoFrame } from "@/lib/book/types";
 import { isSafeCssColour, pageBackgroundColour, readableItemColour, resolvePageBackground, STUDIO_PAPER } from "@/lib/book/readable-colour";
@@ -40,6 +41,7 @@ const TEXT_PLACEHOLDERS = { title: "Add a title", subtitle: "Add a subtitle", da
 type CoverText = keyof typeof TEXT_PLACEHOLDERS;
 
 export type CoverEditing = {
+  onOpenFirstSpread?: (() => void) | undefined;
   selected: CoverElement | null;
   onSelect: (el: CoverElement | null) => void;
   onText: (field: CoverText, value: string) => void;
@@ -90,21 +92,21 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
   const fitResize = geometry?.resize ?? resizeCoverItem;
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<CoverItem | null>(null);
-  const drag = useRef<{ mode: "move" | "resize"; px: number; py: number; item: CoverItem; moved: boolean; wasSelected: boolean } | null>(null);
+  const drag = useRef<{ pointerId: number; mode: "move" | "resize"; px: number; py: number; item: CoverItem; moved: boolean; wasSelected: boolean } | null>(null);
   const [typing, setTyping] = useState<string | null>(null);
   const [guides, setGuides] = useState<Guide[]>([]);
   const begin = (item: CoverItem, mode: "move" | "resize") => (e: React.PointerEvent) => {
-    if (!editing || typing === item.id) return;
+    if (!editing || typing === item.id || drag.current || e.button !== 0) return;
     e.stopPropagation(); e.preventDefault();
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     const at = flatPoint(ref.current ?? e.currentTarget, e.clientX, e.clientY);
-    drag.current = { mode, px: at.x, py: at.y, item, moved: false, wasSelected: editing.selected === `item:${item.id}` };
+    drag.current = { pointerId: e.pointerId, mode, px: at.x, py: at.y, item, moved: false, wasSelected: editing.selected === `item:${item.id}` };
     if (!drag.current.wasSelected) setTyping(null);
     editing.onSelect(`item:${item.id}`);
   };
   const move = (e: React.PointerEvent) => {
     const d = drag.current; const el = ref.current;
-    if (!d || !el) return;
+    if (!d || d.pointerId !== e.pointerId || !el) return;
     const r = flatRect(el), at = flatPoint(el, e.clientX, e.clientY);
     const dx = (at.x - d.px) / r.width * 100, dy = (at.y - d.py) / r.height * 100;
     if (Math.abs(dx) + Math.abs(dy) > 0.5) d.moved = true;
@@ -115,11 +117,17 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
       setGuides(snapped.guides);
     } else if (d.moved) setLive(fitResize(d.item, dx, dy));
   };
-  const end = () => {
-    const d = drag.current; drag.current = null;
-    if (d?.moved && live) editing?.onItemChange?.(live);
-    else if (d && d.wasSelected && d.item.kind === "text" && d.mode === "move") setTyping(d.item.id);
+  const cancel = (e: React.PointerEvent) => {
+    if (!drag.current || drag.current.pointerId !== e.pointerId) return;
+    drag.current = null;
     setLive(null); setGuides([]);
+  };
+  const end = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    if (d.moved && live) editing?.onItemChange?.(live);
+    else if (!d.moved && d.wasSelected && d.item.kind === "text" && d.mode === "move" && !flow?.get(d.item.id)?.continued) setTyping(d.item.id);
+    cancel(e);
   };
   const editingAny = editing?.selected?.startsWith("item:");
   return <div ref={ref} className="pointer-events-none absolute inset-0 z-10">
@@ -153,13 +161,27 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
         const Icon = item.decoration && item.decoration !== "line" && item.decoration !== "rect" && !isNamibiaClipart(item.decoration) ? DECORATION_ICONS[item.decoration] : undefined;
         body = item.decoration === "rect" ? <div data-rect className="size-full" style={{ background: textBoxStyle(item).background ?? colour }} /> : isNamibiaClipart(item.decoration) ? <NamibiaClipart id={item.decoration} className="size-full" style={{ color: colour, ...(item.accent ? { "--clip-accent": coverItemColour(item.accent) } : {}) } as React.CSSProperties} /> : Icon ? <Icon className="size-full" strokeWidth={1.4} style={{ color: colour }} /> : <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2" style={{ background: colour }} />;
       }
-      const node = <div key={item.id} role={editing ? "button" : undefined} tabIndex={editing ? 0 : undefined}
-        aria-label={editing ? `${scope} ${item.kind}${item.kind === "text" && item.text ? `: ${item.text}` : ""}` : undefined}
+      const selectable = !!editing && !(selected && typing === item.id);
+      const itemName = item.kind === "decoration" ? artworkName(item.decoration) : item.kind === "text" ? item.text : undefined;
+      const node = <div key={item.id} role={selectable ? "button" : undefined} tabIndex={selectable ? 0 : undefined}
+        aria-label={selectable ? `${scope} ${item.kind}${itemName ? `: ${itemName}` : ""}` : undefined}
+        aria-pressed={selectable ? selected : undefined}
         className={cn("absolute", editing && "pointer-events-auto touch-none cursor-move", selected && "studio-item-selected")} style={style}
-        onPointerDown={begin(raw, "move")} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
-        onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Enter") editing?.onSelect(`item:${item.id}`); }}>
+        onPointerDown={begin(raw, "move")} onPointerMove={move} onPointerUp={end} onPointerCancel={cancel} onLostPointerCapture={cancel}
+        onClick={(e) => {
+          e.stopPropagation();
+          // Pointer taps are handled by the gesture above. Keyboard and assistive clicks have no click count.
+          if (!selectable || e.detail !== 0) return;
+          if (selected && item.kind === "text" && !view?.continued) setTyping(item.id);
+          else editing.onSelect(`item:${item.id}`);
+        }} onKeyDown={(e) => {
+          if (!selectable || e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (!e.repeat) e.currentTarget.click();
+        }}>
         {backdrop ? <><TextBackdrop panel={item.frame?.panel} bubble={item.bubble} /><div className="relative size-full">{body}</div></> : body}
-        {selected && <span role="presentation" aria-label="Resize" className="studio-item-handle" onPointerDown={begin(raw, "resize")} onPointerMove={move} onPointerUp={end} onPointerCancel={end} />}
+        {selected && selectable && <span role="presentation" aria-label="Resize" className="studio-item-handle" onPointerDown={begin(raw, "resize")} />}
       </div>;
       return <Fragment key={item.id}>{away ? <div aria-hidden="true" data-drag-ghost className="studio-drag-ghost pointer-events-none absolute" style={{ ...styleOf(raw), opacity: undefined }}>{backdrop ? <><TextBackdrop panel={item.frame?.panel} bubble={item.bubble} /><div className="relative size-full">{body}</div></> : body}</div> : null}{node}</Fragment>;
     })}
@@ -173,6 +195,7 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
   const aspect = usePageAspect();
   const vars = palette ? ({ "--tpl-cover": palette.cover, "--tpl-cover-text": palette.coverText } as React.CSSProperties) : undefined;
   const image = cover.imageId ? images[cover.imageId] : undefined;
+  const openSwipe = useCoverOpenSwipe(editing?.onOpenFirstSpread);
   const crop = cover.crop ?? { x: 50, y: 50, zoom: 1 };
   const Motif = cover.style in coverMotifs ? coverMotifs[cover.style as keyof typeof coverMotifs] : undefined;
   const pick = (el: CoverElement) => (e: React.SyntheticEvent) => { e.stopPropagation(); editing?.onSelect(el); };
@@ -193,7 +216,8 @@ export function StudioCoverView({ cover, images, binding, small = false, palette
   return (
     <div className={cn("studio-cover book-page w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover",
       cover.pattern && cover.pattern !== "none" && `studio-pattern-${cover.pattern}`,
-      editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={{ ...vars, aspectRatio: String(aspect) }}
+      editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={{ ...vars, aspectRatio: String(aspect), touchAction: openSwipe ? "pan-y pinch-zoom" : undefined }}
+      {...openSwipe}
       onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = flatRect(e.currentTarget), at = flatPoint(e.currentTarget, e.clientX, e.clientY); if (editing.onEmptyClick) editing.onEmptyClick({ x: (at.x - r.left) / r.width * 100, y: (at.y - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
       {cover.style !== "minimal" && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}

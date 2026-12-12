@@ -10,6 +10,12 @@ import { buildSampleDesign } from "@/components/site/sample-design";
 import { previewUrlFor } from "./sample-photos";
 
 const interior = DESIGN_TEMPLATES.filter((t) => t.interior);
+const galleryCovers: Record<string, string> = {
+  "childrens-story-book": "/samples/baby-feet-held.jpg",
+  "school-yearbook": "/samples/themes/graduation.webp",
+  "family-cookbook": "/samples/themes/family.webp",
+  "portrait-gallery": "/samples/themes/wedding.webp",
+};
 const blank = (): StudioDesign => migrateStudio({ title: "Our trip", order: [], layouts: {} as never, studio: undefined } as never);
 const pageTextOf = (d: StudioDesign) => d.pages.flatMap((p) => [p.text, ...(p.items ?? []).map((i) => i.text ?? "")]).filter(Boolean);
 const textOf = (d: StudioDesign) => [d.front.title, d.front.subtitle, d.front.dedication, d.back.title, ...d.pages.flatMap((p) => [p.text, ...(p.items ?? []).map((i) => i.text ?? "")])].filter(Boolean);
@@ -82,8 +88,11 @@ describe("sample magazine templates", () => {
       it("draws a gallery card: sample cover and spreads come from the stored pages, with the light picture copies on cards", () => {
         const sample = buildSampleDesign(t);
         expect(sample.design.pages).toHaveLength(data.pages.length);
-        expect(sample.images["s1"]?.url).toBe(data.images[0]!.src);
-        expect(buildSampleDesign(t, "preview").images["s1"]?.url).toBe(previewUrlFor(data.images[0]!.src));
+        const cover = galleryCovers[t.id] ?? data.images[0]!.src;
+        const thumbnail = cover.startsWith("/samples/themes/") ? cover.replace(".webp", "-640.webp") : previewUrlFor(cover);
+        expect(sample.images["s1"]?.url).toBe(cover);
+        expect(buildSampleDesign(t, "preview").images["s1"]?.url).toBe(thumbnail);
+        expect(existsSync(join(process.cwd(), "public", thumbnail))).toBe(true);
       });
     });
   }
