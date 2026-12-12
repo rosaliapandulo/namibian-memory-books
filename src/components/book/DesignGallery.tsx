@@ -48,7 +48,7 @@ export function DesignGallery({ currentId, initialThemeId, fixedOccasion = false
     <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {BOOK_THEMES.map((t) => <li key={t.id} className="relative">
         <PinStar name={`${t.name} theme`} pressed={themePrefs.pins.includes(t.id)} onToggle={() => themePrefs.togglePinned(t.id)} className="right-1 top-1" />
-        <Button variant="ghost" onClick={() => chooseTheme(t)} className="group flex h-full w-full flex-col items-stretch gap-0 overflow-hidden whitespace-normal rounded-md border border-border bg-card p-0 text-left transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Button variant="ghost" onClick={() => chooseTheme(t)} className="group flex h-full w-full flex-col items-stretch [@media(pointer:coarse)]:h-full gap-0 overflow-hidden whitespace-normal rounded-md border border-border bg-card p-0 text-left transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <span className="pointer-events-none flex aspect-[4/3] w-full items-center justify-center bg-secondary/60 p-4">{catalogTemplates(catalog, t)[0] && <span className="block w-1/2"><StudioTemplatePreview template={catalogTemplates(catalog, t)[0]!} /></span>}</span>
           <span className="block p-3"><span className="block text-lg leading-tight">{t.name}</span><span className="mt-1 block text-xs text-muted-foreground">{t.description}</span></span>
         </Button>
