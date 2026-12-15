@@ -1,0 +1,217 @@
+/* Storefront Occasion pages (/occasions and /occasions/$slug). Scoped to [data-apple-surface] storefront elements only. */
+
+.occasions-page[data-apple-surface],
+.occasions-detail-hero[data-apple-surface] {
+  color: var(--foreground);
+}
+
+.occasions-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--primary-deep);
+}
+
+.occasions-title {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.occasions-lead {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.occasions-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+  background: color-mix(in oklab, var(--card) 85%, transparent);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 100ms ease-out;
+}
+
+.occasions-back-link:hover {
+  background: var(--card);
+  border-color: color-mix(in oklab, var(--foreground) 24%, var(--border));
+}
+
+.occasions-back-link:active {
+  transform: scale(0.97);
+}
+
+.occasions-detail-frame {
+  padding: 0.375rem;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
+  background: var(--card);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--foreground) 5%, transparent),
+    0 14px 32px -18px color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+
+.occasions-detail-media {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.occasions-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .occasions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .occasions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+}
+
+.occasions-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.375rem;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
+  background: var(--card);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent),
+    0 8px 22px -14px color-mix(in oklab, var(--foreground) 14%, transparent);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease-out;
+}
+
+.occasions-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
+  box-shadow:
+    0 2px 6px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 18px 34px -18px color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+
+.occasions-card:active {
+  transform: scale(0.988);
+  transition: transform 100ms ease-out;
+}
+
+.occasions-card-media {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.occasions-card-media img {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.occasions-card:hover .occasions-card-media img {
+  transform: scale(1.02);
+}
+
+.occasions-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.875rem 0.625rem 0.5rem;
+}
+
+.occasions-card-title {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.occasions-card-desc {
+  margin-top: 0.45rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.occasions-card-cta {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--primary-deep);
+}
+
+.occasions-card-cta svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.occasions-card:hover .occasions-card-cta svg {
+  transform: translateX(3px);
+}
+
+.occasions-gallery-wrap[data-apple-surface] {
+  padding-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .occasions-back-link,
+  .occasions-card,
+  .occasions-card-media img,
+  .occasions-card-cta svg {
+    transition: none;
+  }
+
+  .occasions-card:hover,
+  .occasions-card:active,
+  .occasions-back-link:active,
+  .occasions-card:hover .occasions-card-media img,
+  .occasions-card:hover .occasions-card-cta svg {
+    transform: none;
+  }
+}
+
+html[data-motion="reduce"] .occasions-back-link,
+html[data-motion="reduce"] .occasions-card,
+html[data-motion="reduce"] .occasions-card-media img,
+html[data-motion="reduce"] .occasions-card-cta svg {
+  transition: none;
+}
+
+html[data-motion="reduce"] .occasions-card:hover,
+html[data-motion="reduce"] .occasions-card:active,
+html[data-motion="reduce"] .occasions-back-link:active,
+html[data-motion="reduce"] .occasions-card:hover .occasions-card-media img,
+html[data-motion="reduce"] .occasions-card:hover .occasions-card-cta svg {
+  transform: none;
+}

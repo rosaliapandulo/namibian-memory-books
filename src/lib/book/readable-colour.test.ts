@@ -54,7 +54,7 @@ describe("new text box colour", () => {
   it("is ivory on a dark template cover and ink on a light one", () => {
     const base = migrateStudio({ title: "T", order: [], layouts: [] });
     const dark = getDesignTemplate("charcoal-gallery")!;
-    const light = getDesignTemplate("quiet-ivory")!;
+    const light = getDesignTemplate("cream-gold-wedding")!;
     const darkDesign = selectCoverDesign(base, dark, "general", []);
     const lightDesign = selectCoverDesign(base, light, "general", []);
     expect(newTextColourFor(darkDesign, "front")).toBe("ivory");

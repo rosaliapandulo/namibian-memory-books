@@ -90,7 +90,7 @@ export function PrintProof({ design, images, photoSizes, initialTarget = { kind:
           {cover ? (
             <figure className="print-proof-sheet">
               <div className="print-proof-art">
-                <StudioCoverView cover={design[cover]} images={images} binding={design.binding} palette={design.palette} flow={flow} language={design.language} />
+                <StudioCoverView cover={design[cover]} images={images} binding={design.binding} coverStock={design.coverStock} linen={design.linen} isBack={cover === "back"} palette={design.palette} flow={flow} language={design.language} />
                 {showGuides && <div className="print-proof-lines" aria-hidden="true" />}
               </div>
               <figcaption>{options[active]?.label}</figcaption>

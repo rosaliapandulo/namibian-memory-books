@@ -1,9 +1,23 @@
-import type { OccasionId } from "@/lib/occasions";
-import { coveredTemplate, getDesignTemplate } from "@/lib/book/design-templates";
-import { getBookTheme } from "@/lib/book/themes";
-import { StudioTemplatePreview } from "./StudioTemplatePreview";
+import { getOccasion, type OccasionId } from "@/lib/occasions";
 
-/** An occasion is shown as its theme's first design, drawn like the template library. */
+/** An occasion is shown using its dedicated text-free 3D book mockup image. */
 export function OccasionCover({ id, className }: { id: OccasionId; className?: string }) {
-  return <div aria-hidden="true" className={className}><StudioTemplatePreview template={coveredTemplate(getDesignTemplate(getBookTheme(id)!.templateIds[0]!)!)} /></div>;
+  const occasion = getOccasion(id);
+  if (!occasion) return null;
+  const { image } = occasion;
+  return (
+    <div aria-hidden="true" className={className}>
+      <img
+        src={image.src}
+        srcSet={image.srcSet}
+        width={image.width}
+        height={image.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        style={image.position ? { objectPosition: image.position } : undefined}
+        className="size-full object-cover"
+      />
+    </div>
+  );
 }

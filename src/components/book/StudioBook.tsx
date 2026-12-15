@@ -1,4 +1,5 @@
 import "./book-materials.css";
+import "./studio.css";
 import { flatPoint, flatRect } from "@/lib/book/table-plane";
 import { BookPage } from "./BookPage";
 import { usePageAspect } from "./page-shape";
@@ -8,7 +9,8 @@ import { Fragment, useRef, useState } from "react";
 import { Circle, Compass, Flower2, GraduationCap, Heart, Leaf, Star, Sun } from "lucide-react";
 import type { BookPageData, BookTemplate, RenderImage } from "@/lib/book/types";
 import { NamibiaClipart } from "./NamibiaClipart";
-import { artworkName, clampCoverItem, resizeCoverItem, coverPhotoFrame, isNamibiaClipart, type CoverItem, type StudioCover, type StudioPalette } from "@/lib/book/studio";
+import { getLinenColour, type LinenConfig } from "@/lib/book/linen";
+import { artworkName, clampCoverItem, resizeCoverItem, coverPhotoFrame, isNamibiaClipart, type CoverItem, type StudioCover, type StudioDesign, type StudioPalette } from "@/lib/book/studio";
 import type { SpreadHalf } from "@/lib/book/spread";
 import type { PhotoFrame } from "@/lib/book/types";
 import { isSafeCssColour, pageBackgroundColour, readableItemColour, resolvePageBackground, STUDIO_PAPER } from "@/lib/book/readable-colour";
@@ -188,64 +190,128 @@ export function CoverItemsLayer({ items, images, editing, scope = "Cover", geome
   </div>;
 }
 
-export function StudioCoverView({ cover, images, binding, small = false, palette, editing, flow, language }: {
+export function StudioCoverView({ cover, images, binding, coverStock, linen, isBack = false, small = false, palette, editing, flow, language }: {
   flow?: BookFlow | undefined; language?: TextLanguage | undefined;
-  cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; small?: boolean; palette?: StudioPalette | undefined; editing?: CoverEditing | undefined;
+  cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover" | "linen"; coverStock?: StudioDesign["coverStock"] | undefined; linen?: LinenConfig | undefined; isBack?: boolean | undefined; small?: boolean; palette?: StudioPalette | undefined; editing?: CoverEditing | undefined;
 }) {
   const aspect = usePageAspect();
-  const vars = palette ? ({ "--tpl-cover": palette.cover, "--tpl-cover-text": palette.coverText } as React.CSSProperties) : undefined;
+  const isLinenStock = (coverStock === "linen" || binding === "linen") && !!linen;
+  const linenSpec = isLinenStock ? getLinenColour(linen.colour) : undefined;
+  const isFoilImprint = isLinenStock && !isBack && linen.coverStyle === "foil-imprint";
+  const isPhotoWindow = isLinenStock && !isBack && linen.coverStyle === "photo-window";
+  const foilClass = isFoilImprint
+    ? cn("studio-linen-foil-text", linen.foilColour === "silver" ? "studio-linen-foil-silver" : "studio-linen-foil-gold")
+    : undefined;
+  const vars = (palette || (isLinenStock && linenSpec))
+    ? ({
+        ...(palette ? { "--tpl-cover": palette.cover, "--tpl-cover-text": palette.coverText } : {}),
+        ...(isLinenStock && linenSpec
+          ? {
+              "--tpl-cover": linenSpec.clothBase,
+              "--tpl-cover-text": linenSpec.darkCloth ? "#F4F1EA" : "#1E1D1B",
+              "--linen-cloth-base": linenSpec.clothBase,
+              "--linen-cloth-highlight": linenSpec.clothHighlight,
+              "--linen-cloth-shadow": linenSpec.clothShadow,
+              "--linen-bevel": linenSpec.boardBevel,
+            }
+          : {}),
+      } as React.CSSProperties)
+    : undefined;
   const image = cover.imageId ? images[cover.imageId] : undefined;
   const openSwipe = useCoverOpenSwipe(editing?.onOpenFirstSpread);
   const crop = cover.crop ?? { x: 50, y: 50, zoom: 1 };
-  const Motif = cover.style in coverMotifs ? coverMotifs[cover.style as keyof typeof coverMotifs] : undefined;
+  const Motif = !isLinenStock && cover.style in coverMotifs ? coverMotifs[cover.style as keyof typeof coverMotifs] : undefined;
   const pick = (el: CoverElement) => (e: React.SyntheticEvent) => { e.stopPropagation(); editing?.onSelect(el); };
   const text = (field: CoverText, Tag: "h2" | "p", className: string) => {
-    const value = cover[field];
-    if (!editing) return value ? <Tag className={className}>{value}</Tag> : null;
+    const value = isFoilImprint && linen
+      ? (field === "title" ? (linen.foilName || cover.title) : field === "date" ? (linen.foilDate || cover.date) : cover[field])
+      : cover[field];
+    const applyFoil = isFoilImprint && linen && (field === "title" || field === "date") ? foilClass : undefined;
+    const foilAttr = applyFoil && linen ? linen.foilColour : undefined;
+    if (!editing) return value ? <Tag className={className} data-linen-foil={foilAttr}>{applyFoil ? <span className={applyFoil}>{value}</span> : value}</Tag> : null;
     const active = editing.selected === field;
     // Empty optional lines stay off the cover (add them from the panel), so it never looks unfinished.
     if (!value && !active && field !== "title") return null;
     const label = `Cover ${field}`;
-    return <Tag className={cn(className, "studio-editable", active && "studio-editable-active", !value && !active && "studio-editable-empty")} onClick={pick(field)}>
+    return <Tag className={cn(className, "studio-editable", active && "studio-editable-active", !value && !active && "studio-editable-empty")} data-linen-foil={foilAttr} onClick={pick(field)}>
       {active ? (field === "dedication"
         ? <textarea autoFocus aria-label={label} className="studio-inline-edit" rows={2} value={value} placeholder={TEXT_PLACEHOLDERS[field]} onChange={(e) => editing.onText(field, e.target.value)} />
         : <input autoFocus aria-label={label} className="studio-inline-edit" value={value} placeholder={TEXT_PLACEHOLDERS[field]} onChange={(e) => editing.onText(field, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") editing.onSelect(null); }} />)
-        : <button type="button" className="studio-inline-trigger" aria-label={`Edit ${field}`}>{value || TEXT_PLACEHOLDERS[field]}</button>}
+        : <button type="button" className={cn("studio-inline-trigger", applyFoil)} aria-label={`Edit ${field}`}>{value || TEXT_PLACEHOLDERS[field]}</button>}
     </Tag>;
   };
+  const effectiveStyle = isLinenStock ? (isPhotoWindow ? "linen" : "minimal") : cover.style;
   return (
-    <div className={cn("studio-cover book-page w-full", `studio-colour-${cover.colour}`, `studio-style-${cover.style}`, `studio-text-${cover.textColour}`, binding === "hardcover" && "studio-hardcover",
-      cover.pattern && cover.pattern !== "none" && `studio-pattern-${cover.pattern}`,
-      editing && "cursor-pointer", editing?.selected === "background" && "studio-editable-bg")} style={{ ...vars, aspectRatio: String(aspect), touchAction: openSwipe ? "pan-y pinch-zoom" : undefined }}
+    <div
+      data-linen-colour={isLinenStock && linenSpec ? linenSpec.id : undefined}
+      data-linen-cloth={isLinenStock && linenSpec ? (linenSpec.darkCloth ? "dark" : "light") : undefined}
+      data-linen-style={isLinenStock && !isBack ? linen.coverStyle : undefined}
+      data-linen-foil={isFoilImprint ? linen.foilColour : undefined}
+      className={cn(
+        "studio-cover book-page w-full",
+        isLinenStock && "studio-linen-stock",
+        isLinenStock ? "studio-colour-template" : `studio-colour-${cover.colour}`,
+        `studio-style-${effectiveStyle}`,
+        isLinenStock ? "studio-text-template" : `studio-text-${cover.textColour}`,
+        (binding === "hardcover" || binding === "linen" || coverStock === "linen") && "studio-hardcover",
+        !isLinenStock && cover.pattern && cover.pattern !== "none" && `studio-pattern-${cover.pattern}`,
+        editing && "cursor-pointer",
+        editing?.selected === "background" && "studio-editable-bg",
+      )}
+      style={{ ...vars, aspectRatio: String(aspect), touchAction: openSwipe ? "pan-y pinch-zoom" : undefined }}
       {...openSwipe}
       onClick={editing ? e => { if (e.target !== e.currentTarget) return; const r = flatRect(e.currentTarget), at = flatPoint(e.currentTarget, e.clientX, e.clientY); if (editing.onEmptyClick) editing.onEmptyClick({ x: (at.x - r.left) / r.width * 100, y: (at.y - r.top) / r.height * 100 }); else editing.onSelect("background"); } : undefined}>
       {editing && <button type="button" className="sr-only" onClick={pick("background")}>Edit cover background</button>}
-      {cover.style !== "minimal" && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(cover.style)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}
-      {kitOf(palette) && (!cover.items?.length || cover.kitArtEdited) && <KitArt kit={kitOf(palette)!} role="cover" edited={cover.kitArtEdited} />}
+      {!isFoilImprint && (isPhotoWindow || cover.style !== "minimal") && (image || editing) && <PhotoElement image={image} frame={cover.photoFrame ?? coverPhotoFrame(effectiveStyle)} crop={crop} interactive={!!editing} selected={editing?.selected === "photo"} mode={editing?.photoMode} label="Edit cover photograph" className="studio-cover-photo" onSelect={() => editing?.onSelect("photo")} onChange={editing?.onPhotoChange} placeholderColor="var(--muted)" />}
+      {!isLinenStock && kitOf(palette) && (!cover.items?.length || cover.kitArtEdited) && <KitArt kit={kitOf(palette)!} role="cover" edited={cover.kitArtEdited} />}
       {Motif && <div className="studio-cover-ornament" aria-hidden="true"><Motif strokeWidth={1.3} /></div>}
-      <div className={cn("studio-cover-type", `studio-placement-${cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
-        {text("date", "p", "studio-cover-date")}
-        {text("title", "h2", cn("studio-cover-title", cover.font === "sans" && "font-sans", palette?.italic && cover.font === "serif" && "italic"))}
+      <div className={cn("studio-cover-type", `studio-placement-${isFoilImprint ? "center" : cover.placement}`, cover.font === "serif" ? "font-display" : "font-sans")}>
+        {isFoilImprint ? <>
+          {text("title", "h2", cn("studio-cover-title", cover.font === "sans" && "font-sans", palette?.italic && cover.font === "serif" && "italic"))}
+          {text("date", "p", "studio-cover-date studio-linen-foil-date")}
+        </> : <>
+          {text("date", "p", "studio-cover-date")}
+          {text("title", "h2", cn("studio-cover-title", cover.font === "sans" && "font-sans", palette?.italic && cover.font === "serif" && "italic"))}
+        </>}
         {text("subtitle", "p", "studio-cover-subtitle")}
         {text("dedication", "p", "studio-cover-dedication")}
       </div>
-      {!small && cover.style === "minimal" && <div className="studio-cover-rule" />}
+      {!small && !isLinenStock && cover.style === "minimal" && <div className="studio-cover-rule" />}
       {!!cover.items?.length && <CoverItemsLayer items={cover.items} images={images} editing={editing} flow={flow} language={language} />}
     </div>
   );
 }
 
 /** Single book shown with faux-3D depth: spine shade, page-block edge and a floor shadow. Visual mockup only. */
-export function StudioCoverDisplay({ cover, images, binding, palette, back = false, editing, spine, flow, language }: {
+export function StudioCoverDisplay({ cover, images, binding, coverStock, linen, palette, back = false, editing, spine, flow, language }: {
   flow?: BookFlow | undefined; language?: TextLanguage | undefined;
   /** The spine wording and colours, drawn down the spine edge of the book. Missing or empty = no spine label. */
   spine?: { label: string; className: string; style?: React.CSSProperties | undefined } | undefined;
-  cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover"; palette?: StudioPalette | undefined; back?: boolean; editing?: CoverEditing | undefined;
+  cover: StudioCover; images: Record<string, RenderImage>; binding: "hardcover" | "softcover" | "linen"; coverStock?: StudioDesign["coverStock"] | undefined; linen?: LinenConfig | undefined; palette?: StudioPalette | undefined; back?: boolean; editing?: CoverEditing | undefined;
 }) {
+  const isLinenStock = (coverStock === "linen" || binding === "linen") && !!linen;
+  const linenSpec = isLinenStock ? getLinenColour(linen.colour) : undefined;
+  const materialBinding = coverStock === "linen" || binding === "linen" ? "hardcover" : binding;
+  const boardEdgeColour = isLinenStock && linenSpec
+    ? linenSpec.boardBevel
+    : palette?.cover
+      ? `color-mix(in oklab, ${palette.cover} 74%, #1a1410)`
+      : cover.colour !== "template"
+        ? `color-mix(in oklab, var(--studio-${cover.colour}) 74%, #1a1410)`
+        : undefined;
   return (
-    <div data-material-binding={binding} className={cn("studio-book-3d", back && "studio-book-3d-back")}>
+    <div
+      data-material-binding={materialBinding}
+      className={cn("studio-book-3d", back && "studio-book-3d-back")}
+      style={boardEdgeColour ? ({ "--book-board": boardEdgeColour } as React.CSSProperties) : undefined}
+    >
       <div className="studio-book-3d-inner">
-        <StudioCoverView cover={cover} images={images} binding={binding} palette={palette} editing={editing} flow={flow} language={language} />
+        <span aria-hidden="true" className="studio-book-depth studio-book-backboard pointer-events-none" />
+        <span aria-hidden="true" className="studio-book-depth studio-book-pages pointer-events-none" />
+        <span aria-hidden="true" className="studio-book-depth studio-book-pages-bottom pointer-events-none" />
+        <StudioCoverView cover={cover} images={images} binding={binding} coverStock={coverStock} linen={linen} isBack={back} palette={palette} editing={editing} flow={flow} language={language} />
+        <span aria-hidden="true" className="studio-book-depth studio-book-hinge pointer-events-none" />
+        <span aria-hidden="true" className="studio-book-depth studio-book-sheen pointer-events-none" />
         {spine?.label && <div aria-hidden="true" className={cn("studio-spine3d", back ? "studio-spine3d-back" : "studio-spine3d-front", spine.className)} style={spine.style}><span>{spine.label}</span></div>}
       </div>
     </div>

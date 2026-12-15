@@ -35,6 +35,7 @@ import { designWantsFinishing, parseFinishingNote } from "@/lib/shop/finishing-n
 import { AUTH_BYPASS, placePreviewOrder, restorePreviewCartItem, type PreviewCartItem } from "@/lib/dev-auth";
 import { blankPagesNote, loadAccountProjectIntoDraft } from "@/lib/book/cloud-save";
 import { kindForPages } from "@/lib/book/trims";
+import { getLinenColour, type LinenConfig } from "@/lib/book/linen";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -231,7 +232,11 @@ function CartPage() {
                     <p className="text-sm text-muted-foreground">
                       {getSize(p.size)?.name ?? p.size}{getSize(p.size) ? ` (${getSize(p.size)!.dimensions})` : ""}{kindForPages(p.size, p.page_count) === "children" ? " · Children's book" : ""} ·{" "}
                       {getCover(p.cover_type)?.name ?? p.cover_type} · {p.page_count} pages
-                      {(p.design as { finish?: string } | null)?.finish ? ` · ${(p.design as { finish: string }).finish === "matte" ? "Matte" : "Gloss"} finish` : ""}
+                      {p.cover_type !== "linen" && (p.design as { finish?: string } | null)?.finish ? ` · ${(p.design as { finish: string }).finish === "matte" ? "Matte" : "Gloss"} finish` : ""}
+                      {p.cover_type === "linen" && (p.design as unknown as { linen?: LinenConfig } | null)?.linen ? (() => {
+                        const l = (p.design as unknown as { linen: LinenConfig }).linen;
+                        return ` · ${getLinenColour(l.colour).name} · ${l.coverStyle === "foil-imprint" ? `Foil imprint (${l.foilColour === "silver" ? "Silver Foil" : "Gold Foil"})` : "Photo window"}`;
+                      })() : ""}
                     </p>
                     {designWantsFinishing(p.design) && <p className="mt-1 text-xs font-medium" data-testid="cart-finishing">Finishing service requested{typeof priceSettings.finishingCents === "number" ? ` (${moneyLabel(priceSettings.finishingCents)})` : ": we will send you a quote for it"}</p>}
                     {(() => { const n = (p.design as { pages?: unknown[] } | null)?.pages?.length; const note = n ? blankPagesNote(n, kindForPages(p.size, p.page_count)) : null; return note ? <p className="mt-1 text-xs text-muted-foreground">{note.text} Use Continue editing to fill them.</p> : null; })()}

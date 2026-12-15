@@ -928,8 +928,8 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
   .studio-item-tool { width: 44px; height: 44px; }
 }
 
-/* Square corners, barely rounded, on everything you can press. Handles, switches and swatches stay round. */
-:is(button, summary, a.rounded-full, label.rounded-full):not([role="switch"], [role="radio"], .studio-photo-handle, .studio-item-handle, .studio-swatch) {
+/* Square corners, barely rounded, on everything you can press. Handles, switches, swatches and storefront Apple surfaces stay round. */
+:is(button, summary, a.rounded-full, label.rounded-full):not([role="switch"], [role="radio"], .studio-photo-handle, .studio-item-handle, .studio-swatch, [data-apple-surface], [data-apple-surface] *) {
   border-radius: 4px !important;
 }
 /* The bars and sheets around those controls. */

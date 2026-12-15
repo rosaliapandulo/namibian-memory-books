@@ -25,7 +25,10 @@ export type StoredDraft = {
 };
 
 /** Splits the ordered photos into pages; page i holds layouts[i] photos (default 1). */
-export function buildPages(order: string[], layouts: PageLayout[]): { layout: PageLayout; photoIds: string[] }[] {
+export function buildPages(
+  order: string[],
+  layouts: PageLayout[],
+): { layout: PageLayout; photoIds: string[] }[] {
   const pages: { layout: PageLayout; photoIds: string[] }[] = [];
   let i = 0;
   while (i < order.length) {
@@ -44,15 +47,26 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-const DB = "memory-books", STORE = "drafts", PHOTOS = "photos", AUDIO = "narration", KEY = "current", SAVED = "saved:";
+const DB = "memory-books",
+  STORE = "drafts",
+  PHOTOS = "photos",
+  AUDIO = "narration",
+  KEY = "current",
+  SAVED = "saved:",
+  PENDING_PHOTO_KEY = "pending-product-photo";
 
 // Draft store v2: the draft record holds only small JSON (design, title, photo ids and names).
 // Each original photo Blob is written once into the `photos` store and deleted when removed,
 // so autosaving after a keystroke no longer rewrites hundreds of MB of images.
-export type StoredDraftRecord = Omit<StoredDraft, "photos"> & { photos: { id: string; name: string; file?: Blob }[] };
+export type StoredDraftRecord = Omit<StoredDraft, "photos"> & {
+  photos: { id: string; name: string; file?: Blob }[];
+};
 
 /** Splits a draft into the small record and the photo blobs to store separately. */
-export function splitDraft(d: StoredDraft): { record: StoredDraftRecord; blobs: Map<string, Blob> } {
+export function splitDraft(d: StoredDraft): {
+  record: StoredDraftRecord;
+  blobs: Map<string, Blob>;
+} {
   return {
     record: { ...d, photos: d.photos.map((p) => ({ id: p.id, name: p.name })) },
     blobs: new Map(d.photos.map((p) => [p.id, p.file])),
@@ -70,7 +84,10 @@ export function joinDraft(record: StoredDraftRecord, blobs: Map<string, Blob>): 
 }
 
 /** An incomplete restore must never be autosaved back over the original references. */
-export function restoreCompleteDraft(record: StoredDraftRecord, blobs: Map<string, Blob>): StoredDraft {
+export function restoreCompleteDraft(
+  record: StoredDraftRecord,
+  blobs: Map<string, Blob>,
+): StoredDraft {
   const draft = joinDraft(record, blobs);
   if (draft.photos.length !== record.photos.length) {
     throw new Error("Could not restore all of this draft's original photos.");
@@ -95,15 +112,25 @@ function open(): Promise<IDBDatabase> {
 
 function done(tx: IDBTransaction, db: IDBDatabase): Promise<void> {
   return new Promise((resolve, reject) => {
-    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
     // Every writer in this file ends here, so a full device is reported the same friendly way everywhere.
-    const fail = () => { db.close(); reject(isQuotaError(tx.error) ? new StorageFullError() : tx.error); };
+    const fail = () => {
+      db.close();
+      reject(isQuotaError(tx.error) ? new StorageFullError() : tx.error);
+    };
     tx.onerror = fail;
     tx.onabort = fail;
   });
 }
 
-const req = <T>(r: IDBRequest<T>) => new Promise<T>((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+const req = <T>(r: IDBRequest<T>) =>
+  new Promise<T>((resolve, reject) => {
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
 
 /** Photo ids already in the photos store this session, so unchanged blobs are never rewritten. */
 let storedPhotoIds: Set<string> | null = null;
@@ -120,8 +147,16 @@ export async function saveLocalDraft(d: StoredDraft): Promise<void> {
   const keep = referencedPhotoIds(await savedRecords(tx.objectStore(STORE)));
   const existing = (await req(tx.objectStore(STORE).get(KEY))) as StoredDraftRecord | undefined;
   const draftId = d.draftId ?? existing?.draftId ?? localUuid();
-  for (const [id, blob] of blobs) if (!known.has(id)) { photoStore.put(blob, id); known.add(id); }
-  for (const id of [...known]) if (!blobs.has(id) && !keep.has(id)) { photoStore.delete(id); known.delete(id); }
+  for (const [id, blob] of blobs)
+    if (!known.has(id)) {
+      photoStore.put(blob, id);
+      known.add(id);
+    }
+  for (const id of [...known])
+    if (!blobs.has(id) && !keep.has(id)) {
+      photoStore.delete(id);
+      known.delete(id);
+    }
   tx.objectStore(STORE).put({ ...record, draftId }, KEY);
   await finished;
   storedPhotoIds = known;
@@ -130,11 +165,15 @@ export async function saveLocalDraft(d: StoredDraft): Promise<void> {
 /** Read only the originals for the book being opened, not every book in the browser. */
 async function readDraftOriginals(photoStore: IDBObjectStore, record: StoredDraftRecord) {
   const ids = [...new Set(record.photos.filter((p) => !p.file).map((p) => p.id))];
-  const originalEntries = await Promise.all(ids.map(async (id) => {
-    const value = (await req(photoStore.get(id))) as Blob | undefined;
-    return [id, value] as const;
-  }));
-  return new Map(originalEntries.filter((pair): pair is readonly [string, Blob] => pair[1] instanceof Blob));
+  const originalEntries = await Promise.all(
+    ids.map(async (id) => {
+      const value = (await req(photoStore.get(id))) as Blob | undefined;
+      return [id, value] as const;
+    }),
+  );
+  return new Map(
+    originalEntries.filter((pair): pair is readonly [string, Blob] => pair[1] instanceof Blob),
+  );
 }
 
 export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
@@ -143,7 +182,10 @@ export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
   const finished = done(tx, db);
   const record = (await req(tx.objectStore(STORE).get(KEY))) as StoredDraftRecord | undefined;
   const photoStore = tx.objectStore(PHOTOS);
-  if (!record) { await finished; return undefined; }
+  if (!record) {
+    await finished;
+    return undefined;
+  }
   const [keys, blobs] = await Promise.all([
     req(photoStore.getAllKeys()).then((values) => values.map(String)),
     readDraftOriginals(photoStore, record),
@@ -163,10 +205,19 @@ export async function loadLocalDraft(): Promise<StoredDraft | undefined> {
 // The book being edited stays at KEY. Other books wait at SAVED + id with the same small record shape;
 // every original photo stays in the shared photos store, so switching books never copies images.
 
-export type DraftSummary = { id: string; title: string; savedAt: string; pages: number; photos: number; fromAccount: boolean; active: boolean };
+export type DraftSummary = {
+  id: string;
+  title: string;
+  savedAt: string;
+  pages: number;
+  photos: number;
+  fromAccount: boolean;
+  active: boolean;
+};
 
 /** A draft worth keeping: it has a design or at least one photo. */
-export const hasDraftContent = (r: StoredDraftRecord | undefined): r is StoredDraftRecord => !!r && (!!r.studio || r.photos.length > 0);
+export const hasDraftContent = (r: StoredDraftRecord | undefined): r is StoredDraftRecord =>
+  !!r && (!!r.studio || r.photos.length > 0);
 
 export function summarizeDraft(r: StoredDraftRecord, active: boolean): DraftSummary {
   return {
@@ -193,7 +244,11 @@ export function referencedPhotoIds(records: StoredDraftRecord[]): Set<string> {
 /** A copy of a record under a new name (the cover title and the draft title stay in step). */
 export function renamedRecord(r: StoredDraftRecord, title: string): StoredDraftRecord {
   const clean = title.trim().slice(0, 120);
-  return { ...r, title: clean, ...(r.studio ? { studio: { ...r.studio, front: { ...r.studio.front, title: clean } } } : {}) };
+  return {
+    ...r,
+    title: clean,
+    ...(r.studio ? { studio: { ...r.studio, front: { ...r.studio.front, title: clean } } } : {}),
+  };
 }
 
 async function savedRecords(store: IDBObjectStore): Promise<StoredDraftRecord[]> {
@@ -209,7 +264,9 @@ export async function listDrafts(): Promise<DraftSummary[]> {
   const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
   const saved = await savedRecords(store);
   await finished;
-  const list = saved.map((r) => summarizeDraft(r, false)).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+  const list = saved
+    .map((r) => summarizeDraft(r, false))
+    .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
   return hasDraftContent(current) ? [summarizeDraft(current, true), ...list] : list;
 }
 
@@ -223,7 +280,10 @@ export async function startNewDraft(replacingCloudProjectId?: string): Promise<v
   const finished = done(tx, db);
   const store = tx.objectStore(STORE);
   const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
-  if (hasDraftContent(current) && !(replacingCloudProjectId && current.cloudProjectId === replacingCloudProjectId)) {
+  if (
+    hasDraftContent(current) &&
+    !(replacingCloudProjectId && current.cloudProjectId === replacingCloudProjectId)
+  ) {
     const currentId = current.draftId ?? localUuid();
     store.put({ ...current, draftId: currentId }, SAVED + currentId);
   }
@@ -238,7 +298,10 @@ export async function openSavedDraft(id: string): Promise<StoredDraft | undefine
   const finished = done(tx, db);
   const store = tx.objectStore(STORE);
   const target = (await req(store.get(SAVED + id))) as StoredDraftRecord | undefined;
-  if (!target) { await finished; return undefined; }
+  if (!target) {
+    await finished;
+    return undefined;
+  }
   const photoStore = tx.objectStore(PHOTOS);
   const [keys, blobs] = await Promise.all([
     req(photoStore.getAllKeys()).then((values) => values.map(String)),
@@ -272,14 +335,21 @@ export async function deleteSavedDraft(id: string): Promise<void> {
   const store = tx.objectStore(STORE);
   store.delete(SAVED + id);
   const current = (await req(store.get(KEY))) as StoredDraftRecord | undefined;
-  const keep = referencedPhotoIds([...(current ? [current] : []), ...(await savedRecords(store)).filter((r) => r.draftId !== id)]);
+  const keep = referencedPhotoIds([
+    ...(current ? [current] : []),
+    ...(await savedRecords(store)).filter((r) => r.draftId !== id),
+  ]);
   const photoStore = tx.objectStore(PHOTOS);
   const keys = (await req(photoStore.getAllKeys())).map(String);
   for (const k of keys) if (!keep.has(k)) photoStore.delete(k);
   // The narration of the removed book goes with it, unless another book still uses the same recording.
-  const keepAudio = referencedAudioIds([...(current ? [current] : []), ...(await savedRecords(store)).filter((r) => r.draftId !== id)]);
+  const keepAudio = referencedAudioIds([
+    ...(current ? [current] : []),
+    ...(await savedRecords(store)).filter((r) => r.draftId !== id),
+  ]);
   const audioStore = tx.objectStore(AUDIO);
-  for (const k of (await req(audioStore.getAllKeys())).map(String)) if (!keepAudio.has(k)) audioStore.delete(k);
+  for (const k of (await req(audioStore.getAllKeys())).map(String))
+    if (!keepAudio.has(k)) audioStore.delete(k);
   await finished;
   storedPhotoIds = new Set(keys.filter((k) => keep.has(k)));
 }
@@ -326,7 +396,11 @@ export async function pruneUnusedAudio(): Promise<number> {
   const keep = referencedAudioIds([...(current ? [current] : []), ...(await savedRecords(store))]);
   const audioStore = tx.objectStore(AUDIO);
   let removed = 0;
-  for (const k of (await req(audioStore.getAllKeys())).map(String)) if (!keep.has(k)) { audioStore.delete(k); removed++; }
+  for (const k of (await req(audioStore.getAllKeys())).map(String))
+    if (!keep.has(k)) {
+      audioStore.delete(k);
+      removed++;
+    }
   await finished;
   return removed;
 }
@@ -339,4 +413,63 @@ export async function renameSavedDraft(id: string, title: string): Promise<void>
   const record = (await req(store.get(SAVED + id))) as StoredDraftRecord | undefined;
   if (record && title.trim()) store.put(renamedRecord(record, title), SAVED + id);
   await finished;
+}
+
+/**
+ * Temporarily stores a cover photograph uploaded on the product page before /create opens.
+ * Lives in the "drafts" store under a dedicated key so photo-store pruning never deletes it.
+ */
+export async function savePendingProductPhoto(file: File): Promise<void> {
+  if (file.type && !file.type.startsWith("image/")) {
+    throw new Error("Please choose an image file.");
+  }
+  if (typeof indexedDB === "undefined") return;
+  const db = await open();
+  const tx = db.transaction([STORE], "readwrite");
+  const finished = done(tx, db);
+  tx.objectStore(STORE).put(file, PENDING_PHOTO_KEY);
+  await finished;
+}
+
+export async function loadPendingProductPhoto(): Promise<Blob | null> {
+  if (typeof indexedDB === "undefined") return null;
+  try {
+    const db = await open();
+    const tx = db.transaction([STORE], "readonly");
+    const finished = done(tx, db);
+    const value = (await req(tx.objectStore(STORE).get(PENDING_PHOTO_KEY))) as unknown;
+    await finished;
+    return value instanceof Blob ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearPendingProductPhoto(): Promise<void> {
+  if (typeof indexedDB === "undefined") return;
+  try {
+    const db = await open();
+    const tx = db.transaction([STORE], "readwrite");
+    const finished = done(tx, db);
+    tx.objectStore(STORE).delete(PENDING_PHOTO_KEY);
+    await finished;
+  } catch {
+    /* ignore missing IndexedDB or cleanup errors */
+  }
+}
+
+export async function consumePendingProductPhoto(): Promise<Blob | null> {
+  if (typeof indexedDB === "undefined") return null;
+  try {
+    const db = await open();
+    const tx = db.transaction([STORE], "readwrite");
+    const finished = done(tx, db);
+    const store = tx.objectStore(STORE);
+    const value = (await req(store.get(PENDING_PHOTO_KEY))) as unknown;
+    if (value !== undefined) store.delete(PENDING_PHOTO_KEY);
+    await finished;
+    return value instanceof Blob ? value : null;
+  } catch {
+    return null;
+  }
 }

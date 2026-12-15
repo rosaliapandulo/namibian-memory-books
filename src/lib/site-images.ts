@@ -15,8 +15,6 @@ import baby480 from "@/assets/site/baby-480.webp";
 import baby800 from "@/assets/site/baby-800.webp";
 import travel480 from "@/assets/site/travel-480.webp";
 import travel800 from "@/assets/site/travel-800.webp";
-import memorial480 from "@/assets/site/memorial-480.webp";
-import memorial800 from "@/assets/site/memorial-800.webp";
 import calendars480 from "@/assets/site/calendars-480.webp";
 import calendars800 from "@/assets/site/calendars-800.webp";
 import prints480 from "@/assets/site/prints-and-boxes-480.webp";
@@ -40,19 +38,18 @@ export const HERO_IMAGE: SiteImage = {
   position: "40% 55%",
 };
 
-/** A 3:2 card picture. The focal point is for the 4:5 portrait tiles, which show about the middle half. */
+/** A 3:2 card picture. The focal point is for crops (CSS object-position). */
 function card(small: string, large: string, position: string): SiteImage {
   return { src: small, srcSet: `${small} 480w, ${large} 800w`, width: 800, height: 533, position };
 }
 
 export const SITE_IMAGES = {
-  wedding: card(wedding480, wedding800, "61% 50%"),
-  birthday: card(birthday480, birthday800, "62% 50%"),
+  wedding: card(wedding480, wedding800, "50% 50%"),
+  birthday: card(birthday480, birthday800, "50% 50%"),
   graduation: card(graduation480, graduation800, "50% 50%"),
-  family: card(family480, family800, "28% 50%"),
-  baby: card(baby480, baby800, "71% 50%"),
-  travel: card(travel480, travel800, "62% 50%"),
-  memorial: card(memorial480, memorial800, "38% 50%"),
+  family: card(family480, family800, "50% 50%"),
+  baby: card(baby480, baby800, "50% 50%"),
+  travel: card(travel480, travel800, "50% 50%"),
   calendars: card(calendars480, calendars800, "50% 50%"),
   "prints-and-boxes": card(prints480, prints800, "71% 50%"),
 } satisfies Record<string, SiteImage>;

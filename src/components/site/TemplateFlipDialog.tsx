@@ -11,7 +11,17 @@ import "./template-reader.css";
 const FlipBook = lazy(() => import("@/components/book/FlipBook").then((m) => ({ default: m.FlipBook })));
 
 /** Keep reading chrome separate from the action that opens the editor. */
-export function TemplateFlipDialog({ template, onClose, onSelect }: { template: DesignTemplate | null; onClose: () => void; onSelect: (t: DesignTemplate) => void }) {
+export function TemplateFlipDialog({
+  template,
+  backLabel = "Close preview",
+  onClose,
+  onSelect,
+}: {
+  template: DesignTemplate | null;
+  backLabel?: string;
+  onClose: () => void;
+  onSelect: (t: DesignTemplate) => void;
+}) {
   const sample = useMemo(() => (template ? buildSampleDesign(template) : null), [template]);
   const [controlsContainer, setControlsContainer] = useState<HTMLDivElement | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -53,9 +63,9 @@ export function TemplateFlipDialog({ template, onClose, onSelect }: { template: 
           )}
         </div>
         <div className="template-reader-footer">
-          <Button type="button" variant="ghost" onClick={onClose}>Back to themes</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>{backLabel}</Button>
           <div className="template-reader-controls" ref={setControlsContainer} />
-          {template && <Button type="button" onClick={() => onSelect(template)}>Use this design <ArrowRight aria-hidden="true" /></Button>}
+          {template && <Button type="button" variant="ink" onClick={() => onSelect(template)}>Use this design <ArrowRight aria-hidden="true" /></Button>}
         </div>
       </DialogContent>
     </Dialog>

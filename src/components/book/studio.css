@@ -1,0 +1,109 @@
+/* Scoped Linen Hardcover & debossed metallic foil styles for the studio cover renderer. */
+.studio-cover.studio-linen-stock {
+  background-color: var(--linen-cloth-base, var(--cover-colour));
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.06) 0 1px,
+      rgba(0, 0, 0, 0.06) 1px 2px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.05) 0 1px,
+      rgba(0, 0, 0, 0.05) 1px 2px
+    ),
+    linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--linen-cloth-highlight, #ffffff) 28%, transparent) 0%,
+      transparent 48%,
+      color-mix(in srgb, var(--linen-cloth-shadow, #000000) 24%, transparent) 100%
+    );
+  box-shadow: inset 0 0 0 1px var(--linen-bevel, rgba(0, 0, 0, 0.14));
+}
+
+.studio-cover.studio-linen-stock[data-linen-style="photo-window"] .studio-cover-photo .studio-photo-content,
+.studio-cover.studio-linen-stock[data-linen-style="photo-window"] .studio-cover-photo {
+  border-radius: 2px;
+}
+
+.studio-cover.studio-linen-stock[data-linen-style="photo-window"] .studio-cover-photo {
+  box-shadow:
+    0 0 0 2px var(--linen-bevel, rgba(0, 0, 0, 0.2)),
+    0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+
+.studio-cover.studio-linen-stock[data-linen-style="foil-imprint"] .studio-cover-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.2cqw;
+}
+
+.studio-cover.studio-linen-stock .studio-linen-foil-date {
+  font-family: var(--font-sans);
+  font-size: 2.7cqw;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0;
+}
+
+.studio-linen-foil-text {
+  display: inline-block;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.studio-linen-foil-gold {
+  background-image: linear-gradient(
+    135deg,
+    #fae9aa 0%,
+    #ddb64f 28%,
+    #966e17 56%,
+    #f2d882 80%,
+    #b18421 100%
+  );
+  filter:
+    drop-shadow(0 -0.6px 0.4px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0.7px 0.6px rgba(255, 238, 178, 0.3));
+}
+
+.studio-cover[data-linen-cloth="light"] .studio-linen-foil-gold {
+  -webkit-text-stroke: 0.45px rgba(68, 48, 14, 0.55);
+  filter:
+    drop-shadow(0 -0.7px 0.4px rgba(58, 40, 10, 0.55))
+    drop-shadow(0 0.8px 0.6px rgba(255, 250, 232, 0.75));
+}
+
+.studio-linen-foil-silver {
+  background-image: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #d2d8e0 30%,
+    #77808c 58%,
+    #eef2f6 82%,
+    #929ca8 100%
+  );
+  filter:
+    drop-shadow(0 -0.6px 0.4px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0.7px 0.6px rgba(255, 255, 255, 0.25));
+}
+
+.studio-cover[data-linen-cloth="light"] .studio-linen-foil-silver {
+  -webkit-text-stroke: 0.5px rgba(34, 38, 46, 0.62);
+  filter:
+    drop-shadow(0 -0.7px 0.4px rgba(34, 38, 46, 0.6))
+    drop-shadow(0 0.8px 0.6px rgba(255, 255, 255, 0.82));
+}
+
+@media (forced-colors: active) {
+  .studio-linen-foil-text {
+    background-image: none;
+    color: currentColor;
+    -webkit-text-fill-color: currentColor;
+    -webkit-text-stroke: 0;
+    filter: none;
+  }
+}

@@ -1,6 +1,6 @@
 /**
  * Old template ids that still work. A saved book, a bookmarked link or an occasion page may still carry an id from before the
- * line-up was simplified to 17 templates. `getDesignTemplate` turns each one into the template that replaced it. `art` names
+ * line-up was simplified to 16 templates. `getDesignTemplate` turns each one into the template that replaced it. `art` names
  * the cover art choice (see CoverArt in design-templates.ts) the old design had, so an old link still opens the same cover.
  * This file has no imports on purpose: both design-templates.ts and studio helpers can read it.
  */
@@ -35,10 +35,12 @@ export const TEMPLATE_ALIASES: Record<string, TemplateAlias> = {
   "magazine-coast": { to: "travel-magazine" },
   "namibia-sample-magazine": { to: "travel-magazine" },
   "electric-kalahari": { to: "yellow-black-friends" },
-  "quiet-ivory": { to: "white-memorial" },
+  "quiet-ivory": { to: "charcoal-album" },
+  "white-memorial": { to: "charcoal-album" },
   "charcoal-gallery": { to: "charcoal-album" },
   "gallery-portraits": { to: "portrait-gallery" },
 };
 
 /** The id a template is called today: new ids stay as they are, old ids turn into their replacement. */
-export const resolveTemplateId = (id: string | undefined): string | undefined => (id && TEMPLATE_ALIASES[id] ? TEMPLATE_ALIASES[id]!.to : id);
+export const resolveTemplateId = (id: string | undefined): string | undefined =>
+  id && TEMPLATE_ALIASES[id] ? TEMPLATE_ALIASES[id]!.to : id;

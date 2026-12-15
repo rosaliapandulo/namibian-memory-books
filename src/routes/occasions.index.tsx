@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { OCCASIONS } from "@/lib/occasions";
 import { OccasionCover } from "@/components/site/OccasionCover";
 import { PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
+import "./occasions.css";
 
 export const Route = createFileRoute("/occasions/")({
   head: () => ({
@@ -16,7 +17,11 @@ export const Route = createFileRoute("/occasions/")({
           "Wedding albums, birthday books, baby journals, graduation keepsakes, travel and family photo books, printed in Namibia.",
       },
       { property: "og:title", content: "Photo books for every occasion | Goodness Bindery" },
-      { property: "og:description", content: "Find the right template for your wedding, baby, birthday, graduation, trip or family." },
+      {
+        property: "og:description",
+        content:
+          "Find the right template for your wedding, baby, birthday, graduation, trip or family.",
+      },
     ],
   }),
   component: OccasionsPage,
@@ -24,27 +29,27 @@ export const Route = createFileRoute("/occasions/")({
 
 function OccasionsPage() {
   return (
-    <div className={`${PAGE_WIDTH} ${PAGE_PAD}`}>
-      <p className="eyebrow text-xs! text-primary-deep">Occasions</p>
-      <h1 className="mt-3 text-5xl md:text-6xl">Choose an occasion</h1>
-      <p className="mt-4 max-w-xl text-muted-foreground">
+    <div data-apple-surface="" className={`${PAGE_WIDTH} ${PAGE_PAD} occasions-page`}>
+      <p className="occasions-eyebrow">Occasions</p>
+      <h1 className="occasions-title mt-3 text-5xl md:text-6xl">Choose an occasion</h1>
+      <p className="occasions-lead mt-4 max-w-xl">
         Every occasion comes with cover designs. You can switch later.
       </p>
-      <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+      <div className="occasions-grid mt-12">
         {OCCASIONS.map((o) => (
           <Link
             key={o.id}
             to="/occasions/$slug"
             params={{ slug: o.id }}
-            className="group block rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="occasions-card group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            <div className="grid aspect-[4/5] place-items-center rounded-[4px] bg-muted">
-              <OccasionCover id={o.id} className="w-[58%]" />
+            <div className="occasions-card-media aspect-[3/2]">
+              <OccasionCover id={o.id} className="size-full" />
             </div>
-            <div className="pt-3">
-              <h2 className="text-2xl md:text-3xl">{o.name}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{o.description}</p>
-              <span className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm text-primary-deep underline-offset-4 group-hover:underline">
+            <div className="occasions-card-body">
+              <h2 className="occasions-card-title text-2xl md:text-3xl">{o.name}</h2>
+              <p className="occasions-card-desc">{o.description}</p>
+              <span className="occasions-card-cta group-hover:underline underline-offset-4">
                 Browse cover designs <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
               </span>
             </div>

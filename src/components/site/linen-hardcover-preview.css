@@ -1,0 +1,354 @@
+/* Scoped 3D Linen Hardcover live preview (R5). Keeps linen colour tokens isolated from :root in src/styles.css. */
+
+.linen-preview-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: radial-gradient(ellipse at 32% 20%, #faf6ef 0%, #ece4d7 64%, #e0d5c4 100%);
+  perspective: 1400px;
+}
+
+.linen-preview-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 22% 14%, rgba(255, 253, 248, 0.45), transparent 55%);
+}
+
+.linen-preview-book {
+  position: relative;
+  width: min(64%, 19.5rem);
+  aspect-ratio: 1 / 1.02;
+  transform: rotateY(-12deg) rotateX(2.5deg);
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linen-preview-book {
+    transition: none;
+  }
+}
+
+/* Contact and ambient drop shadow on the studio surface */
+.linen-preview-shadow {
+  position: absolute;
+  left: 16%;
+  right: 12%;
+  bottom: 7%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(42, 31, 20, 0.34) 0%,
+    rgba(42, 31, 20, 0.14) 48%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* Six linen cloth colour palettes matching src/lib/book/linen.ts */
+.linen-preview-book[data-linen-colour="black"] {
+  --linen-base: #1e1d1b;
+  --linen-highlight: #2e2c29;
+  --linen-shadow: #121110;
+  --linen-bevel: #151413;
+  --linen-warp: rgba(255, 250, 242, 0.06);
+  --linen-weft: rgba(0, 0, 0, 0.28);
+}
+
+.linen-preview-book[data-linen-colour="baby-blue"] {
+  --linen-base: #b6cde0;
+  --linen-highlight: #c9dcec;
+  --linen-shadow: #9ab4ca;
+  --linen-bevel: #8faac0;
+  --linen-warp: rgba(255, 255, 255, 0.22);
+  --linen-weft: rgba(34, 58, 82, 0.12);
+}
+
+.linen-preview-book[data-linen-colour="baby-pink"] {
+  --linen-base: #e8c5cb;
+  --linen-highlight: #f3d7dc;
+  --linen-shadow: #d1aab1;
+  --linen-bevel: #c59ca4;
+  --linen-warp: rgba(255, 255, 255, 0.22);
+  --linen-weft: rgba(98, 48, 58, 0.12);
+}
+
+.linen-preview-book[data-linen-colour="white"] {
+  --linen-base: #f4f1ea;
+  --linen-highlight: #faf8f3;
+  --linen-shadow: #e2ddd2;
+  --linen-bevel: #d7d1c5;
+  --linen-warp: rgba(255, 255, 255, 0.36);
+  --linen-weft: rgba(84, 76, 62, 0.11);
+}
+
+.linen-preview-book[data-linen-colour="cream"] {
+  --linen-base: #e4d7be;
+  --linen-highlight: #efe4cf;
+  --linen-shadow: #cdbea1;
+  --linen-bevel: #c1b193;
+  --linen-warp: rgba(255, 252, 244, 0.28);
+  --linen-weft: rgba(84, 68, 44, 0.13);
+}
+
+.linen-preview-book[data-linen-colour="brown"] {
+  --linen-base: #5d4332;
+  --linen-highlight: #705340;
+  --linen-shadow: #483325;
+  --linen-bevel: #3f2c20;
+  --linen-warp: rgba(255, 238, 220, 0.1);
+  --linen-weft: rgba(22, 12, 6, 0.24);
+}
+
+/* Cream page-block edge visible behind the 3mm overhanging rigid boards */
+.linen-preview-pages {
+  position: absolute;
+  top: 2.2%;
+  bottom: 2.2%;
+  right: -11px;
+  width: 14px;
+  border-radius: 0 2px 2px 0;
+  background:
+    linear-gradient(90deg, rgba(64, 52, 38, 0.22), transparent 28%, rgba(64, 52, 38, 0.12) 100%),
+    repeating-linear-gradient(90deg, #f8f2e4 0 1.5px, #e6dcc7 1.5px 2.6px);
+  transform: skewY(-3.5deg);
+  box-shadow: 2px 4px 10px rgba(42, 31, 20, 0.22);
+}
+
+/* Bottom page-block overhang strip */
+.linen-preview-pages-bottom {
+  position: absolute;
+  left: 3%;
+  right: 1.5%;
+  bottom: -6px;
+  height: 7px;
+  border-radius: 0 0 2px 2px;
+  background:
+    linear-gradient(180deg, rgba(64, 52, 38, 0.28), transparent 45%),
+    repeating-linear-gradient(0deg, #f4eddd 0 1.5px, #ded3bd 1.5px 2.5px);
+  transform: skewX(18deg);
+}
+
+/* Rigid back board edge peeking slightly on right for 3mm overhang depth */
+.linen-preview-backboard {
+  position: absolute;
+  top: 0.5%;
+  bottom: -1.5%;
+  right: -13px;
+  width: 4px;
+  border-radius: 0 2px 2px 0;
+  background: var(--linen-bevel);
+  box-shadow: 3px 6px 12px rgba(32, 22, 14, 0.25);
+}
+
+/* Main front rigid board with woven warp/weft linen texture and directional lighting */
+.linen-preview-board {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px 4px 4px 3px;
+  background-color: var(--linen-base);
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(255, 253, 248, 0.24) 0%,
+      transparent 44%,
+      rgba(18, 14, 10, 0.16) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--linen-warp) 0 1px,
+      transparent 1px 3px,
+      var(--linen-weft) 3px 4px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      var(--linen-warp) 0 1px,
+      transparent 1px 3px,
+      var(--linen-weft) 3px 4px
+    ),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.22),
+    inset -2px -2px 4px var(--linen-shadow),
+    -1px 0 0 var(--linen-bevel),
+    0 12px 26px -10px rgba(34, 24, 15, 0.42);
+}
+
+/* Spine hinge crease groove on the left edge */
+.linen-preview-spine-groove {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8.5%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    var(--linen-shadow) 42%,
+    rgba(0, 0, 0, 0.22) 56%,
+    rgba(255, 255, 255, 0.16) 72%,
+    transparent 100%
+  );
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Recessed beveled photo window (coverStyle === "photo-window") */
+.linen-preview-window {
+  position: absolute;
+  top: 19%;
+  left: 22%;
+  right: 16%;
+  bottom: 22%;
+  padding: 4%;
+  border-radius: 2px;
+  background: var(--linen-bevel);
+  box-shadow:
+    inset 2px 3px 6px rgba(24, 18, 12, 0.42),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.linen-preview-window-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1px;
+  background: #ebe4d7;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.linen-preview-window-inner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Foil imprint typography container (coverStyle === "foil-imprint") */
+.linen-preview-foil {
+  position: absolute;
+  inset: 22% 12% 22% 16%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.linen-preview-foil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 3px);
+}
+
+.linen-preview-foil-name,
+.linen-preview-foil-date {
+  position: relative;
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.linen-preview-foil-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.7vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+}
+
+.linen-preview-foil-date {
+  font-family: var(--font-sans);
+  font-size: clamp(0.75rem, 1.3vw, 0.82rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Gold foil on dark linen (black, brown) */
+.linen-preview-book[data-foil-colour="gold"][data-dark-cloth="true"] .linen-preview-foil-name,
+.linen-preview-book[data-foil-colour="gold"][data-dark-cloth="true"] .linen-preview-foil-date {
+  background-image: linear-gradient(
+    125deg,
+    #fff0b5 0%,
+    #e5bf62 28%,
+    #c6962b 54%,
+    #f6de92 78%,
+    #a17418 100%
+  );
+  -webkit-text-stroke: 0.25px rgba(58, 38, 8, 0.45);
+  filter: drop-shadow(0 -1px 0.5px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 1px 0 rgba(255, 242, 198, 0.24));
+}
+
+/* Gold foil on light linen (white, cream, baby-pink, baby-blue): burnished deboss for crisp contrast */
+.linen-preview-book[data-foil-colour="gold"][data-dark-cloth="false"] .linen-preview-foil-name,
+.linen-preview-book[data-foil-colour="gold"][data-dark-cloth="false"] .linen-preview-foil-date {
+  background-image: linear-gradient(
+    125deg,
+    #9f6f12 0%,
+    #ecc869 26%,
+    #7f560a 52%,
+    #d2a238 78%,
+    #664306 100%
+  );
+  -webkit-text-stroke: 0.5px rgba(68, 45, 10, 0.65);
+  filter: drop-shadow(0 -1px 0.5px rgba(52, 34, 6, 0.55))
+    drop-shadow(0 1px 0 rgba(255, 252, 242, 0.72));
+}
+
+/* Silver foil on dark linen (black, brown) */
+.linen-preview-book[data-foil-colour="silver"][data-dark-cloth="true"] .linen-preview-foil-name,
+.linen-preview-book[data-foil-colour="silver"][data-dark-cloth="true"] .linen-preview-foil-date {
+  background-image: linear-gradient(
+    125deg,
+    #ffffff 0%,
+    #d7dee5 28%,
+    #9ca6b1 54%,
+    #f2f5f8 78%,
+    #7d8691 100%
+  );
+  -webkit-text-stroke: 0.25px rgba(24, 28, 34, 0.45);
+  filter: drop-shadow(0 -1px 0.5px rgba(0, 0, 0, 0.75))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.28));
+}
+
+/* Silver foil on light linen (white, cream, baby-pink, baby-blue): burnished platinum deboss for strong contrast */
+.linen-preview-book[data-foil-colour="silver"][data-dark-cloth="false"] .linen-preview-foil-name,
+.linen-preview-book[data-foil-colour="silver"][data-dark-cloth="false"] .linen-preview-foil-date {
+  background-image: linear-gradient(
+    125deg,
+    #525963 0%,
+    #cfd6de 26%,
+    #3d444d 52%,
+    #a5aeb8 78%,
+    #313740 100%
+  );
+  -webkit-text-stroke: 0.55px rgba(30, 34, 42, 0.68);
+  filter: drop-shadow(0 -1px 0.5px rgba(28, 32, 40, 0.58))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
+}
