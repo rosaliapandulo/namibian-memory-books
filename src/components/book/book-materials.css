@@ -1,70 +1,397 @@
-/* Screen-only book materials. The shared print and storefront renderers stay untouched. */
+/* Unified screen-only physical book materials across storefront galleries, DesignGallery, and studio. */
 @media screen {
-  .studio-canvas .studio-book-3d[data-material-binding] {
-    --binding-depth: 9px;
-    --binding-shadow: #34231745;
+  .studio-book-3d[data-material-binding] {
+    container-type: inline-size;
+    width: 100%;
+    padding-bottom: clamp(4px, 7cqw, 26px);
+    --binding-depth: clamp(2px, 4.2cqw, 14px);
+    --binding-fore-offset: clamp(2px, 3.3cqw, 11px);
+    --binding-board-offset: clamp(2.5px, 4cqw, 13px);
+    --binding-board-edge: clamp(1.5px, 1.3cqw, 4px);
+    --binding-bottom-height: clamp(1.5px, 2.1cqw, 7px);
+    --binding-bottom-offset: clamp(1.5px, 1.8cqw, 6px);
+    --binding-shadow: rgba(38, 26, 16, 0.34);
   }
 
-  .studio-canvas .studio-book-3d[data-material-binding="softcover"] {
-    --binding-depth: 5px;
-    --binding-shadow: #34231730;
+  .studio-book-3d[data-material-binding="softcover"] {
+    --binding-depth: clamp(1px, 2.2cqw, 7px);
+    --binding-fore-offset: clamp(1px, 1.8cqw, 6px);
+    --binding-bottom-height: clamp(1px, 1cqw, 3px);
+    --binding-bottom-offset: clamp(1px, 1cqw, 3px);
+    --binding-shadow: rgba(38, 26, 16, 0.24);
   }
 
-  /* A close contact shadow makes the book feel placed on the worktop. */
-  .studio-canvas .studio-book-3d[data-material-binding]::after {
-    inset: auto 8% 11px;
-    height: 16px;
-    background: radial-gradient(ellipse at center, var(--binding-shadow) 4%, transparent 72%);
-    filter: blur(3px);
+  /* Replace legacy pseudo-element page edge/hinge with dedicated proportional craft layers. */
+  .studio-book-3d[data-material-binding] .studio-book-3d-inner::before,
+  .studio-book-3d[data-material-binding] .studio-book-3d-inner::after {
+    content: none;
   }
 
-  .studio-canvas .studio-book-3d[data-material-binding] .studio-book-3d-inner::before {
-    right: calc(-1 * var(--binding-depth));
-    width: var(--binding-depth);
-    top: 1.7%;
-    bottom: 1.7%;
-    background:
-      linear-gradient(90deg, #38281732, transparent 30%, #ffffff69 70%, #3925182b),
-      repeating-linear-gradient(7deg, #f7f0e5 0 1px, #dbcfbd 1px 1.5px, #eee3d2 1.5px 2.6px);
-    box-shadow: 1px 0 0 #5b452b38, 0 2px 2px #33251825;
+  /* Grounded two-tier shadow: tight contact shadow + soft ambient pool under the book. */
+  .studio-book-3d[data-material-binding]::before {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 6%;
+    bottom: clamp(2px, 2.5cqw, 9px);
+    height: clamp(2px, 2cqw, 7px);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(28, 18, 10, 0.38) 0%, transparent 72%);
+    filter: blur(clamp(1px, 0.6cqw, 2.5px));
     pointer-events: none;
   }
 
-  .studio-canvas .studio-book-3d-back[data-material-binding] .studio-book-3d-inner::before {
-    left: calc(-1 * var(--binding-depth));
+  .studio-book-3d[data-material-binding]::after {
+    content: "";
+    position: absolute;
+    left: 4%;
+    right: 2%;
+    bottom: clamp(1px, 1.2cqw, 4px);
+    height: clamp(6px, 5.5cqw, 22px);
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      var(--binding-shadow) 0%,
+      rgba(38, 26, 16, 0.14) 50%,
+      transparent 74%
+    );
+    filter: blur(clamp(2px, 1.8cqw, 7px));
+    pointer-events: none;
+  }
+
+  .studio-book-3d-back[data-material-binding]::before {
+    left: 6%;
+    right: 8%;
+  }
+
+  .studio-book-3d-back[data-material-binding]::after {
+    left: 2%;
+    right: 4%;
+  }
+
+  /* 1. 3mm overhanging rigid back-board edge (hardcover / linen only). */
+  .studio-book-3d[data-material-binding] .studio-book-backboard {
+    position: absolute;
+    top: 0.5%;
+    bottom: -1.5%;
+    right: calc(-1 * var(--binding-board-offset));
+    width: var(--binding-board-edge);
+    border-radius: 0 2px 2px 0;
+    background: var(--book-board, #2b2723);
+    box-shadow: 2px 4px 10px rgba(32, 22, 14, 0.24);
+    pointer-events: none;
+  }
+
+  .studio-book-3d-back[data-material-binding] .studio-book-backboard {
     right: auto;
+    left: calc(-1 * var(--binding-board-offset));
+    border-radius: 2px 0 0 2px;
+    box-shadow: -2px 4px 10px rgba(32, 22, 14, 0.24);
   }
 
-  /* The hinge is a narrow structural detail, not a shading layer over the book design. */
-  .studio-canvas .studio-book-3d[data-material-binding] .studio-book-3d-inner::after {
-    width: 3px;
-    background: linear-gradient(90deg, #30231936, #fff7df58 68%, #34261923);
-  }
-  .studio-canvas .studio-book-3d-back[data-material-binding] .studio-book-3d-inner::after {
-    background: linear-gradient(270deg, #30231936, #fff7df58 68%, #34261923);
+  .studio-book-3d[data-material-binding="softcover"] .studio-book-backboard {
+    display: none;
   }
 
-  /* Default to almost-flat light across the editing face. A patterned cover keeps its pattern. */
-  .studio-canvas .studio-book-3d[data-material-binding="hardcover"] .studio-cover {
+  /* 2. Multi-layered cream fore-edge & bottom page-block overhang with sheet striations + curvature shading. */
+  .studio-book-3d[data-material-binding] .studio-book-pages {
+    position: absolute;
+    top: 2.2%;
+    bottom: 2.2%;
+    right: calc(-1 * var(--binding-fore-offset));
+    width: var(--binding-depth);
+    border-radius: 0 2px 2px 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(42, 31, 20, 0.16) 0%,
+        transparent 14%,
+        transparent 86%,
+        rgba(42, 31, 20, 0.2) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(64, 52, 38, 0.24),
+        transparent 30%,
+        rgba(64, 52, 38, 0.12) 100%
+      ),
+      repeating-linear-gradient(90deg, #f8f2e4 0 1.5px, #e6dcc7 1.5px 2.6px);
+    transform: skewY(-3.5deg);
+    box-shadow: 2px 4px 10px rgba(42, 31, 20, 0.2);
+    pointer-events: none;
+  }
+
+  .studio-book-3d-back[data-material-binding] .studio-book-pages {
+    right: auto;
+    left: calc(-1 * var(--binding-fore-offset));
+    border-radius: 2px 0 0 2px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(42, 31, 20, 0.16) 0%,
+        transparent 14%,
+        transparent 86%,
+        rgba(42, 31, 20, 0.2) 100%
+      ),
+      linear-gradient(
+        270deg,
+        rgba(64, 52, 38, 0.24),
+        transparent 30%,
+        rgba(64, 52, 38, 0.12) 100%
+      ),
+      repeating-linear-gradient(90deg, #f8f2e4 0 1.5px, #e6dcc7 1.5px 2.6px);
+    transform: skewY(3.5deg);
+    box-shadow: -2px 4px 10px rgba(42, 31, 20, 0.2);
+  }
+
+  .studio-book-3d[data-material-binding="softcover"] .studio-book-pages {
+    top: 0.6%;
+    bottom: 0.6%;
+    border-radius: 0 1px 1px 0;
+    transform: skewY(-2deg);
+    box-shadow: 1px 3px 6px rgba(42, 31, 20, 0.16);
+  }
+
+  .studio-book-3d-back[data-material-binding="softcover"] .studio-book-pages {
+    border-radius: 1px 0 0 1px;
+    transform: skewY(2deg);
+    box-shadow: -1px 3px 6px rgba(42, 31, 20, 0.16);
+  }
+
+  .studio-book-3d[data-material-binding] .studio-book-pages-bottom {
+    position: absolute;
+    left: 3%;
+    right: 1.5%;
+    bottom: calc(-1 * var(--binding-bottom-offset));
+    height: var(--binding-bottom-height);
+    border-radius: 0 0 2px 2px;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(42, 31, 20, 0.14) 0%,
+        transparent 18%,
+        transparent 84%,
+        rgba(42, 31, 20, 0.12) 100%
+      ),
+      linear-gradient(180deg, rgba(64, 52, 38, 0.28), transparent 48%),
+      repeating-linear-gradient(0deg, #f4eddd 0 1.5px, #ded3bd 1.5px 2.5px);
+    transform: skewX(18deg);
+    pointer-events: none;
+  }
+
+  .studio-book-3d-back[data-material-binding] .studio-book-pages-bottom {
+    left: 1.5%;
+    right: 3%;
+    transform: skewX(-18deg);
+  }
+
+  .studio-book-3d[data-material-binding="softcover"] .studio-book-pages-bottom {
+    left: 1%;
+    right: 0;
+    border-radius: 0 0 1px 1px;
+    transform: skewX(14deg);
+  }
+
+  .studio-book-3d-back[data-material-binding="softcover"] .studio-book-pages-bottom {
+    left: 0;
+    right: 1%;
+    transform: skewX(-14deg);
+  }
+
+  /* Front cover board surface, bevel shadow, and subtle paper grain (never clobbering .studio-linen-stock). */
+  .studio-book-3d[data-material-binding] .studio-cover {
+    position: relative;
+    z-index: 2;
+    border-radius: 3px 4px 4px 3px;
+    box-shadow: 0 10px 24px -10px rgba(34, 24, 15, 0.36);
+  }
+
+  .studio-book-3d-back[data-material-binding] .studio-cover {
+    border-radius: 4px 3px 3px 4px;
+  }
+
+  .studio-book-3d[data-material-binding="softcover"] .studio-cover {
+    border-radius: 2px;
+    box-shadow: 0 8px 18px -8px rgba(34, 24, 15, 0.28);
+  }
+
+  .studio-book-3d[data-material-binding] .studio-cover.studio-hardcover {
+    border-left: 0;
+  }
+
+  .studio-book-3d[data-material-binding="hardcover"] .studio-cover:not(.studio-linen-stock) {
     background-image:
       repeating-linear-gradient(0deg, #160e0906 0 0.5px, transparent 0.5px 2px),
       repeating-linear-gradient(90deg, #ffffff23 0 0.6px, transparent 0.6px 2.5px);
   }
 
+  /* 3. 8% spine hinge crease groove on the binding edge (left for front, right for back). */
+  .studio-book-3d[data-material-binding] .studio-book-hinge {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 3;
+    width: 8%;
+    border-radius: 3px 0 0 3px;
+    transform: translateZ(1px);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(16, 12, 8, 0.32) 42%,
+      rgba(0, 0, 0, 0.36) 54%,
+      rgba(255, 255, 255, 0.22) 72%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .studio-book-3d-back[data-material-binding] .studio-book-hinge {
+    inset: 0 0 0 auto;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(
+      270deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(16, 12, 8, 0.32) 42%,
+      rgba(0, 0, 0, 0.36) 54%,
+      rgba(255, 255, 255, 0.22) 72%,
+      transparent 100%
+    );
+  }
+
+  .studio-book-3d[data-material-binding="softcover"] .studio-book-hinge {
+    width: 4.5%;
+    border-radius: 2px 0 0 2px;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(20, 16, 12, 0.2) 58%,
+      transparent 100%
+    );
+  }
+
+  .studio-book-3d-back[data-material-binding="softcover"] .studio-book-hinge {
+    border-radius: 0 2px 2px 0;
+    background: linear-gradient(
+      270deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(20, 16, 12, 0.2) 58%,
+      transparent 100%
+    );
+  }
+
+  /* 4. Tactile directional studio sheen + crisp inner board bevel across all cover styles. */
+  .studio-book-3d[data-material-binding] .studio-book-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: 3px 4px 4px 3px;
+    transform: translateZ(1px);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 253, 248, 0.16) 0%,
+      rgba(255, 253, 248, 0.03) 38%,
+      transparent 56%,
+      rgba(18, 14, 10, 0.09) 100%
+    );
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.22),
+      inset -1px -1px 2px rgba(0, 0, 0, 0.16);
+    pointer-events: none;
+  }
+
+  .studio-book-3d-back[data-material-binding] .studio-book-sheen {
+    border-radius: 4px 3px 3px 4px;
+  }
+
+  .studio-book-3d[data-material-binding="softcover"] .studio-book-sheen {
+    border-radius: 2px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 253, 248, 0.14) 0%,
+      transparent 48%,
+      rgba(18, 14, 10, 0.06) 100%
+    );
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.22);
+  }
+
+  /* Gallery pedestal lighting: stronger studio contact shadow + crisp board bevel on spotlight and library books. */
+  :is(.design-carousel-stage, .template-library-preview-bay) .studio-book-3d[data-material-binding] {
+    --binding-shadow: rgba(32, 21, 13, 0.42);
+  }
+
+  :is(.design-carousel-stage, .template-library-preview-bay) .studio-book-3d[data-material-binding] .studio-cover {
+    box-shadow:
+      0 14px 28px -12px rgba(32, 21, 13, 0.42),
+      0 2px 6px -2px rgba(32, 21, 13, 0.22);
+  }
+
+  .design-carousel-cover[data-position="0"] .studio-book-3d[data-material-binding]::after {
+    opacity: 1;
+  }
+
+  .design-carousel-cover:not([data-position="0"]) .studio-book-3d[data-material-binding]::before,
+  .design-carousel-cover:not([data-position="0"]) .studio-book-3d[data-material-binding]::after {
+    opacity: 0.72;
+  }
+
+  /* Preserve seated tabletop presentation in the editor (immersive-worktable.css draws tabletop edges). */
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"])
+    .studio-fit-cover
+    :is(.studio-book-depth, .studio-book-3d::before, .studio-book-3d::after) {
+    display: none;
+    content: none;
+  }
+
+  .studio-ribbon-workspace[data-presentation="tabletop"]:not([data-preview-scene="plain"])
+    .studio-fit-cover
+    .studio-book-3d {
+    padding-bottom: 0;
+  }
+
   /* The flipbook host and its sheets retain their engine-owned transforms and dimensions.
      Material gradients are backgrounds, so photos, text and clip art are not tinted. */
-  .studio-canvas .flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="front"] > .studio-cover,
-  .studio-canvas .flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="back"] > .studio-cover {
+  .studio-canvas .flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="front"] > .studio-cover:not(.studio-linen-stock),
+  .studio-canvas .flipbook[data-book-materials="hardcover"] .flip-page[data-material-sheet="back"] > .studio-cover:not(.studio-linen-stock) {
     background-image:
       repeating-linear-gradient(0deg, #160e0911 0 0.6px, transparent 0.6px 2px),
       repeating-linear-gradient(90deg, #ffffff32 0 0.7px, transparent 0.7px 2.5px),
       linear-gradient(133deg, #fff9e946, transparent 45%, #38251713);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .studio-book-3d[data-material-binding],
+    .studio-book-3d[data-material-binding] .studio-book-3d-inner,
+    .studio-book-3d[data-material-binding] .studio-book-depth {
+      transition: none !important;
+    }
+  }
+
+  html[data-motion="reduce"] .studio-book-3d[data-material-binding],
+  html[data-motion="reduce"] .studio-book-3d[data-material-binding] .studio-book-3d-inner,
+  html[data-motion="reduce"] .studio-book-3d[data-material-binding] .studio-book-depth {
+    transition: none !important;
+  }
+
   @media (forced-colors: active) {
-    .studio-canvas .studio-book-3d[data-material-binding] .studio-cover,
+    .studio-book-3d[data-material-binding] .studio-cover,
     .studio-canvas .flipbook[data-book-materials] .flip-page > .studio-cover {
       background-image: none;
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .studio-book-3d[data-material-binding] .studio-book-backboard,
+    .studio-book-3d[data-material-binding] .studio-book-pages,
+    .studio-book-3d[data-material-binding] .studio-book-pages-bottom {
+      background: Canvas;
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .studio-book-3d[data-material-binding] .studio-book-hinge,
+    .studio-book-3d[data-material-binding] .studio-book-sheen,
+    .studio-book-3d[data-material-binding]::before,
+    .studio-book-3d[data-material-binding]::after {
+      display: none;
     }
   }
 }

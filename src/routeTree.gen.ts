@@ -17,6 +17,7 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as DeliveryRouteImport } from './routes/delivery'
+import { Route as DesignReviewRouteImport } from './routes/design-review'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as OrdersRouteImport } from './routes/orders'
@@ -87,6 +88,11 @@ const CreateRoute = CreateRouteImport.update({
 const DeliveryRoute = DeliveryRouteImport.update({
   id: '/delivery',
   path: '/delivery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignReviewRoute = DesignReviewRouteImport.update({
+  id: '/design-review',
+  path: '/design-review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/create': typeof CreateRoute
   '/delivery': typeof DeliveryRoute
+  '/design-review': typeof DesignReviewRoute
   '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
@@ -297,6 +304,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/create': typeof CreateRoute
   '/delivery': typeof DeliveryRoute
+  '/design-review': typeof DesignReviewRoute
   '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
@@ -339,6 +347,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/create': typeof CreateRoute
   '/delivery': typeof DeliveryRoute
+  '/design-review': typeof DesignReviewRoute
   '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/orders': typeof OrdersRoute
@@ -382,6 +391,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/create'
     | '/delivery'
+    | '/design-review'
     | '/faq'
     | '/how-it-works'
     | '/orders'
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/create'
     | '/delivery'
+    | '/design-review'
     | '/faq'
     | '/how-it-works'
     | '/orders'
@@ -464,6 +475,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/create'
     | '/delivery'
+    | '/design-review'
     | '/faq'
     | '/how-it-works'
     | '/orders'
@@ -506,6 +518,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CreateRoute: typeof CreateRoute
   DeliveryRoute: typeof DeliveryRoute
+  DesignReviewRoute: typeof DesignReviewRoute
   FaqRoute: typeof FaqRoute
   HowItWorksRoute: typeof HowItWorksRoute
   OrdersRoute: typeof OrdersRoute
@@ -592,6 +605,13 @@ declare module '@tanstack/react-router' {
       path: '/delivery'
       fullPath: '/delivery'
       preLoaderRoute: typeof DeliveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-review': {
+      id: '/design-review'
+      path: '/design-review'
+      fullPath: '/design-review'
+      preLoaderRoute: typeof DesignReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -860,6 +880,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CreateRoute: CreateRoute,
   DeliveryRoute: DeliveryRoute,
+  DesignReviewRoute: DesignReviewRoute,
   FaqRoute: FaqRoute,
   HowItWorksRoute: HowItWorksRoute,
   OrdersRoute: OrdersRoute,

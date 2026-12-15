@@ -2,7 +2,8 @@ import { localUuid } from "@/lib/local-uuid";
 import { PageNumberJump, StudioPageRail } from "./StudioPageRail";
 import { PhotoUsageLink } from "./PhotoUsageLink";
 import { StudioRetractableDock } from "./StudioRetractableDock";
-import { addStudioCoverItem, setStudioCoverPhoto, withoutTemplatePainting, clampPhotoFrame, removeStudioSlot, shiftStudioSlotLayer } from "@/lib/book/studio";
+import { addStudioCoverItem, setStudioCoverPhoto, withoutTemplatePainting, clampPhotoFrame, removeStudioSlot, shiftStudioSlotLayer, syncLinenCover, syncLinenFromFront } from "@/lib/book/studio";
+import { defaultLinenConfig, FOIL_COLOURS, getLinenColour, LINEN_COLOUR_SPECS, LINEN_COVER_STYLES } from "@/lib/book/linen";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Crop as CropIcon, FlipHorizontal2, Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut, ChevronDown, ChevronUp, Palette, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -360,7 +361,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     if (!next) return;
     onChange(next); setSlot(null);
   };
-  const updateCover = (patch: Partial<StudioCover>) => commit({ ...design, [section === "back" ? "back" : "front"]: { ...cover, ...patch } });
+  const updateCover = (patch: Partial<StudioCover>) => {
+    const next = { ...design, [section === "back" ? "back" : "front"]: { ...cover, ...patch } };
+    commit(section === "front" ? syncLinenFromFront(next) : next);
+  };
   const coverKey = section === "back" ? "back" : "front";
   const setCover = (next: StudioCover) => commit({ ...design, [coverKey]: next });
   const selectedItem = coverEl?.startsWith("item:") ? cover.items?.find((i) => `item:${i.id}` === coverEl) : undefined;
@@ -753,6 +757,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   });
 
   const spine = spineAppearance(design);
+  const activeCover = design.coverStock ?? design.binding;
+  const isLinen = activeCover === "linen";
+  const linenConfig = design.linen ?? defaultLinenConfig();
+  const isFoilLinen = isLinen && linenConfig.coverStyle === "foil-imprint";
   const coverOverview = coverView === "spine" ? (
     <section className="mx-auto w-full max-w-sm space-y-3" aria-label="Spine">
       <h2 className="font-display text-2xl">Spine</h2>
@@ -761,14 +769,14 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   ) : (
     <div className="studio-whole-cover mx-auto grid w-full max-w-[40rem] grid-cols-[minmax(0,1fr)_clamp(.75rem,3vw,1.5rem)_minmax(0,1fr)] items-stretch" aria-label="Whole cover preview">
       <button type="button" className="min-w-0 self-start text-xs" onClick={() => selectSection("back")} aria-label="Edit back cover">
-        <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={design.back} images={images} binding={design.binding} />
+        <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={design.back} images={images} binding={design.binding} coverStock={design.coverStock} linen={design.linen} isBack />
         <span className="studio-jacket-caption">Back cover</span>
       </button>
       <button type="button" aria-label="Edit spine" onClick={() => setCoverView("spine")} className={cn("grid min-h-0 place-items-center overflow-hidden", spine.className)} style={{ ...spine.style, background: "var(--cover-colour)", color: "var(--cover-text)" }}>
         <span className="max-h-full truncate font-display text-xs" style={{ writingMode: "vertical-rl" }}>{spine.label || "Spine"}</span>
       </button>
       <button type="button" className="min-w-0 self-start text-xs" onClick={() => selectSection("front")} aria-label="Edit front cover">
-        <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={design.front} images={images} binding={design.binding} />
+        <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={design.front} images={images} binding={design.binding} coverStock={design.coverStock} linen={design.linen} />
         <span className="studio-jacket-caption">Front cover</span>
       </button>
     </div>
@@ -780,7 +788,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   const canvas = (readOnly = false) => section !== "pages" ? (
     <div className={cn("studio-fit relative mx-auto w-full max-sm:px-4", zoom || readOnly ? "max-w-[520px]" : "max-w-[430px]", studioShell && !readOnly && "studio-fit-cover")} style={{ "--cover-k": aspect } as React.CSSProperties}>
       {!readOnly && worktable && <WorktableDrop id="current-cover" cover />}
-      <StudioCoverDisplay palette={design.palette} flow={bookFlow} language={design.language} cover={cover} images={images} binding={design.binding} back={section === "back"} spine={spineAppearance(design)}
+      <StudioCoverDisplay palette={design.palette} flow={bookFlow} language={design.language} cover={cover} images={images} binding={design.binding} coverStock={design.coverStock} linen={design.linen} back={section === "back"} spine={spineAppearance(design)}
         editing={readOnly ? undefined : { onOpenFirstSpread: studioShell && section === "front" && design.pages.length ? openFirstSpread : undefined, selected: coverEl, onSelect: (el) => { if (el !== coverEl) setPhotoMode("frame"); setCoverEl(el); setTool("design"); if (el === "photo" && !cover.imageId) setPhotoTarget({ cover: coverKey }); const item = cover.items?.find(i => `item:${i.id}` === el); if (item?.kind === "photo" && !item.imageId) setPhotoTarget({ cover: coverKey, itemId: item.id }); }, onEmptyClick: point => { setCoverEl("background"); setPhotoTarget({ cover: coverKey, point }); }, onText: (field, value) => updateCover({ [field]: value }), onItemChange: (item) => setCover(updateCoverItem(cover, item.id, photoMode === "crop" ? { crop: item.crop ?? { x: 50, y: 50, zoom: 1 } } : item)), photoMode, onPhotoChange: (value) => updateCover(photoMode === "crop" ? { crop: value.crop } : { photoFrame: value.frame, crop: value.crop }) }} />
     </div>
   ) : (
@@ -976,7 +984,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     }}
       className={cn("studio-thumbnail h-auto shrink-0 flex-col gap-2 rounded-md p-2", compact ? "w-[80px]" : "w-full", active && "bg-secondary shadow-soft ring-2 ring-primary")}>
       <div className={cn("pointer-events-none w-full", !compact && "max-w-[100px]")}>
-        {kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={thumbPage} images={images} spreadHalf={spreadHalf(design, index)} /> : <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} small />}
+        {kind === "pages" && thumbPage ? <StudioPageView palette={design.palette} flow={bookFlow} language={design.language} font={design.front.font} page={thumbPage} images={images} spreadHalf={spreadHalf(design, index)} /> : <StudioCoverView palette={design.palette} flow={bookFlow} language={design.language} cover={kind === "back" ? design.back : design.front} images={images} binding={design.binding} coverStock={design.coverStock} linen={design.linen} isBack={kind === "back"} small />}
       </div>
       <span className="text-xs font-normal">{label}</span>
       {reorder && <RailGrip />}
@@ -1063,7 +1071,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
       </div>
     </header>
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-2 text-xs text-muted-foreground">
-      <span className="flex items-center gap-2"><BookOpen className="size-3.5" />{trimById(design.sizeId).name} {trimDimensions(trimById(design.sizeId))} · {BOOK_KIND_NAME[bookLimits(design).kind]} · {design.binding === "hardcover" ? "Hardcover" : "Softcover"} · {design.finish === "matte" ? "Matte" : "Gloss"}</span>
+      <span className="flex items-center gap-2"><BookOpen className="size-3.5" />{trimById(design.sizeId).name} {trimDimensions(trimById(design.sizeId))} · {BOOK_KIND_NAME[bookLimits(design).kind]} · {isLinen ? `Linen hardcover · ${getLinenColour(linenConfig.colour).name} · ${linenConfig.coverStyle === "foil-imprint" ? `Foil imprint (${linenConfig.foilColour === "silver" ? "Silver Foil" : "Gold Foil"})` : "Photo window"}` : `${design.binding === "hardcover" ? "Hardcover" : "Softcover"} · ${design.finish === "matte" ? "Matte" : "Gloss"}`}</span>
       <span role="status">{saveStatus || "Saved on this device"}</span>
     </div></>}
     {!studioShell && readingStatus}
@@ -1118,13 +1126,107 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
             </>}
           </div> : tool === "product" ? <div className="space-y-5" aria-label="Product">
             <div><h2 className="text-2xl">Book settings</h2><p className="mt-1 text-sm text-muted-foreground">Set the title, cover and page shape.</p></div>
-            <Field label="Project title"><input className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={design.front.title} placeholder="Add title" onChange={(e) => commit({ ...design, front: { ...design.front, title: e.target.value } })} /></Field>
-            <div><Label className="text-xs text-muted-foreground">Cover</Label><div className="mt-2 grid grid-cols-3 gap-2">{(["hardcover", "softcover", "linen"] as const).map((b) => <button key={b} type="button" aria-pressed={(design.coverStock ?? design.binding) === b} onClick={() => commit({ ...design, binding: b === "linen" ? "hardcover" : b, coverStock: b })} className={cn("min-h-11 rounded-md border p-3 text-left text-xs capitalize", (design.coverStock ?? design.binding) === b ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}><BookOpen className="mb-1 size-4" />{b === "linen" ? "Linen hardcover" : b}</button>)}</div></div>
+            <Field label="Project title"><input className="mt-2 h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={design.front.title} placeholder="Add title" onChange={(e) => commit(syncLinenFromFront({ ...design, front: { ...design.front, title: e.target.value } }))} /></Field>
+            <div><Label className="text-xs text-muted-foreground">Cover</Label><div className="mt-2 grid grid-cols-3 gap-2">{(["hardcover", "softcover", "linen"] as const).map((b) => <button key={b} type="button" aria-pressed={activeCover === b} onClick={() => {
+              if (b === "linen") {
+                commit(syncLinenCover({ ...design, binding: "hardcover" }, design.linen ?? defaultLinenConfig()));
+              } else {
+                commit({ ...design, binding: b, coverStock: b, finish: design.finish ?? "matte" });
+              }
+            }} className={cn("min-h-11 rounded-md border p-3 text-left text-xs capitalize", activeCover === b ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}><BookOpen className="mb-1 size-4" />{b === "linen" ? "Linen hardcover" : b}</button>)}</div></div>
+            {isLinen && (
+              <div className="space-y-4 rounded-md border border-border p-3" aria-label="Linen hardcover options">
+                <div>
+                  <Label className="text-xs text-muted-foreground">Linen colour ({getLinenColour(linenConfig.colour).name})</Label>
+                  <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Linen colour">
+                    {LINEN_COLOUR_SPECS.map((c) => {
+                      const selected = linenConfig.colour === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          aria-label={c.name}
+                          aria-pressed={selected}
+                          title={c.name}
+                          onClick={() => commit(syncLinenCover(design, { colour: c.id }))}
+                          className={cn(
+                            "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[4px] border p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            selected ? "border-2 border-foreground ring-1 ring-foreground" : "border-border hover:border-foreground/40",
+                          )}
+                        >
+                          <span aria-hidden="true" className="block size-7 rounded-[2px] border border-black/15" style={{ backgroundColor: c.swatchHex }} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-xs text-muted-foreground">Cover style</Label>
+                  <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Linen cover style">
+                    {LINEN_COVER_STYLES.map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        aria-pressed={linenConfig.coverStyle === st.id}
+                        onClick={() => commit(syncLinenCover(design, { coverStyle: st.id }))}
+                        className={cn(
+                          "min-h-11 rounded-md border p-3 text-left text-xs",
+                          linenConfig.coverStyle === st.id ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40",
+                        )}
+                      >
+                        {st.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {linenConfig.coverStyle === "foil-imprint" && (
+                  <div className="space-y-3 border-t border-border pt-3">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Foil colour</Label>
+                      <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Foil colour">
+                        {FOIL_COLOURS.map((fc) => (
+                          <button
+                            key={fc.id}
+                            type="button"
+                            aria-pressed={linenConfig.foilColour === fc.id}
+                            onClick={() => commit(syncLinenCover(design, { foilColour: fc.id }))}
+                            className={cn(
+                              "min-h-11 rounded-md border p-2.5 text-left text-xs",
+                              linenConfig.foilColour === fc.id ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40",
+                            )}
+                          >
+                            {fc.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <Field label="Name">
+                      <input
+                        aria-label="Foil name"
+                        className="mt-2 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                        value={linenConfig.foilName}
+                        placeholder="Clara & Lukas"
+                        onChange={(e) => commit(syncLinenCover(design, { foilName: e.target.value }))}
+                      />
+                    </Field>
+                    <Field label="Date">
+                      <input
+                        aria-label="Foil date"
+                        className="mt-2 h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                        value={linenConfig.foilDate}
+                        placeholder="14 October 2026"
+                        onChange={(e) => commit(syncLinenCover(design, { foilDate: e.target.value }))}
+                      />
+                    </Field>
+                  </div>
+                )}
+              </div>
+            )}
             <div><Label className="text-xs text-muted-foreground">Page shape</Label><TrimPicker className="mt-2" trims={trimsForKind(bookLimits(design).kind)} value={trimById(design.sizeId).id} onChange={(id) => commit({ ...design, sizeId: id })} /><p className="mt-2 text-xs text-muted-foreground">{BOOK_KIND_NAME[bookLimits(design).kind]}: {describeCounts(bookLimits(design).counts)} pages. This book has {design.pages.length}.</p></div>
-            <CollapsibleSection id="book-format-options" title="Page numbering and finish">
+            <CollapsibleSection id="book-format-options" title={isLinen ? "Page numbering" : "Page numbering and finish"}>
               <div className="space-y-4">
             <div><Label className="text-xs text-muted-foreground">Page numbers</Label><div className="mt-2 grid grid-cols-2 gap-2">{([["Off", undefined], ["On", { position: "outside", style: "plain", skipFirst: true, skipFullBleed: true } as const]] as const).map(([name, value]) => <button key={name} type="button" aria-pressed={!!design.pageNumbers === !!value} onClick={() => commit({ ...design, pageNumbers: value })} className={cn("min-h-11 rounded-md border p-3 text-left text-xs", !!design.pageNumbers === !!value ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}>{name}</button>)}</div></div>
-            <div><Label className="text-xs text-muted-foreground">Finish</Label><div className="mt-2 grid grid-cols-2 gap-2">{(["gloss", "matte"] as const).map((f) => <button key={f} type="button" aria-pressed={(design.finish ?? "gloss") === f} onClick={() => commit({ ...design, finish: f })} className={cn("min-h-11 rounded-md border p-3 text-left text-xs capitalize", (design.finish ?? "gloss") === f ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}>{f}</button>)}</div></div>
+            {!isLinen && <div><Label className="text-xs text-muted-foreground">Finish</Label><div className="mt-2 grid grid-cols-2 gap-2">{(["gloss", "matte"] as const).map((f) => <button key={f} type="button" aria-pressed={(design.finish ?? "gloss") === f} onClick={() => commit({ ...design, finish: f })} className={cn("min-h-11 rounded-md border p-3 text-left text-xs capitalize", (design.finish ?? "gloss") === f ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40")}>{f}</button>)}</div></div>}
               </div>
             </CollapsibleSection>
             <dl className="divide-y divide-border rounded-md border border-border text-xs">
@@ -1325,7 +1427,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                     ))}
                   </div>
                   <Button variant="outline" size="sm" className="min-h-11 w-full" onClick={() => addItem("text")}><Type />Add a text box</Button>
-                  <Button variant="ghost" size="sm" className="min-h-11 w-full" onClick={() => setCoverEl("photo")}><Image />{cover.imageId ? "Select cover photo" : "Add photo"}</Button>
+                  {!isFoilLinen && <Button variant="ghost" size="sm" className="min-h-11 w-full" onClick={() => setCoverEl("photo")}><Image />{cover.imageId ? "Select cover photo" : "Add photo"}</Button>}
                 </div>
 
                 {magazine}
@@ -1335,7 +1437,14 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
                   <Button variant="outline" size="sm" className="h-auto flex-col gap-1 px-1 py-2" onClick={() => addItem("decoration")}><Shapes />Decoration</Button>
                 </div>
                 {tool === "clipart" && selectedItem?.kind === "decoration" && <p role="status" className="mt-3 rounded-md border border-border bg-secondary/50 p-3 text-sm">Your new piece is selected on the cover. Select another design to add it, or select the artwork on the cover to edit it.</p>}{tool === "clipart" && !selectedItem && <p className="mt-3 text-xs text-muted-foreground">Select artwork to add it to the cover.</p>}{tool === "clipart" && <div className="mt-3"><Suspense fallback={<PanelSkeleton label="Opening clip art" />}><ClipartPicker current={selectedItem?.kind === "decoration" ? selectedItem.decoration : undefined} themeId={design.occasionId} onPick={(d) => addItem("decoration", { decoration: d }, true)} /></Suspense></div>}</div>
-                <Field label="Book cover"><select aria-label="Book cover" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={design.binding} onChange={(e) => commit({ ...design, binding: e.target.value as StudioDesign["binding"] })}><option value="hardcover">Hardcover</option><option value="softcover">Softcover</option></select></Field>
+                <Field label="Book cover"><select aria-label="Book cover" className="mt-2 h-10 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" value={activeCover} onChange={(e) => {
+                  const nextCover = e.target.value as "hardcover" | "softcover" | "linen";
+                  if (nextCover === "linen") {
+                    commit(syncLinenCover({ ...design, binding: "hardcover" }, design.linen ?? defaultLinenConfig()));
+                  } else {
+                    commit({ ...design, binding: nextCover, coverStock: nextCover, finish: design.finish ?? "matte" });
+                  }
+                }}><option value="hardcover">Hardcover</option><option value="softcover">Softcover</option><option value="linen">Linen hardcover</option></select></Field>
                 {coverView !== "spine" && <CollapsibleSection id="cover-spine" title="Spine"><SpineEditor design={design} onChange={(spine) => commit({ ...design, spine })} /></CollapsibleSection>}
                 <p className="text-xs text-muted-foreground">Material availability is subject to print-partner confirmation.</p>
               </>;
@@ -1474,7 +1583,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           canForward={freeSlotOn !== null || (freeIndex >= 0 && freeIndex < holderItems.length - 1)} canBackward={freeSlotOn !== null ? (page?.slots[freeSlotOn]?.frame?.layer ?? freeSlotOn) > 0 : freeIndex > 0}
           onDelete={removeFreeNow} onDuplicate={duplicateFreeNow} onForward={() => layerFreeNow(1)} onBackward={() => layerFreeNow(-1)} />}
         <div className={studioShell ? "studio-bottom-controls" : "contents"}>
-        {studioShell && section === "front" && !bookView && !coverView && !design.front.imageId && <div data-testid="cover-invitation" className="studio-cover-invitation">
+        {studioShell && section === "front" && !bookView && !coverView && !design.front.imageId && !isFoilLinen && <div data-testid="cover-invitation" className="studio-cover-invitation">
           <Button aria-label="Choose a cover photo" title="Choose a cover photo" className="min-h-11" onClick={() => { setCoverEl("photo"); setPhotoTarget({ cover: coverKey }); }}><Image aria-hidden="true" /><span>Cover photo</span></Button>
           {onAddPhotos && <button type="button" aria-label="Try with sample photos" title="Try with sample photos" disabled={sampling} onClick={() => void trySamplePhotos()} className="inline-flex h-9 items-center text-sm text-foreground underline underline-offset-4 hover:text-primary-deep disabled:opacity-60"><Shapes aria-hidden="true" size={16} /><span>{sampling ? "Adding..." : "Samples"}</span></button>}
         </div>}
@@ -1559,7 +1668,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         {previewMode !== "proof" && onOrder && <Button type="button" size="sm" variant="cta" onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button>}
         <Button variant="ghost" size="icon" aria-label="Close preview" onClick={closePreview}><X /></Button>
       </header> : <div className="studio-room-controls flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-4"><div className="min-w-0"><h2 className="text-2xl">{design.front.title || "Book preview"}</h2><p className="text-xs text-muted-foreground">{design.pages.length} interior pages · Design preview, not a print-ready proof</p></div><Button variant="ghost" size="icon" aria-label="Close preview" onClick={closePreview}><X /></Button></div>}
-      {!slimPreview && !atTable && studioShell && !design.front.imageId && <p className="studio-room-controls border-b border-border bg-secondary/50 px-5 py-2 text-center text-sm">Add a cover photo to finish your cover.</p>}
+      {!slimPreview && !atTable && studioShell && !design.front.imageId && !isFoilLinen && <p className="studio-room-controls border-b border-border bg-secondary/50 px-5 py-2 text-center text-sm">Add a cover photo to finish your cover.</p>}
       {!slimPreview && !atTable && <div className="studio-room-controls px-5 pt-3"><TaskOutline id="preview" current={1} className="max-w-2xl" /></div>}
       {!slimPreview && <div role="group" aria-label="Preview mode" className="studio-room-controls flex flex-wrap items-center justify-center gap-1.5 border-b border-border bg-card px-3 py-1.5">
         <Button type="button" variant={previewMode === "reading" ? "ink" : "outline"} aria-pressed={previewMode === "reading"} onClick={() => setPreviewMode("reading")}>Reading view</Button>
@@ -1588,7 +1697,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           </> : undefined} fallback={<><div className="studio-preview-stage">{canvas(true)}</div><div className="flex items-center justify-center gap-4 p-5"><Button variant="outline" size="icon" aria-label="Previous preview spread" disabled={section === "front"} onClick={() => navigate(-1)}><ChevronLeft /></Button><span className="text-sm">{section === "pages" ? `Pages ${spreadStart + 1}–${Math.min(spreadStart + 2, design.pages.length)}` : section === "front" ? "Front cover" : "Back cover"}</span><Button variant="outline" size="icon" aria-label="Next preview spread" disabled={section === "back"} onClick={() => navigate(1)}><ChevronRight /></Button></div></>} />
         </Suspense>
       </div></div>}
-      {(!slimPreview || previewMode === "proof") && <div className="studio-room-controls space-y-2 border-t border-border p-5 text-center">{onOrder ? <Button variant="cta" onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button> : <Button disabled>Add to cart</Button>}<p className="text-sm text-muted-foreground">You choose size and finish on the next step. Prices and payment details are confirmed at checkout.</p></div>}
+      {(!slimPreview || previewMode === "proof") && <div className="studio-room-controls space-y-2 border-t border-border p-5 text-center">{onOrder ? <Button variant="cta" onClick={() => { setPreview(false); onOrder(); }}><ShoppingBag />Add to cart</Button> : <Button disabled>Add to cart</Button>}<p className="text-sm text-muted-foreground">{isLinen ? "You choose size and cover options on the next step." : "You choose size and finish on the next step."} Prices and payment details are confirmed at checkout.</p></div>}
     </div>; })()}
   </section></WorktableDrag></PageShape>;
 }

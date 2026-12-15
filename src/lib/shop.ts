@@ -11,6 +11,34 @@ const hero = HERO_IMAGE;
 /** The cover-stack picture is a plain JPG (1200 by 960), so it has one width. */
 const covers: SiteImage = { src: coversStack, width: 1200, height: 960, position: "50% 50%" };
 
+export const PRODUCT_SLIDE_LABELS = [
+  "Closed front view",
+  "Open spread",
+  "Lying flat & spine",
+] as const;
+
+function productImage(src: string): SiteImage {
+  return { src, width: 1200, height: 900, position: "50% 50%" };
+}
+
+const LINEN_PRODUCT_IMAGES: SiteImage[] = [
+  productImage("/samples/products/linen-hardcover-1-closed.webp"),
+  productImage("/samples/products/linen-hardcover-2-open.webp"),
+  productImage("/samples/products/linen-hardcover-3-lying.webp"),
+];
+
+const PHOTO_HARDCOVER_IMAGES: SiteImage[] = [
+  productImage("/samples/products/photo-hardcover-1-closed.webp"),
+  productImage("/samples/products/photo-hardcover-2-open.webp"),
+  productImage("/samples/products/photo-hardcover-3-lying.webp"),
+];
+
+const SOFTCOVER_PRODUCT_IMAGES: SiteImage[] = [
+  productImage("/samples/products/softcover-1-closed.webp"),
+  productImage("/samples/products/softcover-2-open.webp"),
+  productImage("/samples/products/softcover-3-lying.webp"),
+];
+
 export type FinishId = "gloss" | "matte";
 
 export const FINISHES: { id: FinishId; name: string; description: string }[] = [
@@ -19,7 +47,10 @@ export const FINISHES: { id: FinishId; name: string; description: string }[] = [
 ];
 
 /** The size and finish a product page starts on: the first size the editor can order, and Matte. */
-export function defaultProductChoice(sizes: readonly { id: SizeId }[], orderable: readonly SizeId[]): { size: SizeId | null; finish: FinishId } {
+export function defaultProductChoice(
+  sizes: readonly { id: SizeId }[],
+  orderable: readonly SizeId[],
+): { size: SizeId | null; finish: FinishId } {
   return { size: sizes.find((s) => orderable.includes(s.id))?.id ?? null, finish: "matte" };
 }
 
@@ -46,8 +77,14 @@ const SHARED_SPECS = [
   { label: "Printing", value: "Printed in Namibia" },
   { label: "Delivery", value: "Courier nationwide or collect in Windhoek" },
 ];
-const COMMON_SPECS = [{ label: "Pages", value: `${describeCounts(PAGE_COUNTS.photo)} pages` }, ...SHARED_SPECS];
-const CHILDREN_SPECS = [{ label: "Pages", value: `${describeCounts(PAGE_COUNTS.children)} pages` }, ...SHARED_SPECS];
+const COMMON_SPECS = [
+  { label: "Pages", value: `${describeCounts(PAGE_COUNTS.photo)} pages` },
+  ...SHARED_SPECS,
+];
+const CHILDREN_SPECS = [
+  { label: "Pages", value: `${describeCounts(PAGE_COUNTS.children)} pages` },
+  ...SHARED_SPECS,
+];
 
 export const SHOP_PRODUCTS: ShopProduct[] = [
   {
@@ -56,8 +93,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     short: "Your photo printed on a rigid laminated cover.",
     cover: "hardcover",
     category: "photobooks",
-    images: [hero, covers, family],
-    cardPosition: "38% 50%",
+    images: PHOTO_HARDCOVER_IMAGES,
     details: [
       "Design every page online with your own photos, captions and layouts.",
       "Start from a blank book or choose one of our themed cover designs.",
@@ -71,8 +107,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     short: "Light, flexible and easy to post. Great for travel diaries.",
     cover: "softcover",
     category: "photobooks",
-    images: [travel, hero, covers],
-    cardImage: family,
+    images: SOFTCOVER_PRODUCT_IMAGES,
     details: [
       "A lighter book that is easy to give and simple to send.",
       "Same editor, layouts and themes as our hardcover books.",
@@ -85,7 +120,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     short: "Cloth-look cover with a framed photo window.",
     cover: "linen",
     category: "photobooks",
-    images: [covers, wedding, hero],
+    images: LINEN_PRODUCT_IMAGES,
     details: [
       "Textured cover with a framed window for your favourite photo.",
       "A good choice for weddings and anniversaries.",
@@ -165,18 +200,59 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
 ];
 
 /** Shop categories shown as tiles. Ones without products yet are marked coming soon. */
-export const SHOP_CATEGORIES: { id: string; name: string; image: SiteImage; alt: string; position?: string; to?: string; soon?: boolean }[] = [
-  { id: "photobooks", name: "Photo books", image: hero, alt: "A family on the tailgate of a bakkie looking through a photo book, red dunes behind", position: "38% 50%", to: "/shop" },
-  { id: "occasions", name: "By occasion", image: graduation, alt: "A mother hugging a graduate in a black gown", position: "50% 50%", to: "/occasions" },
-  { id: "calendars", name: "Calendars", image: SITE_IMAGES.calendars, alt: "An older woman sitting by a window beside a wall calendar", position: "50% 50%", soon: true },
-  { id: "prints", name: "Prints & boxes", image: SITE_IMAGES["prints-and-boxes"], alt: "Loose photo prints and a keepsake box on a wooden table", position: "71% 50%", soon: true },
+export const SHOP_CATEGORIES: {
+  id: string;
+  name: string;
+  image: SiteImage;
+  alt: string;
+  position?: string;
+  to?: string;
+  soon?: boolean;
+}[] = [
+  {
+    id: "photobooks",
+    name: "Photo books",
+    image: hero,
+    alt: "A family on the tailgate of a bakkie looking through a photo book, red dunes behind",
+    position: "38% 50%",
+    to: "/shop",
+  },
+  {
+    id: "occasions",
+    name: "By occasion",
+    image: graduation,
+    alt: "A deep navy linen hardcover photo book with an architectural stone column window photo",
+    position: "50% 50%",
+    to: "/occasions",
+  },
+  {
+    id: "calendars",
+    name: "Calendars",
+    image: SITE_IMAGES.calendars,
+    alt: "An older woman sitting by a window beside a wall calendar",
+    position: "50% 50%",
+    soon: true,
+  },
+  {
+    id: "prints",
+    name: "Prints & boxes",
+    image: SITE_IMAGES["prints-and-boxes"],
+    alt: "Loose photo prints and a keepsake box on a wooden table",
+    position: "71% 50%",
+    soon: true,
+  },
 ];
 
 export function getShopProduct(slug: string): ShopProduct | undefined {
   return SHOP_PRODUCTS.find((p) => p.slug === slug);
 }
 
-export const POPULAR_BOOKS = ["linen-photo-book", "photo-hardcover-book", "softcover-photo-book", "travel-photo-book"]
+export const POPULAR_BOOKS = [
+  "linen-photo-book",
+  "photo-hardcover-book",
+  "softcover-photo-book",
+  "travel-photo-book",
+]
   .map(getShopProduct)
   .filter((p): p is ShopProduct => Boolean(p));
 

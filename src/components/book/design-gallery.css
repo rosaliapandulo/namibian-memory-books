@@ -1,36 +1,247 @@
-.design-carousel { max-width: 62rem; margin: 1.5rem auto 0; }
+.design-gallery-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.design-gallery-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.125rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+.design-gallery-lead {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+
+.design-gallery-back {
+  min-height: 44px;
+  border-radius: 9999px;
+  transition:
+    transform 100ms ease-out,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.design-gallery-back:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.design-theme-card {
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+  background: var(--card);
+  box-shadow: 0 2px 10px -4px rgba(34, 24, 15, 0.08);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.design-theme-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
+  box-shadow: 0 14px 28px -18px rgba(34, 24, 15, 0.22);
+}
+
+.design-theme-card:active {
+  transform: scale(0.985);
+  transition-duration: 100ms;
+}
+
+.design-theme-preview {
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 45%, var(--card) 0%, var(--secondary) 100%);
+}
+
+.design-carousel {
+  max-width: 62rem;
+  margin: 1.75rem auto 0;
+}
+
 .design-carousel-stage {
   --angle: 36deg;
   --distance: 87%;
   --tilt: 0deg;
+  --drag-offset: 0;
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   overflow: clip;
   perspective: 65rem;
-  padding: 2rem 0;
+  padding: clamp(2.25rem, 4.5vw, 3.25rem) 0 clamp(2rem, 4vw, 2.75rem);
+  border-radius: 22px;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  background:
+    radial-gradient(ellipse 68% 54% at 32% 24%, color-mix(in oklab, var(--card) 92%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, transparent 74%, color-mix(in oklab, var(--foreground) 5%, transparent) 74.5%, color-mix(in oklab, var(--secondary) 92%, var(--card)) 100%),
+    radial-gradient(ellipse at 50% 42%, var(--card) 0%, var(--secondary) 86%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 20px 44px -26px rgba(34, 24, 15, 0.2);
   touch-action: pan-y pinch-zoom;
-  background: var(--secondary);
+  user-select: none;
+  cursor: grab;
 }
-.design-carousel[data-arrangement="stack"] .design-carousel-stage { --angle: 16deg; --distance: 64%; --tilt: 5deg; }
-.design-carousel[data-arrangement="playful"] .design-carousel-stage { --angle: 21deg; --distance: 76%; --tilt: 12deg; }
-.design-carousel[data-arrangement="filmstrip"] .design-carousel-stage { --angle: 9deg; --distance: 104%; }
+
+.design-carousel-stage[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.design-carousel[data-arrangement="stack"] .design-carousel-stage {
+  --angle: 16deg;
+  --distance: 64%;
+  --tilt: 5deg;
+}
+
+.design-carousel[data-arrangement="playful"] .design-carousel-stage {
+  --angle: 21deg;
+  --distance: 76%;
+  --tilt: 12deg;
+}
+
+.design-carousel[data-arrangement="filmstrip"] .design-carousel-stage {
+  --angle: 9deg;
+  --distance: 104%;
+}
+
 .design-carousel-cover {
+  --pos: 0;
+  --eff: calc(var(--pos) + var(--drag-offset, 0));
   grid-area: 1 / 1;
   display: block;
-  width: min(42%, 18rem);
+  width: min(44%, 18.5rem);
   cursor: pointer;
-  transition: transform 280ms ease;
+  transform-origin: center center;
+  transform:
+    translateX(calc(var(--eff) * var(--distance)))
+    rotateY(calc(-1 * var(--eff) * var(--angle)))
+    rotate(calc(var(--eff) * var(--tilt)))
+    scale(max(0.66, 1 - 0.22 * var(--eff) * var(--eff)));
+  opacity: max(0.68, 1 - 0.18 * var(--eff) * var(--eff));
 }
-.design-carousel-cover[data-position="0"] { z-index: 1; }
+
+@media (max-width: 639px) {
+  .design-carousel-cover {
+    width: min(56%, 16.5rem);
+  }
+}
+
+.design-carousel-stage[data-dragging="true"] .design-carousel-cover {
+  will-change: transform;
+}
+
 .design-carousel-cover[data-position="-1"] {
-  transform: translateX(calc(-1 * var(--distance))) rotateY(var(--angle)) rotate(calc(-1 * var(--tilt))) scale(.78);
+  --pos: -1;
+  z-index: 1;
 }
+
+.design-carousel-cover[data-position="0"] {
+  --pos: 0;
+  z-index: 2;
+}
+
 .design-carousel-cover[data-position="1"] {
-  transform: translateX(var(--distance)) rotateY(calc(-1 * var(--angle))) rotate(var(--tilt)) scale(.78);
+  --pos: 1;
+  z-index: 1;
 }
-.design-carousel-cover:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-.design-carousel-selector { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: .6rem; }
+
+.design-carousel-cover:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+.design-carousel-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.85rem 0.6rem;
+}
+
+.design-carousel-selector button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9999px;
+  transition:
+    transform 100ms ease-out,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.design-carousel-selector button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.design-carousel-details {
+  position: relative;
+  margin: 0 auto;
+  max-width: 36rem;
+  border-top: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  padding: 1.25rem 0 0.5rem;
+}
+
+.design-carousel-card-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+.design-carousel-actions button {
+  min-height: 44px;
+  border-radius: 9999px;
+  transition:
+    transform 100ms ease-out,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    filter 150ms ease;
+}
+
+.design-carousel-actions button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .design-carousel-cover { transition: none; }
+  .design-theme-card,
+  .design-theme-card:hover,
+  .design-theme-card:active,
+  .design-gallery-back:active:not(:disabled),
+  .design-carousel-selector button:active:not(:disabled),
+  .design-carousel-actions button:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+
+  .design-carousel-cover {
+    --eff: var(--pos);
+  }
+}
+
+html[data-motion="reduce"] .design-theme-card,
+html[data-motion="reduce"] .design-theme-card:hover,
+html[data-motion="reduce"] .design-theme-card:active,
+html[data-motion="reduce"] .design-gallery-back:active:not(:disabled),
+html[data-motion="reduce"] .design-carousel-selector button:active:not(:disabled),
+html[data-motion="reduce"] .design-carousel-actions button:active:not(:disabled) {
+  transition: none;
+  transform: none;
+}
+
+html[data-motion="reduce"] .design-carousel-cover {
+  --eff: var(--pos);
 }

@@ -1,0 +1,253 @@
+/* Scoped 3D Photo Hardcover & Softcover Gloss/Matte finish preview (R6). */
+
+.cover-finish-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: radial-gradient(ellipse at 32% 20%, #faf6ef 0%, #ece4d7 64%, #e0d5c4 100%);
+  perspective: 1400px;
+}
+
+.cover-finish-stage[data-compact="true"] {
+  padding: clamp(0.85rem, 2.5vw, 1.5rem);
+}
+
+.cover-finish-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 22% 14%, rgba(255, 253, 248, 0.45), transparent 55%);
+}
+
+.cover-finish-shadow {
+  position: absolute;
+  left: 16%;
+  right: 12%;
+  bottom: 7%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(42, 31, 20, 0.32) 0%,
+    rgba(42, 31, 20, 0.12) 50%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.cover-finish-book {
+  position: relative;
+  width: min(64%, 19.5rem);
+  aspect-ratio: 1 / 1.02;
+  transform: rotateY(-12deg) rotateX(2.5deg);
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease;
+}
+
+.cover-finish-stage[data-compact="true"] .cover-finish-book {
+  width: min(68%, 14rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-finish-book {
+    transition: none;
+  }
+}
+
+/* Hardcover: 3mm overhanging rigid boards + thicker cream page block */
+.cover-finish-book[data-cover="hardcover"] .cover-finish-backboard {
+  position: absolute;
+  top: 0.5%;
+  bottom: -1.5%;
+  right: -13px;
+  width: 4px;
+  border-radius: 0 2px 2px 0;
+  background: #2b2723;
+  box-shadow: 3px 6px 12px rgba(32, 22, 14, 0.24);
+}
+
+.cover-finish-book[data-cover="hardcover"] .cover-finish-pages {
+  position: absolute;
+  top: 2.2%;
+  bottom: 2.2%;
+  right: -11px;
+  width: 14px;
+  border-radius: 0 2px 2px 0;
+  background:
+    linear-gradient(90deg, rgba(64, 52, 38, 0.22), transparent 28%, rgba(64, 52, 38, 0.12) 100%),
+    repeating-linear-gradient(90deg, #f8f2e4 0 1.5px, #e6dcc7 1.5px 2.6px);
+  transform: skewY(-3.5deg);
+  box-shadow: 2px 4px 10px rgba(42, 31, 20, 0.22);
+}
+
+.cover-finish-book[data-cover="hardcover"] .cover-finish-pages-bottom {
+  position: absolute;
+  left: 3%;
+  right: 1.5%;
+  bottom: -6px;
+  height: 7px;
+  border-radius: 0 0 2px 2px;
+  background:
+    linear-gradient(180deg, rgba(64, 52, 38, 0.28), transparent 45%),
+    repeating-linear-gradient(0deg, #f4eddd 0 1.5px, #ded3bd 1.5px 2.5px);
+  transform: skewX(18deg);
+}
+
+/* Softcover: visibly thinner flush-trimmed cover, zero overhang, lighter page stack */
+.cover-finish-book[data-cover="softcover"] .cover-finish-backboard {
+  display: none;
+}
+
+.cover-finish-book[data-cover="softcover"] .cover-finish-pages {
+  position: absolute;
+  top: 0.6%;
+  bottom: 0.6%;
+  right: -6px;
+  width: 7px;
+  border-radius: 0 1px 1px 0;
+  background:
+    linear-gradient(90deg, rgba(64, 52, 38, 0.18), transparent 38%, rgba(64, 52, 38, 0.1) 100%),
+    repeating-linear-gradient(90deg, #faf5e8 0 1.2px, #ebe1ce 1.2px 2.2px);
+  transform: skewY(-2deg);
+  box-shadow: 1px 3px 6px rgba(42, 31, 20, 0.18);
+}
+
+.cover-finish-book[data-cover="softcover"] .cover-finish-pages-bottom {
+  position: absolute;
+  left: 1%;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  border-radius: 0 0 1px 1px;
+  background:
+    linear-gradient(180deg, rgba(64, 52, 38, 0.22), transparent 55%),
+    repeating-linear-gradient(0deg, #f7f0e2 0 1px, #e3d9c6 1px 2px);
+  transform: skewX(14deg);
+}
+
+/* Front cover face */
+.cover-finish-board {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #2c2824;
+}
+
+.cover-finish-book[data-cover="hardcover"] .cover-finish-board {
+  border-radius: 3px 4px 4px 3px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.24),
+    inset -2px -2px 4px rgba(0, 0, 0, 0.25),
+    0 12px 26px -10px rgba(34, 24, 15, 0.42);
+}
+
+.cover-finish-book[data-cover="softcover"] .cover-finish-board {
+  border-radius: 2px;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset -2px 0 6px rgba(255, 255, 255, 0.14),
+    0 8px 18px -8px rgba(34, 24, 15, 0.34);
+}
+
+.cover-finish-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.2s ease;
+}
+
+/* Finish contrast & saturation tuning */
+.cover-finish-book[data-finish="gloss"] .cover-finish-photo {
+  filter: contrast(1.06) saturate(1.05);
+}
+
+.cover-finish-book[data-finish="matte"] .cover-finish-photo {
+  filter: contrast(0.97) brightness(0.99);
+}
+
+/* Spine hinge crease (hardcover) vs slim glued spine shadow (softcover) */
+.cover-finish-book[data-cover="hardcover"] .cover-finish-hinge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(16, 12, 8, 0.36) 44%,
+    rgba(0, 0, 0, 0.42) 56%,
+    rgba(255, 255, 255, 0.18) 74%,
+    transparent 100%
+  );
+}
+
+.cover-finish-book[data-cover="softcover"] .cover-finish-hinge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4.5%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(20, 16, 12, 0.22) 60%,
+    transparent 100%
+  );
+}
+
+/* Softcover subtle flexible fore-edge curl highlight */
+.cover-finish-book[data-cover="softcover"] .cover-finish-board::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 5%;
+  pointer-events: none;
+  background: linear-gradient(
+    270deg,
+    rgba(255, 253, 248, 0.26) 0%,
+    rgba(24, 18, 12, 0.08) 45%,
+    transparent 100%
+  );
+}
+
+/* Gloss specular light reflection sheen vs Matte velvet diffused falloff */
+.cover-finish-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cover-finish-book[data-finish="gloss"] .cover-finish-sheen {
+  background:
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.04) 24%,
+      rgba(255, 255, 255, 0.44) 37%,
+      rgba(255, 255, 255, 0.54) 41%,
+      rgba(255, 255, 255, 0.14) 47%,
+      transparent 56%,
+      rgba(255, 255, 255, 0.1) 86%,
+      rgba(255, 255, 255, 0.26) 100%
+    ),
+    radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.28), transparent 46%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.cover-finish-book[data-finish="matte"] .cover-finish-sheen {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 253, 248, 0.09) 0%,
+    rgba(255, 253, 248, 0.02) 45%,
+    rgba(18, 14, 10, 0.07) 100%
+  );
+}

@@ -82,7 +82,7 @@ export function ClipartPicker({ current, onPick, themeId }: { current?: string |
         <ChevronDown aria-hidden="true" className="size-3.5 shrink-0" />
       </summary>
     <CollapsibleSection id="clipart-categories" title="Categories" summary={`Showing: ${[searching ? "every category" : categoryName, artStyle !== "all" ? styleName : ""].filter(Boolean).join(", ")}`}><div role="group" aria-label="Clip art categories" className="flex flex-wrap gap-1.5">
-      {CLIPART_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={!searching && category === c.id} onClick={() => { setQuery(""); setCategory(c.id); setArtStyle("all"); }}
+      {CLIPART_CATEGORIES.filter((c) => c.id !== "memorial").map((c) => <button key={c.id} type="button" aria-pressed={!searching && category === c.id} onClick={() => { setQuery(""); setCategory(c.id); setArtStyle("all"); }}
         className={cn("touch-target min-w-11 rounded-sm border px-3 py-1 text-xs", !searching && category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground/40")}>{c.name}</button>)}
     </div></CollapsibleSection>
     <CollapsibleSection id="clipart-styles" title="Art styles" summary={`Showing: ${styleName}`}><div role="group" aria-label="Clip art styles" className="flex flex-wrap gap-1.5">

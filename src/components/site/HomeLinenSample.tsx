@@ -71,8 +71,8 @@ export function HomeLinenSample() {
           ) : <SampleCover />}
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-          <Button asChild size="lg">
-            <Link to="/product/$slug" params={{ slug: "linen-photo-book" }}>Choose size and finish <ArrowRight aria-hidden="true" className="size-4" /></Link>
+          <Button asChild size="lg" variant="ink">
+            <Link to="/product/$slug" params={{ slug: "linen-photo-book" }}>Customise Linen Hardcover <ArrowRight aria-hidden="true" className="size-4" /></Link>
           </Button>
           <Link to="/themes" search={{}} className="home-section-link inline-flex min-h-11 items-center text-sm underline underline-offset-4">Browse templates</Link>
         </div>

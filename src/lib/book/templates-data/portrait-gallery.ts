@@ -6,7 +6,7 @@ export const PORTRAIT_GALLERY: StudioTemplateData = {
  "v": 1,
  "id": "portrait-gallery",
  "name": "Portrait gallery, dark pages",
- "category": "Friends, memorial and albums",
+ "category": "Friends and albums",
  "palette": {
   "paper": "oklch(0.24 0.005 60)",
   "ink": "oklch(0.95 0.005 80)",

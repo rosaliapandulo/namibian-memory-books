@@ -27,6 +27,7 @@ import {
   saveDesignToAccount,
   type SaveProgress, blankPagesNote } from "@/lib/book/cloud-save";
 import type { StudioDesign } from "@/lib/book/studio";
+import { FOIL_COLOURS, getLinenColour, type LinenConfig } from "@/lib/book/linen";
 import { BOOK_KIND_NAME, bookLimits, trimsForKind, type TrimId } from "@/lib/book/trims";
 import { usePriceSettings } from "@/lib/pricing/price-store";
 import { bookPriceLabel } from "@/lib/pricing/price-display";
@@ -67,7 +68,8 @@ export function OrderBookDialog({
   const [size, setSize] = useState<SizeId>(design.sizeId && STUDIO_ORDER_SIZES.includes(design.sizeId) ? design.sizeId : STUDIO_ORDER_SIZES[0]!);
   const draftCover = design.coverStock ?? design.binding;
   const [cover, setCover] = useState<CoverId>(draftCover);
-  const [finish, setFinish] = useState<FinishId>(design.finish ?? DEFAULT_FINISH);
+  const [finish, setFinish] = useState<FinishId | undefined>(draftCover === "linen" ? undefined : (design.finish ?? DEFAULT_FINISH));
+  const [linenConfig, setLinenConfig] = useState<LinenConfig | undefined>(design.linen);
   // Options stay folded away unless a stored value is missing or invalid.
   const [editing, setEditing] = useState(false);
   // Take what the customer picked on the product page, falling back to the book itself, then to defaults.
@@ -75,19 +77,27 @@ export function OrderBookDialog({
     if (!open) return;
     let stored = null;
     try { stored = parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY)); } catch { /* no saved choice */ }
+    const storedMatchesCover = !stored?.cover || stored.cover === draftCover;
     const r = resolveChoice({
       // The book's own page shape wins over a product page choice made earlier: the order must match what was designed.
-      stored: { size: design.sizeId, finish: design.finish, cover: draftCover, ...stored, ...(design.sizeId ? { size: design.sizeId } : {}), ...(design.coverStock ? { cover: draftCover } : {}), ...(design.finish ? { finish: design.finish } : {}) },
+      stored: {
+        ...(storedMatchesCover ? stored : {}),
+        ...(design.sizeId ? { size: design.sizeId } : {}),
+        cover: draftCover,
+        ...(draftCover === "linen" ? { finish: undefined } : design.finish ? { finish: design.finish } : {}),
+        ...(design.linen ? { linen: design.linen } : {}),
+      },
       orderable: STUDIO_ORDER_SIZES,
       fallbackCover: draftCover,
       maxQuantity: MAX_QUANTITY,
     });
     setSize(r.size);
     setCover(r.cover);
-    setFinish(r.finish);
+    setFinish(r.cover === "linen" ? undefined : (r.finish ?? DEFAULT_FINISH));
+    setLinenConfig(r.cover === "linen" ? (design.linen ?? r.linen) : undefined);
     setQuantity(r.quantity);
     setEditing(r.missing.length > 0);
-  }, [open, design.sizeId, design.finish, design.coverStock, draftCover]);
+  }, [open, design.sizeId, design.finish, design.coverStock, design.linen, draftCover]);
   const [quantity, setQuantity] = useState(1);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [busy, setBusy] = useState(false);
@@ -111,11 +121,19 @@ export function OrderBookDialog({
 
   const sizeObj = getSize(size);
   const priceText = bookPriceLabel(priceSettings, { size, cover, pages: pages ?? 0, kind }, quantity);
+  const activeLinen = cover === "linen" ? (design.linen ?? linenConfig) : undefined;
+  const linenSummary = activeLinen
+    ? activeLinen.coverStyle === "foil-imprint"
+      ? `${getLinenColour(activeLinen.colour).name} · Foil imprint (${FOIL_COLOURS.find((f) => f.id === activeLinen.foilColour)?.name ?? "Gold Foil"})`
+      : `${getLinenColour(activeLinen.colour).name} · Photo window`
+    : null;
   const summaryLine = [
     sizeObj ? `${sizeObj.name} ${sizeObj.dimensions}` : size,
     BOOK_KIND_NAME[kind],
     COVERS.find((c) => c.id === cover)?.name ?? cover,
-    `${FINISHES.find((f) => f.id === finish)?.name ?? finish} finish`,
+    cover === "linen"
+      ? linenSummary
+      : `${FINISHES.find((f) => f.id === (finish ?? DEFAULT_FINISH))?.name ?? finish ?? DEFAULT_FINISH} finish`,
     pages !== null ? `${pages} pages` : null,
     quantity > 1 ? `${quantity} copies` : null,
     wantsFinishing ? "Finishing service" : null,
@@ -130,9 +148,21 @@ export function OrderBookDialog({
   };
   const submitOnce = async () => {
     if (!user || pages === null) return;
+    const effectiveFinish = cover === "linen" ? undefined : (finish ?? DEFAULT_FINISH);
     if (AUTH_BYPASS) {
       // Preview mode: keep the cart in this browser, upload nothing.
-      addPreviewCartItem({ title, size, cover, pages, quantity, finish, finishingService: wantsFinishing, templateId: design.templateId ?? null, occasion: design.occasionId ?? null });
+      addPreviewCartItem({
+        title,
+        size,
+        cover,
+        pages,
+        quantity,
+        ...(effectiveFinish ? { finish: effectiveFinish } : {}),
+        ...(cover === "linen" && activeLinen ? { linen: activeLinen } : {}),
+        finishingService: wantsFinishing,
+        templateId: design.templateId ?? null,
+        occasion: design.occasionId ?? null,
+      });
       toast.success("Added to your preview cart (saved in this browser only)");
       onOpenChange(false);
       void navigate({ to: "/cart" });
@@ -140,12 +170,21 @@ export function OrderBookDialog({
     }
     setBusy(true);
     try {
+      const { finish: _droppedFinish, ...designWithoutFinish } = design;
+      const designForSave: StudioDesign = {
+        ...designWithoutFinish,
+        sizeId: size as TrimId,
+        coverStock: cover,
+        binding: cover === "softcover" ? "softcover" : "hardcover",
+        ...(effectiveFinish ? { finish: effectiveFinish } : {}),
+        finishingService: wantsFinishing ? true : undefined,
+      };
       const projectId = await saveDesignToAccount({
         userId: user.id,
         existingId: cloudProjectId,
         title,
         // The book is printed in the shape that was ordered, so the design carries the chosen size.
-        design: { ...design, sizeId: size as TrimId, finish, finishingService: wantsFinishing ? true : undefined },
+        design: designForSave,
         photos,
         options: { size, cover, pages },
         onProgress: setProgress,
@@ -212,18 +251,24 @@ export function OrderBookDialog({
                     key={c.id}
                     name="cover"
                     checked={cover === c.id}
-                    onChange={() => setCover(c.id)}
+                    onChange={() => {
+                      setCover(c.id);
+                      if (c.id === "linen") setFinish(undefined);
+                      else setFinish((prev) => prev ?? design.finish ?? DEFAULT_FINISH);
+                    }}
                     title={c.name}
                     detail={c.description}
                   />
                 ))}
               </fieldset>
-              <fieldset className="space-y-2">
-                <legend className="mb-1 text-sm font-medium">Finish</legend>
-                {FINISHES.map((f) => (
-                  <Choice key={f.id} name="finish" checked={finish === f.id} onChange={() => setFinish(f.id)} title={f.name} detail={f.description} />
-                ))}
-              </fieldset>
+              {cover !== "linen" && (
+                <fieldset className="space-y-2">
+                  <legend className="mb-1 text-sm font-medium">Finish</legend>
+                  {FINISHES.map((f) => (
+                    <Choice key={f.id} name="finish" checked={finish === f.id} onChange={() => setFinish(f.id)} title={f.name} detail={f.description} />
+                  ))}
+                </fieldset>
+              )}
               </div>
             )}
             <div className="flex items-center justify-between gap-3">

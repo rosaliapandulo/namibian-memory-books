@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { getOccasion } from "@/lib/occasions";
 import { DesignGallery } from "@/components/book/DesignGallery";
 import { OccasionCover } from "@/components/site/OccasionCover";
 import { templateLinkId } from "@/lib/book/design-templates";
 import { PAGE_WIDTH } from "@/components/site/layout";
+import "./occasions.css";
 
 export const Route = createFileRoute("/occasions/$slug")({
   loader: ({ params }) => {
@@ -14,15 +16,18 @@ export const Route = createFileRoute("/occasions/$slug")({
   },
   head: ({ loaderData }) => {
     const o = loaderData ? getOccasion(loaderData.occasionId) : undefined;
-    if (!o) return { meta: [
-      { title: "Occasion not found | Goodness Bindery" },
-      { name: "description", content: "This photo-book occasion is unavailable." },
-      { property: "og:title", content: "Occasion not found | Goodness Bindery" },
-      { property: "og:description", content: "This photo-book occasion is unavailable." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ] };
+    if (!o)
+      return {
+        meta: [
+          { title: "Occasion not found | Goodness Bindery" },
+          { name: "description", content: "This photo-book occasion is unavailable." },
+          { property: "og:title", content: "Occasion not found | Goodness Bindery" },
+          { property: "og:description", content: "This photo-book occasion is unavailable." },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
     return {
       meta: [
         { property: "og:type", content: "website" },
@@ -48,7 +53,11 @@ function OccasionPage() {
   useEffect(() => {
     const box = gallery.current;
     if (!box) return;
-    const demote = () => box.querySelectorAll("h1").forEach((h) => { h.setAttribute("role", "heading"); h.setAttribute("aria-level", "2"); });
+    const demote = () =>
+      box.querySelectorAll("h1").forEach((h) => {
+        h.setAttribute("role", "heading");
+        h.setAttribute("aria-level", "2");
+      });
     demote();
     const watch = new MutationObserver(demote);
     watch.observe(box, { childList: true, subtree: true });
@@ -59,22 +68,42 @@ function OccasionPage() {
 
   return (
     <>
-      <section className={`${PAGE_WIDTH} grid items-center gap-8 pt-8 md:grid-cols-2 md:gap-14 md:pt-12`}>
+      <section
+        data-apple-surface=""
+        className={`${PAGE_WIDTH} occasions-detail-hero grid items-center gap-8 pt-8 md:grid-cols-2 md:gap-14 md:pt-12`}
+      >
         <div>
-          <Link to="/occasions" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">All occasions</Link>
-          <p className="mt-4 text-xs uppercase tracking-[0.14em] text-muted-foreground">{o.tagline}</p>
-          <h1 className="mt-3 text-5xl md:text-6xl">{o.name}</h1>
-          <p className="mt-4 max-w-lg text-muted-foreground">{o.description}</p>
+          <Link
+            to="/occasions"
+            className="occasions-back-link gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
+            All occasions
+          </Link>
+          <p className="occasions-eyebrow mt-5">{o.tagline}</p>
+          <h1 className="occasions-title mt-3 text-5xl md:text-6xl">{o.name}</h1>
+          <p className="occasions-lead mt-4 max-w-lg">{o.description}</p>
         </div>
-        <div className="grid aspect-[6/4] place-items-center rounded-[4px] bg-muted">
-          <OccasionCover id={o.id} className="w-[48%]" />
+        <div className="occasions-detail-frame">
+          <div className="occasions-detail-media aspect-[3/2]">
+            <OccasionCover id={o.id} className="size-full" />
+          </div>
         </div>
       </section>
 
-      <div ref={gallery}>
-        <DesignGallery key={o.id} initialThemeId={o.id} fixedOccasion
+      <div ref={gallery} data-apple-surface="" className="occasions-gallery-wrap">
+        <DesignGallery
+          key={o.id}
+          initialThemeId={o.id}
+          fixedOccasion
           onBack={() => void navigate({ to: "/occasions" })}
-          onUse={(template) => void navigate({ to: "/create", search: { occasion: o.id, template: templateLinkId(template) } })} />
+          onUse={(template) =>
+            void navigate({
+              to: "/create",
+              search: { occasion: o.id, template: templateLinkId(template) },
+            })
+          }
+        />
       </div>
     </>
   );

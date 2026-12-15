@@ -34,7 +34,7 @@ function SheetBody({ sheet, design, images, coverIllustration }: { sheet: FlipSh
   if (sheet.kind === "front" && coverIllustration) return <div className="book-page w-full bg-secondary" style={{ aspectRatio: String(trimAspect(design.sizeId)) }}><img src={coverIllustration} className="size-full object-contain" alt="Linen Hardcover cover illustration" /></div>;
   if (sheet.kind === "page") return <StudioPageView palette={design.palette} flow={flow} language={design.language} font={design.front.font} page={design.pages[sheet.index]!} images={images} pageNumber={pageNumberFor(design, sheet.index)} spreadHalf={spreadHalf(design, sheet.index)} />;
   if (sheet.kind === "blank") return <div className="book-page w-full" style={{ aspectRatio: String(trimAspect(design.sizeId)), background: "var(--studio-paper)" }} />;
-  return <StudioCoverView palette={design.palette} flow={flow} language={design.language} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} />;
+  return <StudioCoverView palette={design.palette} flow={flow} language={design.language} cover={sheet.kind === "front" ? design.front : design.back} images={images} binding={design.binding} coverStock={design.coverStock} linen={design.linen} isBack={sheet.kind === "back"} />;
 }
 
 type Props = {

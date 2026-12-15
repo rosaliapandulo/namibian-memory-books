@@ -11,6 +11,7 @@ import type { User } from "@supabase/supabase-js";
 import { buildDiscountNote, type OrderDiscounts } from "@/lib/shop/discount-note";
 import { buildFinishingNote } from "@/lib/shop/finishing-note";
 import { buildTrackingNote, newTrackingToken } from "@/lib/order-proofs/tracking-note";
+import type { LinenConfig } from "@/lib/book/linen";
 
 export const AUTH_BYPASS: boolean =
   (import.meta.env.DEV || import.meta.env.MODE === "demo") && import.meta.env["VITE_DISABLE_AUTH"] === "true";
@@ -52,14 +53,19 @@ function writePreviewCart(items: PreviewCartItem[]) {
   }
 }
 
-export function addPreviewCartItem(p: { title: string; size: string; cover: string; pages: number; quantity?: number; finish?: string; finishingService?: boolean; templateId?: string | null; occasion?: string | null }) {
+export function addPreviewCartItem(p: { title: string; size: string; cover: string; pages: number; quantity?: number; finish?: string; linen?: LinenConfig; finishingService?: boolean; templateId?: string | null; occasion?: string | null }) {
   const id = crypto.randomUUID();
+  const designPatch = {
+    ...(p.finish && p.cover !== "linen" ? { finish: p.finish } : {}),
+    ...(p.linen && p.cover === "linen" ? { linen: p.linen } : {}),
+    ...(p.finishingService ? { finishingService: true } : {}),
+  };
   writePreviewCart([
     ...readPreviewCart(),
     {
       id, quantity: p.quantity ?? 1, project_id: id,
       // The design itself stays in the browser draft; photos are never uploaded in preview mode.
-      projects: { id, title: p.title || "Untitled book", occasion: p.occasion ?? null, template_id: p.templateId ?? null, size: p.size, cover_type: p.cover, page_count: p.pages, status: "draft", design: p.finish || p.finishingService ? { ...(p.finish ? { finish: p.finish } : {}), ...(p.finishingService ? { finishingService: true } : {}) } : null, updated_at: new Date().toISOString() },
+      projects: { id, title: p.title || "Untitled book", occasion: p.occasion ?? null, template_id: p.templateId ?? null, size: p.size, cover_type: p.cover, page_count: p.pages, status: "draft", design: Object.keys(designPatch).length > 0 ? designPatch : null, updated_at: new Date().toISOString() },
     },
   ]);
 }

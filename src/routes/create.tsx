@@ -10,16 +10,21 @@ import { EditorSkeleton, PanelSkeleton } from "@/components/book/EditorSkeleton"
 import { createPanelLoader } from "@/lib/book/editor-panels";
 import { catalogTemplate, catalogTemplates } from "@/lib/book/template-catalog";
 import { useTemplateCatalog } from "@/lib/book/template-catalog-client";
-import { applyLook, lookWouldOverwrite, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
+import { applyLook, hasCustomStyling, lookWouldOverwrite, selectCoverDesign, type DesignTemplate } from "@/lib/book/design-templates";
 import { getBookTheme } from "@/lib/book/themes";
-import { migrateStudio, padStudioPages, removeStudioPhoto, type StudioDesign } from "@/lib/book/studio";
+import { getOccasion } from "@/lib/occasions";
+import { getLinenSamplePhoto, normalizeLinenConfig } from "@/lib/book/linen";
+import { buildStudioFromProductChoice } from "@/lib/book/product-launch";
+import { migrateStudio, padStudioPages, removeStudioPhoto, syncLinenCover, withoutTemplatePainting, type StudioDesign } from "@/lib/book/studio";
 import { isBookKind, isTrimId, bookLimits, PAGE_COUNTS } from "@/lib/book/trims";
-import { PRODUCT_CHOICE_KEY } from "@/lib/shop";
+import { getShopProduct, PRODUCT_CHOICE_KEY } from "@/lib/shop";
+import { parseStoredChoice } from "@/lib/order-choice";
 import { useAuth } from "@/lib/auth";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { STUDIO_ORDER_SIZES, printedPageCount, saveDesignToAccount } from "@/lib/book/cloud-save";
 import { prepareCreationDraft, type CreationPhoto } from "@/lib/book/creation-draft";
-import { loadLocalDraft, saveLocalDraft, startNewDraft, type PageLayout, type StoredDraft } from "@/lib/book/local-draft";
+import { consumePendingProductPhoto, loadLocalDraft, saveLocalDraft, startNewDraft, type PageLayout, type StoredDraft } from "@/lib/book/local-draft";
+import { loadSamplePhotos } from "@/lib/book/sample-photo-files";
 import { StorageFullError, requestPersistence } from "@/lib/book/storage-quota";
 import { DraftsButton } from "@/components/book/DraftsButton";
 import { StudioShell } from "@/components/book/StudioShell";
@@ -38,10 +43,13 @@ const OrderBookDialog = lazy(() => loadOrder.load().then((m) => ({ default: m.Or
 const DesignGallery = lazy(() => loadGallery.load().then((m) => ({ default: m.DesignGallery })));
 
 export const Route = createFileRoute("/create")({
-  validateSearch: (search: Record<string, unknown>): { occasion?: string; template?: string; blank?: boolean; fresh?: boolean; shell?: "classic" } => ({
+  validateSearch: (search: Record<string, unknown>): { product?: string; size?: string; finish?: string; occasion?: string; template?: string; blank?: boolean; fresh?: boolean; shell?: "classic" } => ({
     ...(shellFromSearch(search['shell']) === "classic" ? { shell: "classic" as const } : {}),
     ...(search['fresh'] === true || search['fresh'] === "true" ? { fresh: true } : {}),
     ...(search['blank'] === true || search['blank'] === "true" || search['blank'] === 1 ? { blank: true } : {}),
+    ...(typeof search['product'] === "string" ? { product: search['product'] } : {}),
+    ...(typeof search['size'] === "string" ? { size: search['size'] } : {}),
+    ...(typeof search['finish'] === "string" ? { finish: search['finish'] } : {}),
     ...(typeof search['occasion'] === "string" ? { occasion: search['occasion'] } : {}),
     ...(typeof search['template'] === "string" ? { template: search['template'] } : {}),
   }),
@@ -79,7 +87,11 @@ function CreateBookPage() {
   const [saveStatus, setSaveStatus] = useState("");
   const [loaded, setLoaded] = useState(false);
   const loadFailed = useRef(false);
+  const initializingProduct = useRef(false);
+  const pendingSave = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [studio, setStudio] = useState<StudioDesign | null>(null);
+  const studioRef = useRef(studio);
+  studioRef.current = studio;
   const [studioLocation, setStudioLocation] = useState<StudioLocation>();
   const [editorGeneration, setEditorGeneration] = useState(0);
   const rememberStudioLocation = useCallback((next: StudioLocation) => {
@@ -137,34 +149,177 @@ function CreateBookPage() {
     };
   }, []);
 
-  // Wait for the browser draft before applying a linked cover: never overwrite customer work silently.
+  // Wait for the browser draft before applying a linked product or cover: never overwrite customer work silently.
   useEffect(() => {
-    if (!loaded || !templatesReady) return;
+    if (!loaded) return;
+    if (search.product) {
+      const productKey = `product:${search.product}:${search.size ?? ""}:${search.finish ?? ""}:${search.occasion ?? ""}:${search.fresh ? "fresh" : ""}`;
+      if (handledSelection.current === productKey) return;
+      handledSelection.current = productKey;
+      initializingProduct.current = true;
+      if (pendingSave.current) {
+        clearTimeout(pendingSave.current);
+        pendingSave.current = null;
+      }
+      const productSlug = search.product;
+      const sizeParam = search.size;
+      const finishParam = search.finish;
+      const occasionParam = search.occasion;
+      void (async () => {
+        try {
+          await startNewDraft();
+          urls.current.forEach((url) => URL.revokeObjectURL(url));
+          urls.current.clear();
+          setPhotos([]);
+          setOrder([]);
+          setLayouts([]);
+          setCloudProjectId(undefined);
+          clearHistory(history.current);
+
+          const shopProduct = getShopProduct(productSlug);
+          const rawStored = (() => {
+            try {
+              return parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY));
+            } catch {
+              return null;
+            }
+          })();
+          const storedChoice =
+            rawStored && (!rawStored.product || rawStored.product === productSlug)
+              ? rawStored
+              : undefined;
+          const isLinenProduct =
+            productSlug === "linen-photo-book" ||
+            shopProduct?.cover === "linen" ||
+            (!shopProduct && storedChoice?.cover === "linen");
+
+          const validSize = isTrimId(sizeParam) ? sizeParam : undefined;
+          const validFinish =
+            !isLinenProduct && (finishParam === "gloss" || finishParam === "matte")
+              ? finishParam
+              : undefined;
+          const validOccasion =
+            occasionParam && getOccasion(occasionParam) ? occasionParam : undefined;
+
+          const linenConfig = isLinenProduct
+            ? normalizeLinenConfig(storedChoice?.linen)
+            : undefined;
+
+          let nextPhotos: CreationPhoto[] = [];
+          let nextOrder: string[] = [];
+          let coverPhotoId: string | null = null;
+
+          const pendingBlob = await consumePendingProductPhoto();
+          if (pendingBlob && (!isLinenProduct || linenConfig?.coverStyle === "photo-window")) {
+            const file =
+              pendingBlob instanceof File
+                ? pendingBlob
+                : new File([pendingBlob], "cover-photo.jpg", {
+                    type: pendingBlob.type || "image/jpeg",
+                  });
+            const id = localUuid();
+            nextPhotos = [{ id, name: file.name, file, url: makeUrl(file) }];
+            nextOrder = [id];
+            coverPhotoId = id;
+          } else if (
+            isLinenProduct &&
+            linenConfig?.coverStyle === "photo-window" &&
+            linenConfig.photoId?.startsWith("sample:")
+          ) {
+            const sample = getLinenSamplePhoto(linenConfig.photoId);
+            if (sample) {
+              const [loadedFile] = await loadSamplePhotos(fetch, [sample.url]);
+              if (loadedFile) {
+                const named = new File([loadedFile], `Sample - ${sample.label}.jpg`, {
+                  type: loadedFile.type || "image/jpeg",
+                });
+                const id = localUuid();
+                nextPhotos = [{ id, name: named.name, file: named, url: makeUrl(named) }];
+                nextOrder = [id];
+                coverPhotoId = id;
+              }
+            }
+          }
+
+          const nextStudio = buildStudioFromProductChoice({
+            productSlug,
+            size: validSize,
+            finish: validFinish,
+            occasion: validOccasion,
+            linen: linenConfig,
+            coverPhotoId,
+            storedChoice,
+          });
+
+          setPhotos(nextPhotos);
+          setOrder(nextOrder);
+          setLayouts([]);
+          setCloudProjectId(undefined);
+          clearHistory(history.current);
+          studioRef.current = nextStudio;
+          setStudio(nextStudio);
+          setTitle(nextStudio.front.title);
+          setThemeId(nextStudio.occasionId);
+          setStep("editor");
+          setStudioLocation({ section: "front" });
+          setEditorGeneration((generation) => generation + 1);
+
+          await navigate({ to: "/create", search: keepShell, replace: true });
+        } finally {
+          initializingProduct.current = false;
+          if (pendingSave.current) clearTimeout(pendingSave.current);
+          pendingSave.current = setTimeout(() => {
+            pendingSave.current = null;
+            if (!initializingProduct.current) void persistRef.current(false);
+          }, 0);
+        }
+      })();
+      return;
+    }
+
+    if (initializingProduct.current || !templatesReady) return;
     const theme = getBookTheme(search.occasion);
     const template = catalogTemplate(search.template, catalog);
-    const key = `${search.occasion ?? ""}:${search.template ?? ""}:${search.blank ? "blank" : ""}`;
+    const key = `${search.occasion ?? ""}:${search.template ?? ""}:${search.blank ? "blank" : ""}:${search.fresh ? "fresh" : ""}`;
     if (handledSelection.current === key) return;
     handledSelection.current = key;
     if (!theme || !template || !catalogTemplates(catalog, theme).some((t) => t.id === template.id)) {
-      if (search.blank) {
-        // The theme picker already asked before replacing a draft in progress.
+      if (search.blank || !studioRef.current) {
         // A blank book starts with the minimum page count, all empty, like a fresh printed book.
         const blank = migrateStudio({ title: "", order: [], layouts: [] });
         const chosenProduct = productChoice();
-        const chosen = { ...blank, ...chosenProduct, ...(chosenProduct.coverStock === "linen" ? { front: { ...blank.front, style: "linen" as const } } : {}) };
+        const baseChosen = { ...blank, ...chosenProduct };
+        const chosen =
+          chosenProduct.coverStock === "linen"
+            ? syncLinenCover({ ...baseChosen, binding: "hardcover" }, chosenProduct.linen ?? {})
+            : baseChosen;
         clearHistory(history.current);
         setStudioLocation(undefined);
         setEditorGeneration((generation) => generation + 1);
-        setStudio({ ...chosen, pages: padStudioPages([], startPagesFor(chosen)) });
-        setTitle("");
+        const initialized = { ...chosen, pages: padStudioPages([], startPagesFor(chosen)) };
+        studioRef.current = initialized;
+        setStudio(initialized);
+        setTitle(initialized.front.title);
         setStep("editor");
-        void navigate({ to: "/create", search: keepShell, replace: true });
+        if (search.blank) void navigate({ to: "/create", search: keepShell, replace: true });
         return;
       }
-      if (!studio) void navigate({ to: "/themes" });
       return;
     }
-    if (!search.fresh && studio?.templateId && studio.templateId !== template.id && !window.confirm(`Use "${template.name}" for your saved book? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
+    const existingTemplate = !search.fresh && studio?.templateId ? studio.templateId : undefined;
+    const sameTemplate = existingTemplate === template.id;
+    const sameEdition = (studio?.coverEdition ?? undefined) === (template.coverEdition ?? undefined) && !template.activeArt;
+    const hasLegacyPainting = !!studio && withoutTemplatePainting(studio.front) !== studio.front;
+    if (existingTemplate && sameTemplate && sameEdition && !hasLegacyPainting) {
+      if (studio && studio.occasionId !== theme.id) setStudio({ ...studio, occasionId: theme.id });
+      setThemeId(theme.id);
+      setStep("editor");
+      void navigate({ to: "/create", search: keepShell, replace: true });
+      return;
+    }
+    if (existingTemplate && !sameTemplate && !window.confirm(`Use "${template.name}" for your saved book? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
+    if (existingTemplate && sameTemplate && !sameEdition && studio && hasCustomStyling(studio) &&
+      !window.confirm(`Apply this cover edition of "${template.name}"? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
     const base = search.fresh || !studio ? migrateStudio({ title: search.fresh ? template.name : title || template.name, order: search.fresh ? [] : order, layouts: search.fresh ? [] : layouts }) : studio;
     const isNew = search.fresh || !studio;
     // The shape, kind and page count picked on the product page apply to a new book before the theme lays its pages out.
@@ -183,7 +338,7 @@ function CreateBookPage() {
     void navigate({ to: "/create", search: keepShell, replace: true });
     // Apply the incoming selection once, after draft restoration.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, templatesReady, catalog, search.occasion, search.template, search.blank]);
+  }, [loaded, templatesReady, catalog, search.product, search.size, search.finish, search.occasion, search.template, search.blank, search.fresh]);
 
   const persist = async (manual: boolean) => {
     if (loadFailed.current) return false;
@@ -219,15 +374,16 @@ function CreateBookPage() {
   };
 
   /** Size, cover and finish picked on a product page, applied to a newly started book. */
-  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "kind" | "finish" | "binding" | "coverStock">> => {
+  const productChoice = (): Partial<Pick<StudioDesign, "sizeId" | "kind" | "finish" | "binding" | "coverStock" | "linen">> => {
     try {
-      const c = JSON.parse(localStorage.getItem(PRODUCT_CHOICE_KEY) ?? "null") as { size?: string; finish?: string; cover?: string; kind?: string } | null;
+      const c = parseStoredChoice(localStorage.getItem(PRODUCT_CHOICE_KEY));
+      const isLinen = c?.cover === "linen" || c?.product === "linen-photo-book";
       return {
         ...(isTrimId(c?.size) ? { sizeId: c.size } : {}),
         ...(isBookKind(c?.kind) ? { kind: c.kind } : {}),
-        ...(c?.finish === "gloss" || c?.finish === "matte" ? { finish: c.finish } : {}),
-        ...(c?.cover === "linen" ? { coverStock: "linen" as const } : {}),
-        ...(c?.cover === "softcover" ? { binding: "softcover" as const } : c?.cover ? { binding: "hardcover" as const } : {}),
+        ...(!isLinen && (c?.finish === "gloss" || c?.finish === "matte") ? { finish: c.finish } : {}),
+        ...(isLinen ? { coverStock: "linen" as const, binding: "hardcover" as const, linen: normalizeLinenConfig(c?.linen) } : {}),
+        ...(!isLinen && c?.cover === "softcover" ? { binding: "softcover" as const, coverStock: "softcover" as const } : !isLinen && c?.cover ? { binding: "hardcover" as const, coverStock: "hardcover" as const } : {}),
       };
     } catch { return {}; }
   };
@@ -282,23 +438,26 @@ function CreateBookPage() {
   // and flushed straight away when the tab is hidden or closed.
   const persistRef = useRef(persist);
   persistRef.current = persist;
-  const pendingSave = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || initializingProduct.current) return;
     if (pendingSave.current) clearTimeout(pendingSave.current);
-    pendingSave.current = setTimeout(() => { pendingSave.current = null; void persistRef.current(false); }, 400);
+    pendingSave.current = setTimeout(() => {
+      pendingSave.current = null;
+      if (!initializingProduct.current) void persistRef.current(false);
+    }, 400);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, title, photos, order, layouts, step, studio, studioLocation, cloudProjectId]);
   /** Writes any unsaved change now, so a book is complete in the store before it is put away or swapped. */
   const saveNow = async () => {
     if (pendingSave.current) { clearTimeout(pendingSave.current); pendingSave.current = null; }
+    if (initializingProduct.current) return;
     if (loaded && !(await persistRef.current(false))) {
       throw new Error("The active draft could not be saved before switching books.");
     }
   };
   useEffect(() => {
     const flush = () => {
-      if (!pendingSave.current) return;
+      if (!pendingSave.current || initializingProduct.current) return;
       clearTimeout(pendingSave.current);
       pendingSave.current = null;
       void persistRef.current(false);
@@ -351,7 +510,7 @@ function CreateBookPage() {
   };
 
   if (step === "designs" && studio) {
-    return <Suspense fallback={<EditorSkeleton />}><DesignGallery currentId={studio.templateId} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} /></Suspense>;
+    return <Suspense fallback={<EditorSkeleton />}><DesignGallery currentId={studio.templateId} currentEditionId={studio.coverEdition} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} /></Suspense>;
   }
 
   if (step === "editor" && studio) {
@@ -366,12 +525,14 @@ function CreateBookPage() {
       </Suspense>
       </Frame>
       {themesOpen && <div role="dialog" aria-modal="true" aria-label="Choose a theme" className="fixed inset-0 z-[60] overflow-y-auto bg-background">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-2">
-          <p className="text-sm text-muted-foreground">Your book is kept. Close this to return to the same page.</p>
-          <Button variant="ghost" size="sm" onClick={() => setThemesOpen(false)}><X />Back to editor</Button>
+        <div className="sticky top-0 z-10 border-b border-border bg-background">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 md:px-8">
+            <p className="text-sm leading-relaxed text-muted-foreground">Your book is kept. Close this to return to the same page.</p>
+            <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setThemesOpen(false)}><X />Back to editor</Button>
+          </div>
         </div>
         <Suspense fallback={<div className="container-page py-8"><PanelSkeleton label="Opening themes" /></div>}>
-          <DesignGallery currentId={studio.templateId} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onLook={changeLook} onBack={() => setThemesOpen(false)} />
+          <DesignGallery currentId={studio.templateId} currentEditionId={studio.coverEdition} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onLook={changeLook} onBack={() => setThemesOpen(false)} />
         </Suspense>
       </div>}
       {orderSeen && <Suspense fallback={null}>
