@@ -42,6 +42,7 @@ import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as ApiOrderProofsIdRouteImport } from './routes/api/order-proofs.$id'
 import { Route as ApiPhoneUploadSessionsRouteImport } from './routes/api/phone-upload.sessions'
 import { Route as ApiShopPricesRouteImport } from './routes/api/shop.prices'
+import { Route as ApiSiteHomeSectionsRouteImport } from './routes/api/site.home-sections'
 import { Route as ApiOrderProofsIdFileRouteImport } from './routes/api/order-proofs.$id.file'
 import { Route as ApiPhoneUploadCodePhotosRouteImport } from './routes/api/phone-upload.$code.photos'
 import { Route as ApiShopCouponsIndexRouteImport } from './routes/api/shop.coupons.index'
@@ -215,6 +216,11 @@ const ApiShopPricesRoute = ApiShopPricesRouteImport.update({
   path: '/api/shop/prices',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSiteHomeSectionsRoute = ApiSiteHomeSectionsRouteImport.update({
+  id: '/api/site/home-sections',
+  path: '/api/site/home-sections',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrderProofsIdFileRoute = ApiOrderProofsIdFileRouteImport.update({
   id: '/file',
   path: '/file',
@@ -287,6 +293,7 @@ export interface FileRoutesByFullPath {
   '/api/order-proofs/$id': typeof ApiOrderProofsIdRouteWithChildren
   '/api/phone-upload/sessions': typeof ApiPhoneUploadSessionsRoute
   '/api/shop/prices': typeof ApiShopPricesRoute
+  '/api/site/home-sections': typeof ApiSiteHomeSectionsRoute
   '/api/order-proofs/$id/file': typeof ApiOrderProofsIdFileRoute
   '/api/phone-upload/$code/photos': typeof ApiPhoneUploadCodePhotosRouteWithChildren
   '/api/shop/coupons/check': typeof ApiShopCouponsCheckRoute
@@ -329,6 +336,7 @@ export interface FileRoutesByTo {
   '/api/order-proofs/$id': typeof ApiOrderProofsIdRouteWithChildren
   '/api/phone-upload/sessions': typeof ApiPhoneUploadSessionsRoute
   '/api/shop/prices': typeof ApiShopPricesRoute
+  '/api/site/home-sections': typeof ApiSiteHomeSectionsRoute
   '/api/order-proofs/$id/file': typeof ApiOrderProofsIdFileRoute
   '/api/phone-upload/$code/photos': typeof ApiPhoneUploadCodePhotosRouteWithChildren
   '/api/shop/coupons/check': typeof ApiShopCouponsCheckRoute
@@ -372,6 +380,7 @@ export interface FileRoutesById {
   '/api/order-proofs/$id': typeof ApiOrderProofsIdRouteWithChildren
   '/api/phone-upload/sessions': typeof ApiPhoneUploadSessionsRoute
   '/api/shop/prices': typeof ApiShopPricesRoute
+  '/api/site/home-sections': typeof ApiSiteHomeSectionsRoute
   '/api/order-proofs/$id/file': typeof ApiOrderProofsIdFileRoute
   '/api/phone-upload/$code/photos': typeof ApiPhoneUploadCodePhotosRouteWithChildren
   '/api/shop/coupons/check': typeof ApiShopCouponsCheckRoute
@@ -416,6 +425,7 @@ export interface FileRouteTypes {
     | '/api/order-proofs/$id'
     | '/api/phone-upload/sessions'
     | '/api/shop/prices'
+    | '/api/site/home-sections'
     | '/api/order-proofs/$id/file'
     | '/api/phone-upload/$code/photos'
     | '/api/shop/coupons/check'
@@ -458,6 +468,7 @@ export interface FileRouteTypes {
     | '/api/order-proofs/$id'
     | '/api/phone-upload/sessions'
     | '/api/shop/prices'
+    | '/api/site/home-sections'
     | '/api/order-proofs/$id/file'
     | '/api/phone-upload/$code/photos'
     | '/api/shop/coupons/check'
@@ -500,6 +511,7 @@ export interface FileRouteTypes {
     | '/api/order-proofs/$id'
     | '/api/phone-upload/sessions'
     | '/api/shop/prices'
+    | '/api/site/home-sections'
     | '/api/order-proofs/$id/file'
     | '/api/phone-upload/$code/photos'
     | '/api/shop/coupons/check'
@@ -542,6 +554,7 @@ export interface RootRouteChildren {
   OccasionsIndexRoute: typeof OccasionsIndexRoute
   ApiPhoneUploadSessionsRoute: typeof ApiPhoneUploadSessionsRoute
   ApiShopPricesRoute: typeof ApiShopPricesRoute
+  ApiSiteHomeSectionsRoute: typeof ApiSiteHomeSectionsRoute
   ApiPhoneUploadCodePhotosRoute: typeof ApiPhoneUploadCodePhotosRouteWithChildren
   ApiShopCouponsCheckRoute: typeof ApiShopCouponsCheckRoute
   ApiShopGiftCardsCheckRoute: typeof ApiShopGiftCardsCheckRoute
@@ -782,6 +795,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiShopPricesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/site/home-sections': {
+      id: '/api/site/home-sections'
+      path: '/api/site/home-sections'
+      fullPath: '/api/site/home-sections'
+      preLoaderRoute: typeof ApiSiteHomeSectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/order-proofs/$id/file': {
       id: '/api/order-proofs/$id/file'
       path: '/file'
@@ -904,6 +924,7 @@ const rootRouteChildren: RootRouteChildren = {
   OccasionsIndexRoute: OccasionsIndexRoute,
   ApiPhoneUploadSessionsRoute: ApiPhoneUploadSessionsRoute,
   ApiShopPricesRoute: ApiShopPricesRoute,
+  ApiSiteHomeSectionsRoute: ApiSiteHomeSectionsRoute,
   ApiPhoneUploadCodePhotosRoute: ApiPhoneUploadCodePhotosRouteWithChildren,
   ApiShopCouponsCheckRoute: ApiShopCouponsCheckRoute,
   ApiShopGiftCardsCheckRoute: ApiShopGiftCardsCheckRoute,

@@ -10,6 +10,7 @@ import type { StatusFilter } from "@/lib/admin/orders-view";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CouponsPanel } from "@/components/admin/CouponsPanel";
 import { OrdersPanel } from "@/components/admin/OrdersPanel";
+import { HomeSectionsPanel } from "@/components/admin/HomeSectionsPanel";
 import { PriceSettingsPanel } from "@/components/admin/PriceSettingsPanel";
 
 // Overview, Launch and Diagnose do their data work only when opened, so first paint stays light.
@@ -85,6 +86,8 @@ function AdminPage() {
             return <PriceSettingsPanel />;
           case "coupons":
             return <CouponsPanel />;
+          case "home":
+            return <HomeSectionsPanel />;
           case "launch":
             return (
               <Suspense fallback={<SectionFallback />}>

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { OCCASIONS } from "@/lib/occasions";
 import { BOOK_THEMES } from "@/lib/book/themes";
 import { routerMock } from "@/test/router-mock";
+import { homeSectionsStore } from "@/lib/site/home-sections";
 
 const EXPECTED_OCCASIONS = [
   "Weddings & Anniversaries",
@@ -109,6 +110,7 @@ const occasionDetailLoader = (
 ).options.loader;
 
 beforeEach(() => {
+  homeSectionsStore.set({ occasions: true, library: true }); // optional home sections, switched on for these checks
   localStorage.clear();
   mockState.navigate.mockReset();
   mockState.themesSearch = {};
@@ -117,6 +119,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  homeSectionsStore.reset();
 });
 
 function assertNoMemorial(container: HTMLElement, label: string) {

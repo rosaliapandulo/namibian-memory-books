@@ -8,6 +8,7 @@ import { ProductImageCarousel } from "@/components/site/ProductImageCarousel";
 import { TemplateLibrarySection } from "@/components/site/TemplateLibrarySection";
 import { PAGE_WIDTH, SECTION_RHYTHM } from "@/components/site/layout";
 import { OCCASIONS } from "@/lib/occasions";
+import { useHomeSections } from "@/lib/site/home-sections";
 import { getShopProduct } from "@/lib/shop";
 import "./home-book-hero.css";
 
@@ -67,6 +68,8 @@ const FEATURED_FORMATS = [
 ] as const;
 
 function Home() {
+  // Browse by occasion and the template library are switched on or off in the admin (hidden until switched on).
+  const show = useHomeSections();
   return (
     <>
       <section
@@ -132,10 +135,12 @@ function Home() {
             <span aria-hidden="true">02</span> Compare covers{" "}
             <ArrowRight aria-hidden="true" className="size-4" />
           </a>
-          <a href="#home-occasions" className="home-section-link">
-            <span aria-hidden="true">03</span> Find your occasion{" "}
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </a>
+          {show.occasions && (
+            <a href="#home-occasions" className="home-section-link">
+              <span aria-hidden="true">03</span> Find your occasion{" "}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          )}
         </nav>
       </section>
       <DeliveryStrip />
@@ -192,71 +197,73 @@ function Home() {
         </div>
       </section>
 
-      <section
-        id="home-occasions"
-        data-section
-        aria-labelledby="home-occasions-title"
-        className={`${SECTION_RHYTHM} scroll-mt-28 border-y border-border bg-card`}
-      >
-        <div className={PAGE_WIDTH}>
-          <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
-            <h2 id="home-occasions-title" className="home-editorial-heading">
-              Browse by occasion
-            </h2>
-            <Link
-              to="/occasions"
-              className="home-section-link inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4"
-            >
-              See all occasions <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-          </div>
-          <ul role="list" className="mt-6 grid grid-cols-2 gap-4 md:gap-5 lg:grid-cols-3">
-            {OCCASIONS.map((occasion) => (
-              <li key={occasion.id} className="min-w-0">
-                <Link
-                  to="/occasions/$slug"
-                  params={{ slug: occasion.id }}
-                  data-occasion-tile
-                  className="home-section-link group flex h-full flex-col overflow-hidden rounded-[4px] border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="home-occasion-picture block aspect-[3/2] overflow-hidden bg-muted">
-                    <img
-                      src={occasion.image.src}
-                      srcSet={occasion.image.srcSet}
-                      sizes="(min-width: 1024px) 30vw, 46vw"
-                      width={occasion.image.width}
-                      height={occasion.image.height}
-                      loading="lazy"
-                      decoding="async"
-                      style={
-                        occasion.image.position
-                          ? { objectPosition: occasion.image.position }
-                          : undefined
-                      }
-                      alt=""
-                      className="size-full object-cover"
-                    />
-                  </span>
-                  <span className="flex flex-1 items-end justify-between gap-3 p-3 sm:p-4">
-                    <span className="min-w-0">
-                      <span
-                        data-occasion-name
-                        className="block font-display text-xl font-medium leading-tight group-hover:underline group-focus-visible:underline sm:text-2xl"
-                      >
-                        {occasion.name}
-                      </span>
-                      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                        {occasion.description}
-                      </span>
+      {show.occasions && (
+        <section
+          id="home-occasions"
+          data-section
+          aria-labelledby="home-occasions-title"
+          className={`${SECTION_RHYTHM} scroll-mt-28 border-y border-border bg-card`}
+        >
+          <div className={PAGE_WIDTH}>
+            <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+              <h2 id="home-occasions-title" className="home-editorial-heading">
+                Browse by occasion
+              </h2>
+              <Link
+                to="/occasions"
+                className="home-section-link inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4"
+              >
+                See all occasions <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
+            <ul role="list" className="mt-6 grid grid-cols-2 gap-4 md:gap-5 lg:grid-cols-3">
+              {OCCASIONS.map((occasion) => (
+                <li key={occasion.id} className="min-w-0">
+                  <Link
+                    to="/occasions/$slug"
+                    params={{ slug: occasion.id }}
+                    data-occasion-tile
+                    className="home-section-link group flex h-full flex-col overflow-hidden rounded-[4px] border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="home-occasion-picture block aspect-[3/2] overflow-hidden bg-muted">
+                      <img
+                        src={occasion.image.src}
+                        srcSet={occasion.image.srcSet}
+                        sizes="(min-width: 1024px) 30vw, 46vw"
+                        width={occasion.image.width}
+                        height={occasion.image.height}
+                        loading="lazy"
+                        decoding="async"
+                        style={
+                          occasion.image.position
+                            ? { objectPosition: occasion.image.position }
+                            : undefined
+                        }
+                        alt=""
+                        className="size-full object-cover"
+                      />
                     </span>
-                    <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+                    <span className="flex flex-1 items-end justify-between gap-3 p-3 sm:p-4">
+                      <span className="min-w-0">
+                        <span
+                          data-occasion-name
+                          className="block font-display text-xl font-medium leading-tight group-hover:underline group-focus-visible:underline sm:text-2xl"
+                        >
+                          {occasion.name}
+                        </span>
+                        <span className="mt-1 block text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                          {occasion.description}
+                        </span>
+                      </span>
+                      <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Steps: plain numbers over hairlines */}
       <section data-section aria-labelledby="home-process-title" className={SECTION_RHYTHM}>
@@ -328,7 +335,7 @@ function Home() {
         </div>
       </section>
 
-      <TemplateLibrarySection id="template-library" variant="section" />
+      {show.library && <TemplateLibrarySection id="template-library" variant="section" />}
     </>
   );
 }
