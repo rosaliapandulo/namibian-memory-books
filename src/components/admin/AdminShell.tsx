@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Boxes, ClipboardList, LayoutDashboard, Image, LibraryBig, Lightbulb, ListChecks, Stethoscope, Tag } from "lucide-react";
+import { Boxes, ClipboardList, LayoutDashboard, Image, LibraryBig, Lightbulb, ListChecks, PanelTop, Stethoscope, Tag } from "lucide-react";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { unsavedGuard, useUnsaved } from "@/lib/admin/unsaved-guard";
 import { Pill, focusRing, outlineBtn, primaryBtn } from "./admin-ui";
@@ -11,6 +11,7 @@ export const SECTIONS = [
   { id: "assets", label: "Assets", icon: Image },
   { id: "prices", label: "Prices", icon: Tag },
   { id: "coupons", label: "Coupons and gift cards", icon: Boxes },
+  { id: "home", label: "Home page", icon: PanelTop },
   { id: "launch", label: "Launch checklist", icon: ListChecks },
   { id: "suggestions", label: "Suggestions", icon: Lightbulb },
   { id: "diagnose", label: "Diagnose", icon: Stethoscope },

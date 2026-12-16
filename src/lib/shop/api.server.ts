@@ -3,6 +3,7 @@
  *
  *   GET  /api/shop/prices               public: the price document only (never coupons or gift cards)
  *   PUT  /api/shop/prices               admin:  replace the price document (an empty one over saved prices needs {allowEmpty:true})
+ *   GET/PUT /api/site/home-sections     public read, admin write: which optional home page sections are shown
  *   POST /api/shop/coupons/check        {code, amountCents}  -> {ok, code, discountCents} | {ok:false, reason}   (20/min per IP)
  *   POST /api/shop/gift-cards/check     {code, dueCents}     -> {ok, usedCents, remainingCents} | {ok:false, reason}
  *   GET/PUT/DELETE /api/shop/coupons    admin: list, create or edit, delete (?code=)
@@ -10,6 +11,7 @@
  */
 import { applyCoupon, applyGiftCard, newGiftCardCode } from "@/lib/pricing/pricing-model";
 import { migratePriceSettings, SETTINGS_VERSION } from "@/lib/pricing/price-store";
+import { HOME_SECTIONS_KEY, migrateHomeSections } from "@/lib/site/home-sections";
 import { toCardForPricing, type PriceDocument, type ShopStore } from "./store.server";
 
 export type AdminCheck = (request: Request) => Promise<{ ok: true; userId: string } | { ok: false }>;
@@ -78,6 +80,24 @@ export async function handlePutPrices(request: Request, deps: ShopDeps): Promise
   }
   await deps.store.setPrices(doc, admin.userId);
   return json({ ok: true, settings: doc });
+}
+
+/** Public: which home page sections are shown. Nothing saved yet means everything optional is hidden. */
+export async function handleGetHomeSections(_request: Request, deps: ShopDeps): Promise<Response> {
+  const raw = await deps.store.getSetting(HOME_SECTIONS_KEY);
+  let stored: unknown = null;
+  try { stored = raw ? JSON.parse(raw) : null; } catch { /* damaged value: treat as nothing saved */ }
+  return json({ sections: migrateHomeSections(stored) });
+}
+
+export async function handlePutHomeSections(request: Request, deps: ShopDeps): Promise<Response> {
+  const admin = await deps.isAdmin(request);
+  if (!admin.ok) return failure("forbidden", 403);
+  const body = await readJson(request);
+  if (!body || typeof body["sections"] !== "object" || body["sections"] === null) return failure("bad-request", 400);
+  const sections = migrateHomeSections(body["sections"]);
+  await deps.store.setSetting(HOME_SECTIONS_KEY, JSON.stringify(sections), admin.userId);
+  return json({ ok: true, sections });
 }
 
 export async function handleCouponCheck(request: Request, deps: ShopDeps): Promise<Response> {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  createRateLimiter, handleCouponCheck, handleCoupons, handleGetPrices, handleGiftCardCheck, handleGiftCards, handlePutPrices,
+  createRateLimiter, handleCouponCheck, handleCoupons, handleGetPrices, handleGiftCardCheck, handleGetHomeSections, handleGiftCards, handlePutHomeSections, handlePutPrices,
   type AdminCheck, type ShopDeps,
 } from "./api.server";
 import { createFileShopStore } from "./store.server";
@@ -27,6 +27,24 @@ describe("prices", () => {
     expect(res.settings.sizes.a5.baseCents).toBe(45000);
     expect(JSON.stringify(res)).not.toMatch(/SECRET|NMB-X|giftCards/);
     expect((await handlePutPrices(req("PUT", { nope: 1 }, true), d)).status).toBe(400);
+  });
+});
+
+describe("home page sections", () => {
+  it("are all hidden until an admin saves, whatever the public asks", async () => {
+    const d = rig();
+    expect(await (await handleGetHomeSections(req("GET"), d)).json()).toEqual({ sections: { occasions: false, library: false } });
+  });
+
+  it("only an admin can switch one on, and only known sections set to true count", async () => {
+    const d = rig();
+    expect((await handlePutHomeSections(req("PUT", { sections: { library: true } }), d)).status).toBe(403);
+    expect((await handlePutHomeSections(req("PUT", { nope: 1 }, true), d)).status).toBe(400);
+    const saved = await handlePutHomeSections(req("PUT", { sections: { library: true, occasions: "yes", other: true } }, true), d);
+    expect(saved.status).toBe(200);
+    expect(await (await handleGetHomeSections(req("GET"), d)).json()).toEqual({ sections: { occasions: false, library: true } });
+    await handlePutHomeSections(req("PUT", { sections: { library: false, occasions: true } }, true), d);
+    expect(await (await handleGetHomeSections(req("GET"), d)).json()).toEqual({ sections: { occasions: true, library: false } });
   });
 });
 

@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_HOME_SECTIONS, homeSectionsStore } from "@/lib/site/home-sections";
 
 beforeAll(() => {
   if (typeof globalThis.IntersectionObserver === "undefined") {
@@ -33,6 +34,32 @@ const Home = (Route as unknown as { options: { component: () => React.ReactEleme
   .component;
 
 describe("Home", () => {
+  // The occasion tiles and the template library are optional (hidden until the admin switches them on).
+  beforeEach(() => homeSectionsStore.set({ occasions: true, library: true }));
+  afterEach(() => homeSectionsStore.reset());
+
+  it("hides the occasion tiles and the template library by default, and drops the link to the tiles", () => {
+    homeSectionsStore.set(DEFAULT_HOME_SECTIONS);
+    render(<Home />);
+    expect(document.getElementById("home-occasions")).toBeNull();
+    expect(document.getElementById("template-library")).toBeNull();
+    const index = screen.getByRole("navigation", { name: "Explore Goodness Bindery" });
+    expect(within(index).queryByRole("link", { name: /Find your occasion/ })).toBeNull();
+    expect(screen.getByRole("region", { name: "Find a book for your story" })).toBeTruthy();
+  });
+
+  it("shows each section on its own when the admin switches only that one on", () => {
+    homeSectionsStore.set({ occasions: true, library: false });
+    const first = render(<Home />);
+    expect(document.getElementById("home-occasions")).not.toBeNull();
+    expect(document.getElementById("template-library")).toBeNull();
+    first.unmount();
+    homeSectionsStore.set({ occasions: false, library: true });
+    render(<Home />);
+    expect(document.getElementById("home-occasions")).toBeNull();
+    expect(document.getElementById("template-library")).not.toBeNull();
+  });
+
   it("has exactly one H1, a real text node in sentence case", () => {
     render(<Home />);
     const h1s = screen.getAllByRole("heading", { level: 1 });

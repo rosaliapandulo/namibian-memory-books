@@ -20,6 +20,9 @@ export type RedeemCouponResult = { ok: true } | { ok: false; reason: string };
 export interface ShopStore {
   getPrices(): Promise<{ settings: PriceDocument; updatedAt: string } | null>;
   setPrices(doc: PriceDocument, by: string): Promise<void>;
+  /** Small shared site settings (JSON text under a key), for example which home page sections are shown. */
+  getSetting(key: string): Promise<string | null>;
+  setSetting(key: string, value: string, by: string): Promise<void>;
 
   listCoupons(): Promise<StoredCoupon[]>;
   getCoupon(code: string): Promise<StoredCoupon | null>;
@@ -45,6 +48,7 @@ export const normCode = (code: string) => code.trim().toUpperCase();
 
 interface FileData {
   prices: { settings: PriceDocument; updatedAt: string; updatedBy: string } | null;
+  settings?: Record<string, string>;
   coupons: StoredCoupon[];
   giftCards: StoredGiftCard[];
   ledger: LedgerRow[];
@@ -82,6 +86,8 @@ export function createFileShopStore(options: { dir?: string | null; now?: () => 
   return {
     async getPrices() { await load(); return data.prices ? { settings: copy(data.prices.settings), updatedAt: data.prices.updatedAt } : null; },
     async setPrices(doc, by) { await load(); data.prices = { settings: copy(doc), updatedAt: now().toISOString(), updatedBy: by }; await persist(); },
+    async getSetting(key) { await load(); return data.settings?.[key] ?? null; },
+    async setSetting(key, value) { await load(); data.settings = { ...data.settings, [key]: value }; await persist(); },
 
     async listCoupons() { await load(); return copy(data.coupons); },
     async getCoupon(code) { await load(); return copy(data.coupons.find((c) => c.code === normCode(code)) ?? null); },
@@ -165,6 +171,14 @@ export function createD1ShopStore(db: D1Like): ShopStore {
     },
     async setPrices(doc, by) {
       await q("INSERT INTO settings (key, value, version, updated_at, updated_by) VALUES ('prices', ?, 1, datetime('now'), ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by", JSON.stringify(doc), by).run();
+    },
+
+    async getSetting(key) {
+      const row = await q("SELECT value FROM settings WHERE key = ?", key).first<{ value: string }>();
+      return row?.value ?? null;
+    },
+    async setSetting(key, value, by) {
+      await q("INSERT INTO settings (key, value, version, updated_at, updated_by) VALUES (?, ?, 1, datetime('now'), ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by", key, value, by).run();
     },
 
     async listCoupons() { return (await q("SELECT * FROM coupons ORDER BY code").all<CouponRow>()).results.map(toCoupon); },
