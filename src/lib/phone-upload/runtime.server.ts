@@ -3,6 +3,7 @@
  * env on every request; when it holds the nmb_shop binding the D1 store is used, otherwise the dev file store.
  */
 import { createRuntimeStore, type PhoneUploadStore, type RuntimeEnv } from "./store.server";
+import { getShopEnv } from "@/lib/shop/runtime.server";
 
 let env: RuntimeEnv | null = null;
 let store: PhoneUploadStore | null = null;
@@ -15,8 +16,9 @@ export function setRuntimeEnv(next: unknown): void {
 }
 
 export function getPhoneUploadStore(): PhoneUploadStore {
-  const binding = env?.nmb_shop ?? null;
-  if (!store || storeFor !== binding) { store = createRuntimeStore(env); storeFor = binding; }
+  const current = env ?? (getShopEnv() as RuntimeEnv | null); // Nitro keeps the env on globalThis when the entry gets none
+  const binding = current?.nmb_shop ?? null;
+  if (!store || storeFor !== binding) { store = createRuntimeStore(current); storeFor = binding; }
   if (Date.now() - lastSweep > SWEEP_EVERY_MS) {
     lastSweep = Date.now();
     void store.expire().catch((error) => console.error("phone-upload cleanup failed", error));

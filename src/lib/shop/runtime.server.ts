@@ -14,12 +14,26 @@ export function setShopEnv(next: unknown): void {
   env = next && typeof next === "object" ? (next as ShopEnv) : null;
 }
 
-/** The env the Cloudflare entry handed over (null on the dev server). Also read by the suggestions store. */
-export function getShopEnv(): ShopEnv | null { return env; }
+/**
+ * Nitro's Cloudflare handler keeps the Worker env on globalThis.__env__ and calls the app without it, so the
+ * entry file (src/server.ts) can receive `undefined`. Without this fallback the shop silently used the
+ * throwaway file store on Cloudflare and nothing was saved.
+ */
+export function nitroEnv(): unknown {
+  return (globalThis as { __env__?: unknown }).__env__;
+}
+
+/** The env the Cloudflare entry handed over, else the one Nitro keeps (null on the dev server). */
+export function getShopEnv(): ShopEnv | null {
+  if (env) return env;
+  const fallback = nitroEnv();
+  return fallback && typeof fallback === "object" ? (fallback as ShopEnv) : null;
+}
 
 export function getShopStore(): ShopStore {
-  const binding = env?.nmb_shop ?? null;
-  if (!store || storeFor !== binding) { store = createRuntimeShopStore(env); storeFor = binding; }
+  const current = getShopEnv();
+  const binding = current?.nmb_shop ?? null;
+  if (!store || storeFor !== binding) { store = createRuntimeShopStore(current); storeFor = binding; }
   return store;
 }
 
