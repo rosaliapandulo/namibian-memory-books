@@ -34,6 +34,7 @@ import { PromoBar } from "./ShopBits";
 import { PAGE_WIDTH } from "./layout";
 import { useAuth, useIsAdmin, useSignOut } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
+import { useHomeSections } from "@/lib/site/home-sections";
 
 export const NAV_LINKS = [
   { to: "/shop", label: "Shop" },
@@ -62,7 +63,11 @@ export function SiteHeader() {
   const cart = useCart();
   const signOut = useSignOut();
   const [open, setOpen] = useState(false);
-  const links = DEMO ? DEMO_NAV_LINKS : NAV_LINKS;
+  const showOccasions = useHomeSections().occasions;
+  // The admin "Browse by occasion" switch (Admin > Home page) also controls this menu link.
+  const links = (DEMO ? DEMO_NAV_LINKS : NAV_LINKS).filter(
+    (n) => n.to !== "/occasions" || showOccasions,
+  );
   const count = cart.data?.reduce((n, i) => n + i.quantity, 0) ?? 0;
 
   return (

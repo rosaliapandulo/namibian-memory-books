@@ -16,11 +16,27 @@ vi.mock("@/lib/cart", () => ({
 }));
 
 import { NAV_LINKS, SiteHeader } from "./SiteHeader";
+import { DEFAULT_HOME_SECTIONS, homeSectionsStore } from "@/lib/site/home-sections";
 
 describe("SiteHeader", () => {
   beforeEach(() => {
     state.user = null;
     state.count = 0;
+    homeSectionsStore.set({ ...DEFAULT_HOME_SECTIONS, occasions: true });
+  });
+
+  it("hides the Occasions link by default, and shows it when the admin switch is on", () => {
+    homeSectionsStore.set(DEFAULT_HOME_SECTIONS);
+    const { unmount } = render(<SiteHeader />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).queryByRole("link", { name: "Occasions" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Shop" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(within(screen.getByRole("dialog", { name: "Site menu" })).queryByRole("link", { name: "Occasions" })).toBeNull();
+    unmount();
+    homeSectionsStore.set({ ...DEFAULT_HOME_SECTIONS, occasions: true });
+    render(<SiteHeader />);
+    expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Occasions" })).toBeTruthy();
   });
 
   it("is a solid 72px bar with a hairline and no blur", () => {
