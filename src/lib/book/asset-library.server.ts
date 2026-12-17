@@ -1,3 +1,5 @@
+import { builtInById } from "./builtin-assets";
+import { listAssetEdits, readAssetEdit, writeAssetEdit, type AssetEdit } from "./asset-edits.server";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -64,36 +66,33 @@ function imageMime(bytes: Buffer) {
   return null;
 }
 
-const localUpdates = new Map<string, Promise<boolean>>();
-async function updateLocal(id: string, title: string | undefined, archived: boolean | undefined) {
-  const next = (localUpdates.get(id) ?? Promise.resolve(true)).catch(() => false).then(async () => {
-    const row = await readLocal(id);
-    if (!row) return false;
-    const target = path.join(directory(), id + ".json");
-    const temporary = target + "." + randomUUID() + ".tmp";
-    try {
-      await fs.writeFile(temporary, JSON.stringify({ ...row, title: title ?? row.title, archived: archived ?? row.archived }), { flag: "wx" });
-      await fs.rename(temporary, target);
-    } finally {
-      await fs.rm(temporary, { force: true });
-    }
-    return true;
-  });
-  localUpdates.set(id, next);
-  try { return await next; }
-  finally { if (localUpdates.get(id) === next) localUpdates.delete(id); }
-}
-
 export async function handleBookAssets(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
   const db = getShopEnv()?.nmb_shop;
-  if (id !== null && !safeId(id)) return json({ error: "Invalid asset." }, 400);
+  const builtin = id ? builtInById.get(id) : undefined;
+  if (id !== null && !safeId(id) && !builtin) return json({ error: "Invalid asset." }, 400);
   if (request.method === "GET") {
     if (!id) {
       const admin = url.searchParams.get("view") === "admin";
       if (admin && !(await supabaseAdminCheck(request)).ok) return json({ error: "Administrator access required." }, 403);
-      return json(await listAssets(admin));
+      const [uploads, edits] = await Promise.all([listAssets(true), listAssetEdits()]);
+      const rows = uploads.map(row => ({ ...row, ...edits.get(row.id) }));
+      for (const [assetId, edit] of edits) {
+        const item = builtInById.get(assetId);
+        if (item) rows.push({ id: assetId, title: item.title, kind: item.artwork ? "clipart" : "image", mime: "", archived: item.group === "retired", ...edit });
+      }
+      const picker = url.searchParams.get("view") === "picker";
+      return json(rows.filter(row => {
+        if (admin) return true;
+        if (builtInById.has(row.id)) return picker;
+        return !row.archived && !row.removed;
+      }));
+    }
+    if (url.searchParams.has("revision")) {
+      const edit = await readAssetEdit(id);
+      if (!edit?.data || edit.revision !== url.searchParams.get("revision")) return json({ error: "Artwork has changed. Refresh the library." }, 404);
+      return new Response(Uint8Array.from(Buffer.from(edit.data, "base64")), { headers: { "content-type": edit.mime!, "x-content-type-options": "nosniff", "cache-control": "no-store" } });
     }
     const row = db
       ? await db.prepare("SELECT id, title, kind, mime, data FROM book_assets WHERE id = ?").bind(id).first<AssetRow>()
@@ -109,19 +108,38 @@ export async function handleBookAssets(request: Request): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
   if (!(await supabaseAdminCheck(request)).ok) return json({ error: "Administrator access required." }, 403);
-  if (request.method === "DELETE") return json({ error: "Permanent deletion is disabled. Archive instead." }, 405);
-  if (request.method === "PATCH") {
+  if (request.method === "PATCH" || request.method === "DELETE") {
     if (!id) return json({ error: "Choose an asset." }, 400);
-    const title = url.searchParams.get("title")?.trim();
-    const status = url.searchParams.get("archived");
-    if ((title !== undefined && (!title || title.length > 100)) || (status !== null && status !== "true" && status !== "false") || (title === undefined && status === null)) {
-      return json({ error: "Invalid asset update." }, 400);
+    if (!builtin && !(db ? await db.prepare("SELECT id FROM book_assets WHERE id = ?").bind(id).first() : await readLocal(id))) {
+      return json({ error: "Asset not found." }, 404);
     }
-    const archived = status === null ? undefined : status === "true";
-    const updated = db ? await db.prepare("UPDATE book_assets SET title = COALESCE(?, title), archived = COALESCE(?, archived) WHERE id = ? RETURNING id")
-      .bind(title ?? null, archived === undefined ? null : Number(archived), id).first<{ id: string }>()
-      : await updateLocal(id, title, archived);
-    return updated ? new Response(null, { status: 204 }) : json({ error: "Asset not found." }, 404);
+    const patch: AssetEdit = {};
+    if (request.method === "DELETE") {
+      if (url.searchParams.get("scope") !== "library") return json({ error: "Choose remove from library." }, 405);
+      patch.removed = true;
+    } else {
+      const title = url.searchParams.get("title")?.trim();
+      if (title !== undefined) {
+        if (!title || title.length > 100) return json({ error: "Enter a name up to 100 characters." }, 400);
+        patch.title = title;
+      }
+      for (const key of ["archived", "removed"] as const) {
+        const value = url.searchParams.get(key);
+        if (value === null) continue;
+        if (value !== "true" && value !== "false") return json({ error: "Invalid library status." }, 400);
+        patch[key] = value === "true";
+      }
+      if (request.body) {
+        const bytes = await bodyBytes(request);
+        if (!bytes) return json({ error: "Choose an image up to 1 MB." }, 413);
+        const mime = imageMime(bytes);
+        if (!mime) return json({ error: "Use a PNG, JPEG or WebP file." }, 415);
+        Object.assign(patch, { mime, data: bytes.toString("base64"), revision: randomUUID() });
+      }
+      if (!Object.keys(patch).length) return json({ error: "Choose a change." }, 400);
+    }
+    await writeAssetEdit(id, patch);
+    return new Response(null, { status: 204 });
   }
   if (request.method !== "POST") return json({ error: "Unsupported method." }, 405);
 

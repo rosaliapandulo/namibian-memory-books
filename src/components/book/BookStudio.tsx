@@ -88,7 +88,7 @@ const ReorganizePages = lazy(() => loadReorganize.load().then((m) => ({ default:
 const CoachMarks = lazy(() => loadCoachMarks.load().then((m) => ({ default: m.CoachMarks })));
 const BookPhotoPicker = lazy(() => loadPhotoPicker.load().then((m) => ({ default: m.BookPhotoPicker })));
 const PhoneUploadDialog = lazy(() => loadPhoneUpload.load().then((m) => ({ default: m.PhoneUploadDialog })));
-const ClipartPicker = lazy(() => loadClipartPicker.load().then((m) => ({ default: m.ClipartPicker })));
+const ClipartPicker = lazy(() => loadClipartPicker.load().then((m) => ({ default: m.ManagedClipartPicker })));
 const FlipBook = lazy(() => import("./FlipBook").then((m) => ({ default: m.FlipBook })));
 import { PhotoBorderChoices, PhotoBorderSelectOptions } from "./PhotoBorderChoices";
 import type { CreationPhoto } from "@/lib/book/creation-draft";

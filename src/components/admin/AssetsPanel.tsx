@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { localUuid } from "@/lib/local-uuid";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Download, Plus, Search, Archive, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,36 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NamibiaClipart } from "@/components/book/NamibiaClipart";
-import { CLIPART_CATEGORIES, CLIPART_LIBRARY, type ClipartId } from "@/lib/book/studio";
-import { photoUrl, SAMPLE_PHOTOS, thumbUrl } from "@/lib/book/sample-photos";
+import { builtIn, builtInById, type Tile } from "@/lib/book/builtin-assets";
+import { AssetImageEditor } from "./AssetImageEditor";
 import { ASSET_MAX_BYTES, assetUrl, type AssetKind, type LibraryAsset } from "@/lib/book/asset-library";
 import { assetLibraryKey, editBookAsset, useBookAssets } from "@/lib/book/asset-library-client";
 
-type Tile = {
-  id: string;
-  title: string;
-  group: "uploads" | "photos" | "clipart" | "retired";
-  detail: string;
-  preview?: string;
-  original?: string;
-  artwork?: ClipartId;
-  upload?: LibraryAsset;
-};
-const groups = [["all", "All assets"], ["uploads", "Uploads"], ["photos", "Sample images"], ["clipart", "Clip art"], ["retired", "Retired artwork"]] as const;
-const builtIn: Tile[] = [
-  ...Object.keys(SAMPLE_PHOTOS).map((id): Tile => ({
-    id: "photo-" + id, title: id.replaceAll("-", " "), group: "photos",
-    detail: photoUrl(id).endsWith(".jpg") ? "Sample photograph" : "Generated sample image", preview: thumbUrl(id), original: photoUrl(id),
-  })),
-  ...["anniversary", "birthday", "family", "friends", "graduation", "keepsakes", "wedding"].map((name): Tile => ({
-    id: "theme-" + name, title: name + " theme", group: "photos", detail: "Generated theme preview",
-    preview: "/samples/themes/" + name + "-640.webp", original: "/samples/themes/" + name + ".webp",
-  })),
-  ...CLIPART_LIBRARY.map((art): Tile => ({
-    id: "art-" + art.id, title: art.name, group: /^(st-|wc-|open-)/.test(art.id) ? "clipart" : "retired",
-    detail: CLIPART_CATEGORIES.find((category) => category.id === art.category)?.name ?? "Clip art", artwork: art.id,
-  })),
-];
+const groups = [["all", "All assets"], ["uploads", "Uploads"], ["photos", "Sample images"], ["clipart", "Clip art"], ["retired", "Retired artwork"], ["removed", "Removed"]] as const;
 const PAGE_SIZE = 24;
 
 function Artwork({ item, large = false }: { item: Tile; large?: boolean }) {
@@ -120,17 +97,31 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
   const [group, setGroup] = useState<(typeof groups)[number][0]>("all");
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const uploads: Tile[] = (demo ? demoAssets : assets.data ?? []).map((asset) => ({
-    id: asset.id, title: asset.title, group: "uploads", detail: asset.kind === "clipart" ? "Shared clip art" : "Shared image",
-    preview: demo ? (asset as DemoAsset).source : assetUrl(asset.id), original: demo ? (asset as DemoAsset).source : assetUrl(asset.id), upload: asset,
-  }));
-  const library = [...uploads, ...builtIn];
+  const artworkRef = useRef<HTMLDivElement>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const records: LibraryAsset[] = demo ? demoAssets : assets.data ?? [];
+  const changes = new Map(records.map(row => [row.id, row]));
+  const uploads: Tile[] = records.filter(row => !builtInById.has(row.id)).map(row => {
+    const url = demo ? (row as DemoAsset).source : assetUrl(row.id, row.revision);
+    return { id: row.id, title: row.title, group: "uploads", detail: row.kind === "clipart" ? "Shared clip art" : "Shared image",
+      preview: url, original: url, upload: row, archived: !!row.archived, removed: !!row.removed };
+  });
+  const library = [...uploads, ...builtIn.map((tile): Tile => {
+    const row = changes.get(tile.id);
+    const url = row?.revision ? (demo ? (row as DemoAsset).source : assetUrl(row.id, row.revision)) : undefined;
+    return { ...tile, title: row?.title ?? tile.title, archived: row?.archived ?? (tile.group === "retired"), removed: !!row?.removed,
+      ...(url ? { preview: url, original: url, artwork: undefined } : {}) };
+  })];
   const selection = library.find((item) => item.id === selectedId);
   const search = query.trim().toLowerCase();
   const visible = library.filter((item) => {
-    const inGroup = group === "all" ? item.group !== "retired" : item.group === group;
-    const archived = item.upload?.archived === true || item.group === "retired";
-    return (inGroup || (group === "all" && status === "archived")) && (status === "all" || (status === "archived" ? archived : !archived)) && (item.title + " " + item.detail).toLowerCase().includes(search);
+    if (!!item.removed !== (group === "removed")) return false;
+    const art = builtInById.get(item.id)?.artwork;
+    const inGroup = group === "all" ? (!item.archived || status === "archived" || item.group !== "retired")
+      : group === "removed" || (group === "retired" ? item.archived
+        : group === "clipart" ? !item.archived && (art || item.upload?.kind === "clipart")
+        : group === "photos" ? item.group === "photos" || item.upload?.kind === "image" : item.group === group);
+    return inGroup && (status === "all" || (status === "archived") === !!item.archived) && (item.title + " " + item.detail).toLowerCase().includes(search);
   });
 
   async function save(change: Parameters<typeof editBookAsset>[0]) {
@@ -139,11 +130,22 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
     setMessage("");
     try {
       if (demo) {
-        const next: DemoAsset[] = "id" in change ? demoAssets.map((asset) => asset.id === change.id
-          ? { ...asset, ...change } : asset) : [
-          { id: "demo-" + Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, "0")).join(""), title: change.title.trim(), kind: change.kind, mime: change.file.type, source: await demoFileSource(change.file) },
-          ...demoAssets,
-        ];
+        const base = "id" in change ? builtInById.get(change.id) : undefined;
+        const previous = "id" in change ? demoAssets.find(row => row.id === change.id) : undefined;
+        const record: DemoAsset = previous ? { ...previous } : {
+          id: "id" in change ? change.id : "demo-" + localUuid(),
+          title: base?.title ?? "", kind: base?.artwork ? "clipart" : "image", mime: "", source: base?.original ?? "", archived: base?.group === "retired",
+        };
+        if ("title" in change) record.title = change.title.trim();
+        if ("kind" in change) record.kind = change.kind;
+        if ("archived" in change) record.archived = change.archived;
+        if ("removed" in change) record.removed = change.removed;
+        if ("file" in change) {
+          record.source = await demoFileSource(change.file);
+          record.mime = change.file.type;
+          record.revision = localUuid();
+        }
+        const next = [record, ...demoAssets.filter(row => row.id !== record.id)];
         try { window.localStorage.setItem(demoKey, JSON.stringify(next)); }
         catch { throw new Error("This browser could not save the sample change. Try a smaller image or check local storage."); }
         setDemoAssets(next);
@@ -198,7 +200,7 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
     <div className="space-y-3 border-y border-border py-3">
       <div className="flex flex-wrap gap-1" role="group" aria-label="Asset collection">
         {groups.map(([id, label]) => <Button key={id} variant={group === id ? "ink" : "ghost"} aria-pressed={group === id}
-          className="min-h-11" onClick={() => { setGroup(id); setLimit(PAGE_SIZE); }}>{label}</Button>)}
+          className="min-h-11" onClick={() => { setGroup(id); setStatus("all"); setLimit(PAGE_SIZE); }}>{label}</Button>)}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="relative block w-full sm:max-w-xs">
@@ -218,12 +220,12 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
     </p>}
     <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-4">
       {visible.slice(0, limit).map((item) => <li key={item.id} className="min-w-0">
-        <button type="button" onClick={() => { setSelectedId(item.id); setName(item.title); setMessage(""); setError(""); }} className="group block h-full w-full cursor-pointer overflow-hidden rounded-sm border border-border bg-card text-left hover:border-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <button type="button" onClick={() => { setConfirmRemove(false); setSelectedId(item.id); setName(item.title); setMessage(""); setError(""); }} className="group block h-full w-full cursor-pointer overflow-hidden rounded-sm border border-border bg-card text-left hover:border-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           <Artwork item={item} />
           <span className="block space-y-0.5 p-3">
             <span className="block break-words font-medium capitalize">{item.title}</span>
             <span className="block text-xs text-muted-foreground">{item.detail}</span>
-            <span className="mt-2 inline-flex rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium">{item.upload?.archived ? "Archived" : item.group === "retired" ? "Retired" : item.upload ? "Active" : "Built in"}</span>
+            <span className="mt-2 inline-flex rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium">{item.removed ? "Removed" : item.archived ? "Retired" : item.upload ? "Active" : "Built in"}</span>
           </span>
         </button>
       </li>)}
@@ -251,12 +253,12 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
     <Dialog open={!!selection} onOpenChange={(open) => { if (!open && !busy) closePreview(); }}>
       {selection && <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle className="capitalize">{selection.title}</DialogTitle><DialogDescription>{selection.detail}{selection.upload ? " · Uploaded" : " · Built in"}</DialogDescription></DialogHeader>
-        <Artwork item={selection} large />
+        <div ref={artworkRef}><Artwork item={selection} large /></div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <AssetUsage assetId={selection.id} demo={demo} />
-        {selection.upload && <form className="space-y-2" onSubmit={async (event) => {
+        {!selection.removed && <form className="space-y-2" onSubmit={async (event) => {
           event.preventDefault();
-          if (selection.upload && await save({ id: selection.upload.id, title: name.trim() })) setMessage("Asset renamed.");
+          if (await save({ id: selection.id, title: name.trim() })) setMessage("Asset renamed.");
         }}>
           <Label htmlFor="edit-asset-name">Asset name</Label>
           <div className="flex flex-wrap gap-2">
@@ -267,16 +269,28 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
         <div className="flex flex-wrap gap-2">
           {selection.original && <Button asChild variant="outline"><a href={selection.original} download><Download />Download</a></Button>}
-          {selection.upload && <Button variant="outline" aria-describedby="asset-archive-help" disabled={busy} onClick={async () => {
-            if (!selection.upload) return;
-            const archived = !selection.upload.archived;
-            if (await save({ id: selection.upload.id, archived })) setMessage(archived ? "Asset archived." : "Asset restored.");
-          }}>{selection.upload.archived ? <><Undo2 />Restore</> : <><Archive />Archive</>}</Button>}
+          {!selection.removed && <Button variant="outline" disabled={busy} onClick={async () => {
+            if (await save({ id: selection.id, archived: !selection.archived })) setMessage(selection.archived ? "Asset restored." : "Asset archived.");
+          }}>{selection.archived ? <><Undo2 />Restore</> : <><Archive />Archive</>}</Button>}
         </div>
-        {selection.upload && <div id="asset-archive-help" className="space-y-1 text-xs text-muted-foreground">
-          <p>{selection.upload.archived ? "Restore makes this asset available for new selections again." : "Archive hides this asset from new selections."} Existing book placements, the original file, and the asset ID stay unchanged.</p>
-          <p>Permanent deletion is disabled because usage across all books is not known.</p>
-        </div>}
+        {!selection.removed && <AssetImageEditor key={selection.id} source={selection.original} artwork={artworkRef} title={selection.title} busy={busy}
+          onSave={async file => {
+            const ok = await save({ id: selection.id, file });
+            if (ok) setMessage("Artwork updated.");
+            return ok;
+          }} />}
+        <p className="text-sm text-muted-foreground">Edits apply to new library selections. Previously placed artwork stays in saved books.</p>
+        {selection.removed
+          ? <Button variant="outline" disabled={busy} onClick={async () => {
+            if (await save({ id: selection.id, removed: false })) closePreview();
+          }}>Restore to library</Button>
+          : confirmRemove ? <div className="space-y-2 rounded-sm border p-3">
+            <p>Remove {selection.title} from the library? You can restore it in Removed.</p>
+            <div className="flex gap-2"><Button variant="outline" autoFocus disabled={busy} onClick={() => setConfirmRemove(false)}>Cancel</Button>
+              <Button variant="destructive" disabled={busy} onClick={async () => {
+                if (await save({ id: selection.id, removed: true })) { closePreview(); setMessage("Asset removed from the library."); }
+              }}>Confirm removal</Button></div>
+          </div> : <Button variant="outline" disabled={busy} onClick={() => setConfirmRemove(true)}>Remove from library</Button>}
       </DialogContent>}
     </Dialog>
   </section>;
