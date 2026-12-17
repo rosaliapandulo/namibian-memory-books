@@ -223,7 +223,7 @@ function Home() {
                     to="/occasions/$slug"
                     params={{ slug: occasion.id }}
                     data-occasion-tile
-                    className="home-section-link group flex h-full flex-col overflow-hidden rounded-[4px] border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="home-section-link store-card group flex h-full flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="home-occasion-picture block aspect-[3/2] overflow-hidden bg-muted">
                       <img

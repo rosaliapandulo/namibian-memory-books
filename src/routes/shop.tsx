@@ -72,7 +72,7 @@ function Shop() {
             return (
               <article
                 key={product.slug}
-                className="min-w-0 rounded-md border border-border bg-card p-3 shadow-sm sm:p-4"
+                className="store-surface min-w-0 p-3 sm:p-4"
               >
                 <ProductImageCarousel images={product.images} name={name} />
                 <h3 className="mt-2 font-display text-3xl">{name}</h3>
@@ -101,7 +101,7 @@ function Shop() {
       <section
         id="compare-covers"
         aria-labelledby="compare-title"
-        className="mt-10 scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-card"
+        className="store-surface mt-10 scroll-mt-24 overflow-hidden"
       >
         <div className="border-b border-border bg-secondary/50 px-5 py-5 sm:px-7">
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">
@@ -168,7 +168,7 @@ function Shop() {
               to="/occasions/$slug"
               params={{ slug: item.id }}
               key={item.id}
-              className="group block overflow-hidden rounded-[4px] border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              className="store-card group block overflow-hidden"
             >
               <div className="aspect-[3/2] overflow-hidden bg-muted">
                 <img
@@ -195,7 +195,7 @@ function Shop() {
             </Link>
           ))}
         </div>
-        <details className="mt-6 rounded-lg border border-border p-4">
+        <details className="store-tile mt-6 p-4">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">
             See occasion book options
           </summary>

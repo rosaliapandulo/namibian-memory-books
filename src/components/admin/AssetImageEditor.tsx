@@ -88,12 +88,12 @@ export function AssetImageEditor({ source, artwork, title, busy, onSave }: {
   return <fieldset disabled={busy || working} className="space-y-3">
     <legend className="text-sm font-medium">Artwork</legend>
     <div className="flex flex-wrap gap-2">
-      <Button variant="outline" onClick={async () => {
+      <Button variant="outline" className="min-h-11" onClick={async () => {
         try { const url = await imageSource(source, artwork.current); close(); setPreview(url); }
         catch { setError("Could not open this artwork for cropping."); }
       }}>Crop artwork</Button>
-      <Button variant="outline" onClick={() => input.current?.click()}>Replace image</Button>
-      {!source && <Button variant="outline" onClick={async () => {
+      <Button variant="outline" className="min-h-11" onClick={() => input.current?.click()}>Replace image</Button>
+      {!source && <Button variant="outline" className="min-h-11" onClick={async () => {
         try { const link = document.createElement("a"); link.href = await imageSource(source, artwork.current); link.download = title + ".svg"; link.click(); }
         catch { setError("Could not download the clip art."); }
       }}>Download clip art</Button>}
@@ -117,8 +117,8 @@ export function AssetImageEditor({ source, artwork, title, busy, onSave }: {
           const value = Math.max(0, Math.min(99 - trim[edges[(i+2)%4]!], Number(e.target.value) || 0));
           setTrim({ ...trim, [edge]: value });
         }} /></label>)}</div>
-      <div className="flex gap-2"><Button variant="outline" onClick={close}>Cancel edit</Button>
-        <Button onClick={() => void save()}>Save artwork</Button></div>
+      <div className="flex gap-2"><Button variant="outline" className="min-h-11" onClick={close}>Cancel edit</Button>
+        <Button className="min-h-11" onClick={() => void save()}>Save artwork</Button></div>
     </div>}
     {error && <p role="alert">{error}</p>}
   </fieldset>;

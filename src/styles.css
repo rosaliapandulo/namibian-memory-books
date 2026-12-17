@@ -802,6 +802,21 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
 .studio-editor-identity { flex: 1 1 10rem; min-width: 0; }
 .studio-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
 .studio-editor-actions button { min-height: 44px; }
+/* Top bar: tools are grouped by what they do, only Add to cart is blue, and every press answers at once. */
+.studio-action-group { display: flex; align-items: center; gap: 0.125rem; }
+.studio-action-group + .studio-action-group { margin-inline-start: 0.5rem; padding-inline-start: 0.5rem; border-inline-start: 1px solid var(--border); }
+.studio-commit-group { margin-inline-start: auto; }
+.studio-editor-actions :is(button, a) {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease-out, filter 160ms ease-out;
+}
+.studio-editor-actions :is(button, a):active:not(:disabled) {
+  transform: scale(0.97);
+  transition: transform 90ms ease-out;
+}
+.studio-quiet-action { font-weight: 500; letter-spacing: 0.005em; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-editor-actions :is(button, a), .studio-editor-actions :is(button, a):active:not(:disabled) { transition: none; transform: none; }
+}
 [data-studio-shell] .studio-rail-btn { min-height: 44px; text-transform: none; font-size: 0.75rem; }
 [data-studio-shell] .studio-rail-btn[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
 [data-studio-shell] .studio-rail-btn[aria-pressed="true"] .rail-grip { color: inherit; }
@@ -941,4 +956,44 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
 /* The bars and sheets around those controls. */
 .studio-book-stand > div {
   border-radius: 4px !important;
+}
+
+/* Storefront surfaces: the occasions cover-design card is the model (18px card, 12px media, soft shadow, calm hover, pressed and focus feedback). */
+.store-surface, .store-card {
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
+  background: var(--card);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent),
+    0 8px 22px -14px color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+.store-tile {
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
+  background: var(--card);
+}
+.store-card {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease-out;
+}
+.store-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
+  box-shadow:
+    0 2px 6px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 18px 34px -18px color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+.store-card:active {
+  transform: scale(0.988);
+  transition: transform 100ms ease-out;
+}
+.store-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.store-media { border-radius: 12px; overflow: hidden; background: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .store-card, .store-card:hover, .store-card:active { transition: none; transform: none; }
 }

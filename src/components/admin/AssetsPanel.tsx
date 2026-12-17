@@ -213,7 +213,7 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
       </div>
     </div>
     {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
-    {!demo && assets.isError && <div className="flex flex-wrap items-center gap-3"><p role="status" className="text-sm">Uploads could not be loaded. Built-in artwork is still available.</p><Button variant="outline" onClick={() => void assets.refetch()}>Try again</Button></div>}
+    {!demo && assets.isError && <div className="flex flex-wrap items-center gap-3"><p role="status" className="text-sm">Uploads could not be loaded. Built-in artwork is still available.</p><Button variant="outline" className="min-h-11" onClick={() => void assets.refetch()}>Try again</Button></div>}
     {group === "retired" && <p className="text-sm text-muted-foreground">These designs remain visible in books that already use them.</p>}
     {!visible.length && <p className="rounded-sm border border-dashed border-border p-6 text-sm text-muted-foreground">
       {!demo && assets.isLoading && group === "uploads" ? "Loading uploads…" : search ? "No assets match your search." : "No uploads in this collection yet."}
@@ -230,7 +230,7 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
         </button>
       </li>)}
     </ul>
-    {limit < visible.length && <Button variant="outline" onClick={() => setLimit((previous) => previous + PAGE_SIZE)}>Show more assets</Button>}
+    {limit < visible.length && <Button variant="outline" className="min-h-11" onClick={() => setLimit((previous) => previous + PAGE_SIZE)}>Show more assets</Button>}
 
     <Dialog open={uploadOpen} onOpenChange={(open) => { if (!busy) { setUploadOpen(open); setError(""); } }}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
@@ -263,13 +263,13 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
           <Label htmlFor="edit-asset-name">Asset name</Label>
           <div className="flex flex-wrap gap-2">
             <Input id="edit-asset-name" className="min-h-11 flex-1" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required disabled={busy} />
-            <Button type="submit" variant="outline" disabled={busy || !name.trim() || name.trim() === selection.title}>Save name</Button>
+            <Button type="submit" variant="outline" className="min-h-11" disabled={busy || !name.trim() || name.trim() === selection.title}>Save name</Button>
           </div>
         </form>}
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
         <div className="flex flex-wrap gap-2">
-          {selection.original && <Button asChild variant="outline"><a href={selection.original} download><Download />Download</a></Button>}
-          {!selection.removed && <Button variant="outline" disabled={busy} onClick={async () => {
+          {selection.original && <Button asChild variant="outline" className="min-h-11"><a href={selection.original} download><Download />Download</a></Button>}
+          {!selection.removed && <Button variant="outline" className="min-h-11" disabled={busy} onClick={async () => {
             if (await save({ id: selection.id, archived: !selection.archived })) setMessage(selection.archived ? "Asset restored." : "Asset archived.");
           }}>{selection.archived ? <><Undo2 />Restore</> : <><Archive />Archive</>}</Button>}
         </div>
@@ -281,16 +281,16 @@ export default function AssetsPanel({ demo = false }: { demo?: boolean }) {
           }} />}
         <p className="text-sm text-muted-foreground">Edits apply to new library selections. Previously placed artwork stays in saved books.</p>
         {selection.removed
-          ? <Button variant="outline" disabled={busy} onClick={async () => {
+          ? <Button variant="outline" className="min-h-11" disabled={busy} onClick={async () => {
             if (await save({ id: selection.id, removed: false })) closePreview();
           }}>Restore to library</Button>
           : confirmRemove ? <div className="space-y-2 rounded-sm border p-3">
             <p>Remove {selection.title} from the library? You can restore it in Removed.</p>
-            <div className="flex gap-2"><Button variant="outline" autoFocus disabled={busy} onClick={() => setConfirmRemove(false)}>Cancel</Button>
-              <Button variant="destructive" disabled={busy} onClick={async () => {
+            <div className="flex gap-2"><Button variant="outline" className="min-h-11" autoFocus disabled={busy} onClick={() => setConfirmRemove(false)}>Cancel</Button>
+              <Button variant="destructive" className="min-h-11" disabled={busy} onClick={async () => {
                 if (await save({ id: selection.id, removed: true })) { closePreview(); setMessage("Asset removed from the library."); }
               }}>Confirm removal</Button></div>
-          </div> : <Button variant="outline" disabled={busy} onClick={() => setConfirmRemove(true)}>Remove from library</Button>}
+          </div> : <Button variant="outline" className="min-h-11" disabled={busy} onClick={() => setConfirmRemove(true)}>Remove from library</Button>}
       </DialogContent>}
     </Dialog>
   </section>;

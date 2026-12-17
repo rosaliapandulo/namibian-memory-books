@@ -4,7 +4,7 @@ import { priceStore, usePriceSettings } from "@/lib/pricing/price-store";
 import { newGiftCardCode, type Coupon, type PriceSettings } from "@/lib/pricing/pricing-model";
 import { moneyLabel, randInputToCents } from "@/lib/pricing/price-display";
 import { blockingErrors, relativeDay, validateCoupon, type CouponErrors } from "@/lib/admin/coupon-check";
-import { AdminCard, EmptyState, PanelHeader, Pill, SavedHere, UnitInput, fieldCls, primaryBtn, textBtn, tableCls, tdCls, thColCls, thRowCls, theadCls, trCls } from "./admin-ui";
+import { AdminCard, EmptyState, PanelHeader, Pill, SavedHere, UnitInput, fieldCls, ctaBtn, primaryBtn, textBtn, tableCls, tdCls, thColCls, thRowCls, theadCls, trCls } from "./admin-ui";
 
 const th = (t: string) => <th scope="col" className={thColCls}>{t}</th>;
 const emptyCoupon = { code: "", kind: "percent" as Coupon["kind"], value: "", startsAt: "", endsAt: "" };
@@ -143,7 +143,7 @@ export function CouponsPanel() {
               <input id="cp-end" aria-label="Coupon end date" type="date" className={`${fieldCls} w-full`} value={coupon.endsAt} onChange={(e) => setCoupon({ ...coupon, endsAt: e.target.value })} />
             </Field>
           </div>
-          <button type="submit" className={`${primaryBtn} mt-4`}>Add coupon</button>
+          <button type="submit" className={`${ctaBtn} mt-4`}>Add coupon</button>
         </form>
       </AdminCard>
 

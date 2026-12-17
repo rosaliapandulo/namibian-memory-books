@@ -1042,13 +1042,13 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
         </div>
         <div className="studio-editor-actions">
 
-          <Button variant="ghost" size="icon" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
-          <Button variant="ghost" size="icon" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button>
-          <div className="contents" data-header-secondary>{draftsSlot}<DisplayMenu /></div>
+          <div className="studio-action-group" role="group" aria-label="History"><Button variant="ghost" size="icon" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
+          <Button variant="ghost" size="icon" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button></div>
+          <div className="studio-action-group" data-header-secondary>{draftsSlot}<DisplayMenu /></div>
           <Button variant="ghost" size="sm" hidden={focusCanvas} onClick={() => setCompactHeader((compact) => !compact)} aria-expanded={!compactHeader} title={compactHeader ? "Show full header" : "Minimise header"} className="studio-header-toggle">{compactHeader ? <ChevronDown /> : <ChevronUp />}<span>{compactHeader ? "Show header" : "Minimise"}</span></Button>
-          <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
-            <Button variant="outline" className="max-sm:w-11 max-sm:px-0" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span></Button>
-            <Button variant="outline" className="max-sm:w-11 max-sm:px-0" onClick={(event) => { if (needsNetwork("The preview")) return; openPreview(event.currentTarget); }}><Eye /><span className="max-sm:sr-only">Preview</span></Button>
+          <div className="studio-commit-group ml-auto flex items-center gap-1 sm:gap-2">
+            <Button variant="secondary" className="studio-quiet-action max-sm:w-11 max-sm:px-0" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span></Button>
+            <Button variant="secondary" className="studio-quiet-action max-sm:w-11 max-sm:px-0" onClick={(event) => { if (needsNetwork("The preview")) return; openPreview(event.currentTarget); }}><Eye /><span className="max-sm:sr-only">Preview</span></Button>
             {onOrder && <Button variant="cta" data-header-secondary className="studio-cart-btn min-h-11" onClick={() => { if (needsNetwork("Ordering")) return; onOrder(); }}><ShoppingBag /><span>Add to cart</span></Button>}
           </div>
         </div>

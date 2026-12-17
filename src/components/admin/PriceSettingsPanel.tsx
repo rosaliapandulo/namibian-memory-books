@@ -7,7 +7,7 @@ import { EMPTY_PRICE_SETTINGS, PRICE_ROWS, type PriceSettings } from "@/lib/pric
 import { moneyLabel, testPriceSettings } from "@/lib/pricing/price-display";
 import { fromDraft, previewFor, toDraft, validateDraft, type Draft } from "@/lib/admin/price-draft";
 import { useUnsavedGuard } from "@/lib/admin/unsaved-guard";
-import { AdminCard, EmptyState, PanelHeader, Pill, SavedHere, UnitInput, fieldCls, outlineBtn, primaryBtn, textBtn, tableCls, tdCls, thColCls, thRowCls, theadCls, trCls } from "./admin-ui";
+import { AdminCard, EmptyState, PanelHeader, Pill, SavedHere, UnitInput, fieldCls, ctaBtn, outlineBtn, primaryBtn, textBtn, tableCls, tdCls, thColCls, thRowCls, theadCls, trCls } from "./admin-ui";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const th = (t: string, right = false) => <th scope="col" className={`${thColCls} ${right ? "text-right" : ""}`}>{t}</th>;
@@ -229,7 +229,7 @@ function PriceForm() {
       </div>
 
       <div role="region" aria-label="Save prices" className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[4px] border border-border bg-card px-5 py-3">
-        <button type="button" className={primaryBtn} onClick={() => void save()}>Save prices</button>
+        <button type="button" className={ctaBtn} onClick={() => void save()}>Save prices</button>
         <span role="status" aria-live="polite" className="flex items-center gap-2 text-sm">
           {dirty ? <Pill tone="wait">Unsaved changes</Pill> : <span className="text-muted-foreground">{saved || "No unsaved changes"}</span>}
         </span>
