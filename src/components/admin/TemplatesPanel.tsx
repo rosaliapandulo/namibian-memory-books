@@ -4,6 +4,7 @@ import { buildSampleDesign } from "@/components/site/sample-design";
 import { Plus, Search } from "lucide-react";
 import { StudioTemplatePreview } from "@/components/site/StudioTemplatePreview";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -40,6 +41,8 @@ function readDraft(key: string): LocalDraft | undefined {
 }
 
 export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
+  const { confirm, dialog: confirmDialog } = useConfirm();
+  const discardChanges = () => confirm({ title: "Discard unsaved template changes?", description: "Your edits to this template will be lost.", confirmLabel: "Discard changes" });
   const [localDraft, setLocalDraft] = useState<LocalDraft>();
   const [draftId, setDraftId] = useState("");
   const [mode, setMode] = useState<"cover" | "pages">("pages");
@@ -95,8 +98,8 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
       setMessage("This browser could not save the draft. Keep this page open to preserve your edits.");
     }
   };
-  const pick = (id: string) => {
-    if (dirty && !window.confirm("Discard unsaved template changes?")) return;
+  const pick = async (id: string) => {
+    if (dirty && !(await discardChanges())) return;
     const base = DESIGN_TEMPLATES.find((t) => t.id === id);
     const existing = catalog?.[id];
     setSelected(id);
@@ -108,8 +111,8 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
     focusEditor();
     setMessage("");
   };
-  const start = () => {
-    if (dirty && !window.confirm("Discard unsaved template changes?")) return;
+  const start = async () => {
+    if (dirty && !(await discardChanges())) return;
     const source = DESIGN_TEMPLATES.find((t) => !t.interior);
     if (!source) return;
     setSelected("");
@@ -175,6 +178,7 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
 
   return (
     <section className="space-y-6">
+      {confirmDialog}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div><h2 className="text-4xl">Templates</h2><p className="mt-2 text-muted-foreground">Manage the designs customers can choose for a book.</p></div>
         <Button className="min-h-11" onClick={start} disabled={!catalog || busy}><Plus />New template</Button>
@@ -189,8 +193,8 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div><h3 ref={editor} tabIndex={-1} className="font-display text-3xl">{form.name || "New template"}</h3>
               <p className="text-sm text-muted-foreground">{dirty ? "Draft · Unsaved changes" : localDraft ? "Draft · Saved on this browser" : "Template Studio"}</p></div>
-            <Button type="button" variant="ghost" disabled={busy} onClick={() => {
-              if (dirty && !window.confirm("Discard unsaved template changes?")) return;
+            <Button type="button" variant="ghost" disabled={busy} onClick={async () => {
+              if (dirty && !(await discardChanges())) return;
               setSelected("");
               setForm(undefined);
               setMessage("");
@@ -298,8 +302,8 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
           </fieldset>
           <div hidden={previewing} className="flex flex-wrap gap-3">
             <Button type="submit" data-template-publish-review variant="outline" disabled={previewing || busy || !form.themeIds.length || !form.coverTitle.trim()}>{busy ? "Publishing." : "Review publish"}</Button>
-            {!demo && selected && catalog?.[selected] !== null && <Button type="button" variant="outline" disabled={busy} onClick={() => {
-              if (window.confirm(`Remove “${form.name}” from the theme gallery? Existing books will be kept.`)) void submit({ action: "remove", id: selected });
+            {!demo && selected && catalog?.[selected] !== null && <Button type="button" variant="outline" disabled={busy} onClick={async () => {
+              if (await confirm({ title: `Remove “${form.name}” from the theme gallery?`, description: "Existing books will be kept.", confirmLabel: "Remove template" })) void submit({ action: "remove", id: selected });
             }}>Remove template</Button>}
           </div>
           {review && !previewing && <section className="space-y-3 rounded-md border bg-muted p-4" aria-label="Publish review">
@@ -312,8 +316,8 @@ export default function TemplatesPanel({ demo = false }: { demo?: boolean }) {
             </dl>
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={() => setReview(false)}>Back to draft</Button>
-              {!demo && <Button type="button" disabled={busy} onClick={() => {
-                if (window.confirm("Publish the reviewed template for new customers?")) void submit({ action: "save", id: draftId, fields: form });
+              {!demo && <Button type="button" disabled={busy} onClick={async () => {
+                if (await confirm({ title: "Publish the reviewed template for new customers?", confirmLabel: "Publish" })) void submit({ action: "save", id: draftId, fields: form });
               }}>Confirm publish</Button>}
             </div>
           </section>}

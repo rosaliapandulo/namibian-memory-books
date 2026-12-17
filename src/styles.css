@@ -928,6 +928,12 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
   .studio-item-tool { width: 44px; height: 44px; }
 }
 
+/* Editor controls reach 44px on tablets, with or without a touch screen: swatches, alignment, section tabs, thumbnails, Undo and Redo. Handles and switches keep their own size. */
+@media (max-width: 1100px), (pointer: coarse) {
+  [data-studio-shell] :is(button, [role="button"], summary):not(.studio-photo-handle, .studio-item-handle, [role="switch"], [role="radio"], [hidden]) { min-height: 44px; min-width: 44px; }
+  [data-studio-shell] .studio-thumbnail { min-width: 44px; }
+}
+
 /* Square corners, barely rounded, on everything you can press. Handles, switches, swatches and storefront Apple surfaces stay round. */
 :is(button, summary, a.rounded-full, label.rounded-full):not([role="switch"], [role="radio"], .studio-photo-handle, .studio-item-handle, .studio-swatch, [data-apple-surface], [data-apple-surface] *) {
   border-radius: 4px !important;

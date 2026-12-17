@@ -4,6 +4,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } fr
 import { ArrowRight, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -73,6 +74,7 @@ function CreateBookPage() {
   const search = Route.useSearch();
   const { catalog, ready: templatesReady } = useTemplateCatalog(!!search.template);
   const navigate = useNavigate();
+  const { confirm, dialog: confirmDialog } = useConfirm();
   /** ?shell=classic keeps the older editor layout; it is carried through the clean-up navigations below. */
   const keepShell = search.shell === "classic" ? { shell: "classic" as const } : {};
   const classic = search.shell === "classic";
@@ -319,9 +321,12 @@ function CreateBookPage() {
       void navigate({ to: "/create", search: keepShell, replace: true });
       return;
     }
-    if (existingTemplate && !sameTemplate && !window.confirm(`Use "${template.name}" for your saved book? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
-    if (existingTemplate && sameTemplate && !sameEdition && studio && hasCustomStyling(studio) &&
-      !window.confirm(`Apply this cover edition of "${template.name}"? Cover styling will change. Your photos, text and interior pages are kept.`)) return;
+    const ask = existingTemplate && !sameTemplate
+      ? { title: `Use "${template.name}" for your saved book?`, description: "Cover styling will change. Your photos, text and interior pages are kept.", confirmLabel: "Use this design" }
+      : existingTemplate && sameTemplate && !sameEdition && studio && hasCustomStyling(studio)
+        ? { title: `Apply this cover edition of "${template.name}"?`, description: "Cover styling will change. Your photos, text and interior pages are kept.", confirmLabel: "Apply edition" }
+        : null;
+    const apply = () => {
     const base = search.fresh || !studio ? migrateStudio({ title: search.fresh ? template.name : title || template.name, order: search.fresh ? [] : order, layouts: search.fresh ? [] : layouts }) : studio;
     const isNew = search.fresh || !studio;
     // The shape, kind and page count picked on the product page apply to a new book before the theme lays its pages out.
@@ -338,6 +343,9 @@ function CreateBookPage() {
     setThemeId(theme.id);
     setStep("editor");
     void navigate({ to: "/create", search: keepShell, replace: true });
+    };
+    if (ask) { void confirm(ask).then((ok) => { if (ok) apply(); }); return; }
+    apply();
     // Apply the incoming selection once, after draft restoration.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, templatesReady, catalog, search.product, search.size, search.finish, search.occasion, search.template, search.blank, search.fresh]);
@@ -482,10 +490,10 @@ function CreateBookPage() {
 
   if (!loaded) return <EditorSkeleton />;
 
-  const useDesign = (t: DesignTemplate) => {
+  const useDesign = async (t: DesignTemplate) => {
     if (!studio) return;
     if (studio.templateId && studio.templateId !== t.id &&
-      !window.confirm(`Apply "${t.name}"? Cover styling will change. Your title, photos, captions and interior pages are kept.`)) return;
+      !(await confirm({ title: `Apply "${t.name}"?`, description: "Cover styling will change. Your title, photos, captions and interior pages are kept.", confirmLabel: "Apply design" }))) return;
     recordChange(history.current, studio);
     setStudio(selectCoverDesign(studio, t, themeId ?? studio.occasionId ?? "general", order));
     setStep("editor");
@@ -494,9 +502,9 @@ function CreateBookPage() {
   };
 
   // Change look: the same book in another template's colours, fonts, paper and corner art. One step, with an Undo that puts the whole book back.
-  const changeLook = (t: DesignTemplate) => {
+  const changeLook = async (t: DesignTemplate) => {
     if (!studio) return;
-    if (lookWouldOverwrite(studio) && !window.confirm(`Change the look to "${t.name}"? Colours and fonts you picked yourself will be replaced. Your photos, words and pages stay.`)) return;
+    if (lookWouldOverwrite(studio) && !(await confirm({ title: `Change the look to "${t.name}"?`, description: "Colours and fonts you picked yourself will be replaced. Your photos, words and pages stay.", confirmLabel: "Change look" }))) return;
     const before = studio;
     const after = applyLook(studio, t);
     recordChange(history.current, before);
@@ -506,12 +514,13 @@ function CreateBookPage() {
   };
 
   if (step === "designs" && studio) {
-    return <Suspense fallback={<EditorSkeleton />}><DesignGallery currentId={studio.templateId} currentEditionId={studio.coverEdition} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} /></Suspense>;
+    return <><Suspense fallback={<EditorSkeleton />}><DesignGallery currentId={studio.templateId} currentEditionId={studio.coverEdition} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onBack={() => setStep(studio.templateId ? "editor" : "photos")} /></Suspense>{confirmDialog}</>;
   }
 
   if (step === "editor" && studio) {
     const Frame = classic ? Fragment : StudioShell;
     return <>
+      {confirmDialog}
       <Frame>
       <Suspense fallback={<EditorSkeleton />}>
       <BookStudio key={editorGeneration} initialLocation={studioLocation} onLocationChange={rememberStudioLocation} history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
@@ -546,6 +555,7 @@ function CreateBookPage() {
 
   return (
     <section className="container-page py-10 md:py-16">
+      {confirmDialog}
       <h1 className="text-4xl sm:text-5xl">Start your book</h1>
       <p className="mt-3 text-sm text-muted-foreground">Your title and photos are saved in this browser only (not in the cloud).</p>
       <div className="mt-8 max-w-xl space-y-6">

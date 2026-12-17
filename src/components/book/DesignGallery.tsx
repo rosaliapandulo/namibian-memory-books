@@ -328,7 +328,7 @@ export function DesignGallery({
             />
             <div className="design-carousel-actions mt-5 flex flex-wrap gap-2.5">
               <Button
-                variant="ink"
+                variant="cta"
                 size="sm"
                 className="px-5"
                 onClick={() => selectDesign(selected)}
