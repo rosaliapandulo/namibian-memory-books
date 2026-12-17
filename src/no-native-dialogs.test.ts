@@ -16,4 +16,9 @@ describe("native browser dialogs", () => {
     const hits = walk(__dirname).filter((file) => /\bwindow\.(confirm|alert)\(|[^.\w]confirm\(\s*["'`]/.test(readFileSync(file, "utf8")));
     expect(hits.map((f) => path.relative(__dirname, f))).toEqual([]);
   });
+
+  it("do not use window.prompt or prompt(; use usePrompt", () => {
+    const hits = walk(__dirname).filter((file) => /window\.prompt\(|(?<![.\w])prompt\(\s*["'`]/.test(readFileSync(file, "utf8")));
+    expect(hits.map((f) => path.relative(__dirname, f))).toEqual([]);
+  });
 });

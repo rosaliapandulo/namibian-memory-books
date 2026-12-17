@@ -12,6 +12,7 @@ import { AccountGate, StatusPill } from "@/components/site/AccountGate";
 import { booksViewState, DraftRow, EmptyState } from "@/components/site/BooksList";
 import { BTN_FLAT, CARD, PAGE_PAD, PAGE_WIDTH } from "@/components/site/layout";
 import { useMyProjects } from "@/lib/account-data";
+import { usePrompt } from "@/components/ui/prompt-dialog";
 import { useAddToCart } from "@/lib/cart";
 import { getCover, getSize } from "@/lib/catalog";
 
@@ -66,9 +67,10 @@ function BooksPage() {
     }
     void openNow(id);
   };
-  const rename = (id: string, current: string) => {
-    const title = window.prompt("Rename this book", current);
-    if (title === null || title.trim() === current) return;
+  const { prompt, dialog: promptDialog } = usePrompt();
+  const rename = async (id: string, current: string) => {
+    const title = await prompt({ title: "Rename this book", defaultValue: current, confirmLabel: "Rename" });
+    if (title === null || title === current) return;
     void run(id, "rename", async () => { await renameAccountProject(id, title); await qc.invalidateQueries({ queryKey: ["projects"] }); toast.success("Renamed"); });
   };
   const { user } = useAuth();
@@ -83,6 +85,7 @@ function BooksPage() {
   const bookToDelete = projects.data?.find((project) => project.id === confirmDelete);
   return (
     <section className={`${PAGE_WIDTH} ${PAGE_PAD}`}>
+      {promptDialog}
       <AlertDialog open={replacing !== null} onOpenChange={(o) => !o && setReplacing(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
