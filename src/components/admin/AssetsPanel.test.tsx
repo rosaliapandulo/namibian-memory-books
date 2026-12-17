@@ -48,3 +48,14 @@ it("manages a built-in image, retains its edits after reopening, and restores it
   await within(screen.getByRole("dialog")).findByRole("button", { name: "Archive" });
   view.unmount();
 });
+
+it("asset editor dialog buttons stay at least 44px tall on every screen", () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><AssetsPanel demo /></QueryClientProvider>);
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "dunes" } });
+  fireEvent.click(screen.getAllByRole("button", { name: /dunes/i })[0]!);
+  const dialog = within(screen.getByRole("dialog"));
+  for (const name of ["Save name", "Archive", "Crop artwork", "Replace image", "Remove from library"]) {
+    expect(dialog.getByRole("button", { name }).className, name).toMatch(/min-h-11/);
+  }
+});

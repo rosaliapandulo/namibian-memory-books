@@ -460,7 +460,7 @@ function ProductPage() {
               </section>
               <section
                 aria-label="Compare Gloss and Matte finishes"
-                className="rounded-xl border border-border bg-card p-4"
+                className="store-surface p-4"
               >
                 <h2 className="font-display text-2xl">Compare Gloss and Matte finishes</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -532,7 +532,7 @@ function ProductPage() {
           )}
 
           <div
-            className="product-editorial-options !rounded-2xl border border-border bg-secondary/25 p-4 sm:p-5"
+            className="product-editorial-options store-surface !border-border p-4 sm:p-5"
             id="book-options"
           >
             <div className="mb-5 flex items-start justify-between gap-4">
@@ -928,7 +928,7 @@ function ProductPage() {
             )}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border border-border bg-card px-4 py-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 store-tile px-4 py-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 Your selection
@@ -991,15 +991,15 @@ function ProductPage() {
             Starting a book makes a draft. You can review it before placing an order.
           </p>
           <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted-foreground">
-            <li className="rounded-[4px] border border-border p-3">
+            <li className="store-tile p-3">
               <Truck aria-hidden="true" className="mx-auto mb-1 size-4" />
               Nationwide delivery
             </li>
-            <li className="rounded-[4px] border border-border p-3">
+            <li className="store-tile p-3">
               <ShieldCheck aria-hidden="true" className="mx-auto mb-1 size-4" />
               Checked before print
             </li>
-            <li className="rounded-[4px] border border-border p-3">
+            <li className="store-tile p-3">
               <Undo2 aria-hidden="true" className="mx-auto mb-1 size-4" />
               Saves as you design
             </li>

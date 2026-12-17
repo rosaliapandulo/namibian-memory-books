@@ -5,7 +5,7 @@ import { useUpdateOrder, type OrderRow } from "@/lib/account-data";
 import { notifyOrderStatus } from "@/lib/orders.functions";
 import { formatNAD } from "@/lib/catalog";
 import { ORDER_STATUSES, PAYMENT_STATUS_LABEL, statusLabel, statusTone, type OrderStatus } from "@/lib/order-status";
-import { Pill, fieldCls, orderTone, primaryBtn, textBtn } from "./admin-ui";
+import { Pill, fieldCls, ctaBtn, orderTone, textBtn } from "./admin-ui";
 import { ProofsList } from "./ProofsList";
 import { stripTrackingNote } from "@/lib/order-proofs/tracking-note";
 import { stripDiscountNote } from "@/lib/shop/discount-note";
@@ -141,7 +141,7 @@ export function OrderDrawer({ order: o, onClose }: { order: OrderRow; onClose: (
           <Section title="Update this order">
             <div className="space-y-3">
               {next && (
-                <button type="button" disabled={saving} className={`${primaryBtn} w-full disabled:opacity-50`} onClick={() => void save({ status: next })}>Move to “{statusLabel(next)}”</button>
+                <button type="button" disabled={saving} className={`${ctaBtn} w-full disabled:opacity-50`} onClick={() => void save({ status: next })}>Move to “{statusLabel(next)}”</button>
               )}
               <label className="block">
                 <span className="mb-1 block text-muted-foreground">Order status</span>

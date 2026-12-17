@@ -65,6 +65,8 @@ export function UnitInput({ id, invalid, label, value, onChange, unit = "N$", wi
 export const fieldCls = `h-11 rounded-[4px] border ${BORDER_3_1} bg-paper px-3 text-base ${FOCUS_RING}`;
 export const textBtn = `inline-flex min-h-11 items-center rounded-[4px] px-3 text-sm font-medium underline-offset-4 hover:underline ${FOCUS_RING}`;
 export const primaryBtn = `inline-flex h-11 items-center justify-center rounded-[4px] bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary-deep ${FOCUS_RING}`;
+/** The one main action of a view. Blue, like the storefront. Other actions use primaryBtn (neutral), outlineBtn or textBtn. */
+export const ctaBtn = `inline-flex h-11 items-center justify-center rounded-[4px] bg-cta px-6 text-sm font-medium text-cta-foreground hover:brightness-90 ${FOCUS_RING}`;
 export const outlineBtn = `inline-flex h-11 items-center justify-center rounded-[4px] border ${BORDER_3_1} bg-transparent px-5 text-sm font-medium hover:bg-muted ${FOCUS_RING}`;
 
 export const tableCls = "w-full border-collapse text-left text-sm max-[820px]:block";

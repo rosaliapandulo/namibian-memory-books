@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BookCopy, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { usePrompt } from "@/components/ui/prompt-dialog";
 import { deleteSavedDraft, listDrafts, openSavedDraft, renameSavedDraft, type DraftSummary, type StoredDraft } from "@/lib/book/local-draft";
 
 /** "My books" in the editor: every book kept in this browser, with switch, rename, delete and start-new. */
@@ -16,6 +17,7 @@ export function DraftsButton({ beforeSwitch, onOpened, onNew }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const { prompt, dialog: promptDialog } = usePrompt();
 
   const refresh = () => listDrafts().then(setList).catch(() => setError("Could not read the books saved in this browser."));
   useEffect(() => {
@@ -30,9 +32,9 @@ export function DraftsButton({ beforeSwitch, onOpened, onNew }: {
     try { await fn(); } catch { setError("That did not work. Your books are untouched."); } finally { setBusy(false); }
   };
 
-  const rename = (d: DraftSummary) => {
-    const title = window.prompt("Rename this book", d.title);
-    if (title === null || !title.trim() || title.trim() === d.title) return;
+  const rename = async (d: DraftSummary) => {
+    const title = await prompt({ title: "Rename this book", defaultValue: d.title, confirmLabel: "Rename" });
+    if (title === null || title === d.title) return;
     void run(async () => { await renameSavedDraft(d.id, title); await refresh(); });
   };
 
@@ -67,5 +69,6 @@ export function DraftsButton({ beforeSwitch, onOpened, onNew }: {
         <Button variant="outline" disabled={busy} onClick={() => run(async () => { setOpen(false); await onNew(); })}><Plus />Start a new book</Button>
       </DialogContent>
     </Dialog>
+    {promptDialog}
   </>;
 }
