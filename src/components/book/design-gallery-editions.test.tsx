@@ -74,7 +74,7 @@ describe("DesignGallery unified realistic covers & cover editions", () => {
     expect(screen.queryByRole("button", { name: /Pin .* cover/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /All themes/i })).toBeNull();
     const storefrontUseBtn = screen.getByRole("button", { name: "Use Dune red travel book" });
-    expect(storefrontUseBtn.className).toContain("bg-ink");
+    expect(storefrontUseBtn.className).toContain("bg-cta");
 
     // Step to Travel magazine (stored-interior) and verify AI-generated placeholder dedication is stripped
     for (let i = 0; i < 4; i++) {
@@ -108,7 +108,7 @@ describe("DesignGallery unified realistic covers & cover editions", () => {
     );
     expect(screen.getByRole("button", { name: /Pin Dune red travel book cover/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Use Dune red travel book" }).className).toContain(
-      "bg-ink",
+      "bg-cta",
     );
     editor.unmount();
   });

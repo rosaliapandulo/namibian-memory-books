@@ -322,7 +322,7 @@ export function TemplateLibrarySection({
                 <div className="template-library-card-cta">
                   <Button
                     type="button"
-                    variant="ink"
+                    variant="cta"
                     size="sm"
                     className="min-h-11 rounded-full px-5"
                     onClick={() => choose(t)}

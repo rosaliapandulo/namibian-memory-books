@@ -7,6 +7,7 @@ import { defaultLinenConfig, FOIL_COLOURS, getLinenColour, LINEN_COLOUR_SPECS, L
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Crop as CropIcon, FlipHorizontal2, Square, AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Copy, Shapes, Check, ChevronLeft, ChevronRight, Eye, Image, LayoutGrid, Minus, Plus, Redo2, Save, ShoppingBag, Smile, Trash2, Type, Undo2, X, ZoomIn, ZoomOut, ChevronDown, ChevronUp, Palette, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { PopoverClose } from "@radix-ui/react-popover";
 import "./editor-ribbon.css";
@@ -164,6 +165,7 @@ function PhotoAdjustments({ onStart }: { onStart: () => void }) {
 }
 
 export function BookStudio({ design, photos, order, saveStatus, onChange, onOrderChange, onSave, onBack, onDesigns, onAddPhotos, onOrder, draftsSlot, shell = "classic", onLeave, history: historyProp, initialLocation, onLocationChange, }: Props) {
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const studioShell = shell === "studio";
   const status = saveStatusLine(saveStatus);
   const [simple, setSimple] = useState(readSimpleMode);
@@ -625,9 +627,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     const item = newCoverItem("text", { x: 15, y: 72, w: 70, h: 14, colour: newTextColourFor(design, "page", page) });
     setPageClip(addCoverItem(page, item)); setPageEl(item.id); setSlot(null); setTool(tool === "text" ? "text" : "design");
   };
-  const applyLayout = (id: LayoutId) => {
+  const applyLayout = async (id: LayoutId) => {
     if (!page || page.layoutId === id) return;
-    if (page.text.trim() && !getLayout(id).text && !window.confirm("This layout has no text area. Your caption will be saved but hidden until you choose a layout with text. Continue?")) return;
+    if (page.text.trim() && !getLayout(id).text && !(await confirm({ title: "This layout has no text area", description: "Your caption will be saved but hidden until you choose a layout with text.", confirmLabel: "Apply layout" }))) return;
     const next = changeStudioLayout(design, page.id, id);
     commit(next);
     setSlot(null);
@@ -1021,7 +1023,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     </div>
   );
 
-  return <PageShape sizeId={design.sizeId}><WorktableDrag enabled={worktable} place={placeWorktableArt} placePhoto={placeWorktablePhoto} placeSample={placeSample}><section className={cn("studio bg-background", studioShell ? "flex min-h-full flex-col md:h-full" : "border-t border-border")}>
+  return <PageShape sizeId={design.sizeId}><WorktableDrag enabled={worktable} place={placeWorktableArt} placePhoto={placeWorktablePhoto} placeSample={placeSample}><section className={cn("studio bg-background", studioShell ? "flex min-h-full flex-col md:h-full" : "border-t border-border")}>{confirmDialog}
     <p aria-live="polite" aria-atomic="true" className="sr-only">{announce}</p>
     {idle && <Suspense fallback={null}><CoachMarks classic={!studioShell} hidden={pageStripOpen || preview || reorganize} /></Suspense>}
     {reorganize && <Suspense fallback={<PanelSkeleton label="Opening your pages" overlay />}><ReorganizePages design={design} images={images} activePageId={section === "pages" ? page?.id : undefined} onChange={(pages) => commit({ ...design, pages })} onOpenPage={(i) => { setReorganize(false); selectSection("pages", i); }} onClose={() => setReorganize(false)} /></Suspense>}
