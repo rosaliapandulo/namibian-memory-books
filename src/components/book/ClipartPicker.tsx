@@ -1,3 +1,5 @@
+import type { LibraryAsset } from "@/lib/book/asset-library";
+import { useBookAssets } from "@/lib/book/asset-library-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Check, ChevronDown, Search } from "lucide-react";
@@ -21,13 +23,24 @@ const CLIPART_STYLES = [{ id: "all", name: "All styles" }, { id: "sticker", name
 type ClipartStyleFilter = (typeof CLIPART_STYLES)[number]["id"];
 const clipartStyleOf = (id: string): Exclude<ClipartStyleFilter, "all"> | undefined => id.startsWith("open-") ? "open" : id.startsWith("st-") ? "sticker" : id.startsWith("wc-") ? "watercolour" : undefined;
 
+type PickerProps = { current?: string | undefined; onPick: (d: CoverDecoration) => void; themeId?: string | undefined };
+export function ManagedClipartPicker(props: PickerProps) {
+  const assets = useBookAssets();
+  return <ClipartPicker {...props} managed={assets.data} />;
+}
+
 /** Clip-art chooser shared by the cover and interior-page panels. */
-export function ClipartPicker({ current, onPick, themeId }: { current?: string | undefined; onPick: (d: CoverDecoration) => void; themeId?: string | undefined }) {
+export function ClipartPicker({ current, onPick, themeId, managed }: PickerProps & { managed?: LibraryAsset[] | undefined }) {
   const [query, setQuery] = useState("");
   const { pins, recents, addRecent, togglePinned } = usePinsAndRecents("clipart");
-  const library = useMemo(() => new Map(searchClipart("", "all").namibia
-    .filter((c) => c.category === "kids" || clipartStyleOf(c.id))
-    .map((c) => [c.id as string, c])), []);
+  const library = useMemo(() => {
+    const edits = new Map(managed?.map(asset => [asset.id, asset]));
+    return new Map(searchClipart("", "all").namibia.flatMap(c => {
+      const edit = edits.get("art-" + c.id);
+      const visible = edit ? !edit.archived && !edit.removed && !edit.revision : c.category === "kids" || !!clipartStyleOf(c.id);
+      return visible ? [[c.id as string, { ...c, name: edit?.title ?? c.name }] as const] : [];
+    }));
+  }, [managed]);
   // A recent is saved when a picture is really placed, never on hover.
   const pick = (id: CoverDecoration) => { if (library.has(id)) addRecent(id); onPick(id); };
   const quick = (ids: string[]): QuickItem[] => ids.flatMap((id) => { const c = library.get(id); return c ? [{ id, label: `${c.name} clip art`, onUse: () => pick(c.id), content: <NamibiaClipart id={c.id} className="size-10" /> }] : []; });
@@ -38,7 +51,10 @@ export function ClipartPicker({ current, onPick, themeId }: { current?: string |
   const searching = query.trim().length > 0;
   // Open-source work is a separate library across themes, so its filter should find it from any category.
   const searched = searchClipart(query, searching || artStyle === "open" ? "all" : category);
-  const artwork = searched.namibia.filter((c) => library.has(c.id) && (artStyle === "all" || clipartStyleOf(c.id) === artStyle));
+  const matches = new Set(searched.namibia.map(c => c.id));
+  const artwork = [...library.values()].filter(c =>
+    (matches.has(c.id) || (searching && c.name.toLowerCase().includes(query.trim().toLowerCase()))) &&
+    (artStyle === "all" || clipartStyleOf(c.id) === artStyle));
   const rank = (id: string) => id.startsWith("wc-") ? 0 : id.startsWith("open-") ? 1 : 2;
   const found = { ...searched, namibia: artwork.sort((a, b) => rank(a.id) - rank(b.id)) };
   const categoryName = CLIPART_CATEGORIES.find((c) => c.id === category)?.name ?? "All";

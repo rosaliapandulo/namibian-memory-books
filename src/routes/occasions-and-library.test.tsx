@@ -357,7 +357,7 @@ describe("Unified realistic covers and edition carry-over across Occasion & Temp
     expectRealisticCardCover(weddingCard);
 
     const useBtn = within(weddingCard).getByRole("button", { name: "Use this design" });
-    expect(useBtn.className).toContain("bg-ink");
+    expect(useBtn.className).toContain("bg-cta");
     fireEvent.click(useBtn);
     expect(mockState.navigate).toHaveBeenCalledWith({
       to: "/create",
@@ -379,7 +379,7 @@ describe("Unified realistic covers and edition carry-over across Occasion & Temp
     expect(storyCard.textContent).not.toMatch(/AI-generated pictures/i);
 
     const storyUseBtn = within(storyCard).getByRole("button", { name: "Use this design" });
-    expect(storyUseBtn.className).toContain("bg-ink");
+    expect(storyUseBtn.className).toContain("bg-cta");
     fireEvent.click(storyUseBtn);
     expect(mockState.navigate).toHaveBeenCalledWith({
       to: "/create",
@@ -405,7 +405,7 @@ describe("Unified realistic covers and edition carry-over across Occasion & Temp
     expectRealisticCardCover(centerBook);
 
     const useButton = screen.getByRole("button", { name: "Use Dune red travel book" });
-    expect(useButton.className).toContain("bg-ink");
+    expect(useButton.className).toContain("bg-cta");
     fireEvent.click(screen.getByRole("button", { name: "Rock arch" }));
     expect(screen.getByRole("button", { name: "Rock arch" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(useButton);

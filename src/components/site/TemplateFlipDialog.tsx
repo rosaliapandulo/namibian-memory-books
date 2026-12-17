@@ -65,7 +65,7 @@ export function TemplateFlipDialog({
         <div className="template-reader-footer">
           <Button type="button" variant="ghost" onClick={onClose}>{backLabel}</Button>
           <div className="template-reader-controls" ref={setControlsContainer} />
-          {template && <Button type="button" variant="ink" onClick={() => onSelect(template)}>Use this design <ArrowRight aria-hidden="true" /></Button>}
+          {template && <Button type="button" variant="cta" onClick={() => onSelect(template)}>Use this design <ArrowRight aria-hidden="true" /></Button>}
         </div>
       </DialogContent>
     </Dialog>
