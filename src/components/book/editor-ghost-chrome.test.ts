@@ -35,3 +35,17 @@ describe("ghost top bar: the book gets the space, the bar appears when you reach
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[^{]*\{[^}]*\.studio-ghost-bar[^}]*transition: none/s);
   });
 });
+
+describe("ghost top bar on a phone", () => {
+  const phone = css.slice(css.indexOf("/* Phone: pinned bar */"));
+  it("is two slim rows: icon-only back, no Draft badge, and the tools scroll sideways instead of wrapping", () => {
+    expect(css).toContain("/* Phone: pinned bar */");
+    expect(phone).toMatch(/max-width: 639px/);
+    expect(phone).toMatch(/\.studio-ghost-bar > a\[data-header-secondary\] > span[^{]*\{[^}]*clip/s);
+    expect(phone).toMatch(/\.studio-ghost-bar > a\[data-header-secondary\][^{]*\{[^}]*min-width: 44px/s);
+    expect(phone).toMatch(/\.studio-ghost-bar \.studio-editor-identity span\.shrink-0[^{]*\{[^}]*display: none/s);
+    expect(phone).toMatch(/\.studio-ghost-bar \.studio-editor-actions[^{]*\{[^}]*flex-wrap: nowrap[^}]*overflow-x: auto/s);
+    // The main action must be on screen without scrolling.
+    expect(phone).toMatch(/\.studio-commit-group \{[^}]*order: -1[^}]*margin-inline-start: 0/s);
+  });
+});
