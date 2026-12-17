@@ -253,6 +253,9 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
   // Book view: the same book as a page-turning flip book. Editing is paused there so dragging can never turn a page.
   const [bookView, setBookView] = useState(false);
   const [compactHeader, setCompactHeader] = useState(false);
+  // The top bar tucks away so the book gets the room; on screens without hover it starts open, since there is nothing to reach with.
+  const [headerPinned, setHeaderPinned] = useState(false);
+  useEffect(() => { if (typeof window !== "undefined" && window.matchMedia?.("(hover: none)").matches) setHeaderPinned(true); }, []);
   const [pageStripOpen, setPageStripOpen] = useState(!studioShell);
   const [toolDockRequest, setToolDockRequest] = useState(0);
   const [coverView, setCoverView] = useState<"spine" | "whole" | null>(null);
@@ -1023,6 +1026,7 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     </div>
   );
 
+  const ghostPinned = (headerPinned || status.bar === "Not saved") && !focusCanvas;
   return <PageShape sizeId={design.sizeId}><WorktableDrag enabled={worktable} place={placeWorktableArt} placePhoto={placeWorktablePhoto} placeSample={placeSample}><section className={cn("studio bg-background", studioShell ? "flex min-h-full flex-col md:h-full" : "border-t border-border")}>{confirmDialog}
     <p aria-live="polite" aria-atomic="true" className="sr-only">{announce}</p>
     {idle && <Suspense fallback={null}><CoachMarks classic={!studioShell} hidden={pageStripOpen || preview || reorganize} /></Suspense>}
@@ -1030,7 +1034,10 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
     {idle && <Suspense fallback={null}><BookPhotoPicker open={photoTarget !== null} photos={photos} onClose={() => setPhotoTarget(null)} onChoose={insertPickedPhoto} onUpload={onAddPhotos} onRemoveFrame={photoTarget?.pageId && photoTarget.slot !== undefined ? () => removePageFrame(photoTarget.pageId!, photoTarget.slot!) : undefined} /></Suspense>}
     {studioShell ? <>
       <a href="#studio-canvas" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-sm focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background">Skip to the book</a>
-      <header className="studio-editor-header" data-compact={headerIsCompact || undefined}>
+      <header className="studio-ghost" data-pinned={ghostPinned || undefined}>
+        <div className="studio-ghost-whisper" aria-hidden="true"><span className="font-display">{design.front.title || "Untitled book"}</span><span className="studio-ghost-status" data-status={status.bar} /></div>
+        <button type="button" className="studio-ghost-grab" aria-label={ghostPinned ? "Let the toolbar tuck away" : "Keep the toolbar open"} aria-pressed={ghostPinned} disabled={focusCanvas} onClick={() => setHeaderPinned((pinned) => !pinned)}><span aria-hidden="true" /></button>
+        <div className="studio-editor-header studio-ghost-bar" data-compact={headerIsCompact || undefined}>
         <a href="/shop" data-header-secondary onClick={(e) => { if (onLeave) { e.preventDefault(); onLeave(); } }} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm pr-1 text-sm text-foreground hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="size-4" /><span>Back to shop</span></a>
         <img src="/brand/goodness-bindery-mark.svg" alt="" width={32} height={32} className="studio-editor-mark" data-header-secondary />
         <div className="studio-editor-identity">
@@ -1045,12 +1052,12 @@ export function BookStudio({ design, photos, order, saveStatus, onChange, onOrde
           <div className="studio-action-group" role="group" aria-label="History"><Button variant="ghost" size="icon" aria-label="Undo" title="Undo" disabled={!history.current.past.length} onClick={undo}><Undo2 /></Button>
           <Button variant="ghost" size="icon" aria-label="Redo" title="Redo" disabled={!history.current.future.length} onClick={redo}><Redo2 /></Button></div>
           <div className="studio-action-group" data-header-secondary>{draftsSlot}<DisplayMenu /></div>
-          <Button variant="ghost" size="sm" hidden={focusCanvas} onClick={() => setCompactHeader((compact) => !compact)} aria-expanded={!compactHeader} title={compactHeader ? "Show full header" : "Minimise header"} className="studio-header-toggle">{compactHeader ? <ChevronDown /> : <ChevronUp />}<span>{compactHeader ? "Show header" : "Minimise"}</span></Button>
           <div className="studio-commit-group ml-auto flex items-center gap-1 sm:gap-2">
             <Button variant="secondary" className="studio-quiet-action max-sm:w-11 max-sm:px-0" disabled={saving} onClick={async () => { setSaving(true); try { await onSave(); } finally { setSaving(false); } }}><Save /><span className="max-sm:sr-only">{saving ? "Saving…" : "Save"}</span></Button>
             <Button variant="secondary" className="studio-quiet-action max-sm:w-11 max-sm:px-0" onClick={(event) => { if (needsNetwork("The preview")) return; openPreview(event.currentTarget); }}><Eye /><span className="max-sm:sr-only">Preview</span></Button>
             {onOrder && <Button variant="cta" data-header-secondary className="studio-cart-btn min-h-11" onClick={() => { if (needsNetwork("Ordering")) return; onOrder(); }}><ShoppingBag /><span>Add to cart</span></Button>}
           </div>
+        </div>
         </div>
       </header>
       {status.notice && <p role={status.bar === "Not saved" ? "alert" : "status"} className={cn("shrink-0 border-b border-border px-4 py-2 text-sm", status.bar === "Not saved" ? "bg-destructive/10 text-destructive" : "bg-secondary/50 text-muted-foreground")}>{status.notice}</p>}

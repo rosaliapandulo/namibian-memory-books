@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync(path.resolve(__dirname, "../../styles.css"), "utf8");
 const studio = readFileSync(path.resolve(__dirname, "BookStudio.tsx"), "utf8");
-const header = studio.slice(studio.indexOf('<header className="studio-editor-header"'), studio.indexOf("</header>"));
+const header = studio.slice(studio.indexOf('<header className="studio-ghost"'), studio.indexOf("</header>"));
 
 describe("editor top bar follows the Apple design rules", () => {
   it("answers a press instantly (scale on :active) and skips motion when reduced", () => {

@@ -802,6 +802,34 @@ html[data-underline="on"] a[href]:not(:has(> svg:only-child, > img:only-child)):
 .studio-editor-identity { flex: 1 1 10rem; min-width: 0; }
 .studio-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
 .studio-editor-actions button { min-height: 44px; }
+/* Ghost top bar: only a slim rail shows at rest (title, save state, a grip). The full bar springs down when you reach for the top edge or tab into it, and the grip pins it open. */
+.studio-ghost { position: relative; flex: none; height: 2rem; z-index: 30; }
+.studio-ghost-whisper { position: absolute; inset: 0 auto 0 1rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.75rem; color: var(--muted-foreground); pointer-events: none; transition: opacity 160ms ease-out; }
+.studio-ghost-status::after { content: attr(data-status); }
+.studio-ghost-whisper .font-display { font-size: 1.05rem; color: var(--foreground); opacity: 0.8; }
+.studio-ghost-grab { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 7rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 999px; cursor: pointer; transition: opacity 160ms ease-out; }
+.studio-ghost-grab > span { width: 3.5rem; height: 5px; border-radius: 3px; background: color-mix(in oklab, var(--foreground) 32%, transparent); transition: background 160ms; }
+.studio-ghost-grab:hover > span, .studio-ghost-grab[aria-pressed="true"] > span { background: color-mix(in oklab, var(--foreground) 60%, transparent); }
+.studio-ghost-grab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.studio-ghost-bar {
+  position: absolute; inset: 0.4rem 0.6rem auto 0.6rem;
+  border: 1px solid color-mix(in oklab, #fff 65%, transparent); border-radius: 28px;
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 1px 0 color-mix(in oklab, #fff 70%, transparent) inset, 0 14px 40px -14px color-mix(in oklab, var(--foreground) 40%, transparent), 0 2px 6px color-mix(in oklab, var(--foreground) 10%, transparent);
+  opacity: 0; pointer-events: none; transform: translateY(-115%);
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease-out;
+}
+.studio-ghost:hover .studio-ghost-bar, .studio-ghost:focus-within .studio-ghost-bar { opacity: 1; pointer-events: auto; transform: none; }
+.studio-ghost:hover .studio-ghost-whisper, .studio-ghost:focus-within .studio-ghost-whisper, .studio-ghost:hover .studio-ghost-grab, .studio-ghost:focus-within .studio-ghost-grab { opacity: 0; }
+.studio-ghost[data-pinned] { height: auto; }
+.studio-ghost[data-pinned] .studio-ghost-bar { position: static; margin: 0.4rem 0.6rem; opacity: 1; pointer-events: auto; transform: none; }
+.studio-ghost[data-pinned] .studio-ghost-bar { padding-right: 3.6rem; }
+.studio-ghost[data-pinned] .studio-ghost-whisper { display: none; }
+.studio-ghost[data-pinned] .studio-ghost-grab { position: absolute; right: 1.4rem; left: auto; top: 0.9rem; transform: none; width: 2.75rem; height: 2.75rem; z-index: 1; }
+.studio-ghost[data-pinned] .studio-ghost-grab > span { width: 1.1rem; }
+@media (max-width: 639px) { .studio-ghost-bar { border-radius: 22px; } }
+@media (prefers-reduced-motion: reduce) { .studio-ghost-bar, .studio-ghost-whisper, .studio-ghost-grab { transition: none; } .studio-ghost-bar { transform: none; } }
 /* Top bar: tools are grouped by what they do, only Add to cart is blue, and every press answers at once. */
 .studio-action-group { display: flex; align-items: center; gap: 0.125rem; }
 .studio-action-group + .studio-action-group { margin-inline-start: 0.5rem; padding-inline-start: 0.5rem; border-inline-start: 1px solid var(--border); }
