@@ -60,8 +60,8 @@ function assertRealisticBook(container: HTMLElement) {
 }
 
 describe("DesignGallery unified realistic covers & cover editions", () => {
-  it("renders clean storefront occasion previews without CoverArtPicker/PinStar/All themes and keeps CoverArtPicker in-editor with bg-ink", () => {
-    // Storefront occasion page (fixedOccasion: true): realistic 3D photo cover, no CoverArtPicker, no PinStar, no All themes, bg-ink
+  it("renders occasion cover choices and keeps the same picker in the editor", () => {
+    // Storefront occasion page keeps the realistic cover and offers its art choices.
     const storefront = render(
       <DesignGallery initialThemeId="travel" fixedOccasion onUse={vi.fn()} onBack={vi.fn()} />,
     );
@@ -70,7 +70,7 @@ describe("DesignGallery unified realistic covers & cover editions", () => {
     ) as HTMLElement;
     expect(storefrontCenter).not.toBeNull();
     assertRealisticBook(storefrontCenter);
-    expect(screen.queryByRole("group", { name: /cover art/i })).toBeNull();
+    expect(screen.getByRole("group", { name: /cover art/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Pin .* cover/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /All themes/i })).toBeNull();
     const storefrontUseBtn = screen.getByRole("button", { name: "Use Dune red travel book" });

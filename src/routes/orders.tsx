@@ -117,7 +117,7 @@ function OrdersPage() {
               if (!token) return null;
               const needsProof = o.status === "awaiting_payment" || o.status === "payment_submitted";
               return (
-                <a href={trackingPath(o.order_number, token)} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]">
+                <a href={trackingPath(o.order_number, token)} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
                   {needsProof ? "Track this order and send proof of payment" : "Track this order"}
                 </a>
               );

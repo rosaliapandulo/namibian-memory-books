@@ -321,13 +321,11 @@ export function DesignGallery({
               </p>
             )}
             <p className="design-gallery-lead mt-1.5">{selected.description}</p>
-            {!fixedOccasion && (
-              <CoverArtPicker
-                base={base}
-                selected={selected}
-                onChange={(id) => setChoices((s) => ({ ...s, [base.id]: id }))}
-              />
-            )}
+            <CoverArtPicker
+              base={base}
+              selected={selected}
+              onChange={(id) => setChoices((s) => ({ ...s, [base.id]: id }))}
+            />
             <div className="design-carousel-actions mt-5 flex flex-wrap gap-2.5">
               <Button
                 variant="ink"

@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FULL_MESSAGE, KEPT_MESSAGE, submitSuggestion } from "@/lib/suggestions/client";
 import { LIMITS, SUGGEST_KINDS, validateSuggestion, type SuggestKind } from "@/lib/suggestions/suggest-model";
@@ -14,7 +14,7 @@ export interface SuggestContext {
   size?: string | undefined;
 }
 
-const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]";
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
 const FIELD = `w-full rounded-[4px] border border-foreground/55 bg-paper px-3 text-base text-foreground placeholder:text-muted-foreground ${FOCUS}`;
 
 type Phase = { name: "form" } | { name: "sending" } | { name: "done"; kept: string | null };
@@ -29,6 +29,7 @@ export function SuggestDialog({ open, onOpenChange, context, fetchImpl }: { open
   const [errors, setErrors] = useState<{ text?: string; email?: string; form?: string }>({});
   const [phase, setPhase] = useState<Phase>({ name: "form" });
   const inFlight = useRef(false);
+  const thankYouRef = useRef<HTMLHeadingElement>(null);
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -54,12 +55,15 @@ export function SuggestDialog({ open, onOpenChange, context, fetchImpl }: { open
   };
 
   const finished = phase.name === "done";
+  useEffect(() => {
+    if (open && finished) thankYouRef.current?.focus();
+  }, [open, finished]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92dvh] max-w-md gap-5 overflow-y-auto rounded-[4px] border-border bg-paper p-6 text-foreground max-sm:p-4" onOpenAutoFocus={(e) => { if (!finished) { e.preventDefault(); document.getElementById(`${uid}-text`)?.focus(); } }}>
         {finished ? (
           <div role="status" className="space-y-4">
-            <DialogTitle className="font-display text-2xl font-medium leading-tight tracking-normal">Thank you</DialogTitle>
+            <DialogTitle ref={thankYouRef} tabIndex={-1} className="font-display text-2xl font-medium leading-tight tracking-normal">Thank you</DialogTitle>
             <DialogDescription className="text-base text-foreground">{phase.kept ?? "We read every suggestion."}</DialogDescription>
             <button type="button" onClick={() => onOpenChange(false)} className={`inline-flex h-11 items-center justify-center rounded-[4px] bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary-deep ${FOCUS}`}>Close</button>
           </div>
@@ -83,7 +87,7 @@ export function SuggestDialog({ open, onOpenChange, context, fetchImpl }: { open
               <legend className="mb-1.5 text-sm font-medium">What is it?</legend>
               <div className="flex flex-wrap gap-2">
                 {SUGGEST_KINDS.map((k) => (
-                  <label key={k.id} className={`inline-flex min-h-11 cursor-pointer items-center rounded-[4px] border px-3 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1F6F78] ${kind === k.id ? "border-foreground bg-secondary font-medium" : "border-foreground/55 hover:bg-muted"}`}>
+                  <label key={k.id} className={`inline-flex min-h-11 cursor-pointer items-center rounded-[4px] border px-3 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ring)] ${kind === k.id ? "border-foreground bg-secondary font-medium" : "border-foreground/55 hover:bg-muted"}`}>
                     <input type="radio" name={`${uid}-kind`} value={k.id} checked={kind === k.id} onChange={() => setKind(k.id)} className="sr-only" />
                     {k.label}
                   </label>

@@ -4,6 +4,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } fr
 import { ArrowRight, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EditorSkeleton, PanelSkeleton } from "@/components/book/EditorSkeleton";
@@ -77,6 +78,7 @@ function CreateBookPage() {
   const classic = search.shell === "classic";
   const handledSelection = useRef("");
   const [themeId, setThemeId] = useState<string | undefined>();
+  const themeTriggerRef = useRef<HTMLElement | null>(null);
   const [title, setTitle] = useState("");
   const [photos, setPhotos] = useState<CreationPhoto[]>([]);
   const [order, setOrder] = useState<string[]>([]);
@@ -427,12 +429,6 @@ function CreateBookPage() {
     const timer = setTimeout(warm, 800);
     return () => clearTimeout(timer);
   }, [loaded]);
-  useEffect(() => {
-    if (!themesOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector('[role="dialog"][aria-label$="preview"]')) setThemesOpen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [themesOpen]);
 
   // Autosave so refreshing keeps the work: debounced (400 ms) so typing or dragging writes once,
   // and flushed straight away when the tab is hidden or closed.
@@ -520,11 +516,14 @@ function CreateBookPage() {
       <Suspense fallback={<EditorSkeleton />}>
       <BookStudio key={editorGeneration} initialLocation={studioLocation} onLocationChange={rememberStudioLocation} history={history.current} shell={classic ? "classic" : "studio"} onLeave={() => void navigate({ to: "/shop" })} design={studio} photos={photos} order={order} saveStatus={saveStatus}
       onChange={(next) => { setStudio(next); setTitle(next.front.title); }}
-      onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => setThemesOpen(true)} onAddPhotos={addPhotos} onOrder={() => { setOrderSeen(true); setOrderOpen(true); }}
+      onOrderChange={setOrder} onSave={saveEverywhere} onBack={() => setStep("photos")} onDesigns={() => { themeTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setThemesOpen(true); }} onAddPhotos={addPhotos} onOrder={() => { setOrderSeen(true); setOrderOpen(true); }}
       draftsSlot={<DraftsButton beforeSwitch={saveNow} onOpened={(d) => { applyDraft(d); setSaveStatus(`Opened "${d.studio?.front.title || d.title || "Untitled book"}".`); }} onNew={async () => { await saveNow(); await startNewDraft(); void navigate({ to: "/themes" }); }} />} />
       </Suspense>
       </Frame>
-      {themesOpen && <div role="dialog" aria-modal="true" aria-label="Choose a theme" className="fixed inset-0 z-[60] overflow-y-auto bg-background">
+      <DialogPrimitive.Root open={themesOpen} onOpenChange={setThemesOpen}>
+      <DialogPrimitive.Portal>
+      <DialogPrimitive.Content aria-describedby={undefined} className="fixed inset-0 z-50 overflow-y-auto bg-background" onCloseAutoFocus={(event) => { event.preventDefault(); themeTriggerRef.current?.focus(); }}>
+        <DialogPrimitive.Title className="sr-only">Choose a theme</DialogPrimitive.Title>
         <div className="sticky top-0 z-10 border-b border-border bg-background">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 md:px-8">
             <p className="text-sm leading-relaxed text-muted-foreground">Your book is kept. Close this to return to the same page.</p>
@@ -534,7 +533,9 @@ function CreateBookPage() {
         <Suspense fallback={<div className="container-page py-8"><PanelSkeleton label="Opening themes" /></div>}>
           <DesignGallery currentId={studio.templateId} currentEditionId={studio.coverEdition} initialThemeId={themeId ?? studio.occasionId} onThemeChange={setThemeId} onUse={useDesign} onLook={changeLook} onBack={() => setThemesOpen(false)} />
         </Suspense>
-      </div>}
+      </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
       {orderSeen && <Suspense fallback={null}>
       <OrderBookDialog open={orderOpen} onOpenChange={setOrderOpen} title={title} design={studio}
         photos={photos.map((p) => ({ id: p.id, file: p.file }))} cloudProjectId={cloudProjectId} onSaved={setCloudProjectId}

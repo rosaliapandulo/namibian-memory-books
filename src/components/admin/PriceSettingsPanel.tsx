@@ -8,6 +8,7 @@ import { moneyLabel, testPriceSettings } from "@/lib/pricing/price-display";
 import { fromDraft, previewFor, toDraft, validateDraft, type Draft } from "@/lib/admin/price-draft";
 import { useUnsavedGuard } from "@/lib/admin/unsaved-guard";
 import { AdminCard, EmptyState, PanelHeader, Pill, SavedHere, UnitInput, fieldCls, outlineBtn, primaryBtn, textBtn, tableCls, tdCls, thColCls, thRowCls, theadCls, trCls } from "./admin-ui";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const th = (t: string, right = false) => <th scope="col" className={`${thColCls} ${right ? "text-right" : ""}`}>{t}</th>;
 const numCell = (label: string, node: ReactNode) => (
@@ -234,18 +235,18 @@ function PriceForm() {
         </span>
         {undo.length > 0 && <button type="button" className={textBtn} onClick={undoLast}>Undo last change</button>}
         <span className="ml-auto flex flex-wrap items-center gap-1 max-[820px]:ml-0">
-          {confirmClear ? (
-            <span role="alertdialog" aria-label="Confirm clearing prices" className="flex flex-wrap items-center gap-1 text-sm">
-              <span>The shop will show no prices. Clear them?</span>
-              <button type="button" className={`${textBtn} text-destructive`} onClick={() => void clearAll()}>Yes, remove every price</button>
-              <button type="button" className={textBtn} onClick={() => setConfirmClear(false)}>Keep prices</button>
-            </span>
-          ) : (
-            <>
-              <button type="button" className={textBtn} onClick={() => void loadTest()}>Load the current test prices</button>
-              <button type="button" className={textBtn} onClick={() => setConfirmClear(true)}>Clear all prices</button>
-            </>
-          )}
+          <button type="button" className={textBtn} onClick={() => void loadTest()}>Load the current test prices</button>
+          <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
+            <AlertDialogTrigger asChild><button type="button" className={textBtn}>Clear all prices</button></AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogTitle>Confirm clearing prices</AlertDialogTitle>
+              <AlertDialogDescription>The shop will show no prices. Clear them?</AlertDialogDescription>
+              <div className="flex flex-wrap gap-2">
+                <AlertDialogCancel>Keep prices</AlertDialogCancel>
+                <AlertDialogAction className={`${outlineBtn} text-destructive`} onClick={() => void clearAll()}>Yes, remove every price</AlertDialogAction>
+              </div>
+            </AlertDialogContent>
+          </AlertDialog>
         </span>
       </div>
     </section>

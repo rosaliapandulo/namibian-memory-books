@@ -39,11 +39,12 @@ async function admin() {
 export async function loadTrackedOrder(orderRef: string, token: string): Promise<TrackedOrder | null> {
   if (!isOrderRef(orderRef) || !isTrackingToken(token)) return null;
   const db = await admin();
-  const { data } = await db
+  const { data, error } = await db
     .from("orders")
     .select("order_number, status, payment_status, total_cents, delivery_method, created_at, customer_notes")
     .eq("order_number", orderRef)
     .maybeSingle();
+  if (error) throw new Error("Order lookup unavailable");
   if (!data || !tokenMatches(data.customer_notes, token)) return null;
   return { orderNumber: data.order_number, status: data.status, paymentStatus: data.payment_status, totalCents: data.total_cents, deliveryMethod: data.delivery_method, createdAt: data.created_at, finishing: parseFinishingNote(data.customer_notes) !== null };
 }

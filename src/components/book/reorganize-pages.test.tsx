@@ -84,6 +84,17 @@ describe("Reorganize pages: dragging", () => {
 });
 
 describe("Reorganize pages: deleting", () => {
+  it("closes only the delete confirmation when Escape is pressed", async () => {
+    const onClose = vi.fn();
+    const onChange = vi.fn();
+    render(<ReorganizePages design={design()} images={{}} onChange={onChange} onOpenPage={() => undefined} onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete page 2" }));
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
   it("asks before deleting and says what is lost", async () => {
     const { onChange } = mount();
     fireEvent.click(screen.getByRole("button", { name: "Delete page 2" }));

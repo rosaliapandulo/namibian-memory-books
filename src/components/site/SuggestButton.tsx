@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { SuggestDialog, type SuggestContext } from "./SuggestDialog";
 import { flushOutbox } from "@/lib/suggestions/client";
 
-const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]";
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
 const STYLES = {
   link: `inline-flex min-h-11 items-center text-sm text-foreground underline underline-offset-4 hover:text-primary-deep ${FOCUS}`,
   bare: FOCUS,

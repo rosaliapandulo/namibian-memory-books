@@ -42,6 +42,8 @@ type Props = {
 export function ReorganizePages({ design, images, onChange, onOpenPage, onClose, activePageId }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
+  const deletingRef = useRef(deleting);
+  deletingRef.current = deleting;
   const pageGrid = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<PageDrag | null>(null);
@@ -119,7 +121,7 @@ export function ReorganizePages({ design, images, onChange, onOpenPage, onClose,
 
   useEffect(() => {
     const cancel = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented || deletingRef.current !== null) return;
       event.preventDefault();
       event.stopPropagation();
       if (!drag.current) return escape.current();

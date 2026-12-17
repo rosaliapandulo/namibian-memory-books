@@ -38,16 +38,21 @@ function ResetPassword() {
     e.preventDefault();
     const password = String(new FormData(e.currentTarget).get("password"));
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Password updated.");
-    navigate({ to: "/books" });
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) { toast.error(error.message); return; }
+      toast.success("Password updated.");
+      navigate({ to: "/books" });
+    } catch {
+      toast.error("We couldn't update your password. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <div className="container-page flex min-h-[70vh] items-center justify-center py-12">
-      <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-lg border border-border bg-card p-8 shadow-soft">
+      <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-lg border border-border bg-card p-8">
         <h1 className="text-4xl">New password</h1>
         {!ready && (
           <p className="text-sm text-muted-foreground">
@@ -56,9 +61,9 @@ function ResetPassword() {
         )}
         <div className="space-y-2">
           <Label htmlFor="password">New password</Label>
-          <Input id="password" name="password" type="password" minLength={8} required autoComplete="new-password" />
+          <Input id="password" name="password" type="password" minLength={8} required autoComplete="new-password" className="min-h-11" />
         </div>
-        <Button type="submit" className="w-full" disabled={busy || !ready}>
+        <Button type="submit" className="min-h-11 w-full" disabled={busy || !ready}>
           Save password
         </Button>
       </form>

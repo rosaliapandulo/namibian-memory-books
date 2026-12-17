@@ -93,7 +93,7 @@ function PrintPage() {
     return () => { cancelled = true; created.forEach((u) => URL.revokeObjectURL(u)); created.length = 0; };
   }, [search.order]);
 
-  if (state.status === "loading") return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" aria-label="Loading" /></div>;
+  if (state.status === "loading") return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin motion-reduce:animate-none" aria-label="Loading" /></div>;
   if (state.status === "error") {
     return <div className={`${PAGE_NARROW} ${PAGE_PAD}`}><h1 className="text-4xl">Print file</h1><p role="alert" className="mt-4 text-muted-foreground">{state.message}</p><Button asChild className={`mt-6 ${BTN_FLAT}`}><Link to="/create" search={{}}>Back to the editor</Link></Button></div>;
   }

@@ -31,6 +31,18 @@ describe("PhoneUploadPage", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  it("queues only one retry when the retry button is activated twice", async () => {
+    const relay = createMemoryRelay();
+    await relay.createSession("ABCD2345");
+    const send = vi.spyOn(relay, "sendPhoto").mockRejectedValueOnce(new Error("offline"));
+    render(<PhoneUploadPage code="ABCD2345" relay={relay} resize={async (b) => b} />);
+    choose([file("a.jpg")]);
+    const retry = await screen.findByRole("button", { name: /try again/i });
+    act(() => { retry.click(); retry.click(); });
+    await waitFor(() => expect(screen.getByText("Sent")).toBeInTheDocument());
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
   it("explains an expired code in plain words", async () => {
     const clock = { now: 0 };
     const relay = createMemoryRelay({ now: () => clock.now });

@@ -31,6 +31,7 @@ describe("SuggestDialog", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Layout" }));
     fireEvent.click(screen.getByRole("button", { name: "Send suggestion" }));
     expect(await screen.findByText("Thank you")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Thank you" })).toHaveFocus());
     expect(sentBody(f)).toMatchObject({ kind: "layout", text: "A springbok standing on a dune", query: "springbok", panel: "Clip art panel", website: "" });
     expect(sentBody(f)["page"]).toMatch(/^\//);
   });

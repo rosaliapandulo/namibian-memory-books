@@ -33,6 +33,7 @@ export function PhoneUploadPage({ code, relay, resize = resizeForUpload }: PageP
   const [expired, setExpired] = useState(false);
   const counter = useRef(0);
   const queue = useRef<Promise<void>>(Promise.resolve());
+  const queued = useRef(new Set<number>());
   const activeRelay = relay ?? getRelay();
 
   const patch = (key: number, change: Partial<Item>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...change } : i)));
@@ -55,7 +56,15 @@ export function PhoneUploadPage({ code, relay, resize = resizeForUpload }: PageP
   };
 
   // One photo at a time keeps a slow connection from stalling.
-  const enqueue = (item: Item) => { queue.current = queue.current.then(() => upload(item)); };
+  const enqueue = (item: Item) => {
+    if (queued.current.has(item.key)) return;
+    queued.current.add(item.key);
+    patch(item.key, { status: "waiting", message: undefined });
+    queue.current = queue.current.then(async () => {
+      try { await upload(item); }
+      finally { queued.current.delete(item.key); }
+    });
+  };
 
   const onChoose = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);

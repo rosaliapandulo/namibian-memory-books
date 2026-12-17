@@ -3,7 +3,7 @@ import { usePricesShared } from "@/lib/pricing/price-store";
 
 /** Small shared pieces for the admin screens: paper cards, status pills, the N$ field and text buttons. */
 
-export const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]";
+export const FOCUS_RING = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
 const BORDER_3_1 = "border-foreground/55";
 
 export function AdminCard({ id, title, help, children }: { id?: string; title: string; help?: string; children: ReactNode }) {
@@ -45,7 +45,7 @@ export function UnitInput({ id, invalid, label, value, onChange, unit = "N$", wi
   label: string; value: string; onChange: (v: string) => void; unit?: string; width?: string; inputMode?: "decimal" | "numeric"; align?: string;
 }) {
   return (
-    <span className={`relative inline-flex h-11 ${width} items-center rounded-[4px] border ${invalid ? "border-destructive" : BORDER_3_1} bg-paper focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[#1F6F78]`}>
+    <span className={`relative inline-flex h-11 ${width} items-center rounded-[4px] border ${invalid ? "border-destructive" : BORDER_3_1} bg-paper focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[var(--ring)]`}>
       <span aria-hidden className="pointer-events-none pl-3 text-sm text-muted-foreground">{unit}</span>
       <input
         id={id}

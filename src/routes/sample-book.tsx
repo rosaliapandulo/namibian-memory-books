@@ -68,18 +68,18 @@ function SampleBookReview() {
       <nav aria-label="Sample books" className="mt-4 flex flex-wrap gap-2 text-sm">
         {SAMPLE_BOOK_IDS.map((b) => (
           <Link key={b} to="/sample-book" search={{ book: b, ...(fromTemplate ? { source: "template" as const } : {}) }} aria-current={b === id ? "page" : undefined}
-            className={`rounded-md border px-3 py-1.5 ${b === id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{buildSampleBook(b).name}</Link>
+            className={`inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 ${b === id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{buildSampleBook(b).name}</Link>
         ))}
-        <Link to="/sample-book" search={{ book: id, ...(fromTemplate ? {} : { source: "template" as const }) }} className="ml-auto rounded-md border border-border px-3 py-1.5">
+        <Link to="/sample-book" search={{ book: id, ...(fromTemplate ? {} : { source: "template" as const }) }} className="ml-auto inline-flex min-h-11 items-center rounded-md border border-border px-3 py-1.5">
           {fromTemplate ? "Showing: stored template data" : "Showing: builder"}
         </Link>
       </nav>
 
       <section aria-label="Flip through" className="mt-6">
         <div className="flex items-center justify-between gap-3 text-sm">
-          <button type="button" className="rounded-md border border-border px-3 py-1.5 disabled:opacity-40" disabled={position === 0} onClick={() => setPosition(position - 1)}>Previous</button>
+          <button type="button" className="min-h-11 rounded-md border border-border px-3 py-1.5 disabled:opacity-40" disabled={position === 0} onClick={() => setPosition(position - 1)}>Previous</button>
           <p aria-live="polite" className="font-medium">{label}</p>
-          <button type="button" className="rounded-md border border-border px-3 py-1.5 disabled:opacity-40" disabled={position === last} onClick={() => setPosition(position + 1)}>Next</button>
+          <button type="button" className="min-h-11 rounded-md border border-border px-3 py-1.5 disabled:opacity-40" disabled={position === last} onClick={() => setPosition(position + 1)}>Next</button>
         </div>
         <div className={`mt-4 ${shown.length === 2 ? "studio-open-book mx-auto max-w-[980px]" : "mx-auto max-w-[480px]"}`}>
           {shown.map((s) => <div key={s.key} className="min-w-0">{view(s)}</div>)}

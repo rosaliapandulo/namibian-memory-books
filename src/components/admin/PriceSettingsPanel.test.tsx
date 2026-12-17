@@ -6,6 +6,18 @@ import { EMPTY_PRICE_SETTINGS } from "@/lib/pricing/pricing-model";
 import { unsavedGuard } from "@/lib/admin/unsaved-guard";
 
 describe("PriceSettingsPanel", () => {
+  it("focuses the safe choice and restores focus when clearing is cancelled", async () => {
+    await priceStore.update(() => EMPTY_PRICE_SETTINGS);
+    render(<PriceSettingsPanel />);
+    const clear = screen.getByRole("button", { name: /clear all prices/i });
+    clear.focus();
+    fireEvent.click(clear);
+    const keep = screen.getByRole("button", { name: "Keep prices" });
+    await waitFor(() => expect(keep).toHaveFocus());
+    fireEvent.click(keep);
+    await waitFor(() => expect(clear).toHaveFocus());
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
   it("says prices are saved in this browser only", async () => {
     await priceStore.update(() => EMPTY_PRICE_SETTINGS);
     render(<PriceSettingsPanel />);

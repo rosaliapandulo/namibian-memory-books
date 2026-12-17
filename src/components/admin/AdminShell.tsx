@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Boxes, ClipboardList, LayoutDashboard, Image, LibraryBig, Lightbulb, ListChecks, PanelTop, Stethoscope, Tag } from "lucide-react";
 import { AUTH_BYPASS } from "@/lib/dev-auth";
 import { unsavedGuard, useUnsaved } from "@/lib/admin/unsaved-guard";
-import { Pill, focusRing, outlineBtn, primaryBtn } from "./admin-ui";
+import { Pill, focusRing, outlineBtn, primaryBtn, textBtn } from "./admin-ui";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export const SECTIONS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -29,27 +30,48 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
   const [section, setSection] = useState<SectionId>(fromHash);
   const [visited, setVisited] = useState<Set<SectionId>>(() => new Set([fromHash()]));
   const [pending, setPending] = useState<SectionId | null>(null);
+  const [historyWarning, setHistoryWarning] = useState<SectionId | null>(null);
+  const navigationTrigger = useRef<HTMLElement | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const continuing = useRef(false);
   const sectionDirty = useUnsaved(section);
 
   const show = useCallback((s: SectionId) => {
     setSection(s);
     setVisited((v) => (v.has(s) ? v : new Set(v).add(s)));
     setPending(null);
+    setHistoryWarning((previous) => previous === s ? null : previous);
     if (window.location.hash !== `#${s}`) window.history.pushState(null, "", `#${s}`);
     requestAnimationFrame(() => window.scrollTo?.({ top: 0 }));
   }, []);
 
   const go = useCallback((s: SectionId) => {
-    if (s !== section && unsavedGuard.has(section)) { setPending(s); return; }
+    if (s !== section && unsavedGuard.has(section)) {
+      navigationTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setPending(s);
+      return;
+    }
     show(s);
   }, [section, show]);
 
   useEffect(() => {
-    const sync = () => { const s = fromHash(); setSection(s); setVisited((v) => (v.has(s) ? v : new Set(v).add(s))); };
+    const sync = () => {
+      const s = fromHash();
+      if (s !== section && pending !== null) {
+        continuing.current = true;
+        setPending(null);
+      }
+      setHistoryWarning((previous) => {
+        if (s !== section && unsavedGuard.has(section)) return section;
+        return previous && previous !== s && unsavedGuard.has(previous) ? previous : null;
+      });
+      setSection(s);
+      setVisited((v) => (v.has(s) ? v : new Set(v).add(s)));
+    };
     window.addEventListener("hashchange", sync);
     window.addEventListener("popstate", sync);
     return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
-  }, []);
+  }, [section, pending]);
 
   const label = SECTIONS.find((s) => s.id === section)!.label;
 
@@ -74,7 +96,7 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
                     href={`#${id}`}
                     aria-current={active ? "page" : undefined}
                     onClick={(e) => { e.preventDefault(); go(id); }}
-                    className={`flex min-h-11 items-center gap-3 rounded-[4px] border-l-2 px-3 text-sm whitespace-nowrap max-[820px]:rounded-none max-[820px]:border-b-2 max-[820px]:border-l-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1F6F78] ${active ? "border-primary bg-muted font-medium max-[820px]:bg-transparent" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground max-[820px]:hover:bg-transparent"}`}
+                    className={`flex min-h-11 items-center gap-3 rounded-[4px] border-l-2 px-3 text-sm whitespace-nowrap max-[820px]:rounded-none max-[820px]:border-b-2 max-[820px]:border-l-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ring)] ${active ? "border-primary bg-muted font-medium max-[820px]:bg-transparent" : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground max-[820px]:hover:bg-transparent"}`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden />
                     {l}
@@ -86,17 +108,23 @@ export function AdminShell({ children }: { children: (section: SectionId, go: (s
           </ul>
         </nav>
 
-        <main id="admin-main" aria-label={label} className="min-w-0">
-          {pending && (
-            <div role="alertdialog" aria-labelledby="leave-title" className="mb-6 rounded-[4px] border border-warning bg-warning/15 p-4">
-              <p id="leave-title" className="font-medium">You have unsaved changes.</p>
-              <p className="mt-1 text-sm text-muted-foreground">Your changes stay here while you visit another section. Reloading the page discards them.</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" className={primaryBtn} onClick={() => setPending(null)}>Keep editing</button>
-                <button type="button" className={outlineBtn} onClick={() => show(pending)}>Continue anyway</button>
-              </div>
+        <main ref={mainRef} id="admin-main" aria-label={label} tabIndex={-1} className="min-w-0">
+          {historyWarning && historyWarning !== section && unsavedGuard.has(historyWarning) && (
+            <div role="status" className="mb-6 rounded-[4px] border border-warning bg-warning/15 p-4">
+              <p>Unsaved changes in {SECTIONS.find((s) => s.id === historyWarning)?.label} are still open. Reloading the page discards them.</p>
+              <button type="button" className={textBtn} onClick={() => go(historyWarning)}>Return to those changes</button>
             </div>
           )}
+          <AlertDialog open={pending !== null} onOpenChange={(open) => { if (!open) setPending(null); }}>
+            <AlertDialogContent onCloseAutoFocus={(event) => { event.preventDefault(); if (continuing.current) { continuing.current = false; mainRef.current?.focus(); } else navigationTrigger.current?.focus(); }}>
+              <AlertDialogTitle>You have unsaved changes.</AlertDialogTitle>
+              <AlertDialogDescription>Your changes stay here while you visit another section. Reloading the page discards them.</AlertDialogDescription>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <AlertDialogCancel className={primaryBtn}>Keep editing</AlertDialogCancel>
+                <AlertDialogAction className={outlineBtn} onClick={() => { if (pending) { continuing.current = true; show(pending); } }}>Continue anyway</AlertDialogAction>
+              </div>
+            </AlertDialogContent>
+          </AlertDialog>
           {SECTIONS.filter((s) => visited.has(s.id)).map((s) => (
             <div key={s.id} id={`section-${s.id}`} hidden={s.id !== section}>{children(s.id, go)}</div>
           ))}

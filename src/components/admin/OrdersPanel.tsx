@@ -41,7 +41,7 @@ export function OrdersPanel({ orders, loading, failed, status, onStatus }: Props
           const active = status === s;
           return (
             <button key={s} type="button" aria-pressed={active} onClick={() => onStatus(s)}
-              className={`inline-flex h-11 items-center gap-2 rounded-[4px] border px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78] ${active ? "border-foreground bg-foreground text-background" : "border-foreground/55 hover:bg-muted"}`}>
+              className={`inline-flex h-11 items-center gap-2 rounded-[4px] border px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${active ? "border-foreground bg-foreground text-background" : "border-foreground/55 hover:bg-muted"}`}>
               {s === "all" ? "All orders" : statusLabel(s)}
               <span className={`tabular-nums text-xs ${active ? "text-background/80" : "text-muted-foreground"}`}>{counts[s]}</span>
             </button>
@@ -74,7 +74,7 @@ export function OrdersPanel({ orders, loading, failed, status, onStatus }: Props
                 <th scope="col" className={thColCls}>Order</th>
                 <th scope="col" className={thColCls}>Customer</th>
                 <th scope="col" className={thColCls} aria-sort={sort === "newest" ? "descending" : "ascending"}>
-                  <button type="button" onClick={() => setSort(sort === "newest" ? "oldest" : "newest")} className="inline-flex min-h-11 items-center gap-1 uppercase tracking-wide focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1F6F78]" aria-label={`Date, sorted ${sort}. Change order`}>
+                  <button type="button" onClick={() => setSort(sort === "newest" ? "oldest" : "newest")} className="inline-flex min-h-11 items-center gap-1 uppercase tracking-wide focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]" aria-label={`Date, sorted ${sort}. Change order`}>
                     Date {sort === "newest" ? <ArrowDown className="h-3 w-3" aria-hidden /> : <ArrowUp className="h-3 w-3" aria-hidden />}
                   </button>
                 </th>
@@ -86,7 +86,7 @@ export function OrdersPanel({ orders, loading, failed, status, onStatus }: Props
               {rows.map((o) => (
                 <tr key={o.id} className={`${trCls} cursor-pointer hover:bg-muted/50`} onClick={() => setOpenId(o.id)}>
                   <th scope="row" className="py-1 pr-4 text-left font-medium max-[820px]:block">
-                    <button type="button" onClick={(e) => { e.stopPropagation(); setOpenId(o.id); }} aria-label={`Open order ${o.order_number}`} className="inline-flex min-h-11 items-center font-mono underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1F6F78]">{o.order_number}</button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); setOpenId(o.id); }} aria-label={`Open order ${o.order_number}`} className="inline-flex min-h-11 items-center font-mono underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]">{o.order_number}</button>
                   </th>
                   <td data-label="Customer" className={tdCls}>{o.recipient_name}</td>
                   <td data-label="Date" className={`${tdCls} text-muted-foreground`}>{dateOf(o.created_at)}</td>

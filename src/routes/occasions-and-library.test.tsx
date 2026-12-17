@@ -391,11 +391,11 @@ describe("Unified realistic covers and edition carry-over across Occasion & Temp
     });
   });
 
-  it("renders realistic photography covers without CoverArtPicker or PinStar and with bg-ink on /occasions/$slug", () => {
+  it("renders realistic photography covers with cover choices and without PinStar on /occasions/$slug", () => {
     mockState.occasionLoaderData = { occasionId: "travel" };
     const { container } = render(<OccasionPage />);
     expect(container.querySelector("[data-apple-surface]")).not.toBeNull();
-    expect(screen.queryByRole("group", { name: /cover art/i })).toBeNull();
+    expect(screen.getByRole("group", { name: /cover art/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Pin .* cover/i })).toBeNull();
 
     const centerBook = container.querySelector(
@@ -406,12 +406,14 @@ describe("Unified realistic covers and edition carry-over across Occasion & Temp
 
     const useButton = screen.getByRole("button", { name: "Use Dune red travel book" });
     expect(useButton.className).toContain("bg-ink");
+    fireEvent.click(screen.getByRole("button", { name: "Rock arch" }));
+    expect(screen.getByRole("button", { name: "Rock arch" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(useButton);
     expect(mockState.navigate).toHaveBeenCalledWith({
       to: "/create",
       search: {
         occasion: "travel",
-        template: "dune-red-travel",
+        template: "dune-red-travel~ed:spitzkoppe",
       },
     });
   });

@@ -4,7 +4,7 @@ import { PROOF_STATUS_LABEL, adminListProofs, adminProofBlobUrl, adminSetProofSt
 import { Pill, fieldCls, textBtn, type Tone } from "./admin-ui";
 
 const TONE: Record<ProofStatus, Tone> = { received: "wait", checked: "good", rejected: "bad" };
-const BTN = "inline-flex min-h-11 items-center justify-center rounded-[4px] border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F6F78]";
+const BTN = "inline-flex min-h-11 items-center justify-center rounded-[4px] border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
 
 /** Opens the file through the administrator's sign-in, so it also works when the file route needs a Bearer token. */
 function Preview({ proof }: { proof: ProofInfo }) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { ProofDropzone } from "@/components/site/ProofDropzone";
@@ -34,7 +34,7 @@ function TrackRoute() {
 }
 
 interface Tracked { orderNumber: string; status: string; totalCents: number; /** The customer asked for the finishing service. */ finishing?: boolean }
-type Loaded = { state: "loading" } | { state: "missing" } | { state: "ready"; order: Tracked };
+type Loaded = { state: "loading" } | { state: "missing" } | { state: "error" } | { state: "ready"; order: Tracked };
 
 async function loadOrder(order: string, token: string): Promise<Tracked | null> {
   if (AUTH_BYPASS && order.startsWith("PREVIEW-")) {
@@ -49,23 +49,34 @@ const dayLabel = (iso: string) => { const d = new Date(iso); return Number.isNaN
 
 export function TrackPage({ order, token, load = loadOrder }: { order: string | undefined; token: string | undefined; load?: typeof loadOrder }) {
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
+  const requestVersion = useRef(0);
 
   const refresh = useCallback(() => {
+    const version = ++requestVersion.current;
     if (!order || !token) { setLoaded({ state: "missing" }); return; }
-    load(order, token).then((o) => setLoaded(o ? { state: "ready", order: o } : { state: "missing" })).catch(() => setLoaded((l) => (l.state === "ready" ? l : { state: "missing" })));
+    load(order, token).then((o) => { if (version === requestVersion.current) setLoaded(o ? { state: "ready", order: o } : { state: "missing" }); }).catch(() => { if (version === requestVersion.current) setLoaded((l) => (l.state === "ready" ? l : { state: "error" })); });
   }, [order, token, load]);
 
   useEffect(() => {
+    setLoaded({ state: "loading" });
     refresh();
     const again = () => { if (document.visibilityState === "visible") refresh(); };
     document.addEventListener("visibilitychange", again);
     window.addEventListener("focus", again);
-    return () => { document.removeEventListener("visibilitychange", again); window.removeEventListener("focus", again); };
+    return () => { requestVersion.current++; document.removeEventListener("visibilitychange", again); window.removeEventListener("focus", again); };
   }, [refresh]);
 
   return (
     <section className={`${PAGE_NARROW} ${PAGE_PAD}`} aria-labelledby="track-heading">
       {loaded.state === "loading" && <Loader2 className="h-6 w-6 animate-spin motion-reduce:animate-none" aria-label="Loading" />}
+      {loaded.state === "error" && (
+        <div>
+          <h1 id="track-heading" className="text-4xl">We could not load your order</h1>
+          <p className="mt-4 max-w-md text-muted-foreground">Please check your connection and try again.</p>
+          <button type="button" className="mt-5 min-h-11 rounded-md border border-input px-4" onClick={() => { setLoaded({ state: "loading" }); refresh(); }}>Try again</button>
+          <Contact />
+        </div>
+      )}
       {loaded.state === "missing" && (
         <div>
           <h1 id="track-heading" className="text-4xl">We could not find this order</h1>

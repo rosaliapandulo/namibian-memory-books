@@ -72,7 +72,7 @@ function Shop() {
             return (
               <article
                 key={product.slug}
-                className="min-w-0 rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-4"
+                className="min-w-0 rounded-md border border-border bg-card p-3 shadow-sm sm:p-4"
               >
                 <ProductImageCarousel images={product.images} name={name} />
                 <h3 className="mt-2 font-display text-3xl">{name}</h3>

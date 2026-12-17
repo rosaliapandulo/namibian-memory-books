@@ -58,7 +58,7 @@ function AuthPage() {
 
   const googleStarted = () => {
     setBusy(true);
-    sessionStorage.setItem(POST_AUTH_KEY, safeRedirect(search.redirect));
+    try { sessionStorage.setItem(POST_AUTH_KEY, safeRedirect(search.redirect)); } catch { /* Sign-in can continue without saved navigation. */ }
   };
   const googleFailed = () => {
     toast.error("Google sign-in didn't work. Please try again, or use your email.");
@@ -92,30 +92,40 @@ function AuthPage() {
     const f = new FormData(e.currentTarget);
     const email = String(f.get("email"));
     setBusy(true);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password: String(f.get("password")),
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(safeRedirect(search.redirect))}`,
-        data: { full_name: String(f.get("name")) },
-      },
-    });
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    if (!data.session) setCheckEmail(email);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password: String(f.get("password")),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(safeRedirect(search.redirect))}`,
+          data: { full_name: String(f.get("name")) },
+        },
+      });
+      if (error) { toast.error(error.message); return; }
+      if (!data.session) setCheckEmail(email);
+    } catch {
+      toast.error("We couldn't create your account. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const sendReset = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(String(f.get("email")), {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setBusy(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Check your inbox for a reset link.");
-    setForgot(false);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(String(f.get("email")), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) { toast.error(error.message); return; }
+      toast.success("Check your inbox for a reset link.");
+      setForgot(false);
+    } catch {
+      toast.error("We couldn't send the reset link. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -142,7 +152,7 @@ function AuthPage() {
               <Input id="reset-email" name="email" type="email" autoComplete="email" required className="min-h-12" />
             </div>
             <Button type="submit" className="min-h-11 w-full" disabled={busy}>
-              {busy && <Loader2 className="animate-spin" />} Send reset link
+              {busy && <Loader2 className="animate-spin motion-reduce:animate-none" />} Send reset link
             </Button>
             <Button type="button" variant="link" className="w-full" onClick={() => setForgot(false)}>
               Back to sign in
@@ -170,7 +180,7 @@ function AuthPage() {
                     <Input id="si-password" name="password" type="password" autoComplete="current-password" aria-describedby={signInError ? "signin-error" : undefined} className="min-h-12" required />
                   </div>
                   <Button type="submit" className="min-h-11 w-full" disabled={busy}>
-                    {busy && <Loader2 className="animate-spin" />} Sign in
+                    {busy && <Loader2 className="animate-spin motion-reduce:animate-none" />} Sign in
                   </Button>
                 </form>
             ) : (
@@ -188,7 +198,7 @@ function AuthPage() {
                     <Input id="su-password" name="password" type="password" autoComplete="new-password" minLength={8} required className="min-h-12" />
                   </div>
                   <Button type="submit" className="min-h-11 w-full" disabled={busy}>
-                    {busy && <Loader2 className="animate-spin" />} Create account
+                    {busy && <Loader2 className="animate-spin motion-reduce:animate-none" />} Create account
                   </Button>
                 </form>
             )}
